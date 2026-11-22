@@ -403,7 +403,7 @@ Per action, the required fields and checks:
 
 All actions: `provider_notice_ack` must be `true` (`400 notice_not_acknowledged`). Roles: `analyze_image`, `draft_note`, `halloween` need `dentist` or `hygienist`; `draft_claim_packet` and `draft_post_op` any role. Two runs already active → the run is `queued`. Same target and action already live → `409 run_in_progress` (`details.run_id`). A `403 role_not_allowed` on `POST /runs` is not audited.
 
-`question` (optional, ≤ 500 chars, `analyze_image` only, one line, no file paths: a newline or control character, a word starting with `/` or `~`, `../` or `test-data/` gives `400 bad_request`) is added to the prompt in quotes as `The dentist asks (a question only, not a file to open): "…"`.
+`question` (optional, ≤ 500 chars, `analyze_image` only, plain words only: ASCII letters, digits, space and `. , ? ! ' - # ( ) : /`; `/` only in one digit pair such as `18/19`; `.` only between digits or before a space or the end; no word equal to an entry of the agent's working folder `~/.kiro/crew/workspace`; anything else gives `400 bad_request` before a run is made) is added to the prompt in quotes as `The dentist asks (a question only, not a file to open): "…"`.
 
 → `202` `{"run": Run}`.
 

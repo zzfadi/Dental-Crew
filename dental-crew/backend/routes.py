@@ -124,6 +124,10 @@ def parse_date(value: str | None, default: str) -> str:
 async def health(app, request, body):
     meta, s = app.store.get("meta"), app.settings()
     root = s.get("test_data_root") or ""
+    try:  # pre-check #4: the same check_root every file read uses
+        root_ok = bool(root) and bool(check_root(root))
+    except ApiError:
+        root_ok = False
     inbox = app.data_dir / "inbox"
     try:
         inbox.mkdir(parents=True, exist_ok=True)
@@ -133,7 +137,7 @@ async def health(app, request, body):
     return 200, {"ok": app.store.seeded() and app.degraded is None,
                  "store_version": meta.get("store_version"), "seeded_at": meta.get("seeded_at"),
                  "fixture_schema": meta.get("fixture_schema"), "test_data_root_set": bool(root),
-                 "test_data_root_ok": bool(root) and (Path(root) / "manifest.json").is_file(),
+                 "test_data_root_ok": root_ok,
                  "runs_active": app.engine.active_count(), "mcp_inbox_ok": inbox_ok,
                  "degraded": app.degraded}
 
@@ -494,6 +498,33 @@ async def reject_finding(app, request, body):
 
 # -- 3.6 runs -----------------------------------------------------------------
 
+# Pre-check #1: an allowlist, so no question POST /runs accepts can name a file.
+# ASCII letters, digits, space and . , ? ! ' - # ( ) : / only. "/" only between two digits
+# (a tooth pair such as 18/19). "." only between two digits (2.5 mm) or before a space or the
+# end (a sentence end), so no file extension, dotfile or "..". No word may equal an entry of the
+# agent's working folder (the gateway workspace, kiro_crew/config/loader_pipeline.py:249).
+QUESTION_OK = re.compile(r"[A-Za-z0-9 .,?!'\-#():/]*")
+AGENT_CWD = Path.home() / ".kiro" / "crew" / "workspace"
+
+
+def _cwd_names() -> set[str]:
+    try:
+        return {n.lower() for n in os.listdir(AGENT_CWD)} | {n.lower().split(".")[0] for n in os.listdir(AGENT_CWD)}
+    except OSError:
+        return set()
+
+
+def question_ok(q: str) -> bool:
+    if not QUESTION_OK.fullmatch(q):
+        return False
+    if re.search(r"(?<!\d)/|/(?!\d)|/\d+/", q):  # one digit pair only: 18/19, never 1/2/3
+        return False
+    if re.search(r"\.(?![\s]|$)(?!(?<=\d\.)\d)", q):
+        return False
+    words = {w.lower() for w in re.findall(r"[A-Za-z0-9_-]+", q)}
+    return not (words & _cwd_names())
+
+
 @route("POST", "/runs")
 async def start_run(app, request, body):
     uid, role = app.user(body)
@@ -512,10 +543,10 @@ async def start_run(app, request, body):
     if question and (action != "analyze_image" or len(question) > 500):
         raise ApiError(400, "too_long" if len(question) > 500 else "bad_request",
                        "A question is for an image read and must be under 500 characters.")
-    # Break attempt fix: one line, no file paths, so a question cannot add a file line to the prompt.
-    if question and (re.search(r"[\x00-\x1f\x7f\u2028\u2029\u0085]", question)
-                     or re.search(r"(^|[\s\"'(\[=:])[/~]|\.\./|\btest-data/", question)):
-        raise ApiError(400, "bad_request", "Ask the question in one line, without file paths.", field="question")
+    if question and not question_ok(question):
+        raise ApiError(400, "bad_request",
+                       "Ask in plain words: letters, numbers, spaces and . , ? ! ' - # ( ) :, no file names or paths.",
+                       field="question")
 
     def own_image(iid):
         ipid, img = app.find_image(iid)

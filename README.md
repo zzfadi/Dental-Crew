@@ -51,6 +51,9 @@ The agent's model provider still sees the images and notes you choose to send.
 
 **Set the test-data folder.** Right after the update, AI runs answer "The test-data folder is not set". Open Dental > About > Settings. In "Test-data folder (full path)", paste the full path to this repo's `test-data` folder, for example `/Users/<you>/Developer/kiroween2026/test-data`, and press Check. The role picker must be a dentist or office manager. Only a folder named `test-data` (after symlinks are resolved) that holds this app's `manifest.json` is accepted. The app reads, attaches and sends only files inside it.
 
-**Known limit.** The agent's `read`, `glob` and `grep` tools have no path limit. "Read only under test-data" is only a prompt rule, so text in a note or image could steer the agent to read another file. The live test checks whether such a read asks for approval.
+**Known limits.**
+- The agent's `read`, `glob` and `grep` tools have no path limit (integration review r3 #9). "Read only under test-data" is only a prompt rule, so text in a note or image could steer the agent to read another file. The live test checks whether such a read asks for approval.
+- The Command Bar row "Dental: read an X-ray or photo" passes its argument to the agent as typed. Only a prompt rule asks for a path under `test-data/`.
+- Anyone using the page as a dentist or office manager can point the test-data folder at another folder named `test-data` that holds a valid manifest, for example one they made in `/tmp`. Symlinks out of that folder are still refused.
 
 To see the page without the backend, add `?mock=1` to the page address.

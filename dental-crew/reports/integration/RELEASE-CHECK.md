@@ -13,7 +13,7 @@ Date: 2026-11-22. Base 0070913. Source: `docs/reviews/integration-review-r3.md` 
 | 7 | `save_analysis` caps every string at 1 000 characters, every list at 40 items and the whole result at 64 KB. It refuses a CDT-like code in any string. `save_halloween` checks title, caption, poem, costume and svg for codes. The refusal goes back to the agent as `isError: true` with its code and reason, and nothing is written. | `backend/checks.py:148` (`check_sizes_and_codes`), `:175`, `:211` | `TestSaveCaps` (4 tests, including `test_refusal_reaches_the_agent_with_its_reason`) |
 | 8 | Note paths (pairs) and plan `source_path` go through the same root check, in `POST /runs` (400 before the run starts) and in the prompts (`abs_test_path` now resolves and checks). | `backend/routes.py:525`, `:537`; `backend/core.py:115` | `test_note_and_plan_paths_use_the_root_check` |
 | 9 | A README "Known limit" line: the agent's `read`, `glob` and `grep` have no path limit, and "read only under test-data" is only a prompt rule. The live test checks whether an outside read asks for approval. | `README.md` (after "Set the test-data folder") | read |
-| break fix | The break attempt found one hole: the `question` text went raw into the prompt, so it could add an `Image (xray): /etc/hosts` line. `question` must now be one line, with no control characters and no `/`, `~`, `../` or `test-data/` path. It is quoted in the prompt as a question, "not a file to open". | `backend/routes.py:518`; `backend/prompts.py:37` | `TestQuestionGuard.test_question_cannot_add_file_lines` (8 inputs, all 400, no run made) |
+| break fix | The break attempt found one hole: the `question` text went raw into the prompt, so it could add an `Image (xray): /etc/hosts` line. `question` must now be one line, with no control characters and no `/`, `~`, `../` or `test-data/` path. It is quoted in the prompt as a question, "not a file to open". | `backend/routes.py:518`; `backend/prompts.py:37` | Superseded: the pre-check found 9 of 10 path inputs still passed. The allowlist that replaces this guard is in `PRE-CHECK-FIXES.md`. |
 
 ### Nearby inputs tested for #5, #6 and #8
 
@@ -46,7 +46,15 @@ One subagent (`4320627b8275fe06`) got `/tmp/r3-diff.patch` (the diff of backend,
   - A hard link inside the set folder serves the linked file. Making the link takes shell access.
   - The agent's own `read` tool has no path limit (#9). A live agent was not run.
 
-Verdict after the fix: within the app's routes, prompts and save tools, a file outside the owner-set test-data folder cannot be read, attached or named. The two weaknesses above need someone who can already write files on this Mac.
+Verdict (after the pre-check fixes, see `PRE-CHECK-FIXES.md`):
+- The app's routes and prompts read, attach and name only files in the owner-set test-data folder, plus the app's own folder: `data/runs/<id>/` (`accepted_result.json`, `current_result.json`), `fixtures/` and `reports/` (seed results, claim and Halloween samples).
+- The question is the dentist's own words. It is quoted in the prompt, and it passes an allowlist that leaves no room for a path or file name.
+- The save tools refuse CDT-like codes and oversized fields.
+
+Known limits (also in README "Known limits"):
+- The agent's `read` tool has no path limit (review r3 #9).
+- The Command Bar row `dental-analyze` passes its argument as typed (pre-check #5).
+- A page user can point the folder at another folder named `test-data` with a valid manifest (pre-check #3). A hard link inside the set folder also serves the linked file.
 
 ## Runs
 
@@ -66,7 +74,6 @@ Verdict after the fix: within the app's routes, prompts and save tools, a file o
 3. Open the Dental page from the sidebar. You should see the SYNTHETIC strip and Today. If you see "The Dental backend did not answer", disable and enable the app once, then reload.
 4. In the header, set "You are" to Dr. Ada Molar (dentist).
 5. Go to About → Settings → "Test-data folder (full path)". Enter `/Users/fadialzuabi/Developer/kiroween2026/test-data` and press Check. You should see "Saved."
-6. Tool-server check: `/Users/fadialzuabi/.kiro/agents/dental-crew--dental-analyst.json` lists `"dental-crew:store"` under `mcpServers`, with `args` ending in `/Users/fadialzuabi/.kiro/crew/apps/dental-crew/backend/mcp_server.py`, and has no `autoApprove`.
 
 ## Owner checklist (after the Update)
 
@@ -86,6 +93,9 @@ Verdict after the fix: within the app's routes, prompts and save tools, a file o
 
 ### For the checker who reads the results later
 
+- Tool-server check (a chat can read it): `/Users/fadialzuabi/.kiro/agents/dental-crew--dental-analyst.json` lists `"dental-crew:store"` under `mcpServers`, with `args` ending in `/Users/fadialzuabi/.kiro/crew/apps/dental-crew/backend/mcp_server.py`, and has no `autoApprove`.
+- Pass mark: one `succeeded` run per action; the second AI read uses IMG-014 (not IMG-001, which review r3 #14 named before IMG-001's findings became demo-seed accepted) and gets a new `session_key`; and the live diff of the installed copy against the commit is empty.
+
 - Run records: `~/.kiro/crew/apps/dental-crew/data/kv/runs.json`, keyed by run id.
 - Per run: `~/.kiro/crew/apps/dental-crew/data/runs/<run_id>/` holds `expect.json`, `prompt.txt` and the `done` marker (plus `accepted_result.json` or `current_result.json` for claims and notes).
 - Inbox files the save tool wrote: `~/.kiro/crew/apps/dental-crew/data/inbox/<run_id>.json`.
@@ -93,6 +103,8 @@ Verdict after the fix: within the app's routes, prompts and save tools, a file o
 - A succeeded run in `runs.json` has `"state": "succeeded"`, `"session_key": "dental-crew-<its own run id>"`, `"agent": "dental-crew--dental-analyst"`, `error: null`, an `output` of `{"kind": ..., "id": ...}`, and a `done` file in its run folder. The two AI reads on IMG-014 must have two different `session_key` values. A save that was not approved shows `"state": "failed"` with `error.code` `no_output` or `timeout`.
 
 ## Freeze
+
+Update: the release is now frozen at the pre-check fix commit. Read its id with `git log -1 --format=%h -- dental-crew/reports/integration/PRE-CHECK-FIXES.md`. The text below describes the first freeze (111b898).
 
 Commit: the one commit that adds this file, on top of 0070913. A file cannot hold its own commit id, so read it with `git log -1 --format=%h -- dental-crew/reports/integration/RELEASE-CHECK.md`. The id is also in the work report summary. The commit holds every changed path under `dental-crew/`, plus `README.md`, `docs/API.md`, `docs/design/UI-V2-SPEC.md`, and, unchanged, `docs/reviews/ux-review-mock.md` and `docs/reviews/integration-review-r3.md`.
 
