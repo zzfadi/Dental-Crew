@@ -1,0 +1,131 @@
+"""Fake ctx and an aiohttp server that dispatches like kiro_crew's route_registry."""
+from __future__ import annotations
+
+import asyncio
+import json
+import logging
+import os
+import tempfile
+from pathlib import Path
+from types import SimpleNamespace
+
+from aiohttp import web
+from aiohttp.test_utils import TestClient, TestServer
+
+from kiro_crew.apps.route_registry import _compile_pattern, _has_params, _route_fields
+
+APP_ROOT = Path(__file__).resolve().parents[2]
+REPO = APP_ROOT.parent
+TEST_DATA = REPO / "test-data"
+
+
+class FakeStorage:
+    """Same contract as AppStorage: data/kv/<key>.json, atomic set."""
+
+    def __init__(self, data_dir: Path):
+        self.kv = Path(data_dir) / "kv"
+        self.writes: list[str] = []
+        self.run_states: dict[str, list[str]] = {}
+
+    def get(self, key):
+        p = self.kv / f"{key}.json"
+        return json.loads(p.read_text()) if p.is_file() else None
+
+    def set(self, key, value):
+        self.kv.mkdir(parents=True, exist_ok=True)
+        fd, tmp = tempfile.mkstemp(dir=self.kv)
+        with os.fdopen(fd, "w") as f:
+            json.dump(value, f)
+        os.replace(tmp, self.kv / f"{key}.json")
+        self.writes.append(str(self.kv / f"{key}.json"))
+        if key == "runs":
+            for rid, r in value.items():
+                seen = self.run_states.setdefault(rid, [])
+                if not seen or seen[-1] != r["state"]:
+                    seen.append(r["state"])
+
+
+class FakeAudit:
+    def __init__(self):
+        self.events: list[tuple[str, str, str]] = []
+
+    def record(self, operation, outcome, *, resources="", error=""):
+        self.events.append((operation, outcome, resources))
+
+
+class FakeScrub:
+    def outbound(self, text):
+        return SimpleNamespace(text=text.replace("SECRET", "[redacted]"), credentials_removed=0,
+                               urls_removed=0, redacted="SECRET" in text)
+
+
+class FakeHealth:
+    def __init__(self):
+        self.reasons: list[str] = []
+
+    def mark_degraded(self, reason):
+        self.reasons.append(reason)
+
+
+class FakeTurns:
+    """ctx.turns stand-in. `script` is an async callable (key, text, run_id) -> reply."""
+
+    def __init__(self):
+        self.calls: list[dict] = []
+        self.script = None
+
+    async def run(self, key, text, *, agent="", timeout_secs=None, cancel_ack_secs=5.0):
+        run_id = text.split("Run id: ", 1)[1].split(".", 1)[0]
+        self.calls.append({"key": key, "text": text, "agent": agent, "timeout_secs": timeout_secs, "run_id": run_id})
+        return await self.script(key, text, run_id)
+
+
+def make_ctx(data_dir: Path):
+    return SimpleNamespace(name="dental-crew", data_dir=Path(data_dir), storage=FakeStorage(data_dir),
+                           audit=FakeAudit(), scrub=FakeScrub(), health=FakeHealth(), turns=FakeTurns(),
+                           logger=logging.getLogger("test.dental-crew"), config={})
+
+
+def build_http_app(routes, ctx) -> web.Application:
+    table = []
+    for r in routes:
+        fields = _route_fields(r)
+        assert fields is not None, f"route_registry would skip {r!r}"
+        method, path, handler = fields
+        compiled = _compile_pattern(path) if _has_params(path) else None
+        table.append((method, path, handler, compiled))
+
+    async def dispatch(request: web.Request):
+        path = "/" + request.match_info.get("path", "")
+        for method, p, handler, compiled in table:
+            if method == request.method and p == path and compiled is None:
+                return await handler(request, ctx)
+        for method, p, handler, compiled in table:
+            if method != request.method or compiled is None:
+                continue
+            m = compiled[0].match(path)
+            if m:
+                for name, value in zip(compiled[1], m.groups()):
+                    request.match_info[name] = value
+                return await handler(request, ctx)
+        return web.json_response({"error": "not found"}, status=404)
+
+    http = web.Application()
+    http.router.add_route("*", "/api/apps/dental-crew/{path:.*}", dispatch)
+    return http
+
+
+async def make_client(routes, ctx) -> TestClient:
+    client = TestClient(TestServer(build_http_app(routes, ctx)))
+    await client.start_server()
+    return client
+
+
+async def wait_for(pred, timeout=5.0):
+    loop = asyncio.get_running_loop()
+    end = loop.time() + timeout
+    while loop.time() < end:
+        if pred():
+            return True
+        await asyncio.sleep(0.01)
+    return False

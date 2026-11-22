@@ -1,0 +1,893 @@
+"""In-process routes (API section 3), mounted at /api/apps/dental-crew/.
+
+register_routes(ctx) is called sync and returns a list of objects with
+method, path and handler attributes (kiro_crew/apps/route_registry.py:43-66,
+:189, :200). Each handler is async and takes (request, ctx).
+"""
+from __future__ import annotations
+
+import base64
+import os
+import re
+import secrets
+from dataclasses import dataclass
+from datetime import date, datetime
+from pathlib import Path
+from typing import Any, Callable
+
+from aiohttp import web
+
+from .core import ApiError, get_app
+from .engine import LIVE
+from .store import PROVIDER_NOTICE, TZ, build_seed, now_iso, review_of
+
+MAX_IMAGE_BYTES = 15 * 1024 * 1024
+FACT_LABEL = "Demo only. Not FDA-cleared. Not for clinical decisions."
+ACTIONS = ("analyze_image", "draft_claim_packet", "draft_note", "draft_post_op", "halloween")
+
+
+@dataclass(frozen=True)
+class Route:
+    method: str
+    path: str
+    handler: Callable[..., Any]
+
+
+_TABLE: list[tuple[str, str, Callable]] = []
+
+
+def route(method: str, path: str):
+    def deco(fn):
+        async def handler(request: web.Request, ctx) -> web.Response:
+            app = get_app(ctx)
+            try:
+                body: dict = {}
+                if method in ("POST", "PUT", "PATCH"):
+                    try:
+                        body = await request.json() if request.can_read_body else {}
+                    except (ValueError, UnicodeDecodeError):
+                        raise ApiError(400, "bad_request", "The request body is not JSON.")
+                    if not isinstance(body, dict):
+                        raise ApiError(400, "bad_request", "The request body must be a JSON object.")
+                status, payload = await fn(app, request, body)
+                return web.json_response(payload, status=status)
+            except ApiError as e:
+                out = {"error": e.message, "code": e.code}
+                if e.details:
+                    out["details"] = e.details
+                return web.json_response(out, status=e.status)
+
+        handler.__name__ = fn.__name__
+        _TABLE.append((method, path, handler))
+        return fn
+
+    return deco
+
+
+def register_routes(ctx) -> list[Route]:
+    return [Route(m, p, h) for m, p, h in _TABLE]
+
+
+# -- helpers ----------------------------------------------------------------
+
+def need(body: dict, field: str, kind=str):
+    if body.get(field) is None:
+        raise ApiError(400, "missing_field", f"Please fill in {field}.", field=field)
+    if not isinstance(body[field], kind):
+        raise ApiError(400, "bad_request", f"{field} has the wrong type.", field=field)
+    return body[field]
+
+
+def opt(body: dict, field: str, kind=str):
+    v = body.get(field)
+    if v is not None and not isinstance(v, kind):
+        raise ApiError(400, "bad_request", f"{field} has the wrong type.", field=field)
+    return v
+
+
+def get_or_404(coll: dict, key: str, kind: str) -> dict:
+    if key not in coll:
+        raise ApiError(404, "not_found", f"That {kind.replace('_', ' ')} is not on file.", kind=kind)
+    return coll[key]
+
+
+def patient_name(p: dict | None) -> str | None:
+    return f"{p['first_name']} {p['last_name']}" if p else None
+
+
+def drafts_for(findings: dict, **match) -> int:
+    return sum(1 for f in findings.values() if f["state"] == "draft"
+               and all(f.get(k) == v for k, v in match.items()))
+
+
+def mi(request: web.Request, name: str) -> str:
+    return request.match_info.get(name, "")
+
+
+def parse_date(value: str | None, default: str) -> str:
+    if not value:
+        return default
+    try:
+        date.fromisoformat(value)
+    except ValueError:
+        raise ApiError(400, "bad_request", "Dates look like 2026-11-23.")
+    return value
+
+
+# -- 3.1 health, practice, settings, context -------------------------------
+
+@route("GET", "/health")
+async def health(app, request, body):
+    meta, s = app.store.get("meta"), app.settings()
+    root = s.get("test_data_root") or ""
+    inbox = app.data_dir / "inbox"
+    try:
+        inbox.mkdir(parents=True, exist_ok=True)
+        inbox_ok = os.access(inbox, os.W_OK)
+    except OSError:
+        inbox_ok = False
+    return 200, {"ok": app.store.seeded() and app.degraded is None,
+                 "store_version": meta.get("store_version"), "seeded_at": meta.get("seeded_at"),
+                 "fixture_schema": meta.get("fixture_schema"), "test_data_root_set": bool(root),
+                 "test_data_root_ok": bool(root) and (Path(root) / "manifest.json").is_file(),
+                 "runs_active": app.engine.active_count(), "mcp_inbox_ok": inbox_ok,
+                 "degraded": app.degraded}
+
+
+@route("GET", "/practice")
+async def practice(app, request, body):
+    p = app.store.get("practice")
+    return 200, {"synthetic": True, **{k: p.get(k) for k in
+                                       ("notice", "practice", "today", "week", "providers", "staff", "chairs")}}
+
+
+def settings_out(app) -> dict:
+    return {**app.settings(), "provider_notice_text": PROVIDER_NOTICE}
+
+
+@route("GET", "/settings")
+async def get_settings(app, request, body):
+    return 200, settings_out(app)
+
+
+@route("PUT", "/settings")
+async def put_settings(app, request, body):
+    uid, role = app.user(body)
+    app.allow(role, "settings", "settings_change", uid)
+    root = opt(body, "test_data_root")
+    uploads = opt(body, "uploads_enabled", bool)
+    if root:
+        if not os.path.isabs(root):
+            raise ApiError(400, "not_absolute", "Use a full path that starts with /.")
+        if not (Path(root) / "manifest.json").is_file():
+            raise ApiError(400, "no_manifest", "That folder has no manifest.json.")
+    async with app.store.lock:
+        s = app.settings()
+        if root is not None:
+            s["test_data_root"] = root.rstrip("/") if root else ""
+        if uploads is not None:
+            s["uploads_enabled"] = uploads
+        app.store.put("settings", s)
+    app.audit("settings_change", "completed", uid)
+    return 200, settings_out(app)
+
+
+@route("GET", "/context")
+async def get_context(app, request, body):
+    c = app.store.get("context")
+    return 200, {"patient_id": c.get("patient_id"), "image_id": c.get("image_id"),
+                 "screen": c.get("screen"), "updated_at": c.get("updated_at")}
+
+
+@route("PUT", "/context")
+async def put_context(app, request, body):
+    pid, iid, screen = opt(body, "patient_id"), opt(body, "image_id"), opt(body, "screen")
+    if pid:
+        app.patient(pid)
+    if iid:
+        app.find_image(iid)
+    async with app.store.lock:
+        c = {"patient_id": pid, "image_id": iid, "screen": screen, "updated_at": now_iso()}
+        app.store.put("context", c)
+    return 200, c
+
+
+# -- 3.2 huddle and counts --------------------------------------------------
+
+@route("GET", "/huddle")
+async def huddle(app, request, body):
+    pr = app.store.get("practice")
+    day = parse_date(request.query.get("date"), pr["today"])
+    patients, findings = app.store.get("patients"), app.store.get("findings")
+    plans = app.store.get("plans").values()
+    appts = sorted((a for a in app.store.get("appointments").values()
+                    if a["start"][:10] == day and a["status"] != "cancelled"),
+                   key=lambda a: (a["start"], a["chair_id"]))
+    rows, seen, alerts = [], set(), 0
+    for a in appts:
+        p = patients.get(a["patient_id"])
+        flags = []
+        if a["status"] in ("unconfirmed", "scheduled"):
+            flags.append("unconfirmed")
+        if p and any(i.get("taken_on") == day for i in p["images"]):
+            flags.append("new_image")
+        if drafts_for(findings, patient_id=a["patient_id"]):
+            flags.append("ai_draft")
+        if any(t["patient_id"] == a["patient_id"] and i["status"] in ("planned", "scheduled")
+               for t in plans for ph in t["phases"] for i in ph["items"]):
+            flags.append("plan_today")
+        if p and p.get("recall_due") and p["recall_due"] <= day:
+            flags.append("recall_due")
+        alerts += len(p["medical_alerts"]) if p else 0
+        seen.add(a["patient_id"])
+        rows.append({"appointment": a, "patient": {"id": p["id"], "name": patient_name(p), "age": p["age"]} if p else None,
+                     "alerts": p["medical_alerts"] if p else [], "flags": flags})
+    claims, messages = app.store.get("claims"), app.store.get("messages")
+    needs = []
+    for pid in sorted({f["patient_id"] for f in findings.values() if f["state"] == "draft" and f["patient_id"]}):
+        by_img: dict = {}
+        for f in findings.values():
+            if f["state"] == "draft" and f["patient_id"] == pid:
+                by_img[f["image_id"]] = by_img.get(f["image_id"], 0) + 1
+        needs += [{"kind": "ai_draft", "patient_id": pid, "image_id": i, "count": n} for i, n in by_img.items()]
+    needs += [{"kind": "claim_draft", "claim_id": c["id"]} for c in claims.values()
+              if (c.get("packet") or {}).get("state") == "draft"]
+    needs += [{"kind": "message_draft", "message_id": m["id"]} for m in messages.values()
+              if m["status"] == "draft"]
+    d = date.fromisoformat(day)
+    return 200, {
+        "synthetic": True, "date": day,
+        "closed": day in pr["practice"].get("closed_dates", []) or d.weekday() >= 5,
+        "stats": {"appointments": len(rows),
+                  "unconfirmed": sum(1 for r in rows if "unconfirmed" in r["flags"]),
+                  "alerts": alerts,
+                  "ai_drafts": sum(drafts_for(findings, patient_id=pid) for pid in seen),
+                  "claims_to_review": sum(1 for c in claims.values() if (c.get("packet") or {}).get("state") == "draft"),
+                  "recalls_due": sum(1 for m in messages.values() if m["kind"] == "recall"
+                                     and m["status"] == "to_send" and m.get("due", "9999") <= day)},
+        "appointments": rows, "needs_you": needs}
+
+
+@route("GET", "/counts")
+async def counts(app, request, body):
+    return 200, {"findings_draft": drafts_for(app.store.get("findings")),
+                 "claims_draft": sum(1 for c in app.store.get("claims").values()
+                                     if (c.get("packet") or {}).get("state") == "draft"),
+                 "messages_draft": sum(1 for m in app.store.get("messages").values()
+                                       if m["status"] == "draft"),
+                 "runs_active": app.engine.active_count()}
+
+
+# -- 3.3 patients -----------------------------------------------------------
+
+@route("GET", "/patients")
+async def list_patients(app, request, body):
+    q = (request.query.get("q") or "").lower()
+    prov = request.query.get("provider_id")
+    has_alert = request.query.get("has_alert") == "true"
+    findings, appts = app.store.get("findings"), app.store.get("appointments").values()
+    today = app.store.get("practice")["today"]
+    out = []
+    for p in app.store.get("patients").values():
+        hay = [p["first_name"], p["last_name"], p.get("preferred_name") or "", p["id"]]
+        if q and not any(q in h.lower() for h in hay):
+            continue
+        if prov and p["primary_provider_id"] != prov:
+            continue
+        if has_alert and not p["medical_alerts"]:
+            continue
+        nxt = min((a for a in appts if a["patient_id"] == p["id"] and a["start"][:10] >= today
+                   and a["status"] not in ("cancelled", "done", "no_show")),
+                  key=lambda a: a["start"], default=None)
+        out.append({"id": p["id"], "name": patient_name(p), "preferred_name": p.get("preferred_name"),
+                    "age": p["age"], "primary_provider_id": p["primary_provider_id"],
+                    "alerts": len(p["medical_alerts"]),
+                    "next_appointment": {"id": nxt["id"], "start": nxt["start"]} if nxt else None,
+                    "recall_due": p.get("recall_due"), "images": len(p["images"]),
+                    "findings_draft": drafts_for(findings, patient_id=p["id"]), "synthetic": True})
+    out.sort(key=lambda r: (r["name"].split(" ")[-1], r["name"]))
+    return 200, {"synthetic": True, "patients": out}
+
+
+@route("GET", "/patients/{patient_id}")
+async def get_patient(app, request, body):
+    p = app.patient(mi(request, "patient_id"))
+    findings = app.store.get("findings")
+    images = []
+    for img in p["images"]:
+        cur = app.current_analysis(img["id"])
+        images.append({"image": img, "current_analysis_id": cur["id"] if cur else None,
+                       "findings_draft": drafts_for(findings, image_id=img["id"])})
+    return 200, {
+        "synthetic": True, "patient": p,
+        "treatment_plans": [t for t in app.store.get("plans").values() if t["patient_id"] == p["id"]],
+        "appointments": sorted((a for a in app.store.get("appointments").values() if a["patient_id"] == p["id"]),
+                               key=lambda a: a["start"]),
+        "claims": [{"id": c["id"], "status": c["status"], "carrier": c["carrier"], "updated_on": c["updated_on"]}
+                   for c in app.store.get("claims").values() if c["patient_id"] == p["id"]],
+        "images": images}
+
+
+@route("POST", "/patients/{patient_id}/notes")
+async def add_note(app, request, body):
+    uid, role = app.user(body)
+    pid = mi(request, "patient_id")
+    app.patient(pid)
+    kind = need(body, "kind")
+    if kind not in ("clinical", "admin", "plan"):
+        raise ApiError(400, "bad_request", "kind must be clinical, admin or plan.", field="kind")
+    app.allow(role, "note_admin" if kind == "admin" else "note_clinical", "note_add", pid)
+    title, text = need(body, "title"), need(body, "text")
+    if len(text) > 20000 or len(title) > 200:
+        raise ApiError(400, "too_long", "That note is too long (20 000 characters at most).")
+    note = {"id": "N-" + secrets.token_hex(4), "date": now_iso()[:10], "author_id": uid, "kind": kind,
+            "title": title, "text": text, "state": "final", "source": "human"}
+    async with app.store.lock:
+        patients = app.store.get("patients")
+        patients[pid]["notes"].append(note)
+        app.store.put("patients", patients)
+    app.audit("note_add", "completed", note["id"])
+    return 201, {"note": note}
+
+
+@route("POST", "/patients/{patient_id}/images")
+async def attach_image(app, request, body):
+    uid, role = app.user(body)
+    pid = mi(request, "patient_id")
+    app.patient(pid)
+    path, kind = need(body, "path"), need(body, "type")
+    taken_on = parse_date(opt(body, "taken_on"), app.store.get("practice")["today"])
+    if kind not in ("xray", "photo") or Path(path).suffix.lower() not in (".jpg", ".jpeg", ".png"):
+        raise ApiError(400, "bad_type", "Only an X-ray or photo in .jpg, .jpeg or .png.")
+    app.resolve_image_file(path, allow_outside=bool(app.settings().get("uploads_enabled")))
+    async with app.store.lock:
+        patients = app.store.get("patients")
+        if any(i["path"] == path for i in patients[pid]["images"]):
+            raise ApiError(409, "already_attached", "That image is already in this chart.")
+        img = {"id": "IMG-" + secrets.token_hex(4), "path": path, "type": kind, "taken_on": taken_on,
+               "result_path": None, "demo_link": True}
+        patients[pid]["images"].append(img)
+        app.store.put("patients", patients)
+    app.audit("image_attach", "completed", img["id"])
+    return 201, {"image": img}
+
+
+# -- 3.4 appointments and plans ---------------------------------------------
+
+APPT_MOVES = {"scheduled": {"confirmed", "cancelled"}, "unconfirmed": {"confirmed", "cancelled"},
+              "confirmed": {"checked_in", "cancelled", "no_show"}, "checked_in": {"in_chair"},
+              "in_chair": {"done"}}
+
+
+@route("GET", "/appointments")
+async def list_appointments(app, request, body):
+    week = app.store.get("practice")["week"]
+    lo = parse_date(request.query.get("from"), week["start"])
+    hi = parse_date(request.query.get("to"), week["end"])
+    patients = app.store.get("patients")
+    out = []
+    for a in app.store.get("appointments").values():
+        if not lo <= a["start"][:10] <= hi:
+            continue
+        if any(request.query.get(k) and a.get(k) != request.query.get(k)
+               for k in ("chair_id", "provider_id", "patient_id")):
+            continue
+        p = patients.get(a["patient_id"])
+        out.append({**a, "patient_name": patient_name(p), "alerts": len(p["medical_alerts"]) if p else 0})
+    out.sort(key=lambda a: a["start"])
+    return 200, {"synthetic": True, "appointments": out}
+
+
+@route("PATCH", "/appointments/{appointment_id}")
+async def patch_appointment(app, request, body):
+    uid, role = app.user(body)
+    status = need(body, "status")
+    async with app.store.lock:
+        appts = app.store.get("appointments")
+        a = get_or_404(appts, mi(request, "appointment_id"), "appointment")
+        if status not in APPT_MOVES.get(a["status"], set()):
+            raise ApiError(409, "conflict", f"An appointment that is {a['status']} cannot become {status}.",
+                           state=a["status"])
+        a["status"] = status
+        app.store.put("appointments", appts)
+    app.audit("appointment_status", "completed", a["id"])
+    return 200, {"appointment": a}
+
+
+@route("GET", "/treatment-plans")
+async def list_plans(app, request, body):
+    pid = request.query.get("patient_id")
+    if not pid:
+        raise ApiError(400, "missing_field", "Pick a patient.", field="patient_id")
+    return 200, {"synthetic": True,
+                 "treatment_plans": [t for t in app.store.get("plans").values() if t["patient_id"] == pid],
+                 "estimate_note": "Synthetic numbers. Not a fee schedule. Not billing advice."}
+
+
+# -- 3.5 images and findings -------------------------------------------------
+
+def findings_of(app, analysis: dict | None) -> list[dict]:
+    if not analysis:
+        return []
+    fs = app.store.get("findings")
+    return [fs[f] for f in analysis["finding_ids"] if f in fs]
+
+
+@route("GET", "/images/{image_id}")
+async def get_image(app, request, body):
+    pid, img = app.find_image(mi(request, "image_id"))
+    m = app.manifest_entry(img["path"]) or {}
+    cur = app.current_analysis(img["id"])
+    pairs = app.store.get("practice").get("pairs", [])
+    return 200, {"image": img, "patient_id": pid, "license": m.get("license"), "author": m.get("author"),
+                 "source_url": m.get("source_url"), "current_analysis": cur, "findings": findings_of(app, cur),
+                 "pair_note_paths": [n for p in pairs if p["image_path"] == img["path"] for n in p["note_paths"]]}
+
+
+@route("GET", "/images/{image_id}/file")
+async def get_image_file(app, request, body):
+    _, img = app.find_image(mi(request, "image_id"))
+    real = app.resolve_image_file(img["path"])
+    size = real.stat().st_size
+    if size > MAX_IMAGE_BYTES:
+        raise ApiError(413, "too_large", "That image is over 15 MB.")
+    mime = "image/png" if real.suffix.lower() == ".png" else "image/jpeg"
+    data = real.read_bytes()
+    return 200, {"mime": mime, "bytes": len(data),
+                 "data_url": f"data:{mime};base64," + base64.b64encode(data).decode()}
+
+
+@route("GET", "/images/{image_id}/analyses")
+async def list_analyses(app, request, body):
+    _, img = app.find_image(mi(request, "image_id"))
+    mine = sorted((a for a in app.store.get("analyses").values() if a["image_id"] == img["id"]),
+                  key=lambda a: a["created_at"], reverse=True)
+    return 200, {"analyses": [{"analysis": a, "findings": findings_of(app, a)} for a in mine]}
+
+
+async def decide_finding(app, request, body, state):
+    uid, role = app.user(body)
+    fid = mi(request, "finding_id")
+    op = f"finding_{'accept' if state == 'accepted' else 'reject'}"
+    app.allow(role, "decide_finding_or_packet", op, fid)
+    reason = opt(body, "reason")
+    if reason and len(reason) > 500:
+        raise ApiError(400, "too_long", "Keep the reason under 500 characters.")
+    async with app.store.lock:
+        findings = app.store.get("findings")
+        f = get_or_404(findings, fid, "finding")
+        if f["state"] != "draft":
+            f.setdefault("history", []).append({"state": f["state"], "by": f["decided_by"],
+                                                "at": f["decided_at"], "reason": f["reject_reason"]})
+        f.update(state=state, decided_by=uid, decided_at=now_iso(),
+                 reject_reason=reason if state == "rejected" else None)
+        app.store.put("findings", findings)
+        analyses = app.store.get("analyses")
+        a = analyses[f["analysis_id"]]
+        a["review"] = review_of(a, findings)
+        app.store.put("analyses", analyses)
+        if state == "accepted" and f["tooth"] and f["patient_id"]:
+            patients = app.store.get("patients")
+            conds = patients[f["patient_id"]]["conditions"]
+            c = next((c for c in conds if c.get("tooth") == f["tooth"]), None)
+            if c is None:
+                c = {"tooth": f["tooth"], "tooth_universal": f["tooth_universal"]}
+                conds.append(c)
+            c.update(status="watch", label=f["finding"], source="ai_accepted")
+            app.store.put("patients", patients)
+    app.audit(op, "completed", fid)
+    return 200, {"finding": f}
+
+
+@route("POST", "/findings/{finding_id}/accept")
+async def accept_finding(app, request, body):
+    return await decide_finding(app, request, body, "accepted")
+
+
+@route("POST", "/findings/{finding_id}/reject")
+async def reject_finding(app, request, body):
+    return await decide_finding(app, request, body, "rejected")
+
+
+# -- 3.6 runs -----------------------------------------------------------------
+
+@route("POST", "/runs")
+async def start_run(app, request, body):
+    uid, role = app.user(body)
+    action = need(body, "action")
+    if action not in ACTIONS:
+        raise ApiError(400, "bad_request", "That is not an action this app can run.", field="action")
+    app.allow(role, "run_clinical" if action in ("analyze_image", "draft_note", "halloween") else "run_office")
+    if opt(body, "provider_notice_ack", bool) is not True:
+        raise ApiError(400, "notice_not_acknowledged", "Please read and confirm the notice first.")
+    pid = need(body, "patient_id")
+    patient = app.patient(pid)
+    image_id = opt(body, "image_id")
+    target = {"claim_id": opt(body, "claim_id"), "message_id": opt(body, "message_id"),
+              "compare_image_id": opt(body, "compare_image_id")}
+    question = opt(body, "question")
+    if question and (action != "analyze_image" or len(question) > 500):
+        raise ApiError(400, "too_long" if len(question) > 500 else "bad_request",
+                       "A question is for an image read and must be under 500 characters.")
+
+    def own_image(iid):
+        ipid, img = app.find_image(iid)
+        if ipid != pid:
+            raise ApiError(400, "image_not_patient", "That image is not in this patient's chart.")
+        return img
+
+    if action == "analyze_image":
+        img = own_image(need(body, "image_id"))
+        app.resolve_image_file(img["path"])
+    elif action == "draft_note":
+        own_image(need(body, "image_id"))
+        if app.current_analysis(image_id) is None:
+            raise ApiError(409, "no_analysis", "Run an AI read on this image first.")
+    elif action == "draft_claim_packet":
+        claim = get_or_404(app.store.get("claims"), need(body, "claim_id"), "claim")
+        if claim["patient_id"] != pid:
+            raise ApiError(400, "item_not_patient", "That claim is for another patient.")
+        if claim["status"] != "draft":
+            raise ApiError(409, "conflict", "Only a draft claim can get a new packet.", state=claim["status"])
+        n = sum(1 for f in findings_of(app, app.store.get("analyses").get(claim.get("analysis_id") or ""))
+                if f["state"] == "draft")
+        if n:
+            raise ApiError(409, "findings_pending", "Accept or reject the AI findings first.", count=n)
+    elif action == "draft_post_op":
+        m = get_or_404(app.store.get("messages"), need(body, "message_id"), "message")
+        if m["kind"] != "post_op" or m["status"] != "draft" or m["patient_id"] != pid:
+            raise ApiError(409, "conflict", "Only a post-op draft for this patient can be drafted.", state=m["status"])
+    else:
+        if patient.get("consent", {}).get("halloween") is not True:
+            raise ApiError(403, "consent_required", "This patient has not said yes to Halloween cards.")
+        photo = own_image(need(body, "image_id"))
+        xray = own_image(need(body, "compare_image_id"))
+        if photo["type"] != "photo" or xray["type"] != "xray":
+            raise ApiError(400, "bad_type", "Pick one smile photo and one X-ray.")
+        app.resolve_image_file(photo["path"])
+        app.resolve_image_file(xray["path"])
+    run = app.engine.new_run(action, uid, pid, image_id, target, True, question)
+    async with app.store.lock:
+        other = app.engine.live_conflict(run["session_key"])
+        if other:
+            raise ApiError(409, "run_in_progress", "This is already running.", run_id=other)
+        runs = app.store.get("runs")
+        runs[run["id"]] = run
+        app.store.put("runs", runs)
+    app.engine.launch(run["id"])
+    app.audit("run_start", "started", run["id"])
+    return 202, {"run": run}
+
+
+@route("GET", "/runs")
+async def list_runs(app, request, body):
+    try:
+        limit = max(1, min(100, int(request.query.get("limit") or 20)))
+    except ValueError:
+        raise ApiError(400, "bad_request", "limit must be a number.")
+    runs = [r for r in app.store.get("runs").values()
+            if all(not request.query.get(k) or r.get(k) == request.query.get(k) for k in ("patient_id", "state"))]
+    runs.sort(key=lambda r: r["created_at"], reverse=True)
+    return 200, {"runs": runs[:limit]}
+
+
+@route("GET", "/runs/{run_id}")
+async def get_run(app, request, body):
+    return 200, {"run": get_or_404(app.store.get("runs"), mi(request, "run_id"), "run")}
+
+
+@route("POST", "/runs/{run_id}/cancel")
+async def cancel_run(app, request, body):
+    uid, _ = app.user(body)
+    rid = mi(request, "run_id")
+    run = get_or_404(app.store.get("runs"), rid, "run")
+    done = await app.engine.cancel(rid)
+    if done is None:
+        raise ApiError(409, "conflict", "That run has already finished.", state=run["state"])
+    app.audit("run_cancel", "completed", rid)
+    return 200, {"run": done}
+
+
+# -- 3.7 notes ----------------------------------------------------------------
+
+def find_note(patients: dict, nid: str) -> dict:
+    for p in patients.values():
+        for n in p["notes"]:
+            if n["id"] == nid:
+                return n
+    raise ApiError(404, "not_found", "That note is not on file.", kind="note")
+
+
+async def decide_note(app, request, body, accept: bool):
+    uid, role = app.user(body)
+    nid = mi(request, "note_id")
+    op = f"note_{'accept' if accept else 'reject'}"
+    app.allow(role, "accept_draft", op, nid)
+    text = opt(body, "text")
+    async with app.store.lock:
+        patients = app.store.get("patients")
+        n = find_note(patients, nid)
+        if n.get("state") != "draft":
+            raise ApiError(409, "conflict", "Only a draft note can be decided.", state=n.get("state"))
+        if accept:
+            n.update(state="final", accepted_by=uid, accepted_at=now_iso())
+            if text is not None:
+                n.update(text=text, edited=True)
+        else:
+            n.update(state="rejected", rejected_by=uid, rejected_at=now_iso())
+        app.store.put("patients", patients)
+    app.audit(op, "completed", nid)
+    return 200, {"note": n}
+
+
+@route("POST", "/notes/{note_id}/accept")
+async def accept_note(app, request, body):
+    return await decide_note(app, request, body, True)
+
+
+@route("POST", "/notes/{note_id}/reject")
+async def reject_note(app, request, body):
+    return await decide_note(app, request, body, False)
+
+
+# -- 3.8 claims ----------------------------------------------------------------
+
+CLAIM_MOVES = {"ready": {"sent"}, "sent": {"paid", "denied", "needs_info"}, "needs_info": {"sent"}}
+
+
+def claim_out(c: dict) -> dict:
+    return {k: v for k, v in c.items() if k != "packet"}
+
+
+@route("GET", "/claims")
+async def list_claims(app, request, body):
+    patients = app.store.get("patients")
+    out = []
+    for c in app.store.get("claims").values():
+        if any(request.query.get(k) and c.get(k) != request.query.get(k) for k in ("status", "patient_id")):
+            continue
+        out.append({**claim_out(c), "patient_name": patient_name(patients.get(c["patient_id"])),
+                    "packet_state": (c.get("packet") or {}).get("state")})
+    return 200, {"synthetic": True, "claims": out}
+
+
+@route("GET", "/claims/{claim_id}")
+async def get_claim(app, request, body):
+    c = get_or_404(app.store.get("claims"), mi(request, "claim_id"), "claim")
+    items = [i for t in app.store.get("plans").values() for ph in t["phases"] for i in ph["items"]
+             if i["id"] in c["plan_item_ids"]]
+    a = app.store.get("analyses").get(c.get("analysis_id") or "")
+    return 200, {"claim": claim_out(c), "packet": c.get("packet"), "plan_items": items,
+                 "accepted_findings": [f for f in findings_of(app, a) if f["state"] == "accepted"],
+                 "fact_label": FACT_LABEL}
+
+
+@route("POST", "/claims")
+async def create_claim(app, request, body):
+    uid, role = app.user(body)
+    pid = need(body, "patient_id")
+    p = app.patient(pid)
+    ids = need(body, "plan_item_ids", list)
+    if not ids or not all(isinstance(i, str) for i in ids):
+        raise ApiError(400, "bad_request", "Pick at least one plan item.", field="plan_item_ids")
+    aid = opt(body, "analysis_id")
+    if aid:
+        get_or_404(app.store.get("analyses"), aid, "analysis")
+    items = {i["id"]: (t, i) for t in app.store.get("plans").values() for ph in t["phases"] for i in ph["items"]}
+    for iid in ids:
+        if iid not in items:
+            raise ApiError(404, "not_found", "That plan item is not on file.", kind="plan_item")
+        t, i = items[iid]
+        if t["patient_id"] != pid:
+            raise ApiError(400, "item_not_patient", "That plan item is for another patient.", item=iid)
+        if i["status"] not in ("planned", "scheduled"):
+            raise ApiError(400, "item_not_planned", "That item is not planned.", item=iid)
+    c = {"id": "CL-" + secrets.token_hex(4), "patient_id": pid, "plan_item_ids": ids,
+         "carrier": p.get("insurance", {}).get("carrier"), "status": "draft", "packet_path": None,
+         "analysis_result_path": None, "analysis_id": aid, "source_note_paths": [], "accepted_by": None,
+         "accepted_at": None, "amount_billed": None, "amount_paid": None, "updated_on": now_iso()[:10],
+         "packet": None, "created_by": uid}
+    async with app.store.lock:
+        claims = app.store.get("claims")
+        claims[c["id"]] = c
+        app.store.put("claims", claims)
+    app.audit("claim_create", "completed", c["id"])
+    return 201, {"claim": claim_out(c)}
+
+
+async def decide_claim(app, request, body, accept: bool):
+    uid, role = app.user(body)
+    cid = mi(request, "claim_id")
+    op = f"claim_packet_{'accept' if accept else 'reject'}"
+    app.allow(role, "decide_finding_or_packet", op, cid)
+    async with app.store.lock:
+        claims = app.store.get("claims")
+        c = get_or_404(claims, cid, "claim")
+        pk = c.get("packet")
+        if not pk or pk["state"] != "draft":
+            raise ApiError(409, "conflict", "There is no draft packet to decide.",
+                           state=pk["state"] if pk else None)
+        if accept:
+            pk.update(state="accepted", accepted_by=uid, accepted_at=now_iso())
+            c.update(status="ready", accepted_by=uid, accepted_at=pk["accepted_at"], updated_on=now_iso()[:10])
+        else:
+            pk.update(state="rejected", reject_reason=opt(body, "reason"))
+        app.store.put("claims", claims)
+    app.audit(op, "completed", cid)
+    return 200, {"claim": claim_out(c)}
+
+
+@route("POST", "/claims/{claim_id}/accept")
+async def accept_claim(app, request, body):
+    return await decide_claim(app, request, body, True)
+
+
+@route("POST", "/claims/{claim_id}/reject")
+async def reject_claim(app, request, body):
+    return await decide_claim(app, request, body, False)
+
+
+@route("PATCH", "/claims/{claim_id}")
+async def patch_claim(app, request, body):
+    uid, _ = app.user(body)
+    status = need(body, "status")
+    async with app.store.lock:
+        claims = app.store.get("claims")
+        c = get_or_404(claims, mi(request, "claim_id"), "claim")
+        if c["status"] == "draft":
+            raise ApiError(409, "not_accepted", "A dentist must accept the packet first.", state="draft")
+        if status not in CLAIM_MOVES.get(c["status"], set()):
+            raise ApiError(409, "conflict", f"A {c['status']} claim cannot become {status}.", state=c["status"])
+        c.update(status=status, updated_on=now_iso()[:10])
+        app.store.put("claims", claims)
+    app.audit("claim_status", "completed", c["id"])
+    return 200, {"claim": claim_out(c)}
+
+
+# -- 3.9 messages ----------------------------------------------------------------
+
+@route("GET", "/messages")
+async def list_messages(app, request, body):
+    patients = app.store.get("patients")
+    out = [{**m, "patient_name": patient_name(patients.get(m["patient_id"]))}
+           for m in app.store.get("messages").values()
+           if all(not request.query.get(k) or m.get(k) == request.query.get(k)
+                  for k in ("kind", "status", "patient_id"))]
+    out.sort(key=lambda m: m.get("due") or "")
+    return 200, {"synthetic": True, "messages": out}
+
+
+@route("PATCH", "/messages/{message_id}")
+async def patch_message(app, request, body):
+    uid, _ = app.user(body)
+    text, status = opt(body, "body"), opt(body, "status")
+    if text is None and status is None:
+        raise ApiError(400, "missing_field", "Send a body or a status.", field="status")
+    if text is not None and len(text) > 1000:
+        raise ApiError(400, "too_long", "Keep the message under 1 000 characters.")
+    async with app.store.lock:
+        messages = app.store.get("messages")
+        m = get_or_404(messages, mi(request, "message_id"), "message")
+        if status is not None:
+            ok = (m["status"] == "to_send" and status == "sent") or (
+                m["status"] == "draft" and status == "to_send" and m.get("accepted_by"))
+            if not ok:
+                raise ApiError(409, "conflict", f"A {m['status']} message cannot become {status}.", state=m["status"])
+            m["status"] = status
+            if status == "sent":
+                m["sent_at"] = now_iso()
+        if text is not None:
+            m["body"] = text
+        app.store.put("messages", messages)
+    app.audit("message_update", "completed", m["id"])
+    return 200, {"message": m}
+
+
+async def decide_message(app, request, body, accept: bool):
+    uid, role = app.user(body)
+    mid = mi(request, "message_id")
+    op = f"message_{'accept' if accept else 'reject'}"
+    app.allow(role, "accept_draft", op, mid)
+    text = opt(body, "body")
+    async with app.store.lock:
+        messages = app.store.get("messages")
+        m = get_or_404(messages, mid, "message")
+        if m["status"] != "draft" or not m.get("body"):
+            raise ApiError(409, "conflict", "Only a message draft can be decided.", state=m["status"])
+        if accept:
+            if text is not None:
+                m["body"] = text[:1000]
+            m.update(status="to_send", accepted_by=uid, accepted_at=now_iso(), state="final")
+        else:
+            m.update(body="", status="draft", draft_from=None, state=None)
+        app.store.put("messages", messages)
+    app.audit(op, "completed", mid)
+    return 200, {"message": m}
+
+
+@route("POST", "/messages/{message_id}/accept")
+async def accept_message(app, request, body):
+    return await decide_message(app, request, body, True)
+
+
+@route("POST", "/messages/{message_id}/reject")
+async def reject_message(app, request, body):
+    return await decide_message(app, request, body, False)
+
+
+# -- 3.10 Halloween ---------------------------------------------------------------
+
+def _sample_text(md: str) -> dict:
+    out = {"title": None, "caption": None, "poem": None, "costume": None}
+    m = re.search(r"^#\s+(.+)$", md, re.M)
+    out["title"] = m.group(1).strip() if m else None
+    m = re.search(r"\*\*Caption:\*\*\s*(.+)", md)
+    out["caption"] = m.group(1).strip().strip('"') if m else None
+    m = re.search(r"\*\*Poem:\*\*\s*\n(.*?)(?:\n\s*\n|\Z)", md, re.S)
+    out["poem"] = m.group(1).strip() if m else None
+    m = re.search(r"\*\*Costume idea:\*\*\s*(.+)", md)
+    out["costume"] = m.group(1).strip() if m else None
+    return out
+
+
+@route("GET", "/halloween")
+async def list_halloween(app, request, body):
+    from .store import app_rel
+
+    items = []
+    for h in app.store.get("halloween").values():
+        if h["status"] == "sample" or h.get("content_path"):
+            try:
+                if h.get("content_path"):
+                    h.update({k: v for k, v in _sample_text(
+                        app_rel(app.app_root, h["content_path"]).read_text(encoding="utf-8")).items()
+                        if h.get(k) is None})
+                if h.get("svg_path") and h.get("svg") is None:
+                    h["svg"] = app_rel(app.app_root, h["svg_path"]).read_text(encoding="utf-8")
+            except OSError:
+                pass
+        items.append(h)
+    consent = [p["id"] for p in app.store.get("patients").values() if p.get("consent", {}).get("halloween") is True]
+    return 200, {"items": items, "consent_patients": consent}
+
+
+async def decide_halloween(app, request, body, keep: bool):
+    uid, _ = app.user(body)
+    hid = mi(request, "item_id")
+    op = f"halloween_{'keep' if keep else 'discard'}"
+    async with app.store.lock:
+        items = app.store.get("halloween")
+        h = get_or_404(items, hid, "halloween_item")
+        h.update(status="kept" if keep else "discarded", decided_by=uid, decided_at=now_iso())
+        app.store.put("halloween", items)
+    app.audit(op, "completed", hid)
+    return 200, {"item": h}
+
+
+@route("POST", "/halloween/{item_id}/accept")
+async def keep_halloween(app, request, body):
+    return await decide_halloween(app, request, body, True)
+
+
+@route("POST", "/halloween/{item_id}/reject")
+async def discard_halloween(app, request, body):
+    return await decide_halloween(app, request, body, False)
+
+
+# -- 3.11 admin -----------------------------------------------------------------
+
+@route("POST", "/admin/reseed")
+async def reseed(app, request, body):
+    uid, role = app.user(body)
+    app.allow(role, "reseed", "reseed", uid)
+    if body.get("confirm") != "RESEED":
+        raise ApiError(400, "confirm_required", "Type RESEED to confirm.")
+    if any(r["state"] in LIVE for r in app.store.get("runs").values()):
+        raise ApiError(409, "conflict", "Wait for the running AI jobs to finish.", state="runs_active")
+    stamp = datetime.now(TZ).strftime("%Y-%m-%dT%H-%M-%S")
+    seed = build_seed(app.app_root, now_iso())
+    async with app.store.lock:
+        backup = app.store.backup(stamp)
+        app.store.apply_seed(seed)
+    app.audit("reseed", "completed", backup)
+    return 200, {"ok": True, "backup": backup}
