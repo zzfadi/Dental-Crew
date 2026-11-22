@@ -19,7 +19,8 @@
   ],
   "skills": [
     "skills/dental-image-analysis",
-    "skills/halloween-content"
+    "skills/halloween-content",
+    "skills/claim-packet"
   ],
   "ui": {
     "entry": "dist/index.mjs",
