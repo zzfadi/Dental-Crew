@@ -473,6 +473,8 @@ Exact permission list (what the owner grants on update):
 
 Not asked: `sessionApproval`, `spawn`, `cron`, `events`, `chatSlots`, `memory`, `jobs`.
 
+Note 2026-11-22 (integration review r3 #2, #6): `autoApprove` is removed from `app.json` because the gateway strips it for third-party apps, so every save asks the owner for approval; the "auto-approved" wording above and the uploads Toggle in §3.9 and §7 no longer apply (see `docs/API.md` change list).
+
 Owner consent on update: the update adds a backend, an MCP server and `agentTurns`, so the owner must trust the app again (review point 2). Tell the owner before they press Update: "This version runs Python inside Kiro Crew, starts agent turns on its own dental-analyst agent, and adds a small local tool server that saves drafts. It makes no network calls of its own. The agent's model provider still sees the images you choose to send." Not verified: whether this build re-prompts on update (review "Not checked").
 
 Known limits (shortcuts):

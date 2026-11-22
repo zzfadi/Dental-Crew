@@ -8,6 +8,10 @@ export const DISCLAIMER = 'For dentist review only. Not a diagnosis. Not medical
 export const NOTICE = 'Images and notes you send go to the model provider your Crew agent uses. They leave this machine.'
 export const DEMO_ROLES = 'Demo roles, not access control'
 export const AGENT = 'dental-crew--dental-analyst'
+// Integration review r3 #2: saves are not auto-approved. App-turn approvals go to the owner's tool-approval
+// prompt in the Kiro Crew dashboard, and to a Slack DM when Slack is set up (kiro_crew/slack/gateway_runtime/
+// turn_approvals.py); an unanswered background prompt is refused after 180 s (dashboard_state.py:1056).
+export const SAVE_WAIT = 'Kiro may ask the owner to approve the save. Look for a tool approval prompt in the Kiro Crew dashboard (or a Slack message, if Slack is connected). The run finishes once they approve. With no answer in 3 minutes, the save is refused and the run fails.'
 
 export interface Ctx {
   api: Client; mock: boolean; practice: T.Practice; user: T.Person; people: T.Person[]
@@ -158,6 +162,7 @@ export function RunFlow({ action, body, label, sends, disabled, disabledReason, 
           <span className="dc-meta">{Math.round((now - t0) / 1000)} s · {run.id}</span>
         </div>
         {['queued', 'running', 'saving'].includes(run.state) && <div className="dc-progress"><span /></div>}
+        {['running', 'saving'].includes(run.state) && <div className="dc-notice dc-save-wait">{SAVE_WAIT}</div>}
         {run.state === 'failed' && <div className="dc-inline-err" role="alert">
           {refused ? 'Kiro Crew did not let this app start an agent turn. You can still ask in chat, where you press send yourself.' : run.error?.message}
           <code className="dc-code">{run.error?.code}</code>

@@ -41,7 +41,7 @@ function seed(): Store {
     fx, patients: new Map(), images: new Map(), analyses: new Map(), findings: new Map(), appointments: new Map(),
     claims: new Map(), messages: new Map(), halloween: new Map(), runs: new Map(),
     context: { patient_id: null, image_id: null, screen: null, updated_at: now() },
-    settings: { test_data_root: '', uploads_enabled: false, provider_notice_text: NOTICE },
+    settings: { test_data_root: '', provider_notice_text: NOTICE },
   }
   for (const p of fx.patients as unknown as T.Patient[]) {
     p.notes = p.notes.map(n => ({ ...n, state: n.state ?? 'final', source: n.source ?? 'human' }))
@@ -201,9 +201,8 @@ const routes: [Method, RegExp, H][] = [
   ['PUT', /^\/settings$/, (_m, b) => {
     must(b.user_id, ['office_manager', 'dentist'])
     if (typeof b.test_data_root === 'string' && b.test_data_root && !b.test_data_root.startsWith('/')) throw err(400, 'not_absolute', 'Use a full path that starts with /.')
-    if (typeof b.test_data_root === 'string' && b.test_data_root && !b.test_data_root.endsWith('test-data')) throw err(400, 'no_manifest', 'There is no manifest.json in that folder.')
-    if (b.uploads_enabled !== undefined) must(b.user_id, ['office_manager'])
-    Object.assign(st().settings, { ...(b.test_data_root !== undefined ? { test_data_root: b.test_data_root } : {}), ...(b.uploads_enabled !== undefined ? { uploads_enabled: b.uploads_enabled } : {}) })
+    if (typeof b.test_data_root === 'string' && b.test_data_root && !/\/test-data\/?$/.test(b.test_data_root)) throw err(400, 'not_test_data', 'Pick the folder named test-data from this repo. Other folders are not allowed.')
+    Object.assign(st().settings, b.test_data_root !== undefined ? { test_data_root: String(b.test_data_root).replace(/\/$/, '') } : {})
     return st().settings
   }],
   ['GET', /^\/context$/, () => st().context],

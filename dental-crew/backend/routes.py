@@ -17,7 +17,7 @@ from typing import Any, Callable
 
 from aiohttp import web
 
-from .core import ApiError, get_app
+from .core import ApiError, check_root, get_app
 from .engine import LIVE
 from .store import PROVIDER_NOTICE, TZ, build_seed, now_iso, review_of
 
@@ -146,7 +146,7 @@ async def practice(app, request, body):
 
 
 def settings_out(app) -> dict:
-    return {**app.settings(), "provider_notice_text": PROVIDER_NOTICE}
+    return {"test_data_root": app.settings().get("test_data_root") or "", "provider_notice_text": PROVIDER_NOTICE}
 
 
 @route("GET", "/settings")
@@ -159,18 +159,12 @@ async def put_settings(app, request, body):
     uid, role = app.user(body)
     app.allow(role, "settings", "settings_change", uid)
     root = opt(body, "test_data_root")
-    uploads = opt(body, "uploads_enabled", bool)
-    if root:
-        if not os.path.isabs(root):
-            raise ApiError(400, "not_absolute", "Use a full path that starts with /.")
-        if not (Path(root) / "manifest.json").is_file():
-            raise ApiError(400, "no_manifest", "That folder has no manifest.json.")
+    real = check_root(root)[0] if root else None
     async with app.store.lock:
         s = app.settings()
+        s.pop("uploads_enabled", None)
         if root is not None:
-            s["test_data_root"] = root.rstrip("/") if root else ""
-        if uploads is not None:
-            s["uploads_enabled"] = uploads
+            s["test_data_root"] = str(real) if real else ""
         app.store.put("settings", s)
     app.audit("settings_change", "completed", uid)
     return 200, settings_out(app)
@@ -348,7 +342,7 @@ async def attach_image(app, request, body):
     taken_on = parse_date(opt(body, "taken_on"), app.store.get("practice")["today"])
     if kind not in ("xray", "photo") or Path(path).suffix.lower() not in (".jpg", ".jpeg", ".png"):
         raise ApiError(400, "bad_type", "Only an X-ray or photo in .jpg, .jpeg or .png.")
-    app.resolve_image_file(path, allow_outside=bool(app.settings().get("uploads_enabled")))
+    app.resolve_test_file(path)
     async with app.store.lock:
         patients = app.store.get("patients")
         if any(i["path"] == path for i in patients[pid]["images"]):
@@ -518,6 +512,10 @@ async def start_run(app, request, body):
     if question and (action != "analyze_image" or len(question) > 500):
         raise ApiError(400, "too_long" if len(question) > 500 else "bad_request",
                        "A question is for an image read and must be under 500 characters.")
+    # Break attempt fix: one line, no file paths, so a question cannot add a file line to the prompt.
+    if question and (re.search(r"[\x00-\x1f\x7f\u2028\u2029\u0085]", question)
+                     or re.search(r"(^|[\s\"'(\[=:])[/~]|\.\./|\btest-data/", question)):
+        raise ApiError(400, "bad_request", "Ask the question in one line, without file paths.", field="question")
 
     def own_image(iid):
         ipid, img = app.find_image(iid)
@@ -527,7 +525,11 @@ async def start_run(app, request, body):
 
     if action == "analyze_image":
         img = own_image(need(body, "image_id"))
-        app.resolve_image_file(img["path"])
+        app.resolve_test_file(img["path"])
+        for pair in app.store.get("practice").get("pairs", []):  # notes sent with the image (#8)
+            if pair["image_path"] == img["path"]:
+                for note in pair["note_paths"]:
+                    app.resolve_test_file(note)
     elif action == "draft_note":
         own_image(need(body, "image_id"))
         if app.current_analysis(image_id) is None:
@@ -536,6 +538,9 @@ async def start_run(app, request, body):
         claim = get_or_404(app.store.get("claims"), need(body, "claim_id"), "claim")
         if claim["patient_id"] != pid:
             raise ApiError(400, "item_not_patient", "That claim is for another patient.")
+        for t in app.store.get("plans").values():  # plan file named in the prompt (#8)
+            if t.get("source_path") and any(i["id"] in claim["plan_item_ids"] for ph in t["phases"] for i in ph["items"]):
+                app.resolve_test_file(t["source_path"])
         if claim["status"] != "draft":
             raise ApiError(409, "conflict", "Only a draft claim can get a new packet.", state=claim["status"])
         n = sum(1 for f in claim_findings(app, claim) if f["state"] == "draft")

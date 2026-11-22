@@ -2257,7 +2257,6 @@ function seed() {
 		},
 		settings: {
 			test_data_root: "",
-			uploads_enabled: false,
 			provider_notice_text: NOTICE$1
 		}
 	};
@@ -2608,12 +2607,8 @@ var routes = [
 		(_m, b) => {
 			must(b.user_id, ["office_manager", "dentist"]);
 			if (typeof b.test_data_root === "string" && b.test_data_root && !b.test_data_root.startsWith("/")) throw err(400, "not_absolute", "Use a full path that starts with /.");
-			if (typeof b.test_data_root === "string" && b.test_data_root && !b.test_data_root.endsWith("test-data")) throw err(400, "no_manifest", "There is no manifest.json in that folder.");
-			if (b.uploads_enabled !== void 0) must(b.user_id, ["office_manager"]);
-			Object.assign(st().settings, {
-				...b.test_data_root !== void 0 ? { test_data_root: b.test_data_root } : {},
-				...b.uploads_enabled !== void 0 ? { uploads_enabled: b.uploads_enabled } : {}
-			});
+			if (typeof b.test_data_root === "string" && b.test_data_root && !/\/test-data\/?$/.test(b.test_data_root)) throw err(400, "not_test_data", "Pick the folder named test-data from this repo. Other folders are not allowed.");
+			Object.assign(st().settings, b.test_data_root !== void 0 ? { test_data_root: String(b.test_data_root).replace(/\/$/, "") } : {});
 			return st().settings;
 		}
 	],
@@ -3467,6 +3462,10 @@ function RunFlow({ action, body, label, sends, disabled, disabledReason, onDone,
 				className: "dc-progress",
 				children: /* @__PURE__ */ jsx("span", {})
 			}),
+			["running", "saving"].includes(run.state) && /* @__PURE__ */ jsx("div", {
+				className: "dc-notice dc-save-wait",
+				children: "Kiro may ask the owner to approve the save. Look for a tool approval prompt in the Kiro Crew dashboard (or a Slack message, if Slack is connected). The run finishes once they approve. With no answer in 3 minutes, the save is refused and the run fails."
+			}),
 			run.state === "failed" && /* @__PURE__ */ jsxs("div", {
 				className: "dc-inline-err",
 				role: "alert",
@@ -4279,20 +4278,9 @@ function About() {
 								role: "status",
 								children: msg.t
 							}),
-							/* @__PURE__ */ jsxs("div", {
-								className: "dc-row-wrap",
-								children: [
-									/* @__PURE__ */ jsx(Toggle, {
-										checked: st.uploads_enabled,
-										onChange: (v) => save({ uploads_enabled: v }),
-										label: "Allow images outside test-data"
-									}),
-									/* @__PURE__ */ jsx(InfoTip, { text: "Real patient images would go to the model provider. Office manager only." }),
-									/* @__PURE__ */ jsx("span", {
-										className: "dc-note-off",
-										children: "Keep this off for the demo. When on, any JPEG path on this Mac can be attached and sent to the model provider."
-									})
-								]
+							/* @__PURE__ */ jsx("p", {
+								className: "dc-meta dc-root-rule",
+								children: "Only a folder named test-data with this app's manifest.json is accepted. The app reads, attaches and sends only files inside it."
 							}),
 							/* @__PURE__ */ jsxs("label", {
 								className: "dc-field",

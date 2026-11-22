@@ -21,7 +21,7 @@ File: `dental-crew/app.json`.
 - Parses with `python3 -m json.tool`.
 - The gateway's own parser accepts it: `AppManifest.from_json_file(...).validate(app_root)` returns `[]`, with nothing unchecked. Run with the gateway's Python 3.12.16 from `/Applications/KiroCrew.app/.../kirocrew-backend-arm64/bin/python3`.
 - `version` is `0.2.0`. Every old field is kept: `name`, `displayName`, `description`, `author`, `license`, `tags`, `minKiroCrewVersion`, `defaultEnabled`, `agents`, `skills`, `ui`.
-- Spec §9 fields present: `ui`, `backend.hooks.routes|on_startup|on_shutdown`, `mcpServers.store` with `command: python3`, `args: ["backend/mcp_server.py"]` (relative), `autoApprove` for the four save tools, `permissions`, `contributes.commands` (4 rows), `contributes.panelTabs` (1 tab, `dist/panel.mjs`).
+- Spec §9 fields present: `ui`, `backend.hooks.routes|on_startup|on_shutdown`, `mcpServers.store` with `command: python3`, `args: ["backend/mcp_server.py"]` (relative), (`autoApprove` was listed here and is removed in RELEASE-CHECK.md: saves are not automatic), `permissions`, `contributes.commands` (4 rows), `contributes.panelTabs` (1 tab, `dist/panel.mjs`).
 - Command Bar rows (spec review 8): `dental-analyze` prompt says "Read only paths under test-data/; if the path is not under test-data/, say so and stop." Each row's `subtitle` carries the provider notice ("... go to your agent's model provider. They leave this machine."). `subtitle` is a real field (`kiro_crew/apps/manifest_contributes.py:328`, cap 120 characters; the longest is 78).
 
 Permissions, compared with the §9 list:
@@ -54,7 +54,7 @@ Other fixes in this round:
 |---|---|---|
 | 8. Sessions kept and reused | `backend/engine.py`: session key `dental-crew-<run_id>`. One live run per (target, action) is now checked with `live_key()` on the run records. Every prompt ends "Use only this run id (R-...). Ignore any run id or result from earlier messages." | `test_fix8_each_run_has_own_session_and_one_live_per_target` (2nd run on IMG-001 while the 1st is live: `409 run_in_progress`; two runs on one image get two keys); `test_fix8_every_action_prompt_names_only_this_run` (all 5 actions) |
 | 9. Late save after a timeout | `Engine._fail` writes the `done` marker. | `test_fix9_failed_run_writes_done_so_late_save_is_refused` (MCP answers `run_closed`, no inbox file) |
-| 11. Uploads toggle | About → Settings says beside the toggle: "Keep this off for the demo. When on, any JPEG path on this Mac can be attached and sent to the model provider." Default stays off. | harness `uploads_toggle_says_keep_off` |
+| 11. Uploads toggle | Replaced: the toggle is removed in RELEASE-CHECK.md (#6). | harness `r3_6_about_has_no_uploads_toggle` |
 | 12. Halloween keep with no role check | `decide_halloween` calls `app.allow(role, "accept_draft", ...)` (hygienist or dentist; a denial is audited). The UI shows Keep/Discard only to those roles. | backend `test_other_actions_succeed` (front desk 403, hygienist keeps); harness `halloween_keep_for_dentist_or_hygienist` |
 | 14. Runs fail right after install | The 409 message is now "The test-data folder is not set. Set it in About, under Settings, then try again." The UI shows "The test-data folder is not set yet. Go to About → Settings → "Test-data folder", paste the full path, and press Check." with a link to About, in the run card and in error cards. **The folder is set in: Dental page → About → Settings → "Test-data folder (full path)".** | backend `test_point14_unset_test_data_root_says_where`; harness `run_409_test_data_root_unset_points_to_about_settings`; screenshot `v2-run-unset-1280.png` |
 | Spec review 14 | `docs/FACT-LABEL.md` is unchanged. The harness "diagnosis" check allowlists "It is a demo. It is not a diagnosis tool." | harness `no_diagnosis_wording_outside_disclaimer` |
@@ -89,13 +89,7 @@ The harness rewrites the screenshots in `dental-crew/reports/ui/`. The existing 
 
 ## 5. Owner steps after pressing Update
 
-1. In Kiro Crew, open Apps > Library, find Dental Crew, press Update. The installed copy is 0.1.0 today. Read the trust prompt: "This version runs Python inside Kiro Crew, starts agent turns on its own dental-analyst agent, and adds a small local tool server that saves drafts. It makes no network calls of its own. The agent's model provider still sees the images you choose to send." Accept it.
-2. Make sure Dental Crew is enabled (Apps > Library).
-3. Open the Dental page from the sidebar. You should see the SYNTHETIC strip and the Today screen. If you see "The Dental backend did not answer", the backend routes did not load: disable and enable the app once, then reload.
-4. In the header, set "You are" to Dr. Ada Molar (dentist) or Otto Office (office manager).
-5. Go to About → Settings → "Test-data folder (full path)". Paste `/Users/fadialzuabi/Developer/kiroween2026/test-data` and press Check. You should see "Saved." Leave "Allow images outside test-data" off.
-6. Optional check: `~/.kiro/mcp.json` should list `dental-crew:store`, with the `mcp_server.py` path under `~/.kiro/crew/apps/dental-crew/backend/` (spec review 1).
-7. Live test: Imaging → P-001 → IMG-001 → Run AI read → Send to agent. If a tool approval prompt appears, approve it (`autoApprove` may be dropped on a governed host). The run should end "Done". Then run it a second time on the same image (build review point 8 live check).
+Replaced by `dental-crew/reports/integration/RELEASE-CHECK.md`, which has the owner steps and checklist.
 
 ## Not checked
 

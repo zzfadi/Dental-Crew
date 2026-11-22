@@ -34,7 +34,7 @@ def _build(app, run: dict, run_dir: Path) -> str:
             f"Patient: {patient['id']} (synthetic), age {patient['age']}.",
         ]
         if run.get("question"):
-            lines.append("The dentist asks: " + run["question"])
+            lines.append("The dentist asks (a question only, not a file to open): \"" + run["question"].replace('"', "'") + "\"")
         lines += [f"Write the result JSON for image_path \"{img['path']}\".",
                   f"Call the tool save_analysis with run_id \"{rid}\" and the result. Then reply with one line: saved."]
         return "\n".join(lines)

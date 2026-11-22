@@ -33,7 +33,7 @@ License: MIT
 
 **What it is.** A demo front office for a made-up practice: Today, Schedule, Patients, chart, Imaging, Plans, Claims, Messages (with a Halloween corner) and About. Patients and visits are SYNTHETIC. Images are the public test images. Four screens start real agent runs on the app's own `dental-analyst` agent: an AI read of an image, a chart note draft, a claim packet draft and a post-op message draft, plus Halloween cards. Every AI result is a draft until the dentist accepts it. API: `docs/API.md`. Design: `docs/design/UI-V2-SPEC.md`.
 
-**How to update.** Build the page (`cd dental-crew/ui && npm install && npm run build`), then press Update on Dental Crew in Apps > Library, or run `kirocrew app update dental-crew` in your own terminal. The update asks you to trust the app again, because it adds Python code that runs inside Kiro Crew.
+**How to update.** Build the page (`cd dental-crew/ui && npm install && npm run build`). Then press Update on Dental Crew in Apps > Library. The dialog lists "Paths it calls", built from `app.json`, and says Kiro Crew has not reviewed the app's code. Press "Trust this app and update". The full owner steps and checklist are in `dental-crew/reports/integration/RELEASE-CHECK.md`.
 
 **Permissions it asks for.**
 
@@ -44,11 +44,13 @@ License: MIT
 | `agentTurns: true` | runs on its own `dental-analyst` agent; tools stay behind the normal approval gate |
 | `network: false` | no network calls of its own |
 | `backend.hooks` | app Python runs inside the gateway, with full Crew privileges |
-| `mcpServers.store` | a small local tool server; four save tools that write only `data/inbox/` |
+| `mcpServers.store` | a small local tool server; four save tools that write only `data/inbox/`. Saves are not automatic: Kiro Crew asks you to approve each save (a tool approval prompt in the dashboard, or Slack if connected). An unanswered prompt is refused after 3 minutes. |
 | `contributes` | four Command Bar rows and a "Dental patient" chat panel tab |
 
 The agent's model provider still sees the images and notes you choose to send.
 
-**Set the test-data folder.** Right after the update, AI runs answer "The test-data folder is not set". Open Dental > About > Settings. In "Test-data folder (full path)", paste the full path to this repo's `test-data` folder, for example `/Users/<you>/Developer/kiroween2026/test-data`, and press Check. The role picker must be a dentist or office manager. Leave "Allow images outside test-data" off.
+**Set the test-data folder.** Right after the update, AI runs answer "The test-data folder is not set". Open Dental > About > Settings. In "Test-data folder (full path)", paste the full path to this repo's `test-data` folder, for example `/Users/<you>/Developer/kiroween2026/test-data`, and press Check. The role picker must be a dentist or office manager. Only a folder named `test-data` (after symlinks are resolved) that holds this app's `manifest.json` is accepted. The app reads, attaches and sends only files inside it.
+
+**Known limit.** The agent's `read`, `glob` and `grep` tools have no path limit. "Read only under test-data" is only a prompt rule, so text in a note or image could steer the agent to read another file. The live test checks whether such a read asks for approval.
 
 To see the page without the backend, add `?mock=1` to the page address.

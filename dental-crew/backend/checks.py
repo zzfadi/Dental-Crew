@@ -124,6 +124,43 @@ def _str(payload, key, limit):
     return None
 
 
+# Caps on a saved AnalysisResult (build review r3 #7). The contract schema has none.
+RESULT_STR_MAX = 1000
+RESULT_LIST_MAX = 40
+RESULT_JSON_MAX = 64 * 1024
+
+
+def _strings(value, path="result"):
+    """Yield (path, value) for every string and list in a nested JSON value."""
+    if isinstance(value, str):
+        yield path, value
+    elif isinstance(value, list):
+        yield path, value
+        for i, v in enumerate(value):
+            for x in _strings(v, "%s[%d]" % (path, i)):
+                yield x
+    elif isinstance(value, dict):
+        for k, v in value.items():
+            for x in _strings(v, "%s.%s" % (path, k)):
+                yield x
+
+
+def check_sizes_and_codes(value, root="result"):
+    """(code, message) for the first oversized string or list, or CDT-like code, else None."""
+    if len(json.dumps(value)) > RESULT_JSON_MAX:
+        return ("too_long", "The result is over %d bytes." % RESULT_JSON_MAX)
+    for path, v in _strings(value, root):
+        if isinstance(v, list):
+            if len(v) > RESULT_LIST_MAX:
+                return ("too_long", "%s has more than %d items." % (path, RESULT_LIST_MAX))
+            continue
+        if len(v) > RESULT_STR_MAX:
+            return ("too_long", "%s is over %d characters." % (path, RESULT_STR_MAX))
+        if CDT_RE.search(v):
+            return ("cdt_code_found", "Remove the code %s from %s." % (CDT_RE.search(v).group(0), path))
+    return None
+
+
 def check_payload(tool, action, payload, expect, app_root=APP_ROOT):
     """(code, message) when *payload* fails the tool's checks, else None."""
     if not isinstance(payload, dict):
@@ -135,7 +172,7 @@ def check_payload(tool, action, payload, expect, app_root=APP_ROOT):
             return ("schema_invalid", e)
         if result["image_path"] != expect.get("image_path"):
             return ("image_mismatch", "image_path must be %r" % expect.get("image_path"))
-        return None
+        return check_sizes_and_codes(result)
     if tool == "save_note_draft":
         limit = 20000 if action == "draft_note" else 1000
         for key, lim in (("title", 120), ("markdown", limit)):
@@ -169,6 +206,9 @@ def check_payload(tool, action, payload, expect, app_root=APP_ROOT):
         e = _str(payload, "svg", 60000)
         if e:
             return e
+        for key in ("title", "caption", "poem", "costume", "svg"):
+            if CDT_RE.search(payload[key]):
+                return ("cdt_code_found", "Remove the code %s from %s." % (CDT_RE.search(payload[key]).group(0), key))
         if payload.get("footer") != HALLOWEEN_FOOTER:
             return ("missing_last_line", "footer must be exactly: " + HALLOWEEN_FOOTER)
         svg = payload["svg"]

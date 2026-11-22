@@ -27,7 +27,7 @@ TOOL_FOR = {"analyze_image": "save_analysis", "draft_note": "save_note_draft",
 
 MESSAGES = {
     "timeout": "The agent took too long. It may have been waiting for a tool approval. Try again.",
-    "no_output": "The agent finished but did not save a result. Try again.",
+    "no_output": "The agent finished but did not save a result. If the save approval was refused or not answered in 3 minutes, that is why. Try again.",
     "turn_refused": "Kiro Crew did not take this run right now. Try again in a minute.",
     "agent_refused": "Kiro Crew did not let this app start the dental agent. Ask the owner to check the app's permissions.",
     "agent_error": "The agent stopped with an error. Try again.",

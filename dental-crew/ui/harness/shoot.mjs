@@ -172,7 +172,13 @@ rec('synthetic_banner_every_screen', noBanner.length === 0, noBanner.join(' '))
 { const p = await open('mock=1&as=prov-1', 'halloween'); await p.click('button:has-text("Make a card with Kiro")'); await p.click('button:has-text("Send to agent")'); await p.waitForTimeout(5500)
   const keep = (await p.$$('button:has-text("Keep")')).length; await p.close()
   rec('halloween_keep_for_dentist_or_hygienist', keep > 0, `keep buttons for dentist=${keep}; front desk gets 403 in the backend test`) }
-rec('uploads_toggle_says_keep_off', allText.about.includes('Keep this off for the demo.'), '')
+rec('r3_6_about_has_no_uploads_toggle', !/Allow images outside|uploads/i.test(allText.about) && allText.about.includes('Only a folder named test-data'), '')
+{ const p = await open('mock=1', 'about'); await (await p.$('h3:has-text("Settings")')).scrollIntoViewIfNeeded(); await p.screenshot({ path: OUT + 'v2-about-settings-1280-light.png' }); results.shots.push('v2-about-settings-1280-light.png')
+  await p.fill('.dc-field input', '/Users/someone'); await p.click('button:has-text("Check")'); await p.waitForTimeout(300); const t = await text(p); await p.close()
+  rec('r3_5_settings_refuses_non_test_data_folder', t.includes('Pick the folder named test-data'), '') }
+{ const p = await open('mock=1', 'imaging/IMG-014'); await p.click('button:has-text("Run AI read")'); await p.click('button:has-text("Send to agent")'); await p.waitForTimeout(2500)
+  const t = await text(p); await p.screenshot({ path: OUT + 'v2-run-save-wait-1280-light.png' }); results.shots.push('v2-run-save-wait-1280-light.png'); await p.close()
+  rec('r3_2_run_card_says_save_may_need_approval', t.includes('Kiro may ask the owner to approve the save') && t.includes('The run finishes once they approve') && t.includes('Kiro Crew dashboard'), '') }
 
 // 9. UX review fixes (docs/reviews/ux-review-mock.md).
 const contrast = (fg, bg) => { const L = c => { const v = c.match(/\d+(\.\d+)?/g).slice(0, 3).map(Number).map(x => x / 255).map(x => x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2] }; const a = L(fg), b = L(bg); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) }

@@ -37,4 +37,4 @@ export interface Huddle {
 }
 export interface PatientRow { id: string; name: string; preferred_name?: string; age: number; primary_provider_id: string; alerts: number; next_appointment: { id: string; start: string } | null; recall_due: string | null; images: number; findings_draft: number }
 export interface ImageDetail { image: Img; patient_id: string | null; license: string | null; author: string | null; source_url: string | null; current_analysis: Analysis | null; findings: Finding[]; pair_note_paths: string[] }
-export interface Settings { test_data_root: string; uploads_enabled: boolean; provider_notice_text: string }
+export interface Settings { test_data_root: string; provider_notice_text: string }

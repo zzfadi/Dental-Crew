@@ -85,36 +85,43 @@ class App:
         return self.store.get("settings")
 
     def test_root(self) -> Path:
+        """The owner's test-data folder, checked again on every use (build review r3 #5, #6, #8)."""
         root = self.settings().get("test_data_root") or ""
         if not root:
             raise ApiError(409, "test_data_root_unset",
                            "The test-data folder is not set. Set it in About, under Settings, then try again.")
-        return Path(root)
+        try:
+            return check_root(root)[0]
+        except ApiError:
+            raise ApiError(409, "test_data_root_unset",
+                           "The saved test-data folder is no longer valid. Set it again in About, under Settings.")
 
-    def resolve_image_file(self, repo_path: str, allow_outside: bool = False) -> Path:
+    def resolve_test_file(self, repo_path: str) -> Path:
+        """One root check for every file the app reads, attaches or names in a prompt.
+        The real path (symlinks resolved) must be a file inside the test-data folder."""
         root = self.test_root()
+        if not isinstance(repo_path, str) or not repo_path or "\x00" in repo_path:
+            raise ApiError(400, "outside_test_data", "That file is outside the test-data folder.")
         rel = repo_path[len("test-data/"):] if repo_path.startswith("test-data/") else repo_path
         real = (root / rel).resolve()
-        if not allow_outside and not real.is_relative_to(root.resolve()):
+        if not real.is_relative_to(root):
             raise ApiError(400, "outside_test_data", "That file is outside the test-data folder.")
         if not real.is_file():
             raise ApiError(404, "file_missing", "That file is not there.", path=repo_path)
         return real
 
+    resolve_image_file = resolve_test_file
+
     def abs_test_path(self, repo_path: str) -> str:
-        rel = repo_path[len("test-data/"):] if repo_path.startswith("test-data/") else repo_path
-        return str(self.test_root() / rel)
+        return str(self.resolve_test_file(repo_path))
 
     def manifest_entry(self, repo_path: str) -> dict | None:
-        root = self.settings().get("test_data_root") or ""
-        if not root:
-            return None
         try:
-            entries = json.loads((Path(root) / "manifest.json").read_text(encoding="utf-8"))
-        except (OSError, ValueError):
+            entries = check_root(str(self.test_root()))[1]
+        except ApiError:
             return None
         rel = repo_path[len("test-data/"):] if repo_path.startswith("test-data/") else repo_path
-        return next((e for e in entries if isinstance(e, dict) and e.get("path") == rel), None)
+        return next((e for e in entries if e.get("path") == rel), None)
 
     def current_analysis(self, image_id: str) -> dict | None:
         mine = [a for a in self.store.get("analyses").values() if a["image_id"] == image_id]
@@ -129,6 +136,47 @@ class App:
             return [a] if a else []
         images = [i["id"] for i in self.patient(claim["patient_id"])["images"]]
         return [a for a in (self.current_analysis(i) for i in images) if a]
+
+
+MANIFEST_TYPES = {"xray", "photo", "result", "note", "annotation"}
+MANIFEST_MAX_BYTES = 1024 * 1024
+
+
+def check_root(root: str) -> tuple[Path, list]:
+    """(resolved root, manifest entries) when *root* is a valid test-data folder, else ApiError 400.
+
+    Valid: an absolute path whose real path (symlinks resolved) is a folder named
+    test-data, holding a manifest.json (itself inside that folder) that is a non-empty
+    list of {path, type, source_url, license, synthetic, labels} entries (docs/CONTRACT.md).
+    """
+    def no(code, msg):
+        raise ApiError(400, code, msg)
+
+    if not isinstance(root, str) or not root.startswith("/") or "\x00" in root:
+        no("not_absolute", "Use a full path that starts with /.")
+    real = Path(root).resolve()
+    if real.name != "test-data" or not real.is_dir():
+        no("not_test_data", "Pick the folder named test-data from this repo. Other folders are not allowed.")
+    man = (real / "manifest.json").resolve()
+    if not man.is_relative_to(real) or not man.is_file():
+        no("no_manifest", "That test-data folder has no manifest.json.")
+    try:
+        if man.stat().st_size > MANIFEST_MAX_BYTES:
+            raise ValueError
+        entries = json.loads(man.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        no("bad_manifest", "That manifest.json could not be read as this app's test-data list.")
+    ok = isinstance(entries, list) and entries and all(
+        isinstance(e, dict)
+        and isinstance(e.get("path"), str) and e["path"] and not e["path"].startswith("/")
+        and ".." not in Path(e["path"]).parts
+        and e.get("type") in MANIFEST_TYPES
+        and isinstance(e.get("source_url"), str) and isinstance(e.get("license"), str)
+        and isinstance(e.get("synthetic"), bool) and isinstance(e.get("labels"), str)
+        for e in entries)
+    if not ok:
+        no("bad_manifest", "That manifest.json is not this app's test-data list.")
+    return real, entries
 
 
 _apps: dict[str, App] = {}

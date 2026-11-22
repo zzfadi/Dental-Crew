@@ -107,6 +107,6 @@ The file landed in `$T/app/data/inbox/R-0123456789ab.json`, and no `/tmp/data` w
 
 ## Not checked
 
-- No live `ctx.turns.run` and no live MCP call through `@dental-crew:store` (owner's Update needed). Not checked: spawn governance default (review point 3) and whether `autoApprove` survives (review point 12).
+- No live `ctx.turns.run` and no live MCP call through `@dental-crew:store` (owner's Update needed). Not checked: spawn governance default (review point 3) and whether `autoApprove` survives (review point 12). Later finding: it does not, and it is removed from `app.json`; saves need the owner's approval (see `reports/integration/RELEASE-CHECK.md`).
 - `ctx.storage` was a fake with the same tmp + rename contract, not the real `AppStorage`, which logs through `sel()`.
 - `GET /images/{id}/file` was not timed on the largest test file. Blocking file reads run on the event loop. Shortcut: fine for files of 15 MB or less; move them to `asyncio.to_thread` if requests stall.

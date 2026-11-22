@@ -23,7 +23,7 @@ STORE_VERSION = 1
 COLLECTIONS = ("patients", "appointments", "plans", "analyses", "findings",
                "claims", "messages", "halloween", "runs")
 SEED_KEYS = ("meta", "practice") + COLLECTIONS
-DEFAULT_SETTINGS = {"test_data_root": "", "uploads_enabled": False}
+DEFAULT_SETTINGS = {"test_data_root": ""}
 PROVIDER_NOTICE = ("Images and notes you send go to the model provider your Crew agent uses. "
                    "They leave this machine.")
 

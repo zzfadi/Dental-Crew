@@ -228,7 +228,7 @@ export function About() {
   const [root, setRoot] = useState<string | null>(null)
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null)
   const [confirm, setConfirm] = useState('')
-  const save = async (b: { test_data_root?: string; uploads_enabled?: boolean }) => {
+  const save = async (b: { test_data_root?: string }) => {
     try { await api.putSettings({ user_id: user.id, ...b }); setMsg({ ok: true, t: 'Saved.' }); s.reload() } catch (e) { const x = toApiError(e); setMsg({ ok: false, t: `${x.message} (${x.code})` }) }
   }
   return (
@@ -249,8 +249,7 @@ export function About() {
             <div className="dc-row-wrap"><Input value={root ?? st.test_data_root} placeholder="/Users/you/Developer/kiroween2026/test-data" onChange={e => setRoot(e.target.value)} /><Btn onClick={() => save({ test_data_root: root ?? st.test_data_root })}>Check</Btn></div>
           </label>
           {msg && <div className={msg.ok ? 'dc-ok' : 'dc-inline-err'} role="status">{msg.t}</div>}
-          <div className="dc-row-wrap"><Toggle checked={st.uploads_enabled} onChange={v => save({ uploads_enabled: v })} label="Allow images outside test-data" /><InfoTip text="Real patient images would go to the model provider. Office manager only." />
-            <span className="dc-note-off">Keep this off for the demo. When on, any JPEG path on this Mac can be attached and sent to the model provider.</span></div>
+          <p className="dc-meta dc-root-rule">Only a folder named test-data with this app's manifest.json is accepted. The app reads, attaches and sends only files inside it.</p>
           <label className="dc-field"><span>Reset demo data: type RESEED</span>
             <div className="dc-row-wrap"><Input value={confirm} onChange={e => setConfirm(e.target.value)} aria-label="Type RESEED" /><Btn danger disabled={confirm !== 'RESEED'} onClick={async () => { try { await api.reseed(user.id); notify('Demo data reset', 'success'); setConfirm('') } catch (e) { notify(toApiError(e).message, 'error') } }}>Reset demo data</Btn></div>
           </label>

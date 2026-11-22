@@ -66,6 +66,8 @@
   "v2-panel-320.png",
   "v2-imaging-compare-1280.png",
   "v2-run-unset-1280.png",
+  "v2-about-settings-1280-light.png",
+  "v2-run-save-wait-1280-light.png",
   "v2-imaging-two-col-1280-light.png",
   "v2-claims-ready-1280-light.png",
   "v2-claims-pending-1280-light.png"
@@ -179,7 +181,15 @@
    "ok": true,
    "info": "keep buttons for dentist=1; front desk gets 403 in the backend test"
   },
-  "uploads_toggle_says_keep_off": {
+  "r3_6_about_has_no_uploads_toggle": {
+   "ok": true,
+   "info": ""
+  },
+  "r3_5_settings_refuses_non_test_data_folder": {
+   "ok": true,
+   "info": ""
+  },
+  "r3_2_run_card_says_save_may_need_approval": {
    "ok": true,
    "info": ""
   },

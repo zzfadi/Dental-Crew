@@ -45,8 +45,7 @@
   "mcpServers": {
     "store": {
       "command": "python3",
-      "args": ["backend/mcp_server.py"],
-      "autoApprove": ["save_analysis", "save_note_draft", "save_claim_packet", "save_halloween"]
+      "args": ["backend/mcp_server.py"]
     }
   },
   "contributes": {

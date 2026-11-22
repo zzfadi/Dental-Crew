@@ -35,6 +35,10 @@ Sources: `dental-crew/reports/backend/BACKEND-CHECK.md` "API changes for the int
 | U4 | There is no `GET /messages/{id}`; read `/messages` and pick one. | §3.9 |
 | U5 | `GET /halloween` gives only `consent_patients` ids; get the name and "OK recorded by" from `GET /patients/{id}`. | §3.10 |
 | X1 | `/huddle` `needs_you` `ai_draft` rows add `patient_name`, `image_type`, `taken_on`, and list only patients seen that day (same rule as `stats.ai_drafts`). | §3.2 |
+| R3-2 | `mcpServers.store` has no `autoApprove`. Each save waits for the owner's tool approval (dashboard prompt, or Slack DM); unanswered prompts are refused after 180 s, and the run then ends `no_output`. | §4 |
+| R3-5, R3-6, R3-8 | One root check (`App.resolve_test_file`) for images, notes and plan files, in routes and prompts. `PUT /settings` takes only a real `test-data` folder with a valid manifest (`not_test_data`, `bad_manifest`). `uploads_enabled` is gone. `POST /runs` gives `400 outside_test_data` when a paired note or plan file is outside the root. | §3.1, §3.3, §3.6 |
+| R3-break | `question` must be one line with no file paths, and is quoted in the prompt, so it cannot add an "Image:" or "Notes:" line. | §3.6, §7 |
+| R3-7 | `save_analysis` caps every string at 1 000 characters, every list at 40 items and the result at 64 KB (`too_long`), and refuses a CDT-like code in any string (`cdt_code_found`). `save_halloween` checks every text field and the SVG for CDT-like codes. | §4 |
 | X2 | Finding has `seeded` (bool): true when the demo seed accepted it; a person's accept or reject sets it false. New seed rule 6: fixture `seed_review` accepts every seeded finding outside `keep_draft_image_ids` by `decided_by` at `decided_at`. Fixture result: 4 draft findings (IMG-014), `findings_draft` 4, `stats.ai_drafts` 4. | §1.3, §5 |
 
 Spec: `docs/design/UI-V2-SPEC.md`. Analysis result schema: `docs/CONTRACT.md` (used here unchanged). Seed data: `dental-crew/fixtures/practice.json`.
@@ -267,18 +271,17 @@ Values are the fixture's. `today` is the fixture's `today` (the demo is pinned t
 
 **GET `/settings`** → `200`
 ```json
-{"test_data_root": "/Users/<you>/Developer/kiroween2026/test-data", "uploads_enabled": false,
+{"test_data_root": "/Users/<you>/Developer/kiroween2026/test-data",
  "provider_notice_text": "Images and notes you send go to the model provider your Crew agent uses. They leave this machine."}
 ```
-Defaults on first seed: `test_data_root` = `""`, `uploads_enabled` = `false`. `provider_notice_text` is fixed (read-only).
+Default on first seed: `test_data_root` = `""`. `provider_notice_text` is fixed (read-only).
 
 **PUT `/settings`** body (any subset)
 ```json
-{"user_id": "staff-2", "test_data_root": "/abs/path/to/test-data", "uploads_enabled": false}
+{"user_id": "staff-2", "test_data_root": "/abs/path/to/test-data"}
 ```
 → `200` with the full settings object.
-Errors: `400 not_absolute` (path not absolute), `400 no_manifest` (no `manifest.json` in that folder), `403 role_not_allowed` (only `office_manager` or `dentist` may change settings).
-`uploads_enabled: true` only lifts the "inside `test_data_root`" rule of `POST /patients/{id}/images`. v2 has no binary upload route.
+The stored value is the real path (symlinks resolved, no trailing slash). Errors: `400 not_absolute` (does not start with `/`), `400 not_test_data` (the real path is not a folder named `test-data`), `400 no_manifest` (no `manifest.json` in it, or it is a symlink out of it), `400 bad_manifest` (not JSON, or not a non-empty list of `{path, type, source_url, license, synthetic, labels}` entries with relative paths, no `..`, and `type` in `xray|photo|result|note|annotation`), `403 role_not_allowed` (only `office_manager` or `dentist`). The root is checked again on every use; a stored root that no longer passes gives `409 test_data_root_unset`. v2 has no uploads setting and no binary upload route.
 
 **GET `/context`** → `200` `{"patient_id": "P-001" | null, "image_id": "IMG-001" | null, "screen": "imaging" | null, "updated_at": "..."}`
 
@@ -346,7 +349,7 @@ Derivation (the UI mock adapter must compute the same):
 {"user_id": "prov-1", "path": "test-data/xray/periapical/denpar_test_1000.jpg", "type": "xray", "taken_on": "2026-11-23"}
 ```
 `path` is repo-relative under `test-data/`. → `201` `{"image": {"...": "Image", "demo_link": true, "result_path": null}}`.
-Errors: `409 test_data_root_unset`; `400 outside_test_data` (resolved real path is not inside `test_data_root`) unless `uploads_enabled`; `404 file_missing`; `400 bad_type` (not `xray` or `photo`, or extension not `.jpg`, `.jpeg` or `.png`); `409 already_attached`.
+Errors: `409 test_data_root_unset`; `400 outside_test_data` (resolved real path is not inside `test_data_root`; no exception); `404 file_missing`; `400 bad_type` (not `xray` or `photo`, or extension not `.jpg`, `.jpeg` or `.png`); `409 already_attached`.
 
 ### 3.4 Appointments and plans
 
@@ -400,7 +403,7 @@ Per action, the required fields and checks:
 
 All actions: `provider_notice_ack` must be `true` (`400 notice_not_acknowledged`). Roles: `analyze_image`, `draft_note`, `halloween` need `dentist` or `hygienist`; `draft_claim_packet` and `draft_post_op` any role. Two runs already active → the run is `queued`. Same target and action already live → `409 run_in_progress` (`details.run_id`). A `403 role_not_allowed` on `POST /runs` is not audited.
 
-`question` (optional, ≤ 500 chars, `analyze_image` only) is added to the prompt as "The dentist asks: …".
+`question` (optional, ≤ 500 chars, `analyze_image` only, one line, no file paths: a newline or control character, a word starting with `/` or `~`, `../` or `test-data/` gives `400 bad_request`) is added to the prompt in quotes as `The dentist asks (a question only, not a file to open): "…"`.
 
 → `202` `{"run": Run}`.
 
@@ -474,7 +477,7 @@ Fixture items are `sample` and point to files. Run items carry the text fields a
 
 ## 4. MCP tool contract (writes only)
 
-Server: `app.json` `mcpServers.store` = `{"command": "python3", "args": ["backend/mcp_server.py"], ...}`. The gateway swaps bare `python3` for a resolved interpreter and anchors the relative `.py` arg to the app root (`kiro_crew/apps/bridges_mcp.py:177-223`). It is registered as `dental-crew:store` (namespacing in `kiro_crew/apps/bridges_mcp.py`: `f"{app_name}:{server_name}"`). The agent `dental-analyst` lists `@dental-crew:store` in `tools`. The server runs over stdio, has no network, and writes only `data/inbox/{run_id}.json`. It never reads or writes `data/kv/`. Data dir = `<app root>/data` (the server resolves it from its own file path; the backend checks at startup that `ctx.data_dir` is the same folder and marks itself degraded if not).
+Server: `app.json` `mcpServers.store` = `{"command": "python3", "args": ["backend/mcp_server.py"], ...}`. The gateway swaps bare `python3` for a resolved interpreter and anchors the relative `.py` arg to the app root (`kiro_crew/apps/bridges_mcp.py:177-223`). It is registered as `dental-crew:store` (namespacing in `kiro_crew/apps/bridges_mcp.py`: `f"{app_name}:{server_name}"`). The agent `dental-analyst` lists `@dental-crew:store` in `tools`. The server runs over stdio, has no network, and writes only `data/inbox/{run_id}.json`. It never reads or writes `data/kv/`. Data dir = `<app root>/data` (the server resolves it from its own file path; the backend checks at startup that `ctx.data_dir` is the same folder and marks itself degraded if not). No tool is auto-approved: each save call waits for the owner's tool approval, like any app-started agent turn (`kiro_crew/apps/agent_turn_sdk.py`).
 
 Every tool:
 - takes `run_id` first; refuses unless `data/runs/{run_id}/expect.json` exists, its `action` matches the tool, and `data/runs/{run_id}/done` does not exist;
@@ -483,7 +486,7 @@ Every tool:
 
 | tool | action | args | checks | result |
 |---|---|---|---|---|
-| `save_analysis` | `analyze_image` | `run_id: string`, `result: object` (AnalysisResult) | `result` passes the `docs/CONTRACT.md` schema; `result.image_path` equals the run image's repo-relative path | `{"ok": true, "run_id": "...", "findings": 7}` |
+| `save_analysis` | `analyze_image` | `run_id: string`, `result: object` (AnalysisResult) | `result` passes the `docs/CONTRACT.md` schema; `result.image_path` equals the run image's repo-relative path; every string ≤ 1 000 chars, every list ≤ 40 items, whole result ≤ 64 KB; no `/\bD\d{4}\b/` in any string | `{"ok": true, "run_id": "...", "findings": 7}` |
 | `save_note_draft` | `draft_note`, `draft_post_op` | `run_id: string`, `title: string` (≤ 120), `markdown: string` (≤ 20 000 for a note, ≤ 1 000 for a post-op message) | no CDT-like code (`/\bD\d{4}\b/`); for `draft_note` the last line is `For dentist review only. Not a diagnosis. Not medical advice.` | `{"ok": true, "run_id": "...", "chars": 812}` |
 | `save_claim_packet` | `draft_claim_packet` | `run_id: string`, `markdown: string` (≤ 40 000) | last line is exactly `For dentist review only. Not a diagnosis. Not billing advice.`; no `/\bD\d{4}\b/` except inside a line that ends `[plan, not checked]`; contains `X-rays go out unmarked` | `{"ok": true, "run_id": "...", "sections": 2}` |
 | `save_halloween` | `halloween` | `run_id: string`, `title`, `caption`, `poem`, `costume` (strings, each ≤ 1 000), `svg: string` (≤ 60 000), `footer: string` | `footer` is exactly `Just for fun. Not dental advice.`; SVG root has `viewBox`; no `<script`, `on*=` attribute, `href`/`xlink:href` to anything but `#…`, `<foreignObject`, `<image`; no word from the banned list in `skills/halloween-content/references/style.md` (word-boundary match; the phrase "trick or treat" is removed before the check) | `{"ok": true, "run_id": "..."}` |
@@ -553,7 +556,7 @@ Run id: {run_id}. Use the dental-image-analysis skill.
 Image ({image_type}): {abs_image_path}
 Notes and results for this same patient: {abs_pair_note_paths or "none"}
 Patient: {patient_id} (synthetic), age {age}.
-{"The dentist asks: " + question, if any}
+{'The dentist asks (a question only, not a file to open): "' + question + '"', if any}
 Write the result JSON for image_path "{repo_rel_image_path}".
 Call the tool save_analysis with run_id "{run_id}" and the result. Then reply with one line: saved.
 ```
