@@ -4,24 +4,28 @@
   "findings": [
     {
       "tooth": null,
+      "tooth_universal": null,
       "finding": "Mixed dentition: primary and permanent teeth both present, many permanent crowns still unerupted",
       "confidence": "low",
       "location_note": "Both arches"
     },
     {
       "tooth": "16",
+      "tooth_universal": "3",
       "finding": "Permanent first molars appear erupted or erupting",
       "confidence": "low",
       "location_note": "Upper and lower first molar regions"
     },
     {
       "tooth": null,
+      "tooth_universal": null,
       "finding": "No obvious second molar or third molar crown seen; dental stage looks like about 8 to 10 years",
       "confidence": "low",
       "location_note": "Posterior arches; image only 400x187 px"
     },
     {
       "tooth": null,
+      "tooth_universal": null,
       "finding": "Image too small to judge caries, restorations or bone",
       "confidence": "low",
       "location_note": "Whole image"

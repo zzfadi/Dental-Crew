@@ -29,6 +29,7 @@ A JSON array of entries:
       "additionalProperties": false,
       "properties": {
         "tooth": {"type": ["string", "null"], "pattern": "^([1-4][1-8]|[5-8][1-5])$", "description": "FDI number; null if not tooth-specific"},
+        "tooth_universal": {"type": ["string", "null"], "pattern": "^([1-9]|[12][0-9]|3[0-2]|[A-T])$", "description": "optional US Universal number for the same tooth; null when tooth is null"},
         "finding": {"type": "string"},
         "confidence": {"enum": ["low", "medium", "high"]},
         "location_note": {"type": "string"}
@@ -39,6 +40,8 @@ A JSON array of entries:
   }
 }
 ```
+
+`tooth_universal` is optional: the US Universal number for the same tooth as `tooth` (table in `dental-crew/skills/dental-image-analysis/references/fdi.md`), or `null` when `tooth` is `null`. `tooth` (FDI) stays required.
 
 Every output ends with the line: `For dentist review only. Not a diagnosis. Not medical advice.`
 Wording: "findings for dentist review", never "diagnosis". Halloween/fun content is never mixed into this output.

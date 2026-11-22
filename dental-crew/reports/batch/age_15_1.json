@@ -4,18 +4,21 @@
   "findings": [
     {
       "tooth": null,
+      "tooth_universal": null,
       "finding": "Permanent dentition with second molars erupted; no primary teeth seen",
       "confidence": "low",
       "location_note": "Both arches"
     },
     {
       "tooth": null,
+      "tooth_universal": null,
       "finding": "Small third molar crowns or buds possible in upper and lower posterior regions; dental stage looks like about 14 to 16 years",
       "confidence": "low",
       "location_note": "Posterior arches"
     },
     {
       "tooth": null,
+      "tooth_universal": null,
       "finding": "Image too small to judge caries, restorations or bone",
       "confidence": "low",
       "location_note": "Whole image; 400x187 px"

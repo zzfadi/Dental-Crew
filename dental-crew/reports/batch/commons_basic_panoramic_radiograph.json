@@ -4,42 +4,49 @@
   "findings": [
     {
       "tooth": "18",
+      "tooth_universal": "1",
       "finding": "Third molar high in position, crown tilted",
       "confidence": "medium",
       "location_note": "Upper right posterior"
     },
     {
       "tooth": "28",
+      "tooth_universal": "16",
       "finding": "Third molar high in position, crown tilted",
       "confidence": "medium",
       "location_note": "Upper left posterior"
     },
     {
       "tooth": "48",
+      "tooth_universal": "32",
       "finding": "Third molar tilted forward (mesial) against the second molar, partly impacted look",
       "confidence": "medium",
       "location_note": "Lower right posterior"
     },
     {
       "tooth": "38",
+      "tooth_universal": "17",
       "finding": "Third molar tilted forward against the second molar, partly impacted look",
       "confidence": "medium",
       "location_note": "Lower left posterior"
     },
     {
       "tooth": null,
+      "tooth_universal": null,
       "finding": "Full adult set of other teeth present; no obvious large restorations, implants or periapical dark areas",
       "confidence": "low",
       "location_note": "Whole image"
     },
     {
       "tooth": null,
+      "tooth_universal": null,
       "finding": "Small metal-dense object near lower incisors at midline, may be a bite block or other artifact",
       "confidence": "low",
       "location_note": "Lower anterior, midline"
     },
     {
       "tooth": null,
+      "tooth_universal": null,
       "finding": "Bone height looks even; no obvious generalized bone loss",
       "confidence": "low",
       "location_note": "Both arches"

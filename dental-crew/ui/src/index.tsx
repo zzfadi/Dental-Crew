@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useChatLauncher } from '@kirocrew/app-sdk'
-import { cases, samples, DISCLAIMER, type Result } from './data'
+import { cases, samples, toothLabel, DISCLAIMER, type Result } from './data'
 import { CSS } from './styles'
 
 const AGENT = 'dental-analyst'
@@ -17,7 +17,7 @@ function Case({ r, onRun }: { r: Result; onRun: (p: string) => void }) {
       <ul className="dc-list">
         {r.findings.map((f, i) => (
           <li key={i}>
-            <span className="dc-tooth">{f.tooth ? `FDI ${f.tooth}` : 'General'}</span>{' '}
+            <span className="dc-tooth">{toothLabel(f)}</span>{' '}
             <span className={`dc-conf dc-${f.confidence}`}>{f.confidence}</span>
             <div>{f.finding}</div>
           </li>

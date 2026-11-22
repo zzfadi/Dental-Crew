@@ -4,30 +4,35 @@
   "findings": [
     {
       "tooth": null,
+      "tooth_universal": null,
       "finding": "Picture is a 9-panel figure (A to I) mixing X-ray views and cross-section scans, not one film",
       "confidence": "high",
       "location_note": "Whole image"
     },
     {
       "tooth": null,
+      "tooth_universal": null,
       "finding": "Bright or mixed-density areas in the jaw bone near lower molar roots",
       "confidence": "medium",
       "location_note": "Panels D, F, H"
     },
     {
       "tooth": null,
+      "tooth_universal": null,
       "finding": "Dark space around the root end of a lower molar next to the dense area",
       "confidence": "low",
       "location_note": "Panel F"
     },
     {
       "tooth": null,
+      "tooth_universal": null,
       "finding": "Raised thin bone line over upper molar roots, near the sinus floor",
       "confidence": "low",
       "location_note": "Panels A to C"
     },
     {
       "tooth": null,
+      "tooth_universal": null,
       "finding": "Root canal filling in at least one molar",
       "confidence": "medium",
       "location_note": "Panels A and E"

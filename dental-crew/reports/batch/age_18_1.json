@@ -4,18 +4,21 @@
   "findings": [
     {
       "tooth": null,
+      "tooth_universal": null,
       "finding": "Full permanent dentition including second molars",
       "confidence": "low",
       "location_note": "Both arches"
     },
     {
       "tooth": null,
+      "tooth_universal": null,
       "finding": "Third molars visible with crowns formed and roots incomplete or partly formed; dental stage looks like about 16 to 19 years",
       "confidence": "low",
       "location_note": "Posterior arches"
     },
     {
       "tooth": null,
+      "tooth_universal": null,
       "finding": "Image too small to judge caries, restorations or bone",
       "confidence": "low",
       "location_note": "Whole image; 400x186 px"

@@ -19,6 +19,7 @@ One analysis result per image, as JSON Schema (draft 2020-12):
       "additionalProperties": false,
       "properties": {
         "tooth": {"type": ["string", "null"], "pattern": "^([1-4][1-8]|[5-8][1-5])$", "description": "FDI number; null if not tooth-specific"},
+        "tooth_universal": {"type": ["string", "null"], "pattern": "^([1-9]|[12][0-9]|3[0-2]|[A-T])$", "description": "optional US Universal number for the same tooth; null when tooth is null"},
         "finding": {"type": "string"},
         "confidence": {"enum": ["low", "medium", "high"]},
         "location_note": {"type": "string"}
@@ -33,6 +34,7 @@ One analysis result per image, as JSON Schema (draft 2020-12):
 Notes:
 - `image_path`: path of the image as given by the user, relative to the repo root (for test data: `test-data/` + the manifest path).
 - `tooth`: FDI number or `null`. Use `null` when the tooth cannot be named with confidence (for example a periapical film with no side marker).
+- `tooth_universal`: optional. US Universal number for the same tooth as `tooth` (see `references/fdi.md`), or `null` when `tooth` is `null`. `tooth` (FDI) stays required.
 - `notes_considered`: paths of notes or results actually read; empty list if none.
 - Every output ends with the line: `For dentist review only. Not a diagnosis. Not medical advice.`
 - Wording: "findings for dentist review", never "diagnosis" (except in the disclaimer).

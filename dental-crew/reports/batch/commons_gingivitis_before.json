@@ -4,24 +4,28 @@
   "findings": [
     {
       "tooth": null,
+      "tooth_universal": null,
       "finding": "Red and puffy gum edge around the front teeth",
       "confidence": "high",
       "location_note": "Upper and lower front gums"
     },
     {
       "tooth": null,
+      "tooth_universal": null,
       "finding": "Yellow plaque or calculus line at the gum edge of lower front teeth",
       "confidence": "high",
       "location_note": "Lower incisors"
     },
     {
       "tooth": null,
+      "tooth_universal": null,
       "finding": "Yellow-grey deposit at the gum edge of one upper central incisor",
       "confidence": "medium",
       "location_note": "Upper centre-right"
     },
     {
       "tooth": null,
+      "tooth_universal": null,
       "finding": "Mild crowding of the front teeth",
       "confidence": "medium",
       "location_note": "Upper and lower front"

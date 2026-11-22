@@ -7,18 +7,21 @@ var age_12_1_default = {
 	findings: [
 		{
 			"tooth": null,
+			"tooth_universal": null,
 			"finding": "Late mixed dentition: permanent canines and premolars erupting, some primary molars still present",
 			"confidence": "low",
 			"location_note": "Both arches"
 		},
 		{
 			"tooth": null,
+			"tooth_universal": null,
 			"finding": "Second molar crowns present, not clearly erupted; dental stage looks like about 11 to 13 years",
 			"confidence": "low",
 			"location_note": "Posterior arches"
 		},
 		{
 			"tooth": null,
+			"tooth_universal": null,
 			"finding": "Image too small to judge caries, restorations or bone",
 			"confidence": "low",
 			"location_note": "Whole image; 400x187 px"
@@ -38,18 +41,21 @@ var age_15_1_default = {
 	findings: [
 		{
 			"tooth": null,
+			"tooth_universal": null,
 			"finding": "Permanent dentition with second molars erupted; no primary teeth seen",
 			"confidence": "low",
 			"location_note": "Both arches"
 		},
 		{
 			"tooth": null,
+			"tooth_universal": null,
 			"finding": "Small third molar crowns or buds possible in upper and lower posterior regions; dental stage looks like about 14 to 16 years",
 			"confidence": "low",
 			"location_note": "Posterior arches"
 		},
 		{
 			"tooth": null,
+			"tooth_universal": null,
 			"finding": "Image too small to judge caries, restorations or bone",
 			"confidence": "low",
 			"location_note": "Whole image; 400x187 px"
@@ -69,18 +75,21 @@ var age_18_1_default = {
 	findings: [
 		{
 			"tooth": null,
+			"tooth_universal": null,
 			"finding": "Full permanent dentition including second molars",
 			"confidence": "low",
 			"location_note": "Both arches"
 		},
 		{
 			"tooth": null,
+			"tooth_universal": null,
 			"finding": "Third molars visible with crowns formed and roots incomplete or partly formed; dental stage looks like about 16 to 19 years",
 			"confidence": "low",
 			"location_note": "Posterior arches"
 		},
 		{
 			"tooth": null,
+			"tooth_universal": null,
 			"finding": "Image too small to judge caries, restorations or bone",
 			"confidence": "low",
 			"location_note": "Whole image; 400x186 px"
@@ -100,24 +109,28 @@ var age_9_5_default = {
 	findings: [
 		{
 			"tooth": null,
+			"tooth_universal": null,
 			"finding": "Mixed dentition: primary and permanent teeth both present, many permanent crowns still unerupted",
 			"confidence": "low",
 			"location_note": "Both arches"
 		},
 		{
 			"tooth": "16",
+			"tooth_universal": "3",
 			"finding": "Permanent first molars appear erupted or erupting",
 			"confidence": "low",
 			"location_note": "Upper and lower first molar regions"
 		},
 		{
 			"tooth": null,
+			"tooth_universal": null,
 			"finding": "No obvious second molar or third molar crown seen; dental stage looks like about 8 to 10 years",
 			"confidence": "low",
 			"location_note": "Posterior arches; image only 400x187 px"
 		},
 		{
 			"tooth": null,
+			"tooth_universal": null,
 			"finding": "Image too small to judge caries, restorations or bone",
 			"confidence": "low",
 			"location_note": "Whole image"
@@ -137,42 +150,49 @@ var commons_basic_panoramic_radiograph_default = {
 	findings: [
 		{
 			"tooth": "18",
+			"tooth_universal": "1",
 			"finding": "Third molar high in position, crown tilted",
 			"confidence": "medium",
 			"location_note": "Upper right posterior"
 		},
 		{
 			"tooth": "28",
+			"tooth_universal": "16",
 			"finding": "Third molar high in position, crown tilted",
 			"confidence": "medium",
 			"location_note": "Upper left posterior"
 		},
 		{
 			"tooth": "48",
+			"tooth_universal": "32",
 			"finding": "Third molar tilted forward (mesial) against the second molar, partly impacted look",
 			"confidence": "medium",
 			"location_note": "Lower right posterior"
 		},
 		{
 			"tooth": "38",
+			"tooth_universal": "17",
 			"finding": "Third molar tilted forward against the second molar, partly impacted look",
 			"confidence": "medium",
 			"location_note": "Lower left posterior"
 		},
 		{
 			"tooth": null,
+			"tooth_universal": null,
 			"finding": "Full adult set of other teeth present; no obvious large restorations, implants or periapical dark areas",
 			"confidence": "low",
 			"location_note": "Whole image"
 		},
 		{
 			"tooth": null,
+			"tooth_universal": null,
 			"finding": "Small metal-dense object near lower incisors at midline, may be a bite block or other artifact",
 			"confidence": "low",
 			"location_note": "Lower anterior, midline"
 		},
 		{
 			"tooth": null,
+			"tooth_universal": null,
 			"finding": "Bone height looks even; no obvious generalized bone loss",
 			"confidence": "low",
 			"location_note": "Both arches"
@@ -188,24 +208,28 @@ var commons_gingivitis_default = {
 	findings: [
 		{
 			"tooth": null,
+			"tooth_universal": null,
 			"finding": "Yellow-brown stain or plaque on the front surfaces of the lower front teeth",
 			"confidence": "high",
 			"location_note": "Lower incisors, left half of photo"
 		},
 		{
 			"tooth": null,
+			"tooth_universal": null,
 			"finding": "Red gum edge at one lower tooth, with possible gum recession",
 			"confidence": "medium",
 			"location_note": "Lower gum, left"
 		},
 		{
 			"tooth": null,
+			"tooth_universal": null,
 			"finding": "Upper front teeth look smooth and even, may be crowns or veneers",
 			"confidence": "low",
 			"location_note": "Upper front teeth"
 		},
 		{
 			"tooth": null,
+			"tooth_universal": null,
 			"finding": "Photo is close and glare shows on wet teeth; colour may be off",
 			"confidence": "low",
 			"location_note": "Whole photo"
@@ -221,18 +245,21 @@ var commons_gingivitis_after_default = {
 	findings: [
 		{
 			"tooth": null,
+			"tooth_universal": null,
 			"finding": "Gum edge looks pale pink and tight; no clear plaque line",
 			"confidence": "medium",
 			"location_note": "Front teeth, upper and lower"
 		},
 		{
 			"tooth": null,
+			"tooth_universal": null,
 			"finding": "Slight redness may remain at the upper gum edge",
 			"confidence": "low",
 			"location_note": "Upper front gums"
 		},
 		{
 			"tooth": null,
+			"tooth_universal": null,
 			"finding": "Crowding of the lower front teeth and a small dark gap between upper centrals",
 			"confidence": "medium",
 			"location_note": "Front teeth"
@@ -248,24 +275,28 @@ var commons_gingivitis_before_default = {
 	findings: [
 		{
 			"tooth": null,
+			"tooth_universal": null,
 			"finding": "Red and puffy gum edge around the front teeth",
 			"confidence": "high",
 			"location_note": "Upper and lower front gums"
 		},
 		{
 			"tooth": null,
+			"tooth_universal": null,
 			"finding": "Yellow plaque or calculus line at the gum edge of lower front teeth",
 			"confidence": "high",
 			"location_note": "Lower incisors"
 		},
 		{
 			"tooth": null,
+			"tooth_universal": null,
 			"finding": "Yellow-grey deposit at the gum edge of one upper central incisor",
 			"confidence": "medium",
 			"location_note": "Upper centre-right"
 		},
 		{
 			"tooth": null,
+			"tooth_universal": null,
 			"finding": "Mild crowding of the front teeth",
 			"confidence": "medium",
 			"location_note": "Upper and lower front"
@@ -281,18 +312,21 @@ var commons_intraoral_mesiodens_default = {
 	findings: [
 		{
 			"tooth": null,
+			"tooth_universal": null,
 			"finding": "Small cone-shaped extra tooth between the upper central incisors",
 			"confidence": "low",
 			"location_note": "Upper midline"
 		},
 		{
 			"tooth": null,
+			"tooth_universal": null,
 			"finding": "Upper front teeth look crowded or turned",
 			"confidence": "low",
 			"location_note": "Upper front teeth"
 		},
 		{
 			"tooth": null,
+			"tooth_universal": null,
 			"finding": "Gum looks pink; no clear redness at this size",
 			"confidence": "low",
 			"location_note": "Whole photo; 600x322 px"
@@ -312,30 +346,35 @@ var commons_periapical_hyperdense_lesions_1_default = {
 	findings: [
 		{
 			"tooth": null,
+			"tooth_universal": null,
 			"finding": "Picture is a 9-panel figure (A to I) mixing X-ray views and cross-section scans, not one film",
 			"confidence": "high",
 			"location_note": "Whole image"
 		},
 		{
 			"tooth": null,
+			"tooth_universal": null,
 			"finding": "Bright or mixed-density areas in the jaw bone near lower molar roots",
 			"confidence": "medium",
 			"location_note": "Panels D, F, H"
 		},
 		{
 			"tooth": null,
+			"tooth_universal": null,
 			"finding": "Dark space around the root end of a lower molar next to the dense area",
 			"confidence": "low",
 			"location_note": "Panel F"
 		},
 		{
 			"tooth": null,
+			"tooth_universal": null,
 			"finding": "Raised thin bone line over upper molar roots, near the sinus floor",
 			"confidence": "low",
 			"location_note": "Panels A to C"
 		},
 		{
 			"tooth": null,
+			"tooth_universal": null,
 			"finding": "Root canal filling in at least one molar",
 			"confidence": "medium",
 			"location_note": "Panels A and E"
@@ -351,24 +390,28 @@ var commons_xray_dental_calculus_default = {
 	findings: [
 		{
 			"tooth": null,
+			"tooth_universal": null,
 			"finding": "Long very bright metal band over the crowns, looks like a joined crown or bridge or splint",
 			"confidence": "medium",
 			"location_note": "Top of the film, all teeth"
 		},
 		{
 			"tooth": null,
+			"tooth_universal": null,
 			"finding": "Dark wedge-shaped bone loss next to several teeth, mainly near the neck",
 			"confidence": "medium",
 			"location_note": "Spaces between teeth; left, middle and right"
 		},
 		{
 			"tooth": null,
+			"tooth_universal": null,
 			"finding": "Small bright spur-like deposits at the tooth necks, may be calculus",
 			"confidence": "low",
 			"location_note": "Between the middle teeth"
 		},
 		{
 			"tooth": null,
+			"tooth_universal": null,
 			"finding": "Bone looks lower than the crown necks on most teeth",
 			"confidence": "medium",
 			"location_note": "Whole film"
@@ -384,24 +427,28 @@ var denpar_test_1000_default = {
 	findings: [
 		{
 			"tooth": null,
+			"tooth_universal": null,
 			"finding": "Two upper front teeth (central incisors) with long roots; bone level looks near the neck of the teeth, no clear bone loss",
 			"confidence": "low",
 			"location_note": "Image centre; side of the mouth not certain"
 		},
 		{
 			"tooth": null,
+			"tooth_universal": null,
 			"finding": "Palatal pit or cingulum shape on the crowns, normal anatomy possible",
 			"confidence": "low",
 			"location_note": "Crown of both front teeth"
 		},
 		{
 			"tooth": null,
+			"tooth_universal": null,
 			"finding": "Round dark spot above the teeth, probably the incisive canal opening",
 			"confidence": "low",
 			"location_note": "Upper centre"
 		},
 		{
 			"tooth": null,
+			"tooth_universal": null,
 			"finding": "Tooth at the left edge cut off by the film",
 			"confidence": "low",
 			"location_note": "Left edge"
@@ -417,24 +464,28 @@ var denpar_test_1007_default = {
 	findings: [
 		{
 			"tooth": null,
+			"tooth_universal": null,
 			"finding": "Marked bone loss between upper front teeth; bone looks far from the crown neck, roughly half of the root length or more",
 			"confidence": "medium",
 			"location_note": "Interdental areas between the central incisors and neighbours"
 		},
 		{
 			"tooth": null,
+			"tooth_universal": null,
 			"finding": "Dark gap between the two central incisor roots, looks like wide space or bone loss",
 			"confidence": "medium",
 			"location_note": "Midline"
 		},
 		{
 			"tooth": null,
+			"tooth_universal": null,
 			"finding": "Overlap or tilted tooth at the left edge with bright filling-like areas",
 			"confidence": "low",
 			"location_note": "Left edge"
 		},
 		{
 			"tooth": null,
+			"tooth_universal": null,
 			"finding": "Small bright calculus-like spots on the right side near the neck of a tooth",
 			"confidence": "low",
 			"location_note": "Right side, upper third of film"
@@ -450,30 +501,35 @@ var denpar_test_1027_default = {
 	findings: [
 		{
 			"tooth": null,
+			"tooth_universal": null,
 			"finding": "Root canal filling in a lower molar with two filled roots",
 			"confidence": "high",
 			"location_note": "Second tooth from the left"
 		},
 		{
 			"tooth": null,
+			"tooth_universal": null,
 			"finding": "Dark area around the end of the filled root of the same molar region, may be bone loss or a periapical area",
 			"confidence": "low",
 			"location_note": "Middle of the film"
 		},
 		{
 			"tooth": null,
+			"tooth_universal": null,
 			"finding": "Large bright filling on the crown of the right lower molar",
 			"confidence": "high",
 			"location_note": "Right side"
 		},
 		{
 			"tooth": null,
+			"tooth_universal": null,
 			"finding": "Bone looks a bit lower between teeth in the middle, with a possible vertical defect",
 			"confidence": "medium",
 			"location_note": "Between middle and right tooth"
 		},
 		{
 			"tooth": null,
+			"tooth_universal": null,
 			"finding": "Bright filling-like material inside the crown of the middle tooth",
 			"confidence": "medium",
 			"location_note": "Middle tooth"
@@ -489,24 +545,28 @@ var denpar_test_1036_default = {
 	findings: [
 		{
 			"tooth": null,
+			"tooth_universal": null,
 			"finding": "Root canal filling in a lower molar, roots filled close to the end",
 			"confidence": "high",
 			"location_note": "Second tooth from the left"
 		},
 		{
 			"tooth": null,
+			"tooth_universal": null,
 			"finding": "Fully formed lower molars with open spaces between roots; bone level looks near the crown necks, no clear bone loss",
 			"confidence": "medium",
 			"location_note": "Whole film"
 		},
 		{
 			"tooth": null,
+			"tooth_universal": null,
 			"finding": "Broken or dark spot in the crown of the right-most tooth, may be decay or a restoration",
 			"confidence": "low",
 			"location_note": "Right side"
 		},
 		{
 			"tooth": null,
+			"tooth_universal": null,
 			"finding": "Wire-like bright line near the crown of the filled tooth, may be a file piece or artifact",
 			"confidence": "low",
 			"location_note": "Upper middle"
@@ -522,30 +582,35 @@ var smoke_result_default = {
 	findings: [
 		{
 			"tooth": "18",
+			"tooth_universal": "1",
 			"finding": "Third molar sits high and tilted, crown appears not fully erupted",
 			"confidence": "medium",
 			"location_note": "Upper left of image (patient's right), above the second molar"
 		},
 		{
 			"tooth": "28",
+			"tooth_universal": "16",
 			"finding": "Third molar sits high, crown appears not fully erupted",
 			"confidence": "medium",
 			"location_note": "Upper right of image (patient's left)"
 		},
 		{
 			"tooth": "48",
+			"tooth_universal": "32",
 			"finding": "Third molar tilted toward the second molar, possible impaction",
 			"confidence": "medium",
 			"location_note": "Lower left of image (patient's right), near the mandibular angle"
 		},
 		{
 			"tooth": "38",
+			"tooth_universal": "17",
 			"finding": "Third molar tilted toward the second molar, possible impaction",
 			"confidence": "medium",
 			"location_note": "Lower right of image (patient's left)"
 		},
 		{
 			"tooth": null,
+			"tooth_universal": null,
 			"finding": "Full adult set of teeth visible. No obvious restorations, implants or large dark lesions seen at this resolution",
 			"confidence": "low",
 			"location_note": "Whole arch; image is 1280x623 so small lesions may be missed"
@@ -558,11 +623,11 @@ var smoke_result_default = {
 // ../reports/halloween/SAMPLES.md?raw
 var SAMPLES_default = "# Halloween samples\n\nFun only. Each sample used one photo and one X-ray from `test-data/` (see `test-data/MANIFEST.md`). Public images, made as if the patient agreed.\n\n| Sample | Photo (license) | X-ray (license) |\n|---|---|---|\n| [Skeleton Smile](skeleton-smile.md) ([svg](skeleton-smile.svg)) | `test-data/photo/commons_gingivitis_after.jpg` (CC0-1.0) | `test-data/xray/panoramic/commons_basic_panoramic_radiograph.jpg` (CC-BY-3.0, Coronation Dental Specialty Group) |\n| [Tiny Monster Mix](tiny-monster-mix.md) ([svg](tiny-monster-mix.svg)) | `test-data/photo/commons_intraoral_mesiodens.jpg` (CC-BY-4.0, Singh, Sharma, Sharma) | `test-data/xray/panoramic/age_12_1.jpg` (CC-BY-4.0, Zenodo 16745408) |\n| [Candy Corn Grin](candy-corn-grin.md) ([svg](candy-corn-grin.svg)) | `test-data/photo/commons_gingivitis.jpg` (CC0-1.0) | `test-data/xray/periapical/denpar_test_1000.jpg` (CC-BY-4.0, Zenodo 16645076) |\n\nJust for fun. Not dental advice.\n";
 // ../reports/halloween/candy-corn-grin.md?raw
-var candy_corn_grin_default$1 = "# Candy Corn Grin\n\nMade with the patient's OK.\n\n**Caption:** \"White at the top, gold at the bottom. A smile as sweet as candy corn.\"\n\n**Poem:**\nCandy corn stripes, gold and white,\nshine in the glow of the pumpkin light.\nThe X-ray shows a ghostly show,\ntall pale shapes in a silver glow.\nTrick or treat, take a bow,\nwhat a grin you're wearing now!\n\n**Costume idea:** A candy corn outfit: a felt cone hat in white, orange and yellow stripes, with a matching tutu or tunic. Add silver face paint with a few \"ghost bones\" lines.\n\n**Picture:** [candy-corn-grin.svg](candy-corn-grin.svg)\nImage prompt: \"Smiling candy corn character with striped white, orange and yellow body, silver ghost glow, Halloween night, cute sticker style.\"\n\n**Credits:**\n- Photo: `test-data/photo/commons_gingivitis.jpg`, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Gingivitis.jpg), CC0-1.0.\n- X-ray: `test-data/xray/periapical/denpar_test_1000.jpg`, [Zenodo 16645076](https://zenodo.org/records/16645076), CC-BY-4.0.\n\nJust for fun. Not dental advice.\n";
+var candy_corn_grin_default$1 = "# Candy Corn Grin\n\nMade with the patient's OK.\n\n**Caption:** \"White at the top, gold at the bottom. A smile as sweet as candy corn.\"\n\n**Poem:**\nCandy corn stripes, gold and white,\nshine in the glow of the pumpkin light.\nThe X-ray shows a ghostly show,\ntall pale shapes in a silver glow.\nTrick or treat, take a bow,\nwhat a grin you're wearing now!\n\n**Costume idea:** A candy corn outfit: a felt cone hat in white, orange and yellow stripes, with a matching tutu or tunic. Add silver face paint with a few \"ghost bones\" lines.\n\n**Picture:** [candy-corn-grin.svg](candy-corn-grin.svg)\nImage prompt: \"Smiling candy corn character with striped white, orange and yellow body, silver ghost glow, Halloween night, cute sticker style.\"\n\n**Credits:**\n- Photo: `test-data/photo/commons_gingivitis.jpg`, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Gingivitis.jpg), CC0-1.0.\n- X-ray: `test-data/xray/periapical/denpar_test_1000.jpg`, \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\", Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. 2024. [Zenodo record 16645076](https://zenodo.org/records/16645076). [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Subset used.\n\nJust for fun. Not dental advice.\n";
 // ../reports/halloween/skeleton-smile.md?raw
-var skeleton_smile_default$1 = "# Skeleton Smile\n\nMade with the patient's OK.\n\n**Caption:** \"Bones by moonlight, grin by sunlight. This smile is ready for the party.\"\n\n**Poem:**\nUnder the pumpkin moon so bright,\na skeleton waves, \"Good night, good night!\"\nIts piano keys, all in a row,\nplay a spooky tune for the show.\nIts smile is wide, its laugh is loud,\nthe brightest star in the ghostly crowd.\n\n**Costume idea:** A full skeleton suit in white on black. Paint a wide piano-key grin on the mask. Add a tiny top hat and a bat bow tie.\n\n**Picture:** [skeleton-smile.svg](skeleton-smile.svg)\nImage prompt: \"Friendly cartoon skeleton with a wide bright grin, big yellow moon, purple night sky, bats, cute and not scary, storybook style.\"\n\n**Credits:**\n- Photo: `test-data/photo/commons_gingivitis_after.jpg`, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Gingivitis-after.JPG), CC0-1.0.\n- X-ray: `test-data/xray/panoramic/commons_basic_panoramic_radiograph.jpg`, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Basic_panoramic_radiograph.jpg), CC-BY-3.0, Coronation Dental Specialty Group.\n\nJust for fun. Not dental advice.\n";
+var skeleton_smile_default$1 = "# Skeleton Smile\n\nMade with the patient's OK.\n\n**Caption:** \"Bones by moonlight, grin by sunlight. This smile is ready for the party.\"\n\n**Poem:**\nUnder the pumpkin moon so bright,\na skeleton waves, \"Good night, good night!\"\nIts piano keys, all in a row,\nplay a spooky tune for the show.\nIts smile is wide, its laugh is loud,\nthe brightest star in the ghostly crowd.\n\n**Costume idea:** A full skeleton suit in white on black. Paint a wide piano-key grin on the mask. Add a tiny top hat and a bat bow tie.\n\n**Picture:** [skeleton-smile.svg](skeleton-smile.svg)\nImage prompt: \"Friendly cartoon skeleton with a wide bright grin, big yellow moon, purple night sky, bats, cute and not scary, storybook style.\"\n\n**Credits:**\n- Photo: `test-data/photo/commons_gingivitis_after.jpg`, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Gingivitis-after.JPG), CC0-1.0.\n- X-ray: `test-data/xray/panoramic/commons_basic_panoramic_radiograph.jpg`, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Basic_panoramic_radiograph.jpg), \"Basic panoramic radiograph\", Coronation Dental Specialty Group. [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).\n\nJust for fun. Not dental advice.\n";
 // ../reports/halloween/tiny-monster-mix.md?raw
-var tiny_monster_mix_default$1 = "# Tiny Monster Mix\n\nMade with the patient's OK.\n\n**Caption:** \"Every little monster has a one-of-a-kind grin. This one is the star of the night.\"\n\n**Story:** In the town of Boo-Hollow, a tiny monster practiced its big grin in a mirror. Each tooth had its own funny shape, like a crew of sleepy elves lined up for a parade. On Halloween night, the grin lit up the street. The ghosts clapped, the bats cheered, and everyone got extra candy.\n\n**Costume idea:** A friendly green monster with fuzzy ears. Cut a big felt grin with mismatched white \"teeth\" and let the kid pick the funniest shapes. Add a candy bucket shaped like a pumpkin.\n\n**Picture:** [tiny-monster-mix.svg](tiny-monster-mix.svg)\nImage prompt: \"Cute green monster kid with a big happy grin, mismatched fun teeth, Halloween street at night, warm lanterns, picture-book style.\"\n\n**Credits:**\n- Photo: `test-data/photo/commons_intraoral_mesiodens.jpg`, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Intraoral-photograph-showing-conical-mesiodens.jpg), CC-BY-4.0, Singh, Sharma, Sharma.\n- X-ray: `test-data/xray/panoramic/age_12_1.jpg`, [Zenodo 16745408](https://zenodo.org/records/16745408), CC-BY-4.0.\n\nJust for fun. Not dental advice.\n";
+var tiny_monster_mix_default$1 = "# Tiny Monster Mix\n\nMade with the patient's OK.\n\n**Caption:** \"Every little monster has a one-of-a-kind grin. This one is the star of the night.\"\n\n**Story:** In the town of Boo-Hollow, a tiny monster practiced its big grin in a mirror. Each tooth had its own funny shape, like a crew of sleepy elves lined up for a parade. On Halloween night, the grin lit up the street. The ghosts clapped, the bats cheered, and everyone got extra candy.\n\n**Costume idea:** A friendly green monster with fuzzy ears. Cut a big felt grin with mismatched white \"teeth\" and let the kid pick the funniest shapes. Add a candy bucket shaped like a pumpkin.\n\n**Picture:** [tiny-monster-mix.svg](tiny-monster-mix.svg)\nImage prompt: \"Cute green monster kid with a big happy grin, mismatched fun teeth, Halloween street at night, warm lanterns, picture-book style.\"\n\n**Credits:**\n- Photo: `test-data/photo/commons_intraoral_mesiodens.jpg`, \"Intraoral photograph showing conical mesiodens\", Singh, Sharma, Sharma. [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Intraoral-photograph-showing-conical-mesiodens.jpg). [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).\n- X-ray: `test-data/xray/panoramic/age_12_1.jpg`, \"Panoramic Dental X-rays for Age Estimation\", saher, duaa; Saadoon, Bashar. 2025. [Zenodo record 16745408](https://zenodo.org/records/16745408). [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Subset used.\n\nJust for fun. Not dental advice.\n";
 // ../reports/halloween/candy-corn-grin.svg?raw
 var candy_corn_grin_default = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 400 300\" role=\"img\" aria-label=\"Candy corn grin under a moon\">\n<rect width=\"400\" height=\"300\" fill=\"#1b1030\"/>\n<circle cx=\"320\" cy=\"60\" r=\"34\" fill=\"#ffcc80\"/><circle cx=\"332\" cy=\"52\" r=\"30\" fill=\"#1b1030\"/>\n<path d=\"M30 70 l14 -12 l14 12 l14 -12 l14 12 l-14 8 l-14 -8 l-14 8z\" fill=\"#3a2a5c\"/>\n<path d=\"M60 230 Q200 120 340 230 Q200 280 60 230Z\" fill=\"#f4efe3\" stroke=\"#ff7043\" stroke-width=\"4\"/>\n<g fill=\"#fffaf0\" stroke=\"#ff7043\" stroke-width=\"2\">\n<rect x=\"100\" y=\"205\" width=\"24\" height=\"34\" rx=\"6\"/><rect x=\"128\" y=\"200\" width=\"24\" height=\"40\" rx=\"6\"/>\n<rect x=\"156\" y=\"197\" width=\"24\" height=\"42\" rx=\"6\"/><rect x=\"184\" y=\"195\" width=\"24\" height=\"44\" rx=\"6\"/>\n<rect x=\"212\" y=\"195\" width=\"24\" height=\"44\" rx=\"6\"/><rect x=\"240\" y=\"197\" width=\"24\" height=\"42\" rx=\"6\"/>\n<rect x=\"268\" y=\"200\" width=\"24\" height=\"40\" rx=\"6\"/></g>\n<circle cx=\"150\" cy=\"170\" r=\"9\" fill=\"#1b1030\"/><circle cx=\"250\" cy=\"170\" r=\"9\" fill=\"#1b1030\"/>\n<text x=\"200\" y=\"280\" font-family=\"sans-serif\" font-size=\"16\" fill=\"#ff7043\" text-anchor=\"middle\">Candy Corn Grin</text>\n</svg>\n";
 // ../reports/halloween/skeleton-smile.svg?raw
@@ -570,6 +635,10 @@ var skeleton_smile_default = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=
 // ../reports/halloween/tiny-monster-mix.svg?raw
 var tiny_monster_mix_default = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 400 300\" role=\"img\" aria-label=\"Cheerful monster grin under a moon\">\n<rect width=\"400\" height=\"300\" fill=\"#1b1030\"/>\n<circle cx=\"320\" cy=\"60\" r=\"34\" fill=\"#b2ff59\"/><circle cx=\"332\" cy=\"52\" r=\"30\" fill=\"#1b1030\"/>\n<path d=\"M30 70 l14 -12 l14 12 l14 -12 l14 12 l-14 8 l-14 -8 l-14 8z\" fill=\"#3a2a5c\"/>\n<path d=\"M60 230 Q200 120 340 230 Q200 280 60 230Z\" fill=\"#f4efe3\" stroke=\"#76ff03\" stroke-width=\"4\"/>\n<g fill=\"#fffaf0\" stroke=\"#76ff03\" stroke-width=\"2\">\n<rect x=\"100\" y=\"205\" width=\"24\" height=\"34\" rx=\"6\"/><rect x=\"128\" y=\"200\" width=\"24\" height=\"40\" rx=\"6\"/>\n<rect x=\"156\" y=\"197\" width=\"24\" height=\"42\" rx=\"6\"/><rect x=\"184\" y=\"195\" width=\"24\" height=\"44\" rx=\"6\"/>\n<rect x=\"212\" y=\"195\" width=\"24\" height=\"44\" rx=\"6\"/><rect x=\"240\" y=\"197\" width=\"24\" height=\"42\" rx=\"6\"/>\n<rect x=\"268\" y=\"200\" width=\"24\" height=\"40\" rx=\"6\"/></g>\n<circle cx=\"150\" cy=\"170\" r=\"9\" fill=\"#1b1030\"/><circle cx=\"250\" cy=\"170\" r=\"9\" fill=\"#1b1030\"/>\n<text x=\"200\" y=\"280\" font-family=\"sans-serif\" font-size=\"16\" fill=\"#76ff03\" text-anchor=\"middle\">Tiny Monster Mix</text>\n</svg>\n";
 // src/data.ts
+function toothLabel(f) {
+	if (!f.tooth) return "General";
+	return f.tooth_universal ? `#${f.tooth_universal} (FDI ${f.tooth})` : `FDI ${f.tooth}`;
+}
 var DISCLAIMER = "For dentist review only. Not a diagnosis. Not medical advice.";
 var batch = /* #__PURE__ */ Object.assign({
 	"../../reports/batch/age_12_1.json": age_12_1_default,
@@ -676,7 +745,7 @@ function Case({ r, onRun }) {
 				children: r.findings.map((f, i) => /* @__PURE__ */ jsxs("li", { children: [
 					/* @__PURE__ */ jsx("span", {
 						className: "dc-tooth",
-						children: f.tooth ? `FDI ${f.tooth}` : "General"
+						children: toothLabel(f)
 					}),
 					" ",
 					/* @__PURE__ */ jsx("span", {

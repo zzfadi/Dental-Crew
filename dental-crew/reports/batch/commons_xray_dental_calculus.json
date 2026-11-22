@@ -4,24 +4,28 @@
   "findings": [
     {
       "tooth": null,
+      "tooth_universal": null,
       "finding": "Long very bright metal band over the crowns, looks like a joined crown or bridge or splint",
       "confidence": "medium",
       "location_note": "Top of the film, all teeth"
     },
     {
       "tooth": null,
+      "tooth_universal": null,
       "finding": "Dark wedge-shaped bone loss next to several teeth, mainly near the neck",
       "confidence": "medium",
       "location_note": "Spaces between teeth; left, middle and right"
     },
     {
       "tooth": null,
+      "tooth_universal": null,
       "finding": "Small bright spur-like deposits at the tooth necks, may be calculus",
       "confidence": "low",
       "location_note": "Between the middle teeth"
     },
     {
       "tooth": null,
+      "tooth_universal": null,
       "finding": "Bone looks lower than the crown necks on most teeth",
       "confidence": "medium",
       "location_note": "Whole film"

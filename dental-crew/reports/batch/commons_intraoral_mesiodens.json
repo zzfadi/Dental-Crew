@@ -4,18 +4,21 @@
   "findings": [
     {
       "tooth": null,
+      "tooth_universal": null,
       "finding": "Small cone-shaped extra tooth between the upper central incisors",
       "confidence": "low",
       "location_note": "Upper midline"
     },
     {
       "tooth": null,
+      "tooth_universal": null,
       "finding": "Upper front teeth look crowded or turned",
       "confidence": "low",
       "location_note": "Upper front teeth"
     },
     {
       "tooth": null,
+      "tooth_universal": null,
       "finding": "Gum looks pink; no clear redness at this size",
       "confidence": "low",
       "location_note": "Whole photo; 600x322 px"

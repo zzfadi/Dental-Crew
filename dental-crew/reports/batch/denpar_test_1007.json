@@ -4,24 +4,28 @@
   "findings": [
     {
       "tooth": null,
+      "tooth_universal": null,
       "finding": "Marked bone loss between upper front teeth; bone looks far from the crown neck, roughly half of the root length or more",
       "confidence": "medium",
       "location_note": "Interdental areas between the central incisors and neighbours"
     },
     {
       "tooth": null,
+      "tooth_universal": null,
       "finding": "Dark gap between the two central incisor roots, looks like wide space or bone loss",
       "confidence": "medium",
       "location_note": "Midline"
     },
     {
       "tooth": null,
+      "tooth_universal": null,
       "finding": "Overlap or tilted tooth at the left edge with bright filling-like areas",
       "confidence": "low",
       "location_note": "Left edge"
     },
     {
       "tooth": null,
+      "tooth_universal": null,
       "finding": "Small bright calculus-like spots on the right side near the neck of a tooth",
       "confidence": "low",
       "location_note": "Right side, upper third of film"

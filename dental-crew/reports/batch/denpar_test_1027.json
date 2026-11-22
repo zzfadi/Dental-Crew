@@ -4,30 +4,35 @@
   "findings": [
     {
       "tooth": null,
+      "tooth_universal": null,
       "finding": "Root canal filling in a lower molar with two filled roots",
       "confidence": "high",
       "location_note": "Second tooth from the left"
     },
     {
       "tooth": null,
+      "tooth_universal": null,
       "finding": "Dark area around the end of the filled root of the same molar region, may be bone loss or a periapical area",
       "confidence": "low",
       "location_note": "Middle of the film"
     },
     {
       "tooth": null,
+      "tooth_universal": null,
       "finding": "Large bright filling on the crown of the right lower molar",
       "confidence": "high",
       "location_note": "Right side"
     },
     {
       "tooth": null,
+      "tooth_universal": null,
       "finding": "Bone looks a bit lower between teeth in the middle, with a possible vertical defect",
       "confidence": "medium",
       "location_note": "Between middle and right tooth"
     },
     {
       "tooth": null,
+      "tooth_universal": null,
       "finding": "Bright filling-like material inside the crown of the middle tooth",
       "confidence": "medium",
       "location_note": "Middle tooth"

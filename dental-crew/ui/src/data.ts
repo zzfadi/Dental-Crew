@@ -1,5 +1,11 @@
 // Data is bundled at build time: no API calls, no storage, no permissions.
-export interface Finding { tooth: string | null; finding: string; confidence: 'low' | 'medium' | 'high'; location_note?: string }
+export interface Finding { tooth: string | null; tooth_universal?: string | null; finding: string; confidence: 'low' | 'medium' | 'high'; location_note?: string }
+
+// Label like "#30 (FDI 46)"; FDI only if Universal is missing.
+export function toothLabel(f: Finding): string {
+  if (!f.tooth) return 'General'
+  return f.tooth_universal ? `#${f.tooth_universal} (FDI ${f.tooth})` : `FDI ${f.tooth}`
+}
 export interface Result {
   image_path: string; image_type: string; findings: Finding[]
   notes_considered: string[]; follow_ups: string[]; disclaimer: string

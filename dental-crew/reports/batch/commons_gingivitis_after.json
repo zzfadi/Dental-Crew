@@ -4,18 +4,21 @@
   "findings": [
     {
       "tooth": null,
+      "tooth_universal": null,
       "finding": "Gum edge looks pale pink and tight; no clear plaque line",
       "confidence": "medium",
       "location_note": "Front teeth, upper and lower"
     },
     {
       "tooth": null,
+      "tooth_universal": null,
       "finding": "Slight redness may remain at the upper gum edge",
       "confidence": "low",
       "location_note": "Upper front gums"
     },
     {
       "tooth": null,
+      "tooth_universal": null,
       "finding": "Crowding of the lower front teeth and a small dark gap between upper centrals",
       "confidence": "medium",
       "location_note": "Front teeth"

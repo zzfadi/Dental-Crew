@@ -4,24 +4,28 @@
   "findings": [
     {
       "tooth": null,
+      "tooth_universal": null,
       "finding": "Two upper front teeth (central incisors) with long roots; bone level looks near the neck of the teeth, no clear bone loss",
       "confidence": "low",
       "location_note": "Image centre; side of the mouth not certain"
     },
     {
       "tooth": null,
+      "tooth_universal": null,
       "finding": "Palatal pit or cingulum shape on the crowns, normal anatomy possible",
       "confidence": "low",
       "location_note": "Crown of both front teeth"
     },
     {
       "tooth": null,
+      "tooth_universal": null,
       "finding": "Round dark spot above the teeth, probably the incisive canal opening",
       "confidence": "low",
       "location_note": "Upper centre"
     },
     {
       "tooth": null,
+      "tooth_universal": null,
       "finding": "Tooth at the left edge cut off by the film",
       "confidence": "low",
       "location_note": "Left edge"

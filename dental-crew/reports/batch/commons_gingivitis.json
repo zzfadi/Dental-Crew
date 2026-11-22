@@ -4,24 +4,28 @@
   "findings": [
     {
       "tooth": null,
+      "tooth_universal": null,
       "finding": "Yellow-brown stain or plaque on the front surfaces of the lower front teeth",
       "confidence": "high",
       "location_note": "Lower incisors, left half of photo"
     },
     {
       "tooth": null,
+      "tooth_universal": null,
       "finding": "Red gum edge at one lower tooth, with possible gum recession",
       "confidence": "medium",
       "location_note": "Lower gum, left"
     },
     {
       "tooth": null,
+      "tooth_universal": null,
       "finding": "Upper front teeth look smooth and even, may be crowns or veneers",
       "confidence": "low",
       "location_note": "Upper front teeth"
     },
     {
       "tooth": null,
+      "tooth_universal": null,
       "finding": "Photo is close and glare shows on wet teeth; colour may be off",
       "confidence": "low",
       "location_note": "Whole photo"

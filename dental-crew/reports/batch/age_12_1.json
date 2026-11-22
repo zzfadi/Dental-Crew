@@ -4,18 +4,21 @@
   "findings": [
     {
       "tooth": null,
+      "tooth_universal": null,
       "finding": "Late mixed dentition: permanent canines and premolars erupting, some primary molars still present",
       "confidence": "low",
       "location_note": "Both arches"
     },
     {
       "tooth": null,
+      "tooth_universal": null,
       "finding": "Second molar crowns present, not clearly erupted; dental stage looks like about 11 to 13 years",
       "confidence": "low",
       "location_note": "Posterior arches"
     },
     {
       "tooth": null,
+      "tooth_universal": null,
       "finding": "Image too small to judge caries, restorations or bone",
       "confidence": "low",
       "location_note": "Whole image; 400x187 px"
