@@ -18,6 +18,11 @@ kirocrew app install ./dental-crew && kirocrew app list | grep dental
 - `~/.kiro/crew/apps/dental-crew/installed.json` exists: `"enabled": false`, installed 2026-11-22T14:50:29Z. `skills/dental-image-analysis` is present in the installed copy.
 - The app is installed but **disabled** (`defaultEnabled: false`). The skill should list once the owner enables it: `kirocrew app enable dental-crew`.
 
+### Enabled (owner clicked Enable in Apps > Library)
+- `~/.kiro/crew/apps/dental-crew/installed.json`: `"enabled": true`, version 0.1.0.
+- Skill registered: `~/.kiro/crew/skills/dental-image-analysis` exists, and `~/.kiro/crew/skills/dental-crew/dental-image-analysis` (app family) exists.
+- `kirocrew app list` still crashes in the worker sandbox (prints nothing for `dental-crew`), so the listing is confirmed from these files, not from that command.
+
 ## Image used
 - Path: `dental-crew/reports/fixtures/basic-panoramic-radiograph.jpg` (1280x623 thumbnail)
 - Source: https://commons.wikimedia.org/wiki/File:Basic_panoramic_radiograph.jpg
