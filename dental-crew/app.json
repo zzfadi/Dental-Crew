@@ -5,12 +5,20 @@
   "description": "Reads dental X-rays and photos, together with dentist notes and test results, and returns structured findings for dentist review. It never gives a diagnosis.",
   "author": "zzfadi",
   "license": "MIT",
-  "tags": ["dental", "vision"],
+  "tags": [
+    "dental",
+    "vision"
+  ],
   "minKiroCrewVersion": "0.13.0",
   "defaultEnabled": false,
   "permissions": {
     "network": false
   },
-  "agents": ["agents/dental-analyst.json"],
-  "skills": ["skills/dental-image-analysis"]
+  "agents": [
+    "agents/dental-analyst.json"
+  ],
+  "skills": [
+    "skills/dental-image-analysis",
+    "skills/halloween-content"
+  ]
 }
