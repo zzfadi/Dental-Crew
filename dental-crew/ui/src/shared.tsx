@@ -58,11 +58,19 @@ export function Loading({ rows = 4, image }: { rows?: number; image?: boolean })
 export function ErrorCard({ e, retry }: { e: ApiError; retry: () => void }) {
   return (
     <Card className="dc-card dc-error" role="alert">
-      <div className="dc-err-t">{e.message}</div>
+      <div className="dc-err-t">{e.code === 'test_data_root_unset' ? UNSET : e.message}</div>
+      {e.code === 'test_data_root_unset' && <a href="#/about">Open About → Settings</a>}
       <code className="dc-code">{e.code}</code>
       <div><Btn onClick={retry}>Try again</Btn></div>
     </Card>
   )
+}
+
+// Build review point 14: right after install the test-data folder is empty, so runs answer 409.
+export const UNSET = 'The test-data folder is not set yet. Go to About → Settings → "Test-data folder", paste the full path, and press Check.'
+export function ErrText({ e }: { e: ApiError }) {
+  if (e.code === 'test_data_root_unset') return <div className="dc-inline-err dc-unset" role="alert">{UNSET} <a href="#/about">Open About</a> <code className="dc-code">{e.code}</code></div>
+  return <div className="dc-inline-err" role="alert">{e.message} <code className="dc-code">{e.code}</code></div>
 }
 
 export function Empty({ title, action, icon = '🦷' }: { title: string; action?: ReactNode; icon?: string }) {
@@ -110,9 +118,9 @@ export function RunFlow({ action, body, label, sends, disabled, disabledReason, 
     const h = setTimeout(async () => {
       try {
         const r = (await api.run(run.id)).run
-        setRun(r); setNow(Date.now())
+        setErr(null); setRun(r); setNow(Date.now())
         if (r.state === 'succeeded') { notify(`${ACTION_LABEL[action]} saved as a draft. The dentist decides.`, 'success'); onDone(r) }
-      } catch (e) { setErr(toApiError(e)) }
+      } catch (e) { setErr(toApiError(e)); setRun({ ...run }) } // new object, so this effect polls again (build review point 3)
     }, elapsed < 30000 ? 2000 : 5000) // API §2 rule 8
     return () => clearTimeout(h)
   }, [run, t0, api, action, notify, onDone])
@@ -141,7 +149,7 @@ export function RunFlow({ action, body, label, sends, disabled, disabledReason, 
         <div className="dc-meta">What goes to the agent:</div>
         <ul className="dc-sends">{sends.length ? sends.map(s => <li key={s}><code>{s}</code></li>) : <li>none</li>}</ul>
         {withQuestion && <label className="dc-field"><span>Question for the agent (optional)</span><Input value={question} maxLength={500} onChange={e => setQuestion(e.target.value)} placeholder="What should Kiro look at?" /></label>}
-        {err && <div className="dc-inline-err" role="alert">{err.message} <code className="dc-code">{err.code}</code></div>}
+        {err && <ErrText e={err} />}
         <div className="dc-actions"><Btn primary onClick={start}>Send to agent</Btn><Btn onClick={() => { setStep('idle'); setErr(null) }}>Not now</Btn></div>
       </>}
       {step === 'run' && run && <>
@@ -154,7 +162,7 @@ export function RunFlow({ action, body, label, sends, disabled, disabledReason, 
           {refused ? 'Kiro Crew did not let this app start an agent turn. You can still ask in chat, where you press send yourself.' : run.error?.message}
           <code className="dc-code">{run.error?.code}</code>
         </div>}
-        {err && <div className="dc-inline-err" role="alert">{err.message}</div>}
+        {err && <div className="dc-inline-err" role="alert">{err.message} Still checking…</div>}
         <div className="dc-actions">
           {['queued', 'running', 'saving'].includes(run.state) && <Btn onClick={cancel}>Cancel</Btn>}
           {refused && <Btn primary onClick={() => ask(askText)}>Ask in chat instead</Btn>}

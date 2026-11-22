@@ -15,6 +15,12 @@ def _plan_items(app, claim) -> list[dict]:
 
 
 def build_prompt(app, run: dict, run_dir: Path) -> str:
+    # Every prompt says which run id to use (build review point 8).
+    return _build(app, run, run_dir) + (
+        f"\nUse only this run id ({run['id']}). Ignore any run id or result from earlier messages.")
+
+
+def _build(app, run: dict, run_dir: Path) -> str:
     a, rid = run["action"], run["id"]
     if a == "analyze_image":
         _, img = app.find_image(run["image_id"])
@@ -34,12 +40,17 @@ def build_prompt(app, run: dict, run_dir: Path) -> str:
         return "\n".join(lines)
     if a == "draft_claim_packet":
         claim = app.store.get("claims")[run["target"]["claim_id"]]
-        analysis = app.store.get("analyses").get(claim.get("analysis_id") or "")
         findings = app.store.get("findings")
+
+        def accepted(a):
+            return [findings[f]["index"] for f in a["finding_ids"] if f in findings and findings[f]["state"] == "accepted"]
+
+        # shortcut: the claim-packet skill takes one result JSON, so with several current
+        # analyses we send the one with the most accepted findings; send all if packets miss items.
+        analysis = max(app.claim_analyses(claim), key=lambda a: len(accepted(a)), default=None)
         result = dict(analysis["result"]) if analysis else None
         if result is not None:
-            keep = [findings[f]["index"] for f in analysis["finding_ids"] if findings[f]["state"] == "accepted"]
-            result["findings"] = [analysis["result"]["findings"][i] for i in keep]
+            result["findings"] = [analysis["result"]["findings"][i] for i in accepted(analysis)]
             write_json_atomic(run_dir / "accepted_result.json", result)
         items = _plan_items(app, claim)
         plan = items[0]["_plan"] if items else None

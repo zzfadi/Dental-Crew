@@ -48,10 +48,16 @@ def error_code_for(exc: BaseException) -> str:
     return "agent_error"
 
 
-def session_key(run: dict) -> str:
+def live_key(run: dict) -> str:
+    """One live run per (target, action): the claim, message or image, plus the action."""
     t = run["target"]
     target = t.get("claim_id") or t.get("message_id") or run.get("image_id")
-    return f"dental-crew-{target}-{run['action']}"
+    return f"{target}-{run['action']}"
+
+
+def session_key(run: dict) -> str:
+    """A fresh agent session per run, so a rerun never sees an old run id (build review point 8)."""
+    return f"dental-crew-{run['id']}"
 
 
 def write_json_atomic(path: Path, value) -> None:
@@ -95,9 +101,10 @@ class Engine:
         run["session_key"] = session_key(run)
         return run
 
-    def live_conflict(self, key: str) -> str | None:
+    def live_conflict(self, run: dict) -> str | None:
+        key = live_key(run)
         for r in self.store.get("runs").values():
-            if r["session_key"] == key and r["state"] in LIVE:
+            if r["state"] in LIVE and live_key(r) == key:
                 return r["id"]
         return None
 
@@ -124,8 +131,12 @@ class Engine:
             return run
 
     async def _fail(self, run_id: str, code: str, message: str | None = None) -> None:
-        await self._set(run_id, state="failed", finished_at=now_iso(),
-                        error={"code": code, "message": message or MESSAGES[code]})
+        run = await self._set(run_id, state="failed", finished_at=now_iso(),
+                              error={"code": code, "message": message or MESSAGES[code]})
+        d = self.run_dir(run_id)
+        if run is not None and d.is_dir():
+            # The MCP server refuses saves once "done" exists (build review point 9).
+            (d / "done").write_text(now_iso(), encoding="utf-8")
 
     async def _execute(self, run_id: str) -> None:
         async with self.slots:

@@ -100,6 +100,10 @@ def drafts_for(findings: dict, **match) -> int:
                and all(f.get(k) == v for k, v in match.items()))
 
 
+def claim_findings(app, claim: dict) -> list[dict]:
+    return [f for a in app.claim_analyses(claim) for f in findings_of(app, a)]
+
+
 def mi(request: web.Request, name: str) -> str:
     return request.match_info.get(name, "")
 
@@ -529,8 +533,7 @@ async def start_run(app, request, body):
             raise ApiError(400, "item_not_patient", "That claim is for another patient.")
         if claim["status"] != "draft":
             raise ApiError(409, "conflict", "Only a draft claim can get a new packet.", state=claim["status"])
-        n = sum(1 for f in findings_of(app, app.store.get("analyses").get(claim.get("analysis_id") or ""))
-                if f["state"] == "draft")
+        n = sum(1 for f in claim_findings(app, claim) if f["state"] == "draft")
         if n:
             raise ApiError(409, "findings_pending", "Accept or reject the AI findings first.", count=n)
     elif action == "draft_post_op":
@@ -548,7 +551,7 @@ async def start_run(app, request, body):
         app.resolve_image_file(xray["path"])
     run = app.engine.new_run(action, uid, pid, image_id, target, True, question)
     async with app.store.lock:
-        other = app.engine.live_conflict(run["session_key"])
+        other = app.engine.live_conflict(run)
         if other:
             raise ApiError(409, "run_in_progress", "This is already running.", run_id=other)
         runs = app.store.get("runs")
@@ -656,9 +659,10 @@ async def get_claim(app, request, body):
     c = get_or_404(app.store.get("claims"), mi(request, "claim_id"), "claim")
     items = [i for t in app.store.get("plans").values() for ph in t["phases"] for i in ph["items"]
              if i["id"] in c["plan_item_ids"]]
-    a = app.store.get("analyses").get(c.get("analysis_id") or "")
+    fs = claim_findings(app, c)
     return 200, {"claim": claim_out(c), "packet": c.get("packet"), "plan_items": items,
-                 "accepted_findings": [f for f in findings_of(app, a) if f["state"] == "accepted"],
+                 "accepted_findings": [f for f in fs if f["state"] == "accepted"],
+                 "drafts_pending": sum(1 for f in fs if f["state"] == "draft"),
                  "fact_label": FACT_LABEL}
 
 
@@ -852,9 +856,10 @@ async def list_halloween(app, request, body):
 
 
 async def decide_halloween(app, request, body, keep: bool):
-    uid, _ = app.user(body)
+    uid, role = app.user(body)
     hid = mi(request, "item_id")
     op = f"halloween_{'keep' if keep else 'discard'}"
+    app.allow(role, "accept_draft", op, hid)
     async with app.store.lock:
         items = app.store.get("halloween")
         h = get_or_404(items, hid, "halloween_item")

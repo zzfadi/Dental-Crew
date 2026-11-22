@@ -88,7 +88,7 @@ class App:
         root = self.settings().get("test_data_root") or ""
         if not root:
             raise ApiError(409, "test_data_root_unset",
-                           "Set the test-data folder in Settings first.")
+                           "The test-data folder is not set. Set it in About, under Settings, then try again.")
         return Path(root)
 
     def resolve_image_file(self, repo_path: str, allow_outside: bool = False) -> Path:
@@ -119,6 +119,16 @@ class App:
     def current_analysis(self, image_id: str) -> dict | None:
         mine = [a for a in self.store.get("analyses").values() if a["image_id"] == image_id]
         return max(mine, key=lambda a: (a["created_at"], a["source"] == "run"), default=None)
+
+    def claim_analyses(self, claim: dict) -> list[dict]:
+        """The claim's own analysis, or, when it has no analysis_id, the current analysis
+        of each of the patient's images (build review point 1)."""
+        analyses = self.store.get("analyses")
+        if claim.get("analysis_id"):
+            a = analyses.get(claim["analysis_id"])
+            return [a] if a else []
+        images = [i["id"] for i in self.patient(claim["patient_id"])["images"]]
+        return [a for a in (self.current_analysis(i) for i in images) if a]
 
 
 _apps: dict[str, App] = {}

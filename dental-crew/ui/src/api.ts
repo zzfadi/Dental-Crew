@@ -28,7 +28,7 @@ export function makeClient(t: Transport) {
   const g = <R>(p: string) => t('GET', p) as Promise<R>
   const w = <R>(m: Method, p: string, b?: unknown) => t(m, p, b) as Promise<R>
   return {
-    health: () => g<{ ok: boolean; test_data_root_set: boolean }>('/health'),
+    health: () => g<{ ok: boolean; test_data_root_set: boolean; degraded?: string | null }>('/health'),
     practice: () => g<T.Practice>('/practice'),
     settings: () => g<T.Settings>('/settings'),
     putSettings: (b: Partial<T.Settings> & { user_id: string }) => w<T.Settings>('PUT', '/settings', b),

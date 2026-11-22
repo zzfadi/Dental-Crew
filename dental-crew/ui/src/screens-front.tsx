@@ -248,7 +248,8 @@ export function About() {
             <div className="dc-row-wrap"><Input value={root ?? st.test_data_root} placeholder="/Users/you/Developer/kiroween2026/test-data" onChange={e => setRoot(e.target.value)} /><Btn onClick={() => save({ test_data_root: root ?? st.test_data_root })}>Check</Btn></div>
           </label>
           {msg && <div className={msg.ok ? 'dc-ok' : 'dc-inline-err'} role="status">{msg.t}</div>}
-          <div className="dc-row-wrap"><Toggle checked={st.uploads_enabled} onChange={v => save({ uploads_enabled: v })} label="Allow images outside test-data" /><InfoTip text="Real patient images would go to the model provider. Office manager only." /></div>
+          <div className="dc-row-wrap"><Toggle checked={st.uploads_enabled} onChange={v => save({ uploads_enabled: v })} label="Allow images outside test-data" /><InfoTip text="Real patient images would go to the model provider. Office manager only." />
+            <span className="dc-note-off">Keep this off for the demo. When on, any JPEG path on this Mac can be attached and sent to the model provider.</span></div>
           <label className="dc-field"><span>Reset demo data: type RESEED</span>
             <div className="dc-row-wrap"><Input value={confirm} onChange={e => setConfirm(e.target.value)} aria-label="Type RESEED" /><Btn danger disabled={confirm !== 'RESEED'} onClick={async () => { try { await api.reseed(user.id); notify('Demo data reset', 'success'); setConfirm('') } catch (e) { notify(toApiError(e).message, 'error') } }}>Reset demo data</Btn></div>
           </label>

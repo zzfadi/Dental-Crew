@@ -1,6 +1,39 @@
-# dental-crew API (v2) — FROZEN
+# dental-crew API (v2)
 
-Status: **frozen** at the end of UI v2 step 1 (2026-11-22). The UI builder and the backend builder both work from this file. Any change goes through the integrator, who edits this file and tells both builders.
+Status: frozen at the end of UI v2 step 1 (2026-11-22), then updated by the integrator (round 3) to match the code at `dental-crew/backend/` and `dental-crew/ui/src/`. Any change goes through the integrator.
+
+## What changed since the frozen draft
+
+Sources: `dental-crew/reports/backend/BACKEND-CHECK.md` "API changes for the integrator" (B1-B17), `dental-crew/reports/ui/UI-V2-CHECK.md` "API issues" (U1-U7), `docs/reviews/build-review-r2.md` (R1-R14). The error shape `{error, code, details?}` is unchanged.
+
+| # | change | where |
+|---|---|---|
+| R8 (was B1) | Session key is `dental-crew-<run_id>`: a fresh agent session per run. Still one live run per (target, action). Every prompt ends "Use only this run id (...)". | §1.4, §2 rules 2 and 7, §7 |
+| B2 | `expect.json` also holds `image_path` for `analyze_image`. | §2 rule 3 |
+| B3 | MCP refusal codes add `banned_word`, `missing_required_text`, `write_failed`. | §4 |
+| B4, R6 | "trick or treat" (and "trick-or-treating") is allowed; `treat` alone is still banned. | §4 |
+| B5 | The `halloween` prompt asks for `footer`. | §7 |
+| B6 | Run has `question`; cancelled runs set `error.code = cancelled_by_user`. | §1.4 |
+| B7 | `reply_excerpt = ctx.scrub.outbound(reply[:400]).text`; may run a little past 400 after redaction. | §1.4 |
+| B8, U6 | `/counts` and `stats.ai_drafts` examples are shapes only; values come from the seed rules (fixture: `findings_draft` 47). | §3.2 |
+| B9 | Message drafts: counts use `status == draft`; accept/reject need a non-empty body (`409 conflict`). | §3.9 |
+| B10 | Note `title` ≤ 200 (`too_long`); `admin` notes any role, `clinical`/`plan` hygienist or dentist. | §6 |
+| B11 | `draft_claim_packet` and `draft_post_op` give `400 item_not_patient` / `409 conflict` when the target is another patient's. | §3.6 |
+| B12 | A 403 on `POST /runs` is not audited; accept/reject always are, denials as `outcome: denied`. | §3.6 |
+| B13 | Halloween accept/reject return `{"item": HalloweenItem}`. | §3.10 |
+| R12 | Halloween keep/discard need `hygienist` or `dentist` (`403 role_not_allowed`). | §3.10, §6 |
+| B14 | `/admin/reseed` gives `409 conflict` (`details.state: runs_active`) while a run is live. | §3.11 |
+| B15, R4 | `/health` has `degraded` (string or null); `ok` is false when not seeded or degraded. The UI shows a banner when `ok` is false. | §3.1 |
+| B16 | `mcpServers.store.args` is `["backend/mcp_server.py"]` (anchored to the app root by the gateway). | §4 |
+| B17 | Route shape rules, and the gateway's own `404 {"error": "not found"}` for unknown paths. | §0 |
+| R1, U2, U7 | A claim with no `analysis_id` uses the current analysis of each of the patient's images. `GET /claims/{id}` returns `drafts_pending`. `POST /claims` `analysis_id` is optional. | §3.6, §3.8 |
+| R9 | A failed run also writes `data/runs/{run_id}/done`, so a late save is refused (`run_closed`). | §2 rule 4 |
+| R14 | `409 test_data_root_unset` says to set the folder in About → Settings. | §0 |
+| R2 | The UI uses the mock adapter only with `?mock=1`. A 404 on `/health` shows "The Dental backend did not answer". | §8 |
+| U1 | `docs/FACT-LABEL.md` line "It is a demo. It is not a diagnosis tool." stays as the owner wrote it; the UI harness allowlists it. | (UI harness) |
+| U3 | A `draft_post_op` run sets `status` (stays `draft`), `draft_from: "agent"`, `run_id`, and also `state: "draft"`. The UI reads `status` and `draft_from`. | §3.9 |
+| U4 | There is no `GET /messages/{id}`; read `/messages` and pick one. | §3.9 |
+| U5 | `GET /halloween` gives only `consent_patients` ids; get the name and "OK recorded by" from `GET /patients/{id}`. | §3.10 |
 
 Spec: `docs/design/UI-V2-SPEC.md`. Analysis result schema: `docs/CONTRACT.md` (used here unchanged). Seed data: `dental-crew/fixtures/practice.json`.
 
@@ -26,9 +59,10 @@ Spec: `docs/design/UI-V2-SPEC.md`. Analysis result schema: `docs/CONTRACT.md` (u
   | 403 | `role_not_allowed` | the user's role may not do this (table in §6) |
   | 404 | `not_found` | the id in the path does not exist; `details.kind` names the resource |
   | 409 | `conflict` | the item is not in a state that allows this; `details.state` is the current state |
-  | 409 | `test_data_root_unset` | an image file is needed and `settings.test_data_root` is empty |
+  | 409 | `test_data_root_unset` | an image file is needed and `settings.test_data_root` is empty. Message: "The test-data folder is not set. Set it in About, under Settings, then try again." |
   | 502 | `app_route_failed` | a handler raised; produced by the gateway, not the app |
 
+- **Route shape (gateway rules):** `register_routes(ctx)` is called sync and returns a `list` of objects with attributes `method`, `path`, `handler` (not dict keys; `kiro_crew/apps/route_registry.py:43-66, :189, :200`). `handler` is `async (request, ctx)`. Path params come from `request.match_info`. An unknown path, or every path when the routes did not load, gets the gateway's own `404 {"error": "not found"}`, which is not the shared shape (`route_registry.py:368`).
 - **SYNTHETIC:** every response for a GET of practice data includes `"synthetic": true` at the top level. The UI shows the SYNTHETIC banner on every screen whatever this says (spec §7); the field is for the reviewer.
 
 ## 1. Shapes
@@ -118,12 +152,13 @@ Exactly the output schema in `docs/CONTRACT.md` (draft 2020-12, `additionalPrope
   "created_at": "2026-11-23T08:10:00-08:00",
   "started_at": "2026-11-23T08:10:01-08:00",
   "finished_at": null,
-  "session_key": "dental-crew-P-001-analyze_image",
+  "session_key": "dental-crew-R-0123456789ab",
   "agent": "dental-crew--dental-analyst",
   "provider_notice_ack": true,
   "output": null,
   "error": null,
-  "reply_excerpt": null
+  "reply_excerpt": null,
+  "question": null
 }
 ```
 
@@ -131,7 +166,9 @@ Exactly the output schema in `docs/CONTRACT.md` (draft 2020-12, `additionalPrope
 - `state`: see §2.
 - `output` when `succeeded`: `{"kind": "analysis" | "claim_packet" | "note" | "message" | "halloween", "id": "<id>"}`.
 - `error` when `failed`: `{"code": "<code>", "message": "<sentence>"}`. Codes: `timeout`, `no_output`, `invalid_output`, `turn_refused`, `agent_refused`, `agent_error`, `cancelled_by_user`, `gateway_restart`.
-- `reply_excerpt`: the first 400 characters of the agent's reply, passed through `ctx.scrub.outbound` before it is stored.
+- `reply_excerpt`: `ctx.scrub.outbound(reply[:400]).text`. The cut is made before the scrub, so a redaction marker can push it a little past 400.
+- `question`: the dentist's optional question for `analyze_image`, else `null`.
+- A cancelled run has `error = {"code": "cancelled_by_user", "message": "You cancelled this run."}`.
 
 ## 2. Run lifecycle
 
@@ -154,12 +191,12 @@ POST /runs ──► queued ──► running ──► saving ──► succeed
 Rules:
 
 1. `POST /runs` returns `202` at once with the Run in `queued` (or `running`). It never waits for the agent.
-2. The backend runs each run in one `asyncio` task: `await ctx.turns.run(key, prompt, agent="dental-crew--dental-analyst", timeout_secs=300)`. Session key: `dental-crew-<patient_id>-<action>` (rule from `kiro_crew/apps/agent_turn_sdk.py`: `<app>-<id>`, id of `[A-Za-z0-9._-]{1,400}`). One session per patient and action, so one patient's context never reaches another patient's run.
-3. Before the turn, the backend writes `data/runs/{run_id}/expect.json` = `{"run_id", "action", "patient_id", "image_id", "created_at"}`. The MCP server accepts a save only for a run id that has this file and no `done` marker (§4).
-4. When the turn returns, state → `saving`. The backend reads `data/inbox/{run_id}.json`. Missing → `failed/no_output`. Fails the action's check → `failed/invalid_output` with the reason in `error.message`. Otherwise the output is stored as a draft, `data/runs/{run_id}/done` is written, state → `succeeded`.
+2. The backend runs each run in one `asyncio` task: `await ctx.turns.run(key, prompt, agent="dental-crew--dental-analyst", timeout_secs=300)`. Session key: `dental-crew-<run_id>` (rule from `kiro_crew/apps/agent_turn_sdk.py`: `<app>-<id>`, id of `[A-Za-z0-9._-]{1,400}`). Each run gets a fresh session, because `ctx.turns.run` keeps and appends to a session: a reused key would show a rerun the old run id and result. Every prompt also ends with the "Use only this run id" line of §7.
+3. Before the turn, the backend writes `data/runs/{run_id}/expect.json` = `{"run_id", "action", "patient_id", "image_id", "created_at"}`, plus `image_path` for `analyze_image` (so the MCP server can refuse `image_mismatch` without reading `kv/`). The MCP server accepts a save only for a run id that has this file and no `done` marker (§4).
+4. When the turn returns, state → `saving`. The backend reads `data/inbox/{run_id}.json`. Missing → `failed/no_output`. Fails the action's check → `failed/invalid_output` with the reason in `error.message`. Otherwise the output is stored as a draft, `data/runs/{run_id}/done` is written, state → `succeeded`. A run that ends `failed` or `cancelled` also gets the `done` marker, so a late save after a timeout is refused (`run_closed`).
 5. `asyncio.TimeoutError` → `failed/timeout`. `TurnRefused` → `failed/turn_refused`. `AgentTurnRefused` → `failed/agent_refused`. Any other exception → `failed/agent_error`.
 6. On backend startup (`on_startup`), any run in `queued`, `running` or `saving` becomes `failed/gateway_restart`.
-7. Only one live run per `(image_id or claim_id or message_id, action)`. A second `POST /runs` for the same pair gets `409 run_in_progress` with `details.run_id`.
+7. Only one live run per `(claim_id or message_id or image_id, action)`, checked on the run records, not the session key. A second `POST /runs` for the same pair gets `409 run_in_progress` with `details.run_id`.
 8. The UI polls `GET /runs/{id}` every 2 s for the first 30 s, then every 5 s, and stops on `succeeded`, `failed` or `cancelled`. Runs are kept for 30 days, then deleted on startup.
 
 ## 3. Routes
@@ -214,8 +251,9 @@ Table first, then each route.
 **GET `/health`** → `200`
 ```json
 {"ok": true, "store_version": 1, "seeded_at": "2026-11-22T12:00:00-08:00", "fixture_schema": "dental-crew/practice@1",
- "test_data_root_set": true, "test_data_root_ok": true, "runs_active": 0, "mcp_inbox_ok": true}
+ "test_data_root_set": true, "test_data_root_ok": true, "runs_active": 0, "mcp_inbox_ok": true, "degraded": null}
 ```
+`ok` is false when the store is not seeded or `degraded` is set. `degraded` is a reason string, for example when `ctx.data_dir` is not `<app root>/data` (the backend also calls `ctx.health.mark_degraded`). The UI shows a banner under the SYNTHETIC strip when `ok` is false.
 `test_data_root_ok` is true when `<test_data_root>/manifest.json` exists. `mcp_inbox_ok` is true when `data/inbox/` is writable.
 
 **GET `/practice`** → `200`
@@ -272,7 +310,7 @@ Derivation (the UI mock adapter must compute the same):
 - `stats.alerts`: count of alert entries over that day's appointments. `stats.ai_drafts`: findings in `draft` for patients seen that day. `claims_to_review`: claims with a packet in `draft`. `recalls_due`: messages `kind: recall`, `status: to_send`, `due` ≤ date.
 - In the fixture every seeded finding starts as `draft`, except findings on conditions whose `source` is `ai_accepted`; see §5 seed rules.
 
-**GET `/counts`** → `200` `{"findings_draft": 41, "claims_draft": 1, "messages_draft": 1, "runs_active": 0}`. The UI calls `useNavBadge()(findings_draft + claims_draft + messages_draft)`.
+**GET `/counts`** → `200` `{"findings_draft": 47, "claims_draft": 1, "messages_draft": 1, "runs_active": 0}`. The UI calls `useNavBadge()(findings_draft + claims_draft + messages_draft)`. The numbers in this section are examples of shape; values come from the seed rules (fixture: 47 draft findings, 42 on patients and 5 on the unassigned IMG-015; P-001 has 6 drafts and 1 accepted). `messages_draft` and `needs_you` count `status == draft`, whatever the body.
 
 ### 3.3 Patients
 
@@ -353,12 +391,12 @@ Per action, the required fields and checks:
 | action | required | checks (error) |
 |---|---|---|
 | `analyze_image` | `patient_id`, `image_id` | image belongs to patient (`400 image_not_patient`); file readable (`409 test_data_root_unset`, `404 file_missing`) |
-| `draft_claim_packet` | `patient_id`, `claim_id` | claim in `draft` (`409 conflict`); its analysis has no `draft` findings (`409 findings_pending`, `details.count`) |
+| `draft_claim_packet` | `patient_id`, `claim_id` | claim is this patient's (`400 item_not_patient`); claim in `draft` (`409 conflict`); its analyses have no `draft` findings (`409 findings_pending`, `details.count`). "Its analyses" = the claim's `analysis_id`, or when that is empty, the current analysis of each of the patient's images |
 | `draft_note` | `patient_id`, `image_id` | the image's current analysis exists (`409 no_analysis`) |
-| `draft_post_op` | `patient_id`, `message_id` | message `kind: post_op`, `status: draft` (`409 conflict`) |
+| `draft_post_op` | `patient_id`, `message_id` | message `kind: post_op`, `status: draft`, and this patient's (`409 conflict`) |
 | `halloween` | `patient_id`, `image_id` (photo), `compare_image_id` (X-ray) | `patient.consent.halloween === true` (`403 consent_required`); types right (`400 bad_type`) |
 
-All actions: `provider_notice_ack` must be `true` (`400 notice_not_acknowledged`). Roles: `analyze_image`, `draft_note`, `halloween` need `dentist` or `hygienist`; `draft_claim_packet` and `draft_post_op` any role. Two runs already active → the run is `queued`. Same target and action already live → `409 run_in_progress`.
+All actions: `provider_notice_ack` must be `true` (`400 notice_not_acknowledged`). Roles: `analyze_image`, `draft_note`, `halloween` need `dentist` or `hygienist`; `draft_claim_packet` and `draft_post_op` any role. Two runs already active → the run is `queued`. Same target and action already live → `409 run_in_progress` (`details.run_id`). A `403 role_not_allowed` on `POST /runs` is not audited.
 
 `question` (optional, ≤ 500 chars, `analyze_image` only) is added to the prompt as "The dentist asks: …".
 
@@ -391,11 +429,11 @@ Claims hold no CDT codes, no fee schedule and no payer rules. The packet text is
 ```json
 {"claim": {"...": "Claim"}, "packet": {"state": "draft", "markdown": "# Claim packet ...", "run_id": "R-...", "created_at": "...",
  "accepted_by": null, "accepted_at": null}, "plan_items": [{"...": "plan item"}],
- "accepted_findings": [{"...": "Finding"}], "fact_label": "Demo only. Not FDA-cleared. Not for clinical decisions."}
+ "accepted_findings": [{"...": "Finding"}], "drafts_pending": 6, "fact_label": "Demo only. Not FDA-cleared. Not for clinical decisions."}
 ```
-`packet` is `null` before any packet exists. For a fixture claim with `packet_path`, the seed loads that file's text as a `draft` packet.
+`accepted_findings` and `drafts_pending` come from the claim's analyses (the `analysis_id`, or when empty, the current analysis of each of the patient's images). The UI disables "Draft packet" while `drafts_pending > 0`. `packet` is `null` before any packet exists. For a fixture claim with `packet_path`, the seed loads that file's text as a `draft` packet.
 
-**POST `/claims`** body `{"user_id": "staff-2", "patient_id": "P-001", "plan_item_ids": ["TPI-001"], "analysis_id": "AN-..."}` → `201` `{"claim": Claim}` in `draft`, no packet. Errors: `400 item_not_planned` (item status not `planned` or `scheduled`), `400 item_not_patient`, `404 not_found`.
+**POST `/claims`** body `{"user_id": "staff-2", "patient_id": "P-001", "plan_item_ids": ["TPI-001"], "analysis_id": "AN-..."}` (`analysis_id` optional; the UI sends none, since no route links a plan item to an analysis) → `201` `{"claim": Claim}` in `draft`, no packet. Errors: `400 item_not_planned` (item status not `planned` or `scheduled`), `400 item_not_patient`, `404 not_found`.
 
 **POST `/claims/{claim_id}/accept`** body `{"user_id": "prov-1"}` → `200` `{"claim": Claim}`: packet `state: accepted`, `accepted_by`, `accepted_at`; claim `status: ready`. Role `dentist` only. `409 conflict` if there is no draft packet.
 **POST `/claims/{claim_id}/reject`** body `{"user_id": "prov-1", "reason": "..."}` → packet `state: rejected`; claim stays `draft`.
@@ -408,9 +446,10 @@ Claims hold no CDT codes, no fee schedule and no payer rules. The packet text is
 
 **PATCH `/messages/{message_id}`** body `{"user_id": "staff-1", "body": "...", "status": "sent"}` (either field) → `200`. `status` moves: `to_send → sent`, `draft → to_send` only after accept. "Sent" is a label; no SMS or email leaves the machine. Body ≤ 1 000 chars.
 
-A `draft_post_op` run fills `body` and sets `draft_from: "agent"`, `run_id`, `state: "draft"` on that message.
+A `draft_post_op` run fills `body` and sets `draft_from: "agent"`, `run_id` and `state: "draft"` on that message; `status` stays `draft`. The UI reads `status === "draft"` plus `draft_from === "agent"`. There is no `GET /messages/{id}`: read `/messages` and pick one.
 **POST `/messages/{message_id}/accept`** body `{"user_id": "prov-1", "body": "optional edit"}` → `status: to_send`, `accepted_by`, `accepted_at`. Role `dentist` or `hygienist`.
 **POST `/messages/{message_id}/reject`** → body cleared, `status: draft`, `draft_from: null`.
+Both: `409 conflict` unless `status` is `draft` and `body` is not empty.
 
 ### 3.10 Halloween corner
 
@@ -425,15 +464,15 @@ HalloweenItem:
 Fixture items are `sample` and point to files. Run items carry the text fields and `svg` inline, with paths `null`.
 
 **GET `/halloween`** → `200` `{"items": [HalloweenItem], "consent_patients": ["P-002", "P-009"]}`. For `sample` items with paths, the backend fills `title`, `caption`, `poem`, `costume` and `svg` from the files (app-root relative: `dental-crew/` prefix stripped).
-**POST `/halloween/{item_id}/accept`** → `status: kept`. **POST `/halloween/{item_id}/reject`** → `status: discarded`. Both take `{"user_id"}`; any role.
+**POST `/halloween/{item_id}/accept`** → `status: kept`. **POST `/halloween/{item_id}/reject`** → `status: discarded`. Both take `{"user_id"}` and return `{"item": HalloweenItem}`. Role `hygienist` or `dentist` (`403 role_not_allowed`); both are audited (`halloween_keep`, `halloween_discard`). `consent_patients` holds ids only; the UI reads name and "OK recorded by" from `GET /patients/{id}`.
 
 ### 3.11 Admin
 
-**POST `/admin/reseed`** body `{"user_id": "staff-2", "confirm": "RESEED"}` → `200` `{"ok": true, "backup": "data/backups/2026-11-23T08-00-00.tar"}`. Copies `data/kv/` to the backup, then rebuilds the store from the fixture. Settings are kept. Role `office_manager`. `400 confirm_required` without the exact word.
+**POST `/admin/reseed`** body `{"user_id": "staff-2", "confirm": "RESEED"}` → `200` `{"ok": true, "backup": "data/backups/2026-11-23T08-00-00.tar"}`. Copies `data/kv/` to the backup, then rebuilds the store from the fixture. Settings are kept. Role `office_manager`. `400 confirm_required` without the exact word. `409 conflict` (`details.state: runs_active`) while a run is live.
 
 ## 4. MCP tool contract (writes only)
 
-Server: `app.json` `mcpServers.store` → registered as `dental-crew:store` (namespacing in `kiro_crew/apps/bridges_mcp.py`: `f"{app_name}:{server_name}"`). The agent `dental-analyst` lists `@dental-crew:store` in `tools`. The server runs over stdio, has no network, and writes only `data/inbox/{run_id}.json`. It never reads or writes `data/kv/`. Data dir = `<app root>/data` (the server resolves it from its own file path; the backend checks at startup that `ctx.data_dir` is the same folder and marks itself degraded if not).
+Server: `app.json` `mcpServers.store` = `{"command": "python3", "args": ["backend/mcp_server.py"], ...}`. The gateway swaps bare `python3` for a resolved interpreter and anchors the relative `.py` arg to the app root (`kiro_crew/apps/bridges_mcp.py:177-223`). It is registered as `dental-crew:store` (namespacing in `kiro_crew/apps/bridges_mcp.py`: `f"{app_name}:{server_name}"`). The agent `dental-analyst` lists `@dental-crew:store` in `tools`. The server runs over stdio, has no network, and writes only `data/inbox/{run_id}.json`. It never reads or writes `data/kv/`. Data dir = `<app root>/data` (the server resolves it from its own file path; the backend checks at startup that `ctx.data_dir` is the same folder and marks itself degraded if not).
 
 Every tool:
 - takes `run_id` first; refuses unless `data/runs/{run_id}/expect.json` exists, its `action` matches the tool, and `data/runs/{run_id}/done` does not exist;
@@ -445,9 +484,9 @@ Every tool:
 | `save_analysis` | `analyze_image` | `run_id: string`, `result: object` (AnalysisResult) | `result` passes the `docs/CONTRACT.md` schema; `result.image_path` equals the run image's repo-relative path | `{"ok": true, "run_id": "...", "findings": 7}` |
 | `save_note_draft` | `draft_note`, `draft_post_op` | `run_id: string`, `title: string` (≤ 120), `markdown: string` (≤ 20 000 for a note, ≤ 1 000 for a post-op message) | no CDT-like code (`/\bD\d{4}\b/`); for `draft_note` the last line is `For dentist review only. Not a diagnosis. Not medical advice.` | `{"ok": true, "run_id": "...", "chars": 812}` |
 | `save_claim_packet` | `draft_claim_packet` | `run_id: string`, `markdown: string` (≤ 40 000) | last line is exactly `For dentist review only. Not a diagnosis. Not billing advice.`; no `/\bD\d{4}\b/` except inside a line that ends `[plan, not checked]`; contains `X-rays go out unmarked` | `{"ok": true, "run_id": "...", "sections": 2}` |
-| `save_halloween` | `halloween` | `run_id: string`, `title`, `caption`, `poem`, `costume` (strings, each ≤ 1 000), `svg: string` (≤ 60 000), `footer: string` | `footer` is exactly `Just for fun. Not dental advice.`; SVG root has `viewBox`; no `<script`, `on*=` attribute, `href`/`xlink:href` to anything but `#…`, `<foreignObject`, `<image`; no word from the banned list in `skills/halloween-content/references/style.md` | `{"ok": true, "run_id": "..."}` |
+| `save_halloween` | `halloween` | `run_id: string`, `title`, `caption`, `poem`, `costume` (strings, each ≤ 1 000), `svg: string` (≤ 60 000), `footer: string` | `footer` is exactly `Just for fun. Not dental advice.`; SVG root has `viewBox`; no `<script`, `on*=` attribute, `href`/`xlink:href` to anything but `#…`, `<foreignObject`, `<image`; no word from the banned list in `skills/halloween-content/references/style.md` (word-boundary match; the phrase "trick or treat" is removed before the check) | `{"ok": true, "run_id": "..."}` |
 
-Refusal codes: `unknown_run`, `wrong_action`, `run_closed`, `schema_invalid` (with the first schema error), `image_mismatch`, `cdt_code_found`, `missing_last_line`, `svg_unsafe`, `too_long`.
+Refusal codes: `unknown_run`, `wrong_action`, `run_closed`, `schema_invalid` (with the first schema error), `image_mismatch`, `cdt_code_found`, `missing_last_line`, `missing_required_text` (claim packet lacks "X-rays go out unmarked"), `banned_word` (Halloween text), `svg_unsafe`, `too_long`, `write_failed` (OS error on the inbox write).
 
 The backend re-runs the same checks when it reads the inbox file (step 4 of §2). The MCP check helps the agent fix its output in the same turn; the backend check is the one that counts.
 
@@ -490,8 +529,9 @@ Seed rules (first enable, or `/admin/reseed`):
 | action | front_desk | office_manager | hygienist | dentist |
 |---|---|---|---|---|
 | read anything | yes | yes | yes | yes |
-| appointment status, message send, Halloween keep | yes | yes | yes | yes |
-| add note | admin only | admin only | yes | yes |
+| appointment status, message send | yes | yes | yes | yes |
+| Halloween keep or discard | no | no | yes | yes |
+| add note (`kind` admin any role; clinical, plan hygienist or dentist; `title` ≤ 200) | admin only | admin only | yes | yes |
 | start `analyze_image`, `draft_note`, `halloween` | no | no | yes | yes |
 | start `draft_claim_packet`, `draft_post_op` | yes | yes | yes | yes |
 | accept or reject a finding or claim packet | no | no | no | yes |
@@ -502,7 +542,7 @@ Roles are a demo guard, not security: there is no login in v2.
 
 ## 7. Prompt templates (backend-owned)
 
-The backend fills these and sends them with `ctx.turns.run`. Paths are absolute: `<root>` = `settings.test_data_root` without the trailing `test-data`. The patient is named only by id; no name, phone or birth year goes to the model.
+The backend fills these and sends them with `ctx.turns.run`. Paths are absolute: `<root>` = `settings.test_data_root` without the trailing `test-data`. The patient is named only by id; no name, phone or birth year goes to the model. Every template below gets one more last line: `Use only this run id ({run_id}). Ignore any run id or result from earlier messages.`
 
 `analyze_image`:
 ```
@@ -515,7 +555,7 @@ Write the result JSON for image_path "{repo_rel_image_path}".
 Call the tool save_analysis with run_id "{run_id}" and the result. Then reply with one line: saved.
 ```
 
-`draft_claim_packet` (the backend first writes `data/runs/{run_id}/accepted_result.json`: the current analysis result with only `accepted` findings kept, still valid against the contract):
+`draft_claim_packet` (the backend first writes `data/runs/{run_id}/accepted_result.json`: of the claim's analyses, the one with the most accepted findings, with only `accepted` findings kept, still valid against the contract):
 ```
 Run id: {run_id}. Use the claim-packet skill.
 Result JSON (accepted findings only): {abs path of accepted_result.json}
@@ -545,9 +585,9 @@ Call save_note_draft with run_id "{run_id}", title "Post-op message" and the tex
 Run id: {run_id}. Use the halloween-content skill. The patient's OK is recorded ({consent recorded_by} at {recorded_at}).
 Photo: {abs photo path}
 X-ray: {abs xray path}
-Do not save files. Call save_halloween with run_id "{run_id}" and title, caption, poem, costume, svg. Then reply: saved.
+Do not save files. Call save_halloween with run_id "{run_id}" and title, caption, poem, costume, svg, and footer "Just for fun. Not dental advice.". Then reply: saved.
 ```
 
 ## 8. Mock adapter rule
 
-The UI ships a mock adapter with the same function names as its API client. It reads `dental-crew/fixtures/practice.json` (bundled at build time) and `dental-crew/reports/batch/*.json`, applies the seed rules of §5 in memory, and answers every GET in this file with the same shapes. Writes change memory only. `GET /images/{id}/file` in mock mode returns `{"mime", "bytes": null, "data_url": <Vite asset URL>}` from `import.meta.glob("../../../test-data/**/*.{jpg,jpeg,png}", {query: "?url", import: "default"})`; the UI treats `data_url` as an `<img src>` either way. `POST /runs` in mock mode returns a run that goes `queued → running → succeeded` over 3 s and outputs the batch result already on file (or, for claims, `reports/claims/sample-001.md`). The UI shows a "Mock data" chip when the adapter is active. The adapter is on when `GET /health` fails with 404 (backend not installed) or when the URL has `?mock=1`. In mock mode, `&fail=<path>` (for example `&fail=/images/IMG-001/file`) makes that route return `500 {"error": "Forced failure for review.", "code": "mock_forced_failure"}`, and `&slow=1` adds a 2 s delay to every call, so the reviewer can see error and loading states.
+The UI ships a mock adapter with the same function names as its API client. It reads `dental-crew/fixtures/practice.json` (bundled at build time) and `dental-crew/reports/batch/*.json`, applies the seed rules of §5 in memory, and answers every GET in this file with the same shapes. Writes change memory only. `GET /images/{id}/file` in mock mode returns `{"mime", "bytes": null, "data_url": <Vite asset URL>}` from `import.meta.glob("../../../test-data/**/*.{jpg,jpeg,png}", {query: "?url", import: "default"})`; the UI treats `data_url` as an `<img src>` either way. `POST /runs` in mock mode returns a run that goes `queued → running → succeeded` over 3 s and outputs the batch result already on file (or, for claims, `reports/claims/sample-001.md`). The UI shows a "Mock data" chip when the adapter is active. The adapter is on only when the URL has `?mock=1`. Without it, a 404 on `GET /health` shows "The Dental backend did not answer" (the gateway answers 404 for every path when the routes did not load), so a broken backend never looks like real data. Extra mock flags: `&degraded=1` (health `ok: false`), `&pollfail=1` (the first run poll fails), `&unset=1` (`POST /runs` answers `409 test_data_root_unset`), `&runfail=<code>` (the run ends `failed` with that code). In mock mode, `&fail=<path>` (for example `&fail=/images/IMG-001/file`) makes that route return `500 {"error": "Forced failure for review.", "code": "mock_forced_failure"}`, and `&slow=1` adds a 2 s delay to every call, so the reviewer can see error and loading states.

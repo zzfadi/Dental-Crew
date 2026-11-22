@@ -1,5 +1,6 @@
 // Mock adapter (docs/API.md §8): the same routes, answered from the bundled fixture in memory.
-// Writes change memory only. Flags: &fail=<route>, &slow=1, &runfail=<error code>.
+// Writes change memory only. Flags: &fail=<route>, &slow=1, &runfail=<error code>,
+// &degraded=1 (health ok:false), &pollfail=1 (first run poll fails), &unset=1 (POST /runs answers 409 test_data_root_unset).
 import fixtureJson from '../../fixtures/practice.json'
 import manifestJson from '../../../test-data/manifest.json'
 import { ApiError, flag, type Method, type Transport } from './api'
@@ -94,6 +95,14 @@ const pname = (id: string) => { const p = st().patients.get(id); return p ? `${p
 const analysesOf = (imgId: string) => [...st().analyses.values()].filter(a => a.image_id === imgId).sort((a, b) => b.created_at.localeCompare(a.created_at))
 const fOf = (a: T.Analysis) => a.finding_ids.map(id => st().findings.get(id)!)
 const review = (a: T.Analysis) => ({ ...a, review: fOf(a).some(f => f.state === 'draft') ? 'pending' : 'done' })
+// Same rule as the backend (App.claim_analyses): the claim's analysis, else the current analysis of each patient image.
+const claimFindings = (c: { patient_id: string; analysis_id?: string | null }) => {
+  const s = st()
+  const as = c.analysis_id ? [s.analyses.get(c.analysis_id)].filter((a): a is T.Analysis => !!a)
+    : [...s.images.values()].filter(i => i.patient_id === c.patient_id).map(i => analysesOf(i.id)[0]).filter((a): a is T.Analysis => !!a)
+  return as.flatMap(fOf)
+}
+let pollFailed = false
 const draftsFor = (pid: string) => [...st().findings.values()].filter(f => f.patient_id === pid && f.state === 'draft').length
 const dayOf = (iso: string) => iso.slice(0, 10)
 
@@ -183,7 +192,7 @@ function finish(r: T.Run & { target: Record<string, string | null> }): string {
 type B = Record<string, unknown>
 type H = (m: RegExpMatchArray, b: B, query: URLSearchParams) => unknown
 const routes: [Method, RegExp, H][] = [
-  ['GET', /^\/health$/, () => ({ ok: true, store_version: 1, mock: true, test_data_root_set: true, test_data_root_ok: true, runs_active: 0, mcp_inbox_ok: true })],
+  ['GET', /^\/health$/, () => ({ ok: flag('degraded') !== '1', degraded: flag('degraded') === '1' ? 'The data folder is not the app\'s own data folder (mock).' : null, store_version: 1, mock: true, test_data_root_set: true, test_data_root_ok: true, runs_active: 0, mcp_inbox_ok: true })],
   ['GET', /^\/practice$/, () => { const f = st().fx; return { synthetic: true, notice: f.notice, practice: f.practice, today: f.today, week: f.week, providers: f.providers, staff: f.staff, chairs: f.chairs } }],
   ['GET', /^\/settings$/, () => st().settings],
   ['PUT', /^\/settings$/, (_m, b) => {
@@ -269,21 +278,24 @@ const routes: [Method, RegExp, H][] = [
   }],
   ['POST', /^\/runs$/, (_m, b) => {
     if (b.provider_notice_ack !== true) throw err(400, 'notice_not_acknowledged', 'Please read and accept the provider notice first.')
+    if (flag('unset') === '1') throw err(409, 'test_data_root_unset', 'The test-data folder is not set. Set it in About, under Settings, then try again.')
     const action = b.action as T.Action, r = role(b.user_id)
     if (['analyze_image', 'draft_note', 'halloween'].includes(action) && !['dentist', 'hygienist'].includes(r)) throw err(403, 'role_not_allowed', 'Only the dentist or hygienist can start this.')
     const s = st()
     if (action === 'halloween' && !s.patients.get(String(b.patient_id))?.consent.halloween) throw err(403, 'consent_required', 'Only with the patient\'s OK.')
     if (action === 'draft_claim_packet') {
       const c = need(s.claims.get(String(b.claim_id)), 'claim')
-      const a = [...s.analyses.values()].find(x => x.patient_id === c.patient_id)
-      const n = a ? fOf(a).filter(f => f.state === 'draft').length : 0
+      const n = claimFindings(c).filter(f => f.state === 'draft').length
       if (n) throw err(409, 'findings_pending', `The dentist must accept or reject ${n} findings first.`, { count: n })
     }
     const run = { id: `R-${hex(12)}`, action, state: 'queued' as const, patient_id: String(b.patient_id), image_id: (b.image_id as string) ?? null, created_at: now(), output: null, error: null, t0: Date.now(), target: { claim_id: (b.claim_id as string) ?? null, message_id: (b.message_id as string) ?? null, compare_image_id: (b.compare_image_id as string) ?? null } }
     s.runs.set(run.id, run)
     return { run }
   }],
-  ['GET', /^\/runs\/([^/]+)$/, m => ({ run: tick(need(st().runs.get(m[1]), 'run')) })],
+  ['GET', /^\/runs\/([^/]+)$/, m => {
+    if (flag('pollfail') === '1' && !pollFailed) { pollFailed = true; throw err(503, 'mock_poll_failure', 'Could not reach the backend.') }
+    return { run: tick(need(st().runs.get(m[1]), 'run')) }
+  }],
   ['POST', /^\/runs\/([^/]+)\/cancel$/, m => {
     const r = tick(need(st().runs.get(m[1]), 'run'))
     if (['succeeded', 'failed', 'cancelled'].includes(r.state)) throw err(409, 'conflict', 'This run already finished.', { state: r.state })
@@ -302,7 +314,7 @@ const routes: [Method, RegExp, H][] = [
   ['GET', /^\/claims\/([^/]+)$/, m => {
     const s = st(), c = need(s.claims.get(m[1]), 'claim')
     const items = (s.fx.treatment_plans as unknown as T.Plan[]).flatMap(t => t.phases.flatMap(p => p.items)).filter(i => c.plan_item_ids.includes(i.id))
-    const fs = [...s.findings.values()].filter(f => f.patient_id === c.patient_id)
+    const fs = claimFindings(c)
     const { packet, ...claim } = c
     return { claim, packet, plan_items: items, accepted_findings: fs.filter(f => f.state === 'accepted'), drafts_pending: fs.filter(f => f.state === 'draft').length, fact_label: FACT }
   }],
@@ -348,7 +360,7 @@ const routes: [Method, RegExp, H][] = [
     return { message: msg }
   }],
   ['GET', /^\/halloween$/, () => ({ items: [...st().halloween.values()], consent_patients: [...st().patients.values()].filter(p => p.consent.halloween).map(p => p.id) })],
-  ['POST', /^\/halloween\/([^/]+)\/(accept|reject)$/, (m, b) => { role(b.user_id); const h = need(st().halloween.get(m[1]), 'card'); h.status = m[2] === 'accept' ? 'kept' : 'discarded'; return { item: h } }],
+  ['POST', /^\/halloween\/([^/]+)\/(accept|reject)$/, (m, b) => { must(b.user_id, ['dentist', 'hygienist']); const h = need(st().halloween.get(m[1]), 'card'); h.status = m[2] === 'accept' ? 'kept' : 'discarded'; return { item: h } }],
   ['POST', /^\/admin\/reseed$/, (_m, b) => {
     must(b.user_id, ['office_manager'])
     if (b.confirm !== 'RESEED') throw err(400, 'confirm_required', 'Type RESEED to confirm.')

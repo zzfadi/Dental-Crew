@@ -184,6 +184,8 @@ def check_payload(tool, action, payload, expect, app_root=APP_ROOT):
             if re.search(pat, svg, re.I):
                 return ("svg_unsafe", "The SVG has a %s, which is not allowed." % label)
         text = " ".join(payload[k] for k in ("title", "caption", "poem", "costume"))
+        # "trick or treat" is the holiday greeting, not a clinical "treat" (build review point 6).
+        text = re.sub(r"\btrick[- ]or[- ]treat(?:ing|ers?)?\b", " ", text, flags=re.I)
         for word in banned_words(app_root):
             if re.search(r"\b%s\b" % re.escape(word), text, re.I):
                 return ("banned_word", "Do not use the word %r." % word)

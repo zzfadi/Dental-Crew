@@ -52,6 +52,8 @@
   "v2-about-1280-dark.png",
   "v2-about-320-light.png",
   "v2-about-320-dark.png",
+  "v2-state-backend-missing-1280.png",
+  "v2-state-degraded-1280.png",
   "v2-state-error-1280.png",
   "v2-state-loading-1280.png",
   "v2-state-empty-closed-1280.png",
@@ -62,7 +64,8 @@
   "v2-run-refused-1280.png",
   "v2-imaging-frontdesk-1280.png",
   "v2-panel-320.png",
-  "v2-imaging-compare-1280.png"
+  "v2-imaging-compare-1280.png",
+  "v2-run-unset-1280.png"
  ],
  "checks": {
   "no_page_sideways_scroll_320_and_1280": {
@@ -73,7 +76,15 @@
    "ok": true,
    "info": ""
   },
-  "health_404_uses_mock": {
+  "health_404_shows_backend_error_not_mock": {
+   "ok": true,
+   "info": "SYNTHETIC DEMO — made-up patients, public test images The Dental backend did not answer. Ask the owner to update and ena"
+  },
+  "degraded_banner_when_health_not_ok": {
+   "ok": true,
+   "info": ""
+  },
+  "no_degraded_banner_when_health_ok": {
    "ok": true,
    "info": ""
   },
@@ -126,8 +137,8 @@
    "info": ""
   },
   "no_diagnosis_wording_outside_disclaimer": {
-   "ok": false,
-   "info": "• It is a demo. It is not a diagnosis tool."
+   "ok": true,
+   "info": ""
   },
   "universal_before_fdi": {
    "ok": true,
@@ -156,6 +167,26 @@
   "viewer_compare_two_views": {
    "ok": true,
    "info": "viewers=2; IMG-001's patient has one image, so c there is a no-op (1)"
+  },
+  "poll_retries_after_failed_poll": {
+   "ok": true,
+   "info": "first GET /runs/{id} answers 503"
+  },
+  "run_409_test_data_root_unset_points_to_about_settings": {
+   "ok": true,
+   "info": ""
+  },
+  "halloween_keep_for_dentist_or_hygienist": {
+   "ok": true,
+   "info": "keep buttons for dentist=1; front desk gets 403 in the backend test"
+  },
+  "uploads_toggle_says_keep_off": {
+   "ok": true,
+   "info": ""
+  },
+  "claim_counts_from_current_analyses": {
+   "ok": true,
+   "info": "Accepted findings used: 1 · Drafts left: 6"
   }
  }
 }

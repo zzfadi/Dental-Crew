@@ -139,6 +139,8 @@ var CSS = `
 .dc-root a{color:var(--dc-accent)}
 .dc-root :focus-visible{outline:2px solid var(--dc-accent);outline-offset:2px}
 .dc-synth{background:var(--dc-syn-bg);color:var(--dc-syn-fg);text-align:center;font-size:12px;padding:4px 8px;letter-spacing:.02em;position:sticky;top:0;z-index:5}
+.dc-degraded{border-bottom:2px solid var(--dc-treat);background:var(--dc-surface);color:var(--dc-text);font-size:13px;padding:6px 12px}
+.dc-note-off{font-size:12px;color:var(--dc-muted);flex-basis:100%}
 .dc-body{display:flex;flex:1;min-height:0}
 .dc-rail{width:200px;flex:none;border-right:1px solid var(--dc-border);background:var(--dc-surface);padding:12px 8px;display:flex;flex-direction:column;gap:2px}
 .dc-brand{font-weight:700;font-size:16px;padding:4px 12px 12px;color:var(--dc-accent)}

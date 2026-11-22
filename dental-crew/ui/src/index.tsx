@@ -52,7 +52,7 @@ export default function DentalPage() {
   const { openChat } = useChatLauncher()
   const hash = useHash()
   const route = parse(hash)
-  const [boot, setBoot] = useState<{ api: Client; mock: boolean; practice: T.Practice } | { error: ApiError } | null>(null)
+  const [boot, setBoot] = useState<{ api: Client; mock: boolean; practice: T.Practice; health: { ok: boolean; degraded?: string | null } | null } | { error: ApiError } | null>(null)
   const [userId, setUserId] = useState(() => flag('as') ?? localStorage.getItem('dc-user') ?? 'prov-1')
   const [focus, setFocusState] = useState<{ patient_id: string | null; image_id: string | null; age?: number; image_path?: string; findings?: T.Finding[] }>({ patient_id: null, image_id: null })
   const [asst, setAsst] = useState(false)
@@ -60,17 +60,20 @@ export default function DentalPage() {
   const [live, setLive] = useState('')
   const [n, setN] = useState(0)
 
-  // Mock with ?mock=1, or when GET /health answers 404 (backend not installed).
+  // Mock only with ?mock=1 (build review point 2). A 404 on /health means the backend routes
+  // did not load (the gateway answers 404 for every path then), so say that instead of faking data.
   useEffect(() => {
     let off = false
     ;(async () => {
-      const real = makeClient(realTransport(appApi))
-      let api = real, mock = flag('mock') === '1'
-      if (!mock) {
-        try { await real.health() } catch (e) { const x = toApiError(e); if (x.status === 404) mock = true; else if (!off) { setBoot({ error: x }); return } }
+      const mock = flag('mock') === '1'
+      const api = mock ? makeClient(mockTransport) : makeClient(realTransport(appApi))
+      let health: { ok: boolean; degraded?: string | null } | null = null
+      try { health = await api.health() } catch (e) {
+        const x = toApiError(e)
+        if (!off) setBoot({ error: x.status === 404 ? new ApiError(404, 'The Dental backend did not answer. Ask the owner to update and enable the app in Apps > Library, then reload. (Add ?mock=1 to the address to see mock data.)', 'backend_missing') : x })
+        return
       }
-      if (mock) api = makeClient(mockTransport)
-      try { const practice = await api.practice(); if (!off) setBoot({ api, mock, practice }) } catch (e) { if (!off) setBoot({ error: toApiError(e) }) }
+      try { const practice = await api.practice(); if (!off) setBoot({ api, mock, practice, health }) } catch (e) { if (!off) setBoot({ error: toApiError(e) }) }
     })()
     return () => { off = true }
     // appApi is read once per boot; a host that returns a new object per render must not loop this.
@@ -123,6 +126,9 @@ export default function DentalPage() {
       <div className={`dc-root${dark ? ' dc-dark' : ''}`}>
         <style>{CSS}</style>
         <Banner />
+        {ready.health && !ready.health.ok && <div className="dc-degraded" role="alert">
+          <strong>The Dental backend is not fully ready.</strong> {ready.health.degraded ?? 'The demo data is not loaded yet.'} AI runs may fail. Ask the owner to check the app in Apps &gt; Library.
+        </div>}
         <div className="dc-body">
           <nav className="dc-rail" aria-label="Dental screens">
             <div className="dc-brand" aria-hidden="true">🦷<span> Dental</span></div>

@@ -29,7 +29,9 @@ export function HalloweenCorner() {
                 {c.poem && <p className="dc-pre">{c.poem}</p>}
                 {c.costume && <p><strong>Costume idea:</strong> {c.costume}</p>}
                 <div className="dc-hw-meta">For {pl.patients.find(p => p.id === c.patient_id)?.name ?? c.patient_id}</div>
-                {c.status === 'draft' && <div className="dc-actions"><Btn primary onClick={() => act(() => api.keepHalloween(c.id, user.id), 'Card kept')}>Keep</Btn><Btn onClick={() => act(() => api.discardHalloween(c.id, user.id), 'Card discarded')}>Discard</Btn></div>}
+                {c.status === 'draft' && (['dentist', 'hygienist'].includes(user.role)
+                  ? <div className="dc-actions"><Btn primary onClick={() => act(() => api.keepHalloween(c.id, user.id), 'Card kept')}>Keep</Btn><Btn onClick={() => act(() => api.discardHalloween(c.id, user.id), 'Card discarded')}>Discard</Btn></div>
+                  : <div className="dc-hw-meta">The dentist or hygienist keeps or discards cards.</div>)}
               </Card>
             ))}
           </div>}

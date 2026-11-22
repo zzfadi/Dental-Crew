@@ -43,8 +43,15 @@ for (const [name, hash] of SCREENS) for (const w of [1280, 320]) for (const them
 rec('no_page_sideways_scroll_320_and_1280', overflow.length === 0, overflow.join(' '))
 rec('synthetic_banner_every_screen', noBanner.length === 0, noBanner.join(' '))
 
-// 2. Health 404 (no ?mock=1) switches to the mock adapter.
-{ const p = await open('', 'today'); rec('health_404_uses_mock', !!(await p.$('.dc-mockchip')) && (await text(p)).includes('Visits'), ''); await p.close() }
+// 2. Health 404 (no ?mock=1) shows a backend error, not mock data (build review point 2).
+{ const p = await open('', 'today'); const t = await text(p)
+  rec('health_404_shows_backend_error_not_mock', !(await p.$('.dc-mockchip')) && !!(await p.$('.dc-error')) && t.includes('The Dental backend did not answer') && !t.includes('Visits'), t.slice(0, 120).replace(/\n/g, ' '))
+  await p.screenshot({ path: OUT + 'v2-state-backend-missing-1280.png' }); results.shots.push('v2-state-backend-missing-1280.png'); await p.close() }
+// 2b. Health ok:false shows the degraded banner (build review point 4).
+{ const p = await open('mock=1&degraded=1', 'today'); const t = await text(p)
+  rec('degraded_banner_when_health_not_ok', !!(await p.$('.dc-degraded')) && t.includes('not fully ready'), '')
+  const p2 = await open('mock=1', 'today'); rec('no_degraded_banner_when_health_ok', !(await p2.$('.dc-degraded')), '')
+  await p.screenshot({ path: OUT + 'v2-state-degraded-1280.png' }); results.shots.push('v2-state-degraded-1280.png'); await p.close(); await p2.close() }
 
 // 3. Loading, error and empty states.
 { const bad = []
@@ -129,7 +136,8 @@ rec('synthetic_banner_every_screen', noBanner.length === 0, noBanner.join(' '))
 { const joined = Object.values(allText).join('\n')
   const cdt = joined.match(/\bD\d{4}\b/g) ?? []
   rec('no_cdt_codes', cdt.length === 0, cdt.join(' '))
-  const ALLOW = ['For dentist review only. Not a diagnosis. Not medical advice.', 'For dentist review only. Not a diagnosis. Not billing advice.']
+  // The owner's line in docs/FACT-LABEL.md stays as written (spec review point 14), so it is allowlisted.
+  const ALLOW = ['For dentist review only. Not a diagnosis. Not medical advice.', 'For dentist review only. Not a diagnosis. Not billing advice.', 'It is a demo. It is not a diagnosis tool.']
   let rest = joined; for (const a of ALLOW) rest = rest.split(a).join('')
   const dx = [...rest.matchAll(/.{0,40}diagnos.{0,40}/gi)].map(m => m[0])
   rec('no_diagnosis_wording_outside_disclaimer', dx.length === 0, dx.join(' | '))
@@ -155,6 +163,22 @@ rec('synthetic_banner_every_screen', noBanner.length === 0, noBanner.join(' '))
   const p2 = await open('mock=1', 'imaging/IMG-012'); await p2.click('button:has-text("Compare")'); await p2.waitForTimeout(600)
   const n = (await p2.$$('.dc-viewer')).length; await p2.screenshot({ path: OUT + 'v2-imaging-compare-1280.png' }); results.shots.push('v2-imaging-compare-1280.png')
   rec('viewer_compare_two_views', n === 2, `viewers=${n}; IMG-001's patient has one image, so c there is a no-op (${two})`); await p2.close() }
+
+// 8. Integration fixes (docs/reviews/build-review-r2.md).
+{ const p = await open('mock=1&pollfail=1', 'imaging/IMG-001')
+  await p.click('button:has-text("Run AI read")'); await p.click('button:has-text("Send to agent")'); await p.waitForTimeout(8000)
+  rec('poll_retries_after_failed_poll', (await text(p)).includes('Done'), 'first GET /runs/{id} answers 503'); await p.close() }
+{ const p = await open('mock=1&unset=1', 'imaging/IMG-001')
+  await p.click('button:has-text("Run AI read")'); await p.click('button:has-text("Send to agent")'); await p.waitForTimeout(600)
+  const t = await text(p); const link = await p.$('.dc-unset a[href="#/about"]')
+  await p.screenshot({ path: OUT + 'v2-run-unset-1280.png' }); results.shots.push('v2-run-unset-1280.png')
+  rec('run_409_test_data_root_unset_points_to_about_settings', t.includes('The test-data folder is not set yet. Go to About → Settings → "Test-data folder"') && !!link, ''); await p.close() }
+{ const p = await open('mock=1&as=prov-1', 'halloween'); await p.click('button:has-text("Make a card with Kiro")'); await p.click('button:has-text("Send to agent")'); await p.waitForTimeout(5500)
+  const keep = (await p.$$('button:has-text("Keep")')).length; await p.close()
+  rec('halloween_keep_for_dentist_or_hygienist', keep > 0, `keep buttons for dentist=${keep}; front desk gets 403 in the backend test`) }
+rec('uploads_toggle_says_keep_off', allText.about.includes('Keep this off for the demo.'), '')
+{ const p = await open('mock=1', 'claims/CL-001'); const t = await text(p); const m = t.match(/Accepted findings used: (\d+) · Drafts left: (\d+)/)
+  rec('claim_counts_from_current_analyses', !!m && Number(m[1]) > 0 && Number(m[2]) > 0, m ? m[0] : 'no counts line'); await p.close() }
 
 writeFileSync(OUT + 'checks.json', JSON.stringify(results, null, 1))
 await browser.close()

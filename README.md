@@ -28,3 +28,27 @@ Update after changes: run `kirocrew app update dental-crew` in your own terminal
 The app has two skills: `dental-image-analysis` (findings for dentist review) and `halloween-content` (fun content from a smile photo and X-ray, with the patient's OK; never clinical). It also adds a UI page (hub dashboard) with a Halloween tab.
 
 License: MIT
+
+## UI v2 (version 0.2.0)
+
+**What it is.** A demo front office for a made-up practice: Today, Schedule, Patients, chart, Imaging, Plans, Claims, Messages (with a Halloween corner) and About. Patients and visits are SYNTHETIC. Images are the public test images. Four screens start real agent runs on the app's own `dental-analyst` agent: an AI read of an image, a chart note draft, a claim packet draft and a post-op message draft, plus Halloween cards. Every AI result is a draft until the dentist accepts it. API: `docs/API.md`. Design: `docs/design/UI-V2-SPEC.md`.
+
+**How to update.** Build the page (`cd dental-crew/ui && npm install && npm run build`), then press Update on Dental Crew in Apps > Library, or run `kirocrew app update dental-crew` in your own terminal. The update asks you to trust the app again, because it adds Python code that runs inside Kiro Crew.
+
+**Permissions it asks for.**
+
+| permission | why |
+|---|---|
+| `api: /api/apps/dental-crew`, `/api/apps/dental-crew/*` | the page calls only its own routes |
+| `storage: true` | the demo store in the app's `data/kv/` |
+| `agentTurns: true` | runs on its own `dental-analyst` agent; tools stay behind the normal approval gate |
+| `network: false` | no network calls of its own |
+| `backend.hooks` | app Python runs inside the gateway, with full Crew privileges |
+| `mcpServers.store` | a small local tool server; four save tools that write only `data/inbox/` |
+| `contributes` | four Command Bar rows and a "Dental patient" chat panel tab |
+
+The agent's model provider still sees the images and notes you choose to send.
+
+**Set the test-data folder.** Right after the update, AI runs answer "The test-data folder is not set". Open Dental > About > Settings. In "Test-data folder (full path)", paste the full path to this repo's `test-data` folder, for example `/Users/<you>/Developer/kiroween2026/test-data`, and press Check. The role picker must be a dentist or office manager. Leave "Allow images outside test-data" off.
+
+To see the page without the backend, add `?mock=1` to the page address.

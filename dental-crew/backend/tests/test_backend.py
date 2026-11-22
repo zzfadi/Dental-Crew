@@ -256,7 +256,8 @@ class TestRuns(Base):
         rid = b["run"]["id"]
         run = await self.finished(rid)
         self.assertEqual(self.ctx.storage.run_states[rid], ["queued", "running", "saving", "succeeded"])
-        self.assertEqual(run["session_key"], "dental-crew-IMG-001-analyze_image")
+        self.assertEqual(run["session_key"], f"dental-crew-{rid}")
+        self.assertIn(f"Use only this run id ({rid})", self.ctx.turns.calls[0]["text"])
         call = self.ctx.turns.calls[0]
         self.assertEqual((call["agent"], call["timeout_secs"]), ("dental-crew--dental-analyst", 300))
         self.assertIn("The dentist asks: Is 18 tilted?", call["text"])
@@ -402,7 +403,7 @@ class TestRuns(Base):
         self.script_save("save_note_draft", lambda: {"title": "Post-op message", "markdown": "Rest today. Call us if worried."})
         s, b = await self.start(action="draft_post_op", patient_id="P-001", message_id="M-006", user_id=FRONT)
         run = await self.finished(b["run"]["id"])
-        self.assertEqual((run["state"], run["session_key"]), ("succeeded", "dental-crew-M-006-draft_post_op"))
+        self.assertEqual((run["state"], run["session_key"]), ("succeeded", f"dental-crew-{run['id']}"))
         s, m = await self.post("/messages/M-006/accept", {"user_id": DENTIST})
         self.assertEqual(m["message"]["status"], "to_send")
         # claim packet, after every IMG-001 finding is decided
@@ -426,10 +427,115 @@ class TestRuns(Base):
         run = await self.finished(b["run"]["id"])
         self.assertEqual(run["state"], "succeeded", run)
         s, h = await self.post(f"/halloween/{run['output']['id']}/accept", {"user_id": FRONT})
+        self.assertEqual((s, h["code"]), (403, "role_not_allowed"))
+        s, h = await self.post(f"/halloween/{run['output']['id']}/accept", {"user_id": HYG})
         self.assertEqual(h["item"]["status"], "kept")
         audited = {o for o, out, _ in self.ctx.audit.events if out == "completed"}
         self.assertLessEqual({"note_accept", "message_accept", "finding_accept", "claim_packet_accept",
                               "halloween_keep"}, audited)
+
+
+class TestIntegrationFixes(Base):
+    """Build review r2 fixes 1, 6, 8, 9, 12 and point 14 (docs/reviews/build-review-r2.md)."""
+
+    def script_save(self, tool, payload_fn):
+        async def script(key, text, run_id):
+            out = save(self.ctx, tool, run_id, **payload_fn())
+            assert out["isError"] is False, out
+            return "saved"
+        self.ctx.turns.script = script
+
+    async def test_fix1_claim_without_analysis_id_uses_current_analyses(self):
+        s, c = await self.post("/claims", {"user_id": FRONT, "patient_id": "P-001", "plan_item_ids": ["TPI-001"]})
+        self.assertEqual(s, 201, c)
+        cid = c["claim"]["id"]
+        self.assertIsNone(c["claim"]["analysis_id"])
+        drafts = [f for f in self.app.store.get("findings").values()
+                  if f["patient_id"] == "P-001" and f["state"] == "draft"]
+        s, d = await self.get(f"/claims/{cid}")
+        self.assertEqual(d["drafts_pending"], len(drafts))
+        self.assertGreater(d["drafts_pending"], 0)
+        self.assertGreater(len(d["accepted_findings"]), 0)  # seed rule 4 accepted one on P-001
+        s, b = await self.start(action="draft_claim_packet", patient_id="P-001", claim_id=cid, user_id=FRONT)
+        self.assertEqual((s, b["code"], b["details"]["count"]), (409, "findings_pending", len(drafts)))
+        for f in drafts:
+            await self.post(f"/findings/{f['id']}/accept", {"user_id": DENTIST})
+        s, d = await self.get(f"/claims/{cid}")
+        self.assertEqual((d["drafts_pending"], len(d["accepted_findings"])), (0, len(drafts) + 1))
+        packet = (APP_ROOT / "reports" / "claims" / "sample-001.md").read_text()
+        self.script_save("save_claim_packet", lambda: {"markdown": packet})
+        s, b = await self.start(action="draft_claim_packet", patient_id="P-001", claim_id=cid, user_id=FRONT)
+        run = await self.finished(b["run"]["id"])
+        self.assertEqual(run["state"], "succeeded", run)
+        acc = json.loads((self.ctx.data_dir / "runs" / run["id"] / "accepted_result.json").read_text())
+        self.assertIsNone(checks.check_result(acc))
+        self.assertEqual(len(acc["findings"]), len(drafts) + 1)
+
+    async def test_fix8_each_run_has_own_session_and_one_live_per_target(self):
+        result = json.loads((BATCH / "commons_basic_panoramic_radiograph.json").read_text())
+        gate = asyncio.Event()
+
+        async def slow(key, text, run_id):
+            await gate.wait()
+            save(self.ctx, "save_analysis", run_id, result=result)
+            return "saved"
+
+        self.ctx.turns.script = slow
+        s, b1 = await self.start(action="analyze_image", patient_id="P-001", image_id="IMG-001")
+        s, b2 = await self.start(action="analyze_image", patient_id="P-001", image_id="IMG-001")
+        self.assertEqual((s, b2["code"], b2["details"]["run_id"]), (409, "run_in_progress", b1["run"]["id"]))
+        gate.set()
+        r1 = await self.finished(b1["run"]["id"])
+        s, b3 = await self.start(action="analyze_image", patient_id="P-001", image_id="IMG-001")
+        r3 = await self.finished(b3["run"]["id"])
+        self.assertEqual((r1["state"], r3["state"]), ("succeeded", "succeeded"))
+        keys = [c["key"] for c in self.ctx.turns.calls]
+        self.assertEqual(keys, [f"dental-crew-{r1['id']}", f"dental-crew-{r3['id']}"])
+        for call, rid in zip(self.ctx.turns.calls, (r1["id"], r3["id"])):
+            self.assertIn(f"Use only this run id ({rid})", call["text"])
+
+    async def test_fix8_every_action_prompt_names_only_this_run(self):
+        from backend.prompts import build_prompt
+
+        bodies = [dict(action="analyze_image", image_id="IMG-001"), dict(action="draft_note", image_id="IMG-001"),
+                  dict(action="draft_post_op", target={"message_id": "M-006"}),
+                  dict(action="draft_claim_packet", target={"claim_id": "CL-001"}),
+                  dict(action="halloween", patient_id="P-002", image_id="IMG-003", target={"compare_image_id": "IMG-002"})]
+        for b in bodies:
+            target = {"claim_id": None, "message_id": None, "compare_image_id": None, **b.get("target", {})}
+            run = self.app.engine.new_run(b["action"], DENTIST, b.get("patient_id", "P-001"), b.get("image_id"),
+                                          target, True, None)
+            d = self.tmp / run["id"]
+            d.mkdir()
+            self.assertIn(f"Use only this run id ({run['id']})", build_prompt(self.app, run, d), b["action"])
+
+    async def test_fix9_failed_run_writes_done_so_late_save_is_refused(self):
+        async def timeout(*a):
+            raise asyncio.TimeoutError("late")
+
+        self.ctx.turns.script = timeout
+        s, b = await self.start(action="analyze_image", patient_id="P-001", image_id="IMG-001")
+        run = await self.finished(b["run"]["id"])
+        self.assertEqual(run["error"]["code"], "timeout")
+        self.assertTrue((self.ctx.data_dir / "runs" / run["id"] / "done").is_file())
+        result = json.loads((BATCH / "commons_basic_panoramic_radiograph.json").read_text())
+        out = save(self.ctx, "save_analysis", run["id"], result=result)
+        self.assertEqual(json.loads(out["content"][0]["text"])["code"], "run_closed")
+        self.assertFalse((self.ctx.data_dir / "inbox" / f"{run['id']}.json").exists())
+
+    async def test_fix6_trick_or_treat_allowed_treat_alone_refused(self):
+        ok = dict(good_halloween(), caption="Trick or treat, bright grin!")
+        self.assertIsNone(checks.check_payload("save_halloween", "halloween", ok, {}))
+        bad = dict(good_halloween(), caption="A treat for your teeth.")
+        self.assertEqual(checks.check_payload("save_halloween", "halloween", bad, {})[0], "banned_word")
+
+    async def test_point14_unset_test_data_root_says_where(self):
+        settings = self.app.store.get("settings")
+        async with self.app.store.lock:
+            self.app.store.put("settings", {**settings, "test_data_root": ""})
+        s, b = await self.start(action="analyze_image", patient_id="P-001", image_id="IMG-001")
+        self.assertEqual((s, b["code"]), (409, "test_data_root_unset"))
+        self.assertIn("About", b["error"])
 
 
 class TestMcpChecks(unittest.TestCase):

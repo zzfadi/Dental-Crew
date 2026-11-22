@@ -2372,6 +2372,11 @@ var review = (a) => ({
 	...a,
 	review: fOf(a).some((f) => f.state === "draft") ? "pending" : "done"
 });
+var claimFindings = (c) => {
+	const s = st();
+	return (c.analysis_id ? [s.analyses.get(c.analysis_id)].filter((a) => !!a) : [...s.images.values()].filter((i) => i.patient_id === c.patient_id).map((i) => analysesOf(i.id)[0]).filter((a) => !!a)).flatMap(fOf);
+};
+var pollFailed = false;
 var draftsFor = (pid) => [...st().findings.values()].filter((f) => f.patient_id === pid && f.state === "draft").length;
 var dayOf = (iso) => iso.slice(0, 10);
 function huddle(date) {
@@ -2542,7 +2547,8 @@ var routes = [
 		"GET",
 		/^\/health$/,
 		() => ({
-			ok: true,
+			ok: flag("degraded") !== "1",
+			degraded: flag("degraded") === "1" ? "The data folder is not the app's own data folder (mock)." : null,
 			store_version: 1,
 			mock: true,
 			test_data_root_set: true,
@@ -2821,6 +2827,7 @@ var routes = [
 		/^\/runs$/,
 		(_m, b) => {
 			if (b.provider_notice_ack !== true) throw err(400, "notice_not_acknowledged", "Please read and accept the provider notice first.");
+			if (flag("unset") === "1") throw err(409, "test_data_root_unset", "The test-data folder is not set. Set it in About, under Settings, then try again.");
 			const action = b.action, r = role(b.user_id);
 			if ([
 				"analyze_image",
@@ -2830,9 +2837,7 @@ var routes = [
 			const s = st();
 			if (action === "halloween" && !s.patients.get(String(b.patient_id))?.consent.halloween) throw err(403, "consent_required", "Only with the patient's OK.");
 			if (action === "draft_claim_packet") {
-				const c = need(s.claims.get(String(b.claim_id)), "claim");
-				const a = [...s.analyses.values()].find((x) => x.patient_id === c.patient_id);
-				const n = a ? fOf(a).filter((f) => f.state === "draft").length : 0;
+				const n = claimFindings(need(s.claims.get(String(b.claim_id)), "claim")).filter((f) => f.state === "draft").length;
 				if (n) throw err(409, "findings_pending", `The dentist must accept or reject ${n} findings first.`, { count: n });
 			}
 			const run = {
@@ -2858,7 +2863,13 @@ var routes = [
 	[
 		"GET",
 		/^\/runs\/([^/]+)$/,
-		(m) => ({ run: tick(need(st().runs.get(m[1]), "run")) })
+		(m) => {
+			if (flag("pollfail") === "1" && !pollFailed) {
+				pollFailed = true;
+				throw err(503, "mock_poll_failure", "Could not reach the backend.");
+			}
+			return { run: tick(need(st().runs.get(m[1]), "run")) };
+		}
 	],
 	[
 		"POST",
@@ -2912,7 +2923,7 @@ var routes = [
 		(m) => {
 			const s = st(), c = need(s.claims.get(m[1]), "claim");
 			const items = s.fx.treatment_plans.flatMap((t) => t.phases.flatMap((p) => p.items)).filter((i) => c.plan_item_ids.includes(i.id));
-			const fs = [...s.findings.values()].filter((f) => f.patient_id === c.patient_id);
+			const fs = claimFindings(c);
 			const { packet, ...claim } = c;
 			return {
 				claim,
@@ -3048,7 +3059,7 @@ var routes = [
 		"POST",
 		/^\/halloween\/([^/]+)\/(accept|reject)$/,
 		(m, b) => {
-			role(b.user_id);
+			must(b.user_id, ["dentist", "hygienist"]);
 			const h = need(st().halloween.get(m[1]), "card");
 			h.status = m[2] === "accept" ? "kept" : "discarded";
 			return { item: h };
@@ -3166,7 +3177,11 @@ function ErrorCard({ e, retry }) {
 		children: [
 			/* @__PURE__ */ jsx("div", {
 				className: "dc-err-t",
-				children: e.message
+				children: e.code === "test_data_root_unset" ? UNSET : e.message
+			}),
+			e.code === "test_data_root_unset" && /* @__PURE__ */ jsx("a", {
+				href: "#/about",
+				children: "Open About → Settings"
 			}),
 			/* @__PURE__ */ jsx("code", {
 				className: "dc-code",
@@ -3176,6 +3191,38 @@ function ErrorCard({ e, retry }) {
 				onClick: retry,
 				children: "Try again"
 			}) })
+		]
+	});
+}
+var UNSET = "The test-data folder is not set yet. Go to About → Settings → \"Test-data folder\", paste the full path, and press Check.";
+function ErrText({ e }) {
+	if (e.code === "test_data_root_unset") return /* @__PURE__ */ jsxs("div", {
+		className: "dc-inline-err dc-unset",
+		role: "alert",
+		children: [
+			UNSET,
+			" ",
+			/* @__PURE__ */ jsx("a", {
+				href: "#/about",
+				children: "Open About"
+			}),
+			" ",
+			/* @__PURE__ */ jsx("code", {
+				className: "dc-code",
+				children: e.code
+			})
+		]
+	});
+	return /* @__PURE__ */ jsxs("div", {
+		className: "dc-inline-err",
+		role: "alert",
+		children: [
+			e.message,
+			" ",
+			/* @__PURE__ */ jsx("code", {
+				className: "dc-code",
+				children: e.code
+			})
 		]
 	});
 }
@@ -3260,6 +3307,7 @@ function RunFlow({ action, body, label, sends, disabled, disabledReason, onDone,
 		const h = setTimeout(async () => {
 			try {
 				const r = (await api.run(run.id)).run;
+				setErr(null);
 				setRun(r);
 				setNow(Date.now());
 				if (r.state === "succeeded") {
@@ -3268,6 +3316,7 @@ function RunFlow({ action, body, label, sends, disabled, disabledReason, onDone,
 				}
 			} catch (e) {
 				setErr(toApiError(e));
+				setRun({ ...run });
 			}
 		}, elapsed < 3e4 ? 2e3 : 5e3);
 		return () => clearTimeout(h);
@@ -3354,18 +3403,7 @@ function RunFlow({ action, body, label, sends, disabled, disabledReason, onDone,
 					placeholder: "What should Kiro look at?"
 				})]
 			}),
-			err && /* @__PURE__ */ jsxs("div", {
-				className: "dc-inline-err",
-				role: "alert",
-				children: [
-					err.message,
-					" ",
-					/* @__PURE__ */ jsx("code", {
-						className: "dc-code",
-						children: err.code
-					})
-				]
-			}),
+			err && /* @__PURE__ */ jsx(ErrText, { e: err }),
 			/* @__PURE__ */ jsxs("div", {
 				className: "dc-actions",
 				children: [/* @__PURE__ */ jsx(Btn, {
@@ -3411,10 +3449,10 @@ function RunFlow({ action, body, label, sends, disabled, disabledReason, onDone,
 					children: run.error?.code
 				})]
 			}),
-			err && /* @__PURE__ */ jsx("div", {
+			err && /* @__PURE__ */ jsxs("div", {
 				className: "dc-inline-err",
 				role: "alert",
-				children: err.message
+				children: [err.message, " Still checking…"]
 			}),
 			/* @__PURE__ */ jsxs("div", {
 				className: "dc-actions",
@@ -4193,11 +4231,18 @@ function About() {
 							}),
 							/* @__PURE__ */ jsxs("div", {
 								className: "dc-row-wrap",
-								children: [/* @__PURE__ */ jsx(Toggle, {
-									checked: st.uploads_enabled,
-									onChange: (v) => save({ uploads_enabled: v }),
-									label: "Allow images outside test-data"
-								}), /* @__PURE__ */ jsx(InfoTip, { text: "Real patient images would go to the model provider. Office manager only." })]
+								children: [
+									/* @__PURE__ */ jsx(Toggle, {
+										checked: st.uploads_enabled,
+										onChange: (v) => save({ uploads_enabled: v }),
+										label: "Allow images outside test-data"
+									}),
+									/* @__PURE__ */ jsx(InfoTip, { text: "Real patient images would go to the model provider. Office manager only." }),
+									/* @__PURE__ */ jsx("span", {
+										className: "dc-note-off",
+										children: "Keep this off for the demo. When on, any JPEG path on this Mac can be attached and sent to the model provider."
+									})
+								]
 							}),
 							/* @__PURE__ */ jsxs("label", {
 								className: "dc-field",
@@ -5778,7 +5823,7 @@ function HalloweenCorner() {
 									className: "dc-hw-meta",
 									children: ["For ", pl.patients.find((p) => p.id === c.patient_id)?.name ?? c.patient_id]
 								}),
-								c.status === "draft" && /* @__PURE__ */ jsxs("div", {
+								c.status === "draft" && (["dentist", "hygienist"].includes(user.role) ? /* @__PURE__ */ jsxs("div", {
 									className: "dc-actions",
 									children: [/* @__PURE__ */ jsx(Btn, {
 										primary: true,
@@ -5788,7 +5833,10 @@ function HalloweenCorner() {
 										onClick: () => act(() => api.discardHalloween(c.id, user.id), "Card discarded"),
 										children: "Discard"
 									})]
-								})
+								}) : /* @__PURE__ */ jsx("div", {
+									className: "dc-hw-meta",
+									children: "The dentist or hygienist keeps or discards cards."
+								}))
 							]
 						}, c.id))
 					})] });
@@ -5850,6 +5898,8 @@ var CSS = `
 .dc-root a{color:var(--dc-accent)}
 .dc-root :focus-visible{outline:2px solid var(--dc-accent);outline-offset:2px}
 .dc-synth{background:var(--dc-syn-bg);color:var(--dc-syn-fg);text-align:center;font-size:12px;padding:4px 8px;letter-spacing:.02em;position:sticky;top:0;z-index:5}
+.dc-degraded{border-bottom:2px solid var(--dc-treat);background:var(--dc-surface);color:var(--dc-text);font-size:13px;padding:6px 12px}
+.dc-note-off{font-size:12px;color:var(--dc-muted);flex-basis:100%}
 .dc-body{display:flex;flex:1;min-height:0}
 .dc-rail{width:200px;flex:none;border-right:1px solid var(--dc-border);background:var(--dc-surface);padding:12px 8px;display:flex;flex-direction:column;gap:2px}
 .dc-brand{font-weight:700;font-size:16px;padding:4px 12px 12px;color:var(--dc-accent)}
@@ -6228,25 +6278,23 @@ function DentalPage() {
 	useEffect(() => {
 		let off = false;
 		(async () => {
-			const real = makeClient(realTransport(appApi));
-			let api = real, mock = flag("mock") === "1";
-			if (!mock) try {
-				await real.health();
+			const mock = flag("mock") === "1";
+			const api = mock ? makeClient(mockTransport) : makeClient(realTransport(appApi));
+			let health = null;
+			try {
+				health = await api.health();
 			} catch (e) {
 				const x = toApiError(e);
-				if (x.status === 404) mock = true;
-				else if (!off) {
-					setBoot({ error: x });
-					return;
-				}
+				if (!off) setBoot({ error: x.status === 404 ? new ApiError(404, "The Dental backend did not answer. Ask the owner to update and enable the app in Apps > Library, then reload. (Add ?mock=1 to the address to see mock data.)", "backend_missing") : x });
+				return;
 			}
-			if (mock) api = makeClient(mockTransport);
 			try {
 				const practice = await api.practice();
 				if (!off) setBoot({
 					api,
 					mock,
-					practice
+					practice,
+					health
 				});
 			} catch (e) {
 				if (!off) setBoot({ error: toApiError(e) });
@@ -6371,6 +6419,16 @@ function DentalPage() {
 			children: [
 				/* @__PURE__ */ jsx("style", { children: CSS }),
 				/* @__PURE__ */ jsx(Banner, {}),
+				ready.health && !ready.health.ok && /* @__PURE__ */ jsxs("div", {
+					className: "dc-degraded",
+					role: "alert",
+					children: [
+						/* @__PURE__ */ jsx("strong", { children: "The Dental backend is not fully ready." }),
+						" ",
+						ready.health.degraded ?? "The demo data is not loaded yet.",
+						" AI runs may fail. Ask the owner to check the app in Apps > Library."
+					]
+				}),
 				/* @__PURE__ */ jsxs("div", {
 					className: "dc-body",
 					children: [
