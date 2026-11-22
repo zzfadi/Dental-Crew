@@ -1,0 +1,12 @@
+{
+  "_synthetic": true,
+  "_notice": "SYNTHETIC SAMPLE. Invented data, not a real patient. Shape modeled on common perio-chart / lab-result layouts (FDI tooth numbers, 6 probing sites per tooth).",
+  "patient": {"id": "SYN-0001", "age": 47, "sex": "F"},
+  "exam_date": "2026-01-15",
+  "perio_chart": [
+    {"tooth_fdi": 16, "probing_depth_mm": {"MB": 3, "B": 2, "DB": 3, "ML": 4, "L": 3, "DL": 3}, "bleeding_on_probing": ["ML"], "recession_mm": 0, "mobility": 0},
+    {"tooth_fdi": 26, "probing_depth_mm": {"MB": 5, "B": 4, "DB": 5, "ML": 6, "L": 4, "DL": 5}, "bleeding_on_probing": ["MB", "ML", "DB"], "recession_mm": 1, "mobility": 1},
+    {"tooth_fdi": 36, "probing_depth_mm": {"MB": 3, "B": 3, "DB": 3, "ML": 3, "L": 2, "DL": 3}, "bleeding_on_probing": [], "recession_mm": 0, "mobility": 0}
+  ],
+  "summary": {"teeth_examined": 3, "sites_ge_5mm": 6, "bop_percent": 33.3}
+}

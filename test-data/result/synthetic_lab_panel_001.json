@@ -1,0 +1,11 @@
+{
+  "_synthetic": true,
+  "_notice": "SYNTHETIC SAMPLE. Invented values, not a real patient. Modeled on a pre-surgical lab report (HbA1c, INR, platelets) as seen before extractions or implants.",
+  "patient": {"id": "SYN-0002", "age": 62, "sex": "M"},
+  "collected": "2026-02-03T08:30:00Z",
+  "results": [
+    {"test": "HbA1c", "loinc": "4548-4", "value": 7.4, "unit": "%", "ref_range": "4.0-5.6", "flag": "H"},
+    {"test": "INR", "loinc": "34714-6", "value": 1.1, "unit": "", "ref_range": "0.8-1.2", "flag": ""},
+    {"test": "Platelets", "loinc": "777-3", "value": 210, "unit": "10*3/uL", "ref_range": "150-450", "flag": ""}
+  ]
+}
