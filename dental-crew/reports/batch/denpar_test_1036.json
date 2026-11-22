@@ -1,0 +1,36 @@
+{
+  "image_path": "test-data/xray/periapical/denpar_test_1036.jpg",
+  "image_type": "xray",
+  "findings": [
+    {
+      "tooth": null,
+      "finding": "Root canal filling in a lower molar, roots filled close to the end",
+      "confidence": "high",
+      "location_note": "Second tooth from the left"
+    },
+    {
+      "tooth": null,
+      "finding": "Fully formed lower molars with open spaces between roots; bone level looks near the crown necks, no clear bone loss",
+      "confidence": "medium",
+      "location_note": "Whole film"
+    },
+    {
+      "tooth": null,
+      "finding": "Broken or dark spot in the crown of the right-most tooth, may be decay or a restoration",
+      "confidence": "low",
+      "location_note": "Right side"
+    },
+    {
+      "tooth": null,
+      "finding": "Wire-like bright line near the crown of the filled tooth, may be a file piece or artifact",
+      "confidence": "low",
+      "location_note": "Upper middle"
+    }
+  ],
+  "notes_considered": [],
+  "follow_ups": [
+    "Dentist to review the root canal filling",
+    "Dentist to check the right-most tooth crown"
+  ],
+  "disclaimer": "For dentist review only. Not a diagnosis. Not medical advice."
+}

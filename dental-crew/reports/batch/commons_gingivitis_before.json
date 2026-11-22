@@ -1,0 +1,36 @@
+{
+  "image_path": "test-data/photo/commons_gingivitis_before.jpg",
+  "image_type": "photo",
+  "findings": [
+    {
+      "tooth": null,
+      "finding": "Red and puffy gum edge around the front teeth",
+      "confidence": "high",
+      "location_note": "Upper and lower front gums"
+    },
+    {
+      "tooth": null,
+      "finding": "Yellow plaque or calculus line at the gum edge of lower front teeth",
+      "confidence": "high",
+      "location_note": "Lower incisors"
+    },
+    {
+      "tooth": null,
+      "finding": "Yellow-grey deposit at the gum edge of one upper central incisor",
+      "confidence": "medium",
+      "location_note": "Upper centre-right"
+    },
+    {
+      "tooth": null,
+      "finding": "Mild crowding of the front teeth",
+      "confidence": "medium",
+      "location_note": "Upper and lower front"
+    }
+  ],
+  "notes_considered": [],
+  "follow_ups": [
+    "Dentist to check gums with probing",
+    "Cleaning and home care review"
+  ],
+  "disclaimer": "For dentist review only. Not a diagnosis. Not medical advice."
+}

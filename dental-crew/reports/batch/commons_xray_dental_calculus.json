@@ -1,0 +1,36 @@
+{
+  "image_path": "test-data/xray/periapical/commons_xray_dental_calculus.jpg",
+  "image_type": "xray",
+  "findings": [
+    {
+      "tooth": null,
+      "finding": "Long very bright metal band over the crowns, looks like a joined crown or bridge or splint",
+      "confidence": "medium",
+      "location_note": "Top of the film, all teeth"
+    },
+    {
+      "tooth": null,
+      "finding": "Dark wedge-shaped bone loss next to several teeth, mainly near the neck",
+      "confidence": "medium",
+      "location_note": "Spaces between teeth; left, middle and right"
+    },
+    {
+      "tooth": null,
+      "finding": "Small bright spur-like deposits at the tooth necks, may be calculus",
+      "confidence": "low",
+      "location_note": "Between the middle teeth"
+    },
+    {
+      "tooth": null,
+      "finding": "Bone looks lower than the crown necks on most teeth",
+      "confidence": "medium",
+      "location_note": "Whole film"
+    }
+  ],
+  "notes_considered": [],
+  "follow_ups": [
+    "Dentist to check gum health with probing",
+    "Dentist to review the joined restoration edges"
+  ],
+  "disclaimer": "For dentist review only. Not a diagnosis. Not medical advice."
+}

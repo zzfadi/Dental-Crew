@@ -1,0 +1,36 @@
+{
+  "image_path": "test-data/xray/periapical/denpar_test_1000.jpg",
+  "image_type": "xray",
+  "findings": [
+    {
+      "tooth": null,
+      "finding": "Two upper front teeth (central incisors) with long roots; bone level looks near the neck of the teeth, no clear bone loss",
+      "confidence": "low",
+      "location_note": "Image centre; side of the mouth not certain"
+    },
+    {
+      "tooth": null,
+      "finding": "Palatal pit or cingulum shape on the crowns, normal anatomy possible",
+      "confidence": "low",
+      "location_note": "Crown of both front teeth"
+    },
+    {
+      "tooth": null,
+      "finding": "Round dark spot above the teeth, probably the incisive canal opening",
+      "confidence": "low",
+      "location_note": "Upper centre"
+    },
+    {
+      "tooth": null,
+      "finding": "Tooth at the left edge cut off by the film",
+      "confidence": "low",
+      "location_note": "Left edge"
+    }
+  ],
+  "notes_considered": [],
+  "follow_ups": [
+    "Dentist to confirm tooth numbers; film orientation not marked",
+    "Image is 749 px wide (under 800 px): all confidence capped at low"
+  ],
+  "disclaimer": "For dentist review only. Not a diagnosis. Not medical advice."
+}

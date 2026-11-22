@@ -1,0 +1,29 @@
+{
+  "image_path": "test-data/photo/commons_gingivitis_after.jpg",
+  "image_type": "photo",
+  "findings": [
+    {
+      "tooth": null,
+      "finding": "Gum edge looks pale pink and tight; no clear plaque line",
+      "confidence": "medium",
+      "location_note": "Front teeth, upper and lower"
+    },
+    {
+      "tooth": null,
+      "finding": "Slight redness may remain at the upper gum edge",
+      "confidence": "low",
+      "location_note": "Upper front gums"
+    },
+    {
+      "tooth": null,
+      "finding": "Crowding of the lower front teeth and a small dark gap between upper centrals",
+      "confidence": "medium",
+      "location_note": "Front teeth"
+    }
+  ],
+  "notes_considered": [],
+  "follow_ups": [
+    "Dentist to compare with the before photo and check gums with probing"
+  ],
+  "disclaimer": "For dentist review only. Not a diagnosis. Not medical advice."
+}

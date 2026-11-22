@@ -1,0 +1,31 @@
+{
+  "image_path": "test-data/xray/panoramic/age_12_1.jpg",
+  "image_type": "xray",
+  "findings": [
+    {
+      "tooth": null,
+      "finding": "Late mixed dentition: permanent canines and premolars erupting, some primary molars still present",
+      "confidence": "low",
+      "location_note": "Both arches"
+    },
+    {
+      "tooth": null,
+      "finding": "Second molar crowns present, not clearly erupted; dental stage looks like about 11 to 13 years",
+      "confidence": "low",
+      "location_note": "Posterior arches"
+    },
+    {
+      "tooth": null,
+      "finding": "Image too small to judge caries, restorations or bone",
+      "confidence": "low",
+      "location_note": "Whole image; 400x187 px"
+    }
+  ],
+  "notes_considered": [],
+  "follow_ups": [
+    "Higher resolution image needed for tooth-level review",
+    "Dentist to confirm dental age",
+    "Image is 400 px wide (under 800 px): all confidence capped at low"
+  ],
+  "disclaimer": "For dentist review only. Not a diagnosis. Not medical advice."
+}

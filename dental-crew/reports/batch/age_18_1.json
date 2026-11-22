@@ -1,0 +1,31 @@
+{
+  "image_path": "test-data/xray/panoramic/age_18_1.jpg",
+  "image_type": "xray",
+  "findings": [
+    {
+      "tooth": null,
+      "finding": "Full permanent dentition including second molars",
+      "confidence": "low",
+      "location_note": "Both arches"
+    },
+    {
+      "tooth": null,
+      "finding": "Third molars visible with crowns formed and roots incomplete or partly formed; dental stage looks like about 16 to 19 years",
+      "confidence": "low",
+      "location_note": "Posterior arches"
+    },
+    {
+      "tooth": null,
+      "finding": "Image too small to judge caries, restorations or bone",
+      "confidence": "low",
+      "location_note": "Whole image; 400x186 px"
+    }
+  ],
+  "notes_considered": [],
+  "follow_ups": [
+    "Higher resolution image needed for tooth-level review",
+    "Dentist to confirm dental age",
+    "Image is 400 px wide (under 800 px): all confidence capped at low"
+  ],
+  "disclaimer": "For dentist review only. Not a diagnosis. Not medical advice."
+}

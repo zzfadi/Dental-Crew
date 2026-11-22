@@ -1,0 +1,37 @@
+{
+  "image_path": "test-data/xray/panoramic/age_9_5.jpg",
+  "image_type": "xray",
+  "findings": [
+    {
+      "tooth": null,
+      "finding": "Mixed dentition: primary and permanent teeth both present, many permanent crowns still unerupted",
+      "confidence": "low",
+      "location_note": "Both arches"
+    },
+    {
+      "tooth": "16",
+      "finding": "Permanent first molars appear erupted or erupting",
+      "confidence": "low",
+      "location_note": "Upper and lower first molar regions"
+    },
+    {
+      "tooth": null,
+      "finding": "No obvious second molar or third molar crown seen; dental stage looks like about 8 to 10 years",
+      "confidence": "low",
+      "location_note": "Posterior arches; image only 400x187 px"
+    },
+    {
+      "tooth": null,
+      "finding": "Image too small to judge caries, restorations or bone",
+      "confidence": "low",
+      "location_note": "Whole image"
+    }
+  ],
+  "notes_considered": [],
+  "follow_ups": [
+    "Higher resolution image needed for any tooth-level review",
+    "Dentist to confirm dental age from tooth stages",
+    "Image is 400 px wide (under 800 px): all confidence capped at low"
+  ],
+  "disclaimer": "For dentist review only. Not a diagnosis. Not medical advice."
+}

@@ -1,0 +1,36 @@
+{
+  "image_path": "test-data/xray/periapical/denpar_test_1007.jpg",
+  "image_type": "xray",
+  "findings": [
+    {
+      "tooth": null,
+      "finding": "Marked bone loss between upper front teeth; bone looks far from the crown neck, roughly half of the root length or more",
+      "confidence": "medium",
+      "location_note": "Interdental areas between the central incisors and neighbours"
+    },
+    {
+      "tooth": null,
+      "finding": "Dark gap between the two central incisor roots, looks like wide space or bone loss",
+      "confidence": "medium",
+      "location_note": "Midline"
+    },
+    {
+      "tooth": null,
+      "finding": "Overlap or tilted tooth at the left edge with bright filling-like areas",
+      "confidence": "low",
+      "location_note": "Left edge"
+    },
+    {
+      "tooth": null,
+      "finding": "Small bright calculus-like spots on the right side near the neck of a tooth",
+      "confidence": "low",
+      "location_note": "Right side, upper third of film"
+    }
+  ],
+  "notes_considered": [],
+  "follow_ups": [
+    "Dentist to check bone loss with probing and full-mouth series",
+    "Dentist to confirm tooth numbers"
+  ],
+  "disclaimer": "For dentist review only. Not a diagnosis. Not medical advice."
+}

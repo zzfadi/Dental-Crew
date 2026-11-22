@@ -1,0 +1,31 @@
+{
+  "image_path": "test-data/photo/commons_intraoral_mesiodens.jpg",
+  "image_type": "photo",
+  "findings": [
+    {
+      "tooth": null,
+      "finding": "Small cone-shaped extra tooth between the upper central incisors",
+      "confidence": "low",
+      "location_note": "Upper midline"
+    },
+    {
+      "tooth": null,
+      "finding": "Upper front teeth look crowded or turned",
+      "confidence": "low",
+      "location_note": "Upper front teeth"
+    },
+    {
+      "tooth": null,
+      "finding": "Gum looks pink; no clear redness at this size",
+      "confidence": "low",
+      "location_note": "Whole photo; 600x322 px"
+    }
+  ],
+  "notes_considered": [],
+  "follow_ups": [
+    "Dentist to confirm the extra tooth with an X-ray",
+    "Dentist to plan next steps",
+    "Image is 600 px wide (under 800 px): all confidence capped at low"
+  ],
+  "disclaimer": "For dentist review only. Not a diagnosis. Not medical advice."
+}

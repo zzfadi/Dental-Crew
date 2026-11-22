@@ -1,0 +1,56 @@
+{
+  "image_path": "test-data/xray/panoramic/commons_basic_panoramic_radiograph.jpg",
+  "image_type": "xray",
+  "findings": [
+    {
+      "tooth": "18",
+      "finding": "Third molar high in position, crown tilted",
+      "confidence": "medium",
+      "location_note": "Upper right posterior"
+    },
+    {
+      "tooth": "28",
+      "finding": "Third molar high in position, crown tilted",
+      "confidence": "medium",
+      "location_note": "Upper left posterior"
+    },
+    {
+      "tooth": "48",
+      "finding": "Third molar tilted forward (mesial) against the second molar, partly impacted look",
+      "confidence": "medium",
+      "location_note": "Lower right posterior"
+    },
+    {
+      "tooth": "38",
+      "finding": "Third molar tilted forward against the second molar, partly impacted look",
+      "confidence": "medium",
+      "location_note": "Lower left posterior"
+    },
+    {
+      "tooth": null,
+      "finding": "Full adult set of other teeth present; no obvious large restorations, implants or periapical dark areas",
+      "confidence": "low",
+      "location_note": "Whole image"
+    },
+    {
+      "tooth": null,
+      "finding": "Small metal-dense object near lower incisors at midline, may be a bite block or other artifact",
+      "confidence": "low",
+      "location_note": "Lower anterior, midline"
+    },
+    {
+      "tooth": null,
+      "finding": "Bone height looks even; no obvious generalized bone loss",
+      "confidence": "low",
+      "location_note": "Both arches"
+    }
+  ],
+  "notes_considered": [
+    "test-data/note/synthetic_treatment_plan_001.md"
+  ],
+  "follow_ups": [
+    "Dentist to review third molar position and risk to second molars",
+    "Compare with the treatment plan: plan lists 18 impacted, 11 crown and 24 amalgam; this image shows 18 but no clear crown on 11 or amalgam on 24, so the note may belong to another patient or be out of date"
+  ],
+  "disclaimer": "For dentist review only. Not a diagnosis. Not medical advice."
+}
