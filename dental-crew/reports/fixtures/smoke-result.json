@@ -1,0 +1,17 @@
+{
+  "image_path": "dental-crew/reports/fixtures/basic-panoramic-radiograph.jpg",
+  "image_type": "xray",
+  "findings": [
+    {"tooth": "18", "finding": "Third molar sits high and tilted, crown appears not fully erupted", "confidence": "medium", "location_note": "Upper left of image (patient's right), above the second molar"},
+    {"tooth": "28", "finding": "Third molar sits high, crown appears not fully erupted", "confidence": "medium", "location_note": "Upper right of image (patient's left)"},
+    {"tooth": "48", "finding": "Third molar tilted toward the second molar, possible impaction", "confidence": "medium", "location_note": "Lower left of image (patient's right), near the mandibular angle"},
+    {"tooth": "38", "finding": "Third molar tilted toward the second molar, possible impaction", "confidence": "medium", "location_note": "Lower right of image (patient's left)"},
+    {"tooth": null, "finding": "Full adult set of teeth visible. No obvious restorations, implants or large dark lesions seen at this resolution", "confidence": "low", "location_note": "Whole arch; image is 1280x623 so small lesions may be missed"}
+  ],
+  "notes_considered": [],
+  "follow_ups": [
+    "Dentist to assess the four third molars for impaction and need for removal",
+    "Check for small caries and bone level on bitewing or periapical films"
+  ],
+  "disclaimer": "For dentist review only. Not a diagnosis. Not medical advice."
+}
