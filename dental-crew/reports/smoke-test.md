@@ -12,6 +12,12 @@ So "skill is listed" is **not confirmed**. Run this from a normal terminal:
 kirocrew app install ./dental-crew && kirocrew app list | grep dental
 ```
 
+### Install follow-up (owner installed it)
+- `kirocrew app list` from the worker sandbox crashes (`PermissionError ... member-records/.moved-from-trust`) and prints no `dental-crew` line. Not confirmed through `list`.
+- `kirocrew app info dental-crew` works: version 0.1.0, source `/Users/fadialzuabi/Developer/kiroween2026/dental-crew`, agents `agents/dental-analyst.json`, skills `skills/dental-image-analysis`.
+- `~/.kiro/crew/apps/dental-crew/installed.json` exists: `"enabled": false`, installed 2026-11-22T14:50:29Z. `skills/dental-image-analysis` is present in the installed copy.
+- The app is installed but **disabled** (`defaultEnabled: false`). The skill should list once the owner enables it: `kirocrew app enable dental-crew`.
+
 ## Image used
 - Path: `dental-crew/reports/fixtures/basic-panoramic-radiograph.jpg` (1280x623 thumbnail)
 - Source: https://commons.wikimedia.org/wiki/File:Basic_panoramic_radiograph.jpg
