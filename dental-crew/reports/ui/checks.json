@@ -1,0 +1,161 @@
+{
+ "shots": [
+  "v2-today-1280-light.png",
+  "v2-today-1280-dark.png",
+  "v2-today-320-light.png",
+  "v2-today-320-dark.png",
+  "v2-schedule-1280-light.png",
+  "v2-schedule-1280-dark.png",
+  "v2-schedule-320-light.png",
+  "v2-schedule-320-dark.png",
+  "v2-patients-1280-light.png",
+  "v2-patients-1280-dark.png",
+  "v2-patients-320-light.png",
+  "v2-patients-320-dark.png",
+  "v2-chart-1280-light.png",
+  "v2-chart-1280-dark.png",
+  "v2-chart-320-light.png",
+  "v2-chart-320-dark.png",
+  "v2-chart-perio-1280-light.png",
+  "v2-chart-perio-1280-dark.png",
+  "v2-chart-perio-320-light.png",
+  "v2-chart-perio-320-dark.png",
+  "v2-chart-notes-1280-light.png",
+  "v2-chart-notes-1280-dark.png",
+  "v2-chart-notes-320-light.png",
+  "v2-chart-notes-320-dark.png",
+  "v2-chart-images-1280-light.png",
+  "v2-chart-images-1280-dark.png",
+  "v2-chart-images-320-light.png",
+  "v2-chart-images-320-dark.png",
+  "v2-imaging-1280-light.png",
+  "v2-imaging-1280-dark.png",
+  "v2-imaging-320-light.png",
+  "v2-imaging-320-dark.png",
+  "v2-plans-1280-light.png",
+  "v2-plans-1280-dark.png",
+  "v2-plans-320-light.png",
+  "v2-plans-320-dark.png",
+  "v2-claims-1280-light.png",
+  "v2-claims-1280-dark.png",
+  "v2-claims-320-light.png",
+  "v2-claims-320-dark.png",
+  "v2-messages-1280-light.png",
+  "v2-messages-1280-dark.png",
+  "v2-messages-320-light.png",
+  "v2-messages-320-dark.png",
+  "v2-halloween-1280-light.png",
+  "v2-halloween-1280-dark.png",
+  "v2-halloween-320-light.png",
+  "v2-halloween-320-dark.png",
+  "v2-about-1280-light.png",
+  "v2-about-1280-dark.png",
+  "v2-about-320-light.png",
+  "v2-about-320-dark.png",
+  "v2-state-error-1280.png",
+  "v2-state-loading-1280.png",
+  "v2-state-empty-closed-1280.png",
+  "v2-state-empty-search-1280.png",
+  "v2-run-notice-1280.png",
+  "v2-run-done-1280.png",
+  "v2-note-draft-1280.png",
+  "v2-run-refused-1280.png",
+  "v2-imaging-frontdesk-1280.png",
+  "v2-panel-320.png",
+  "v2-imaging-compare-1280.png"
+ ],
+ "checks": {
+  "no_page_sideways_scroll_320_and_1280": {
+   "ok": true,
+   "info": ""
+  },
+  "synthetic_banner_every_screen": {
+   "ok": true,
+   "info": ""
+  },
+  "health_404_uses_mock": {
+   "ok": true,
+   "info": ""
+  },
+  "error_state_each_screen": {
+   "ok": true,
+   "info": ""
+  },
+  "loading_state_each_screen": {
+   "ok": true,
+   "info": ""
+  },
+  "empty_states": {
+   "ok": true,
+   "info": "closed day, no search match, no claims in status, no perio chart"
+  },
+  "run_imaging_notice_then_success": {
+   "ok": true,
+   "info": "notice=true"
+  },
+  "note_draft_has_fact_label_and_dentist_buttons": {
+   "ok": true,
+   "info": ""
+  },
+  "claim_packet_blocked_while_drafts": {
+   "ok": true,
+   "info": "CL-001 has a seeded draft packet; Accept/Reject shown for the dentist"
+  },
+  "provider_notice_before_every_run": {
+   "ok": true,
+   "info": "Draft a chart note from the AI read=true Draft with Kiro=true Make a card with Kiro=true"
+  },
+  "refused_run_plain_sentence_and_ask_in_chat": {
+   "ok": true,
+   "info": "{\"agent\":\"dental-crew--dental-analyst\",\"message\":\"[Dental Crew context, SYNTHETIC demo]\\nPatient: P-001 (synthetic), age 36\\nImage: test-data/xray/panoramic/commons_basic_panoramic_radiograph.jpg\\nFin"
+  },
+  "agent_refused_shows_ask_in_chat": {
+   "ok": true,
+   "info": ""
+  },
+  "accept_reject_dentist_only": {
+   "ok": true,
+   "info": "dentist=6 beside=6 front_desk=0 hygienist_claims=0"
+  },
+  "demo_roles_line_on_about": {
+   "ok": true,
+   "info": ""
+  },
+  "no_cdt_codes": {
+   "ok": true,
+   "info": ""
+  },
+  "no_diagnosis_wording_outside_disclaimer": {
+   "ok": false,
+   "info": "• It is a demo. It is not a diagnosis tool."
+  },
+  "universal_before_fdi": {
+   "ok": true,
+   "info": ""
+  },
+  "no_halloween_on_clinical": {
+   "ok": true,
+   "info": ""
+  },
+  "no_clinical_in_halloween": {
+   "ok": true,
+   "info": ""
+  },
+  "fact_label_imaging_and_claims": {
+   "ok": true,
+   "info": ""
+  },
+  "fact_label_on_ai_cards": {
+   "ok": true,
+   "info": "findings=true packet=true"
+  },
+  "viewer_keys_zoom_invert": {
+   "ok": true,
+   "info": "transform: translate(0px, 0px) scale(1.25); filter: brightness(100%) contrast(100%) invert(1);"
+  },
+  "viewer_compare_two_views": {
+   "ok": true,
+   "info": "viewers=2; IMG-001's patient has one image, so c there is a no-op (1)"
+  }
+ }
+}
