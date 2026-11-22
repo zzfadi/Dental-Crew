@@ -18,7 +18,7 @@ var ApiError = class extends Error {
 function toApiError(e) {
 	if (e instanceof ApiError) return e;
 	const any = e;
-	let msg = "Something went wrong. Please try again.", code = "unknown";
+	let msg = "We could not reach Dental. Try again, or check About.", code = "unknown";
 	try {
 		const j = JSON.parse(any.body ?? "");
 		if (j.error) msg = j.error;
@@ -2164,7 +2164,13 @@ var practice_default = {
 		"note_paths": ["test-data/note/synthetic_treatment_plan_001.md"],
 		"source": "dental-crew/reports/batch/SUMMARY.md"
 	}],
-	pairs_rule: "Only the pairs listed here may be sent together to an agent. demo_link images belong to the made-up patient for display only; they are not the same real person as any note."
+	pairs_rule: "Only the pairs listed here may be sent together to an agent. demo_link images belong to the made-up patient for display only; they are not the same real person as any note.",
+	seed_review: {
+		"decided_by": "prov-1",
+		"decided_at": "2026-11-20T17:30:00-08:00",
+		"keep_draft_image_ids": ["IMG-014"],
+		"rule": "Demo seed: every seeded finding on an image not in keep_draft_image_ids starts accepted by decided_by at decided_at, marked seeded. So the huddle opens with a few findings to review (today: 4, on IMG-014), not a backlog. Seed rule 4 (ai_accepted conditions) runs first and keeps its own provider."
+	}
 };
 // ../../test-data/manifest.json
 var manifest_default = /*#__PURE__*/ JSON.parse("[{\"path\":\"xray/panoramic/age_9_5.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/16745408\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"chronological age 9 y (inferred from filename prefix in source zip); low-res 400px\",\"author\":\"saher, duaa; Saadoon, Bashar. \\\"Panoramic Dental X-rays for Age Estimation\\\". Zenodo, 2025. https://zenodo.org/records/16745408 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/panoramic/age_12_1.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/16745408\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"chronological age 12 y (inferred from filename prefix in source zip); low-res 400px\",\"author\":\"saher, duaa; Saadoon, Bashar. \\\"Panoramic Dental X-rays for Age Estimation\\\". Zenodo, 2025. https://zenodo.org/records/16745408 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/panoramic/age_15_1.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/16745408\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"chronological age 15 y (inferred from filename prefix in source zip); low-res 400px\",\"author\":\"saher, duaa; Saadoon, Bashar. \\\"Panoramic Dental X-rays for Age Estimation\\\". Zenodo, 2025. https://zenodo.org/records/16745408 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/panoramic/age_18_1.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/16745408\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"chronological age 18 y (inferred from filename prefix in source zip); low-res 400px\",\"author\":\"saher, duaa; Saadoon, Bashar. \\\"Panoramic Dental X-rays for Age Estimation\\\". Zenodo, 2025. https://zenodo.org/records/16745408 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/panoramic/commons_basic_panoramic_radiograph.jpg\",\"type\":\"xray\",\"source_url\":\"https://commons.wikimedia.org/wiki/File:Basic_panoramic_radiograph.jpg\",\"license\":\"CC-BY-3.0\",\"synthetic\":false,\"labels\":\"none (normal adult panoramic, 2843x1384)\",\"author\":\"Coronation Dental Specialty Group. \\\"Basic panoramic radiograph\\\" (Wikimedia Commons). License: CC BY 3.0 https://creativecommons.org/licenses/by/3.0/\"},{\"path\":\"xray/periapical/commons_xray_dental_calculus.jpg\",\"type\":\"xray\",\"source_url\":\"https://commons.wikimedia.org/wiki/File:X-ray_of_dental_calculus.jpg\",\"license\":\"CC0-1.0\",\"synthetic\":false,\"labels\":\"none (caption: dental calculus)\",\"author\":\"Jmarchn\"},{\"path\":\"xray/periapical/commons_periapical_hyperdense_lesions_1.jpg\",\"type\":\"xray\",\"source_url\":\"https://commons.wikimedia.org/wiki/File:Periapical_radiopaque-hyperdense_jaw_lesions_1.jpg\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"none (caption: periapical radiopaque-hyperdense jaw lesion)\",\"author\":\"Silva B.S.F. 2017. \\\"Periapical radiopaque-hyperdense jaw lesions 1\\\" (Wikimedia Commons). License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_test_1000.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_1000_*.json\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_1000_bone_level.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: Bone_Lines polylines (pixel xy)\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_1000_keypoints.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: tooth bboxes, CEJ points, apex points\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_test_1007.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_1007_*.json\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_1007_bone_level.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: Bone_Lines polylines (pixel xy)\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_1007_keypoints.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: tooth bboxes, CEJ points, apex points\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_test_1027.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_1027_*.json\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_1027_bone_level.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: Bone_Lines polylines (pixel xy)\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_1027_keypoints.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: tooth bboxes, CEJ points, apex points\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_test_1036.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_1036_*.json\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_1036_bone_level.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: Bone_Lines polylines (pixel xy)\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_1036_keypoints.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: tooth bboxes, CEJ points, apex points\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"photo/commons_gingivitis.jpg\",\"type\":\"photo\",\"source_url\":\"https://commons.wikimedia.org/wiki/File:Gingivitis.jpg\",\"license\":\"CC0-1.0\",\"synthetic\":false,\"labels\":\"gingivitis (by caption); EXIF stripped\"},{\"path\":\"photo/commons_gingivitis_before.jpg\",\"type\":\"photo\",\"source_url\":\"https://commons.wikimedia.org/wiki/File:Gingivitis-before.JPG\",\"license\":\"CC0-1.0\",\"synthetic\":false,\"labels\":\"gingivitis, before treatment (by caption); EXIF stripped\"},{\"path\":\"photo/commons_gingivitis_after.jpg\",\"type\":\"photo\",\"source_url\":\"https://commons.wikimedia.org/wiki/File:Gingivitis-after.JPG\",\"license\":\"CC0-1.0\",\"synthetic\":false,\"labels\":\"gingivitis, after treatment (by caption); EXIF stripped\"},{\"path\":\"photo/commons_intraoral_mesiodens.jpg\",\"type\":\"photo\",\"source_url\":\"https://commons.wikimedia.org/wiki/File:Intraoral-photograph-showing-conical-mesiodens.jpg\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"conical mesiodens (by caption); EXIF stripped\",\"author\":\"Singh, Sharma, Sharma. \\\"Intraoral photograph showing conical mesiodens\\\" (Wikimedia Commons). License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"result/synthetic_perio_chart_001.json\",\"type\":\"result\",\"source_url\":\"none (generated in this folder)\",\"license\":\"CC0-1.0\",\"synthetic\":true,\"labels\":\"self-contained values; sites >=5mm = 6, BOP 33.3%\"},{\"path\":\"result/synthetic_lab_panel_001.json\",\"type\":\"result\",\"source_url\":\"none (generated in this folder)\",\"license\":\"CC0-1.0\",\"synthetic\":true,\"labels\":\"HbA1c flagged H\"},{\"path\":\"note/synthetic_soap_note_001.md\",\"type\":\"note\",\"source_url\":\"none (generated in this folder)\",\"license\":\"CC0-1.0\",\"synthetic\":true,\"labels\":\"dx: deep caries tooth 36, reversible pulpitis\"},{\"path\":\"note/synthetic_treatment_plan_001.md\",\"type\":\"note\",\"source_url\":\"none (generated in this folder)\",\"license\":\"CC0-1.0\",\"synthetic\":true,\"labels\":\"4 chart rows (FDI)\"}]");
@@ -2280,7 +2286,17 @@ function seed() {
 		for (const f of s.findings.values()) if (f.patient_id === p.id && f.tooth === c.tooth && f.state === "draft") Object.assign(f, {
 			state: "accepted",
 			decided_by: p.primary_provider_id,
-			decided_at: "2026-11-22T12:00:00-08:00"
+			decided_at: "2026-11-22T12:00:00-08:00",
+			seeded: true
+		});
+	}
+	const rv = fx.seed_review;
+	if (rv) {
+		for (const f of s.findings.values()) if (f.state === "draft" && !rv.keep_draft_image_ids.includes(f.image_id)) Object.assign(f, {
+			state: "accepted",
+			decided_by: rv.decided_by,
+			decided_at: rv.decided_at,
+			seeded: true
 		});
 	}
 	for (const a of fx.appointments) s.appointments.set(a.id, a);
@@ -2339,7 +2355,8 @@ function addAnalysis(s, img, r, source, run_id, fid) {
 			state: "draft",
 			decided_by: null,
 			decided_at: null,
-			reject_reason: null
+			reject_reason: null,
+			seeded: false
 		});
 		a.finding_ids.push(id);
 	});
@@ -2408,12 +2425,18 @@ function huddle(date) {
 	for (const pid of seen) {
 		const byImg = /* @__PURE__ */ new Map();
 		for (const f of s.findings.values()) if (f.patient_id === pid && f.state === "draft") byImg.set(f.image_id, (byImg.get(f.image_id) ?? 0) + 1);
-		for (const [image_id, count] of byImg) needs.push({
-			kind: "ai_draft",
-			patient_id: pid,
-			image_id,
-			count
-		});
+		for (const [image_id, count] of byImg) {
+			const im = s.images.get(image_id);
+			needs.push({
+				kind: "ai_draft",
+				patient_id: pid,
+				image_id,
+				count,
+				patient_name: pname(pid),
+				image_type: im?.type ?? null,
+				taken_on: im?.taken_on ?? null
+			});
+		}
 	}
 	for (const c of s.claims.values()) if (c.packet?.state === "draft") needs.push({
 		kind: "claim_draft",
@@ -2814,6 +2837,7 @@ var routes = [
 			} : null;
 			Object.assign(f, {
 				state: m[2] === "accept" ? "accepted" : "rejected",
+				seeded: false,
 				decided_by: b.user_id,
 				decided_at: now(),
 				reject_reason: m[2] === "reject" ? b.reason ?? null : null
@@ -3289,7 +3313,7 @@ var STATE_TEXT = {
 	cancelled: "Cancelled",
 	failed: "Did not finish"
 };
-function RunFlow({ action, body, label, sends, disabled, disabledReason, onDone, askText, withQuestion }) {
+function RunFlow({ action, body, label, sends, disabled, disabledReason, onDone, askText, withQuestion, primaryClass }) {
 	const { api, user, notify, ask } = useApp();
 	const [step, setStep] = useState("idle");
 	const [question, setQuestion] = useState("");
@@ -3363,6 +3387,7 @@ function RunFlow({ action, body, label, sends, disabled, disabledReason, onDone,
 		className: "dc-runbtn",
 		children: [/* @__PURE__ */ jsx(Btn, {
 			primary: true,
+			className: primaryClass,
 			disabled,
 			onClick: () => setStep("confirm"),
 			children: label
@@ -3408,6 +3433,7 @@ function RunFlow({ action, body, label, sends, disabled, disabledReason, onDone,
 				className: "dc-actions",
 				children: [/* @__PURE__ */ jsx(Btn, {
 					primary: true,
+					className: primaryClass,
 					onClick: start,
 					children: "Send to agent"
 				}), /* @__PURE__ */ jsx(Btn, {
@@ -3489,6 +3515,17 @@ function RunFlow({ action, body, label, sends, disabled, disabledReason, onDone,
 		] })]
 	});
 }
+var LABEL = [
+	[/\/xray\//, "the X-ray on file"],
+	[/\/photo\//, "the photo on file"],
+	[/\/note\//, "the plan note on file"],
+	[/\/result\//, "the test result on file"],
+	[/reports\/batch\/SUMMARY/, "the batch summary"],
+	[/reports\/batch\//, "the AI result on file"]
+];
+function cleanPacket(md) {
+	return md.split("\n").filter((l) => !/SKILL\.md|Made by following/i.test(l)).map((l) => l.replace(/`((?:test-data|dental-crew|reports)\/[^`]+)`/g, (_, p) => LABEL.find(([re]) => re.test(p))?.[1] ?? "a file on record")).join("\n");
+}
 function Decide({ onAccept, onReject, who = ["dentist"], wait = "Waiting for the dentist", reason }) {
 	const { user } = useApp();
 	const [rej, setRej] = useState(false);
@@ -3539,7 +3576,7 @@ var addDays = (d, n) => {
 var FLAG = {
 	unconfirmed: "Not confirmed",
 	new_image: "New X-ray",
-	ai_draft: "AI drafts",
+	ai_draft: "To review",
 	plan_today: "Plan",
 	recall_due: "Recall due"
 };
@@ -3598,12 +3635,12 @@ function Today() {
 					value: h.stats.alerts
 				}),
 				/* @__PURE__ */ jsxs("div", {
-					className: "dc-stat-tip",
+					className: "dc-stat-tip dc-stat-review",
 					children: [/* @__PURE__ */ jsx(StatCard, {
-						label: "AI drafts",
+						label: "Findings to review",
 						value: h.stats.ai_drafts,
 						accent: true
-					}), /* @__PURE__ */ jsx(InfoTip, { text: "Findings the dentist has not accepted yet" })]
+					}), /* @__PURE__ */ jsx(InfoTip, { text: "AI findings the dentist has not accepted or rejected yet, for patients seen today." })]
 				}),
 				/* @__PURE__ */ jsx(StatCard, {
 					label: "Claims to review",
@@ -3667,13 +3704,26 @@ function Today() {
 				}) : /* @__PURE__ */ jsx("ul", {
 					className: "dc-needs",
 					children: h.needs_you.map((n, i) => /* @__PURE__ */ jsxs("li", { children: [
-						n.kind === "ai_draft" && /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsxs("span", { children: [
-							n.count,
-							" AI drafts · ",
-							n.patient_id,
-							" · ",
-							n.image_id
-						] }), /* @__PURE__ */ jsx(Btn, {
+						n.kind === "ai_draft" && /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsxs("span", {
+							className: "dc-need-main",
+							children: [/* @__PURE__ */ jsxs("span", { children: [
+								/* @__PURE__ */ jsx("strong", { children: n.patient_name ?? n.patient_id }),
+								" · ",
+								n.count,
+								" ",
+								n.count === 1 ? "finding" : "findings",
+								" to review on the ",
+								n.image_type === "photo" ? "photo" : "X-ray",
+								n.taken_on ? ` from ${fmtDate(n.taken_on)}` : ""
+							] }), /* @__PURE__ */ jsxs("span", {
+								className: "dc-meta dc-need-ids",
+								children: [
+									n.patient_id,
+									" · ",
+									n.image_id
+								]
+							})]
+						}), /* @__PURE__ */ jsx(Btn, {
 							onClick: () => go(`#/imaging/${n.image_id}`),
 							children: "Review"
 						})] }),
@@ -4388,7 +4438,7 @@ function ToothChart({ conditions, drafts, selected, onSelect }) {
 		className: "dc-chart",
 		children: [
 			/* @__PURE__ */ jsx("div", {
-				className: "dc-narrow-only",
+				className: "dc-narrow-only dc-row-scroll",
 				children: /* @__PURE__ */ jsx(SegmentedControl, {
 					ariaLabel: "Arch quarter",
 					segments: [
@@ -4518,7 +4568,7 @@ function Chart({ pid, tab = "chart" }) {
 					})] })
 				}),
 				/* @__PURE__ */ jsx("div", {
-					className: "dc-tabs-scroll",
+					className: "dc-tabs-scroll dc-row-scroll",
 					children: /* @__PURE__ */ jsx(SegmentedControl, {
 						ariaLabel: "Chart sections",
 						segments: [
@@ -5129,7 +5179,12 @@ function Imaging({ imageId }) {
 									disabled: others.length === 0,
 									"aria-pressed": !!compare,
 									onClick: toggleCompare,
+									title: others.length === 0 ? "This patient has one image." : void 0,
 									children: "Compare"
+								}),
+								pat.data && others.length === 0 && /* @__PURE__ */ jsx("span", {
+									className: "dc-meta dc-why",
+									children: "This patient has one image."
 								}),
 								/* @__PURE__ */ jsx(InfoTip, { text: "Keys: + and - zoom, arrows pan, 0 fit, i invert, c compare" })
 							]
@@ -5288,7 +5343,12 @@ function Imaging({ imageId }) {
 												label: "Draft · AI"
 											}) : /* @__PURE__ */ jsx(Status, {
 												s: f.state,
-												label: `${f.state === "accepted" ? "Accepted" : "Rejected"} by ${nameOf(people, f.decided_by)}${f.decided_at ? ` ${fmtTime(f.decided_at)}` : ""}`
+												label: `${f.state === "accepted" ? "Accepted" : "Rejected"} by ${nameOf(people, f.decided_by)}${f.decided_at ? ` ${fmtDate(f.decided_at)} ${fmtTime(f.decided_at)}` : ""}`
+											}),
+											f.seeded && /* @__PURE__ */ jsx("span", {
+												className: "dc-chip dc-seed",
+												title: "Set by the demo seed, not by a person in this session",
+												children: "demo seed"
 											})
 										]
 									}),
@@ -5527,10 +5587,24 @@ function ClaimDetail({ cid, onChange }) {
 								})]
 							}),
 							/* @__PURE__ */ jsx(FactLine, { compact: true }),
-							/* @__PURE__ */ jsx(MarkdownRenderer, { content: d.packet.markdown })
+							/* @__PURE__ */ jsx(MarkdownRenderer, { content: cleanPacket(d.packet.markdown) })
 						]
 					}),
-					d.packet?.state === "draft" && /* @__PURE__ */ jsx(Decide, {
+					d.packet?.state === "draft" && pending > 0 && /* @__PURE__ */ jsxs("div", {
+						className: "dc-row-wrap",
+						children: [/* @__PURE__ */ jsxs("span", {
+							className: "dc-wait dc-pending-reason",
+							children: [
+								"The dentist must accept or reject ",
+								pending,
+								" findings first."
+							]
+						}), /* @__PURE__ */ jsx(Btn, {
+							onClick: () => go(`#/patients/${d.claim.patient_id}/images`),
+							children: "Go to Imaging"
+						})]
+					}),
+					d.packet?.state === "draft" && pending === 0 && /* @__PURE__ */ jsx(Decide, {
 						onAccept: () => act(() => api.acceptClaim(cid, user.id), "Packet accepted"),
 						onReject: (r) => act(() => api.rejectClaim(cid, user.id, r), "Packet rejected"),
 						reason: true
@@ -5827,6 +5901,7 @@ function HalloweenCorner() {
 									className: "dc-actions",
 									children: [/* @__PURE__ */ jsx(Btn, {
 										primary: true,
+										className: "dc-hw-primary",
 										onClick: () => act(() => api.keepHalloween(c.id, user.id), "Card kept"),
 										children: "Keep"
 									}), /* @__PURE__ */ jsx(Btn, {
@@ -5867,6 +5942,7 @@ function HwPatient({ pid, name, people, onDone }) {
 				]
 			}), photo && xray ? /* @__PURE__ */ jsx(RunFlow, {
 				action: "halloween",
+				primaryClass: "dc-hw-primary",
 				label: "Make a card with Kiro",
 				disabled: !c.halloween,
 				disabledReason: "Only with the patient's OK",
@@ -5920,11 +5996,23 @@ var CSS = `
 .dc-dark .dc-mockchip{color:#15171a}
 .dc-asst{width:300px;flex:none;border-left:1px solid var(--dc-border);background:var(--dc-surface);padding:16px;display:flex;flex-direction:column;gap:8px;overflow-y:auto}
 .dc-asst-h{display:flex;justify-content:space-between;align-items:center}
-.dc-asst-x{display:none}
+.dc-asst-x{display:inline-flex}
+.dc-row-scroll{overflow-x:auto;max-width:100%}.dc-row-scroll>*{flex-wrap:nowrap!important;max-width:none!important;width:max-content}.dc-row-scroll button{white-space:nowrap;flex:none}
+.dc-need-main{display:flex;flex-direction:column;gap:2px}.dc-need-ids{font-size:11px}
+.dc-seed{font-style:italic;border-style:dotted}
+.dc-why{font-style:italic}
+.dc-you-sheet{padding:8px 12px;gap:8px}
+.dc-bottom-ask{display:none!important}
+.dc-hw .dc-hw-primary:not(:disabled){background:#ff9800!important;color:#1a0f00!important;border-color:#ff9800!important}
 .dc-asst-b{display:flex;flex-direction:column;gap:8px}
 .dc-sugg{text-align:left;font:inherit;font-size:13px;background:var(--dc-soft);color:var(--dc-text);border:1px solid var(--dc-border);border-radius:8px;padding:8px 10px;cursor:pointer;min-height:36px}
 .dc-notice-card,.dc-notice{font-size:12px;border-left:3px solid var(--dc-accent);padding:8px 10px;background:color-mix(in srgb,var(--dc-accent) 8%,transparent);border-radius:6px}
 .dc-fab,.dc-bottom,.dc-sheet{display:none}
+@media (min-width:1100px){
+ .dc-asst-off .dc-asst{display:none}
+ .dc-asst-off .dc-fab{display:block;position:fixed;right:16px;bottom:16px;z-index:10;background:var(--dc-accent);color:#fff;border:0;border-radius:24px;padding:12px 18px;font:inherit;font-weight:600;box-shadow:0 4px 16px #0003;min-height:44px}
+ .dc-dark.dc-asst-off .dc-fab{color:#15171a}
+}
 .dc-boot{padding:24px}
 .dc-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .dc-h2{font-size:20px;line-height:1.2;margin:0}
@@ -6018,7 +6106,7 @@ var CSS = `
 .dc-thumb{display:flex;flex-direction:column;gap:6px;align-items:flex-start;background:var(--dc-surface);border:1px solid var(--dc-border);border-radius:8px;padding:8px;cursor:pointer;font:inherit;color:inherit;text-align:left}
 .dc-thumb img,.dc-thumb-ph{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:6px;background:var(--dc-viewer)}
 .dc-img-head{display:flex;flex-direction:column;gap:6px}
-.dc-imaging{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px}
+.dc-imaging{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
 .dc-img-main{display:flex;flex-direction:column;gap:8px;min-width:0}
 .dc-viewer-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .dc-slider{display:flex;gap:4px;align-items:center;font-size:13px}
@@ -6088,16 +6176,18 @@ var CSS = `
  .dc-asst.open{display:flex}.dc-asst-x{display:inline-flex}
  .dc-fab{display:block;position:fixed;right:16px;bottom:16px;z-index:10;background:var(--dc-accent);color:#fff;border:0;border-radius:24px;padding:12px 18px;font:inherit;font-weight:600;box-shadow:0 4px 16px #0003;min-height:44px}
  .dc-dark .dc-fab{color:#15171a}
- .dc-imaging{grid-template-columns:1fr}
+ .dc-imaging{grid-template-columns:minmax(0,1fr)}
+ .dc-main{padding-bottom:80px}
 }
-@media (max-width:1360px){.dc-imaging{grid-template-columns:minmax(0,1fr)}.dc-viewer{max-height:520px}}
+@media (max-width:1360px){.dc-viewer{max-height:520px}}
 @media (max-width:960px){.dc-compare{grid-template-columns:1fr}.dc-split,.dc-master{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:640px){
  .dc-rail{display:none}
  .dc-bottom{display:flex;position:sticky;bottom:0;z-index:9;background:var(--dc-surface);border-top:1px solid var(--dc-border);justify-content:space-around}
  .dc-bottom .dc-nav{flex-direction:column;gap:0;font-size:11px;padding:6px 2px;min-height:52px;min-width:44px;flex:1}
  .dc-sheet{display:flex;flex-direction:column;position:fixed;left:0;right:0;bottom:56px;z-index:12;background:var(--dc-surface);border-top:1px solid var(--dc-border);padding:8px;box-shadow:0 -4px 16px #0003}
- .dc-fab{bottom:72px}
+ .dc-fab{display:none!important}.dc-bottom-ask{display:flex!important}.dc-main{padding-bottom:0}
+ .dc-you-head,.dc-head-actions>.dc-demo-roles{display:none!important}
  .dc-header{padding:12px 12px 0}.dc-screen{padding:12px;gap:12px}.dc-foot{padding:12px;padding-bottom:24px}
  .dc-card{padding:12px}
  .dc-head-actions{justify-content:flex-start}.dc-you select{max-width:100%}
@@ -6272,6 +6362,7 @@ function DentalPage() {
 		image_id: null
 	});
 	const [asst, setAsst] = useState(false);
+	const [asstOff, setAsstOff] = useState(false);
 	const [more, setMore] = useState(false);
 	const [live, setLive] = useState("");
 	const [n, setN] = useState(0);
@@ -6382,6 +6473,18 @@ function DentalPage() {
 		localStorage.setItem("dc-user", id);
 	};
 	const dark = theme.mode === "dark";
+	useEffect(() => {
+		setAsstOff(route.screen === "imaging");
+	}, [route.screen]);
+	const openAsst = () => {
+		setAsst(true);
+		setAsstOff(false);
+		setMore(false);
+	};
+	const closeAsst = () => {
+		setAsst(false);
+		setAsstOff(true);
+	};
 	const navKey = route.screen === "chart" ? "patients" : route.screen === "halloween" ? "messages" : route.screen;
 	if (!ready) return /* @__PURE__ */ jsxs("div", {
 		className: `dc-root${dark ? " dc-dark" : ""}`,
@@ -6415,7 +6518,7 @@ function DentalPage() {
 	return /* @__PURE__ */ jsx(AppCtx.Provider, {
 		value: ctx,
 		children: /* @__PURE__ */ jsxs("div", {
-			className: `dc-root${dark ? " dc-dark" : ""}`,
+			className: `dc-root${dark ? " dc-dark" : ""}${asstOff ? " dc-asst-off" : ""}`,
 			children: [
 				/* @__PURE__ */ jsx("style", { children: CSS }),
 				/* @__PURE__ */ jsx(Banner, {}),
@@ -6470,7 +6573,7 @@ function DentalPage() {
 													children: [focus.patient_id, " (synthetic)"]
 												}),
 												/* @__PURE__ */ jsxs("label", {
-													className: "dc-you",
+													className: "dc-you dc-you-head",
 													children: [/* @__PURE__ */ jsx("span", { children: "You are" }), /* @__PURE__ */ jsx("select", {
 														value: user.id,
 														onChange: (e) => pickUser(e.target.value),
@@ -6529,7 +6632,7 @@ function DentalPage() {
 								children: [/* @__PURE__ */ jsx("strong", { children: "Ask Kiro" }), /* @__PURE__ */ jsx(Btn, {
 									className: "dc-asst-x",
 									"aria-label": "Close assistant",
-									onClick: () => setAsst(false),
+									onClick: closeAsst,
 									children: "✕"
 								})]
 							}), /* @__PURE__ */ jsx(Assistant, {
@@ -6542,43 +6645,75 @@ function DentalPage() {
 				}),
 				/* @__PURE__ */ jsx("button", {
 					className: "dc-fab",
-					onClick: () => setAsst(true),
+					onClick: openAsst,
 					children: "Ask Kiro"
 				}),
 				/* @__PURE__ */ jsxs("nav", {
 					className: "dc-bottom",
 					"aria-label": "Dental screens",
-					children: [NAV.slice(0, 4).map((x) => /* @__PURE__ */ jsxs("a", {
-						href: `#/${x.key}`,
-						className: `dc-nav${navKey === x.key ? " on" : ""}`,
-						children: [/* @__PURE__ */ jsx("span", {
-							"aria-hidden": "true",
-							children: x.icon
-						}), /* @__PURE__ */ jsx("span", { children: x.label })]
-					}, x.key)), /* @__PURE__ */ jsxs("button", {
-						className: `dc-nav${more ? " on" : ""}`,
-						"aria-expanded": more,
-						onClick: () => setMore(!more),
-						children: [/* @__PURE__ */ jsx("span", {
-							"aria-hidden": "true",
-							children: "⋯"
-						}), /* @__PURE__ */ jsx("span", { children: "More" })]
-					})]
+					children: [
+						NAV.slice(0, 4).map((x) => /* @__PURE__ */ jsxs("a", {
+							href: `#/${x.key}`,
+							className: `dc-nav${navKey === x.key ? " on" : ""}`,
+							children: [/* @__PURE__ */ jsx("span", {
+								"aria-hidden": "true",
+								children: x.icon
+							}), /* @__PURE__ */ jsx("span", { children: x.label })]
+						}, x.key)),
+						/* @__PURE__ */ jsxs("button", {
+							className: `dc-nav${more ? " on" : ""}`,
+							"aria-expanded": more,
+							onClick: () => setMore(!more),
+							children: [/* @__PURE__ */ jsx("span", {
+								"aria-hidden": "true",
+								children: "⋯"
+							}), /* @__PURE__ */ jsx("span", { children: "More" })]
+						}),
+						/* @__PURE__ */ jsxs("button", {
+							className: "dc-nav dc-bottom-ask",
+							onClick: openAsst,
+							children: [/* @__PURE__ */ jsx("span", {
+								"aria-hidden": "true",
+								children: "💬"
+							}), /* @__PURE__ */ jsx("span", { children: "Ask Kiro" })]
+						})
+					]
 				}),
-				more && /* @__PURE__ */ jsx("div", {
+				more && /* @__PURE__ */ jsxs("div", {
 					className: "dc-sheet",
 					role: "dialog",
 					"aria-label": "More screens",
-					children: NAV.slice(4).map((x) => /* @__PURE__ */ jsxs("a", {
-						href: `#/${x.key}`,
-						onClick: () => setMore(false),
-						className: "dc-nav",
-						children: [
-							x.icon,
-							" ",
-							x.label
-						]
-					}, x.key))
+					children: [
+						NAV.slice(4).map((x) => /* @__PURE__ */ jsxs("a", {
+							href: `#/${x.key}`,
+							onClick: () => setMore(false),
+							className: "dc-nav",
+							children: [
+								x.icon,
+								" ",
+								x.label
+							]
+						}, x.key)),
+						/* @__PURE__ */ jsxs("label", {
+							className: "dc-you dc-you-sheet",
+							children: [/* @__PURE__ */ jsx("span", { children: "You are" }), /* @__PURE__ */ jsx("select", {
+								value: user.id,
+								onChange: (e) => pickUser(e.target.value),
+								children: people.map((p) => /* @__PURE__ */ jsxs("option", {
+									value: p.id,
+									children: [
+										p.name.replace(" (SYNTHETIC)", ""),
+										" · ",
+										p.role.replace("_", " ")
+									]
+								}, p.id))
+							})]
+						}),
+						/* @__PURE__ */ jsx("span", {
+							className: "dc-demo-roles",
+							children: "Demo roles, not access control"
+						})
+					]
 				}),
 				/* @__PURE__ */ jsx("div", {
 					className: "dc-sr",
@@ -6636,6 +6771,10 @@ function Assistant({ screen, focus, ask }) {
 				disabled: !q,
 				onClick: () => ask(q),
 				children: "Ask in chat"
+			}),
+			!q && /* @__PURE__ */ jsx("div", {
+				className: "dc-meta dc-ask-hint",
+				children: "Type a question first."
 			}),
 			/* @__PURE__ */ jsx("div", {
 				className: "dc-meta",

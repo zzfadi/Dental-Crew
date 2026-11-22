@@ -82,6 +82,16 @@ class Base(unittest.IsolatedAsyncioTestCase):
         body = {"user_id": DENTIST, "provider_notice_ack": True, **body}
         return await self.post("/runs", body)
 
+    async def unseed(self, image_id):
+        """Put the demo-seed acceptances (fixture seed_review) of one image back to draft."""
+        at = json.loads((APP_ROOT / "fixtures" / "practice.json").read_text())["seed_review"]["decided_at"]
+        async with self.app.store.lock:
+            fs = self.app.store.get("findings")
+            for f in fs.values():
+                if f["image_id"] == image_id and f["decided_at"] == at:
+                    f.update(state="draft", decided_by=None, decided_at=None, seeded=False)
+            self.app.store.put("findings", fs)
+
     async def finished(self, run_id, timeout=5.0):
         def done():
             return self.app.store.get("runs")[run_id]["state"] in ("succeeded", "failed", "cancelled")
@@ -116,6 +126,28 @@ class TestContractAndSeed(Base):
         self.assertIsNone(s.get("claims")["CL-002"]["packet"])
         status, h = await self.get("/health")
         self.assertEqual((status, h["fixture_schema"], h["test_data_root_ok"]), (200, "dental-crew/practice@1", True))
+
+    async def test_ux2_demo_seed_leaves_four_drafts_today(self):
+        fs = self.app.store.get("findings").values()
+        drafts = [f for f in fs if f["state"] == "draft"]
+        self.assertEqual({f["image_id"] for f in drafts}, {"IMG-014"})
+        self.assertEqual(len(drafts), 4)
+        seeded = [f for f in fs if f["seeded"]]
+        self.assertTrue(all(f["state"] == "accepted" and f["decided_by"] and f["decided_at"] for f in seeded))
+        self.assertEqual(len(seeded) + len(drafts), len(list(fs)))
+        _, h = await self.get("/huddle")
+        self.assertEqual(h["stats"]["ai_drafts"], 4)
+        ai = [n for n in h["needs_you"] if n["kind"] == "ai_draft"]
+        self.assertEqual(ai, [{"kind": "ai_draft", "patient_id": "P-011", "image_id": "IMG-014", "count": 4,
+                               "patient_name": "Cora Calculus", "image_type": "xray", "taken_on": "2026-11-23"}])
+        _, c = await self.get("/counts")
+        self.assertEqual(c["findings_draft"], 4)
+        _, cl = await self.get("/claims/CL-001")
+        self.assertEqual((cl["drafts_pending"], len(cl["accepted_findings"]), cl["packet"]["state"]), (0, 7, "draft"))
+        # A dentist's own decision clears the seed mark.
+        fid = drafts[0]["id"]
+        _, b = await self.post(f"/findings/{fid}/accept", {"user_id": DENTIST})
+        self.assertEqual((b["finding"]["decided_by"], b["finding"]["seeded"]), (DENTIST, False))
 
     async def test_data_dir_mismatch_marks_degraded(self):
         self.assertTrue(any("data folder" in r for r in self.ctx.health.reasons))
@@ -162,6 +194,7 @@ class TestRoutes(Base):
         self.assertEqual(hw["consent_patients"], ["P-002", "P-009"])
 
     async def test_finding_accept_reject_roles_and_audit(self):
+        await self.unseed("IMG-001")
         fid = next(f for f, v in self.app.store.get("findings").items() if v["state"] == "draft" and v["tooth"])
         status, body = await self.post(f"/findings/{fid}/accept", {"user_id": HYG})
         self.assertEqual((status, body["code"]), (403, "role_not_allowed"))
@@ -177,6 +210,7 @@ class TestRoutes(Base):
                             for c in self.app.patient(pid)["conditions"]))
 
     async def test_each_4xx_code_once(self):
+        await self.unseed("IMG-001")
         draft_f = next(f for f, v in self.app.store.get("findings").items() if v["state"] == "draft")
         big_root = self.tmp / "td"
         (big_root / "xray").mkdir(parents=True)
@@ -391,6 +425,7 @@ class TestRuns(Base):
         self.app = core.get_app(self.ctx)
 
     async def test_other_actions_succeed(self):
+        await self.unseed("IMG-001")
         # note
         self.script_save("save_note_draft", good_note)
         s, b = await self.start(action="draft_note", patient_id="P-001", image_id="IMG-001", user_id=HYG)
@@ -446,6 +481,7 @@ class TestIntegrationFixes(Base):
         self.ctx.turns.script = script
 
     async def test_fix1_claim_without_analysis_id_uses_current_analyses(self):
+        await self.unseed("IMG-001")
         s, c = await self.post("/claims", {"user_id": FRONT, "patient_id": "P-001", "plan_item_ids": ["TPI-001"]})
         self.assertEqual(s, 201, c)
         cid = c["claim"]["id"]

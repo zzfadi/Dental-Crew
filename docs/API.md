@@ -34,6 +34,8 @@ Sources: `dental-crew/reports/backend/BACKEND-CHECK.md` "API changes for the int
 | U3 | A `draft_post_op` run sets `status` (stays `draft`), `draft_from: "agent"`, `run_id`, and also `state: "draft"`. The UI reads `status` and `draft_from`. | §3.9 |
 | U4 | There is no `GET /messages/{id}`; read `/messages` and pick one. | §3.9 |
 | U5 | `GET /halloween` gives only `consent_patients` ids; get the name and "OK recorded by" from `GET /patients/{id}`. | §3.10 |
+| X1 | `/huddle` `needs_you` `ai_draft` rows add `patient_name`, `image_type`, `taken_on`, and list only patients seen that day (same rule as `stats.ai_drafts`). | §3.2 |
+| X2 | Finding has `seeded` (bool): true when the demo seed accepted it; a person's accept or reject sets it false. New seed rule 6: fixture `seed_review` accepts every seeded finding outside `keep_draft_image_ids` by `decided_by` at `decided_at`. Fixture result: 4 draft findings (IMG-014), `findings_draft` 4, `stats.ai_drafts` 4. | §1.3, §5 |
 
 Spec: `docs/design/UI-V2-SPEC.md`. Analysis result schema: `docs/CONTRACT.md` (used here unchanged). Seed data: `dental-crew/fixtures/practice.json`.
 
@@ -522,6 +524,7 @@ Seed rules (first enable, or `/admin/reseed`):
 2. Copy fixture collections into their keys.
 3. For each image with a `result_path`, read that JSON (app-root relative: strip `dental-crew/`), validate it against `docs/CONTRACT.md`, and store one Analysis with `source: batch_seed`. One Finding per `result.findings[i]`, `state: draft`.
 4. For a patient condition with `source: ai_accepted`, mark the seeded findings for the same patient and same tooth (`tooth` equal, both may be `null` only when the condition says so) as `accepted` by the patient's `primary_provider_id` at `seeded_at`. This gives the demo a mix of drafts and accepted findings.
+6. If the fixture has `seed_review`, every finding still `draft` whose image is not in `keep_draft_image_ids` becomes `accepted` by `decided_by` at `decided_at`, with `seeded: true` (rule 4 findings also get `seeded: true`). The UI shows a "demo seed" chip on them.
 5. Claim `packet_path` files load as `draft` packets. Fixture claims with `accepted_by` set and no packet keep `packet: null` and their status.
 
 ## 6. Roles

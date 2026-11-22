@@ -8,7 +8,7 @@ import { toApiError } from './api'
 import type * as T from './types'
 
 const addDays = (d: string, n: number) => { const x = new Date(`${d}T12:00:00`); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10) }
-const FLAG: Record<string, string> = { unconfirmed: 'Not confirmed', new_image: 'New X-ray', ai_draft: 'AI drafts', plan_today: 'Plan', recall_due: 'Recall due' }
+const FLAG: Record<string, string> = { unconfirmed: 'Not confirmed', new_image: 'New X-ray', ai_draft: 'To review', plan_today: 'Plan', recall_due: 'Recall due' }
 
 export function Today() {
   const { api, practice, go } = useApp()
@@ -29,7 +29,7 @@ export function Today() {
           <StatCard label="Visits" value={h.stats.appointments} />
           <StatCard label="Not confirmed" value={h.stats.unconfirmed} onClick={() => go('#/schedule')} />
           <StatCard label="Medical alerts" value={h.stats.alerts} />
-          <div className="dc-stat-tip"><StatCard label="AI drafts" value={h.stats.ai_drafts} accent /><InfoTip text="Findings the dentist has not accepted yet" /></div>
+          <div className="dc-stat-tip dc-stat-review"><StatCard label="Findings to review" value={h.stats.ai_drafts} accent /><InfoTip text="AI findings the dentist has not accepted or rejected yet, for patients seen today." /></div>
           <StatCard label="Claims to review" value={h.stats.claims_to_review} onClick={() => go('#/claims')} />
         </div>
         {h.appointments.length === 0 ? <Empty title="No visits today. Enjoy the quiet." /> : (
@@ -59,7 +59,8 @@ export function Today() {
                 <ul className="dc-needs">
                   {h.needs_you.map((n, i) => (
                     <li key={i}>
-                      {n.kind === 'ai_draft' && <><span>{n.count} AI drafts · {n.patient_id} · {n.image_id}</span><Btn onClick={() => go(`#/imaging/${n.image_id}`)}>Review</Btn></>}
+                      {n.kind === 'ai_draft' && <><span className="dc-need-main"><span><strong>{n.patient_name ?? n.patient_id}</strong> · {n.count} {n.count === 1 ? 'finding' : 'findings'} to review on the {n.image_type === 'photo' ? 'photo' : 'X-ray'}{n.taken_on ? ` from ${fmtDate(n.taken_on)}` : ''}</span>
+                        <span className="dc-meta dc-need-ids">{n.patient_id} · {n.image_id}</span></span><Btn onClick={() => go(`#/imaging/${n.image_id}`)}>Review</Btn></>}
                       {n.kind === 'claim_draft' && <><span>Claim {n.claim_id} packet draft</span><Btn onClick={() => go(`#/claims/${n.claim_id}`)}>Open</Btn></>}
                       {n.kind === 'message_draft' && <><span>Post-op text {n.message_id}</span><Btn onClick={() => go(`#/messages/${n.message_id}`)}>Draft</Btn></>}
                     </li>

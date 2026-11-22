@@ -12,7 +12,7 @@ const BASE = 'http://localhost:8765/index.html'
 const SCREENS = [
   ['today', 'today', '/huddle'], ['schedule', 'schedule', '/appointments'], ['patients', 'patients', '/patients'],
   ['chart', 'patients/P-001', '/patients/P-001'], ['chart-perio', 'patients/P-006/perio', '/patients/P-006'], ['chart-notes', 'patients/P-001/notes', '/patients/P-001'],
-  ['chart-images', 'patients/P-002/images', '/patients/P-002'], ['imaging', 'imaging/IMG-001', '/images/IMG-001'], ['plans', 'plans/P-001', '/treatment-plans'],
+  ['chart-images', 'patients/P-002/images', '/patients/P-002'], ['imaging', 'imaging/IMG-014', '/images/IMG-014'], ['plans', 'plans/P-001', '/treatment-plans'],
   ['claims', 'claims/CL-001', '/claims'], ['messages', 'messages/M-006', '/messages'], ['halloween', 'halloween', '/halloween'], ['about', 'about', '/settings'],
 ]
 const results = { shots: [], checks: {} }
@@ -106,10 +106,6 @@ rec('synthetic_banner_every_screen', noBanner.length === 0, noBanner.join(' '))
     }
     await p.close()
   }
-  // Claims: blocked while drafts remain on CL-001's patient; accept all on IMG-001 then the packet button opens the notice.
-  const p = await open('mock=1', 'claims/CL-001'); const t = await text(p)
-  rec('claim_packet_blocked_while_drafts', t.includes('The dentist must accept or reject') || t.includes('Draft · AI'), 'CL-001 has a seeded draft packet; Accept/Reject shown for the dentist')
-  await p.close()
   rec('provider_notice_before_every_run', notices.every(x => x.endsWith('true')), notices.join(' ')) }
 { const p = await open('mock=1&runfail=turn_refused', 'imaging/IMG-001')
   await p.click('button:has-text("Run AI read")'); await p.click('button:has-text("Send to agent")'); await p.waitForTimeout(5500)
@@ -124,9 +120,9 @@ rec('synthetic_banner_every_screen', noBanner.length === 0, noBanner.join(' '))
   rec('agent_refused_shows_ask_in_chat', !!(await p2.$('button:has-text("Ask in chat instead")')), ''); await p2.close() }
 
 // 5. Roles: Accept/Reject only for the dentist, with "Demo roles, not access control" beside them and on About.
-{ const p = await open('mock=1&as=prov-1', 'imaging/IMG-001'); const dentist = (await p.$$('.dc-decide button:has-text("Accept")')).length
+{ const p = await open('mock=1&as=prov-1', 'imaging/IMG-014'); const dentist = (await p.$$('.dc-decide button:has-text("Accept")')).length
   const beside = (await p.$$('.dc-decide .dc-demo-roles')).length; await p.close()
-  const p2 = await open('mock=1&as=staff-1', 'imaging/IMG-001'); const desk = (await p2.$$('button:has-text("Accept")')).length; const wait = (await text(p2)).includes('Waiting for the dentist')
+  const p2 = await open('mock=1&as=staff-1', 'imaging/IMG-014'); const desk = (await p2.$$('button:has-text("Accept")')).length; const wait = (await text(p2)).includes('Waiting for the dentist')
   await p2.screenshot({ path: OUT + 'v2-imaging-frontdesk-1280.png' }); results.shots.push('v2-imaging-frontdesk-1280.png'); await p2.close()
   const p3 = await open('mock=1&as=prov-3', 'claims/CL-001'); const hyg = (await p3.$$('button:has-text("Accept")')).length; await p3.close()
   rec('accept_reject_dentist_only', dentist > 0 && beside === dentist && desk === 0 && hyg === 0 && wait, `dentist=${dentist} beside=${beside} front_desk=${desk} hygienist_claims=${hyg}`)
@@ -177,8 +173,68 @@ rec('synthetic_banner_every_screen', noBanner.length === 0, noBanner.join(' '))
   const keep = (await p.$$('button:has-text("Keep")')).length; await p.close()
   rec('halloween_keep_for_dentist_or_hygienist', keep > 0, `keep buttons for dentist=${keep}; front desk gets 403 in the backend test`) }
 rec('uploads_toggle_says_keep_off', allText.about.includes('Keep this off for the demo.'), '')
-{ const p = await open('mock=1', 'claims/CL-001'); const t = await text(p); const m = t.match(/Accepted findings used: (\d+) · Drafts left: (\d+)/)
-  rec('claim_counts_from_current_analyses', !!m && Number(m[1]) > 0 && Number(m[2]) > 0, m ? m[0] : 'no counts line'); await p.close() }
+
+// 9. UX review fixes (docs/reviews/ux-review-mock.md).
+const contrast = (fg, bg) => { const L = c => { const v = c.match(/\d+(\.\d+)?/g).slice(0, 3).map(Number).map(x => x / 255).map(x => x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2] }; const a = L(fg), b = L(bg); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) }
+{ const p = await open('mock=1', 'today'); const needs = await p.$eval('.dc-needs', e => e.innerText); const ids = await p.$$eval('.dc-need-ids', es => es.map(e => e.innerText))
+  rec('ux1_needs_you_name_and_image_first', /Cora Calculus · 4 findings to review on the X-ray from Mon, Nov 23/.test(needs) && ids.includes('P-011 · IMG-014'), needs.split('\n').slice(0, 3).join(' | '))
+  const tile = await p.$eval('.dc-stat-review', e => e.innerText); const n = Number((tile.match(/\d+/) ?? ['-1'])[0])
+  const tip = !!(await p.$('.dc-stat-review .kc-tip'))
+  await p.close()
+  const p2 = await open('mock=1', 'imaging/IMG-001'); const t2 = await text(p2); const seedChips = (await p2.$$('.dc-frow-accepted .dc-seed')).length; await p2.close()
+  const p3 = await open('mock=1', 'imaging/IMG-014'); const drafts = (await p3.$$('.dc-frow-draft')).length; const dashed = await p3.$eval('.dc-frow-draft', e => getComputedStyle(e).borderStyle)
+  await p3.click('.dc-frow-draft .dc-decide button:has-text("Accept")'); await p3.waitForTimeout(400); const after = await text(p3); await p3.close()
+  const banner = !!(await (await open('mock=1', 'today')).$('.dc-synth'))
+  rec('ux2_findings_to_review_tile_4_same_as_backend_seed', tile.includes('Findings to review') && n === 4 && tip && drafts === 4 && dashed === 'dashed', `tile=${n} (backend test_ux2_demo_seed_leaves_four_drafts_today: 4) tip=${tip} drafts_on_IMG-014=${drafts} border=${dashed}`)
+  rec('ux2_seeded_accepts_show_who_when_and_demo_seed', seedChips === 7 && /Accepted by Dr\. Ada Molar Fri, Nov 20/.test(t2) && /Accepted by Dr\. Ada Molar \w+, \w+ \d+ \d+:\d+/.test(after) && banner, `seed chips on IMG-001=${seedChips}; accept on IMG-014 stores who and when; banner=${banner}`) }
+{ const res = []
+  for (const w of [1280, 1100, 1099]) {
+    const p = await open('mock=1', 'imaging/IMG-014', w)
+    const v = await p.$eval('.dc-img-main', e => e.getBoundingClientRect().toJSON()); const f = await p.$eval('.dc-findings', e => e.getBoundingClientRect().toJSON())
+    const run = await p.$eval('button:has-text("Run AI read")', e => e.getBoundingClientRect().top).catch(() => 9999)
+    const asst = await p.$eval('.dc-asst', e => getComputedStyle(e).display)
+    if (w === 1280) { await p.screenshot({ path: OUT + 'v2-imaging-two-col-1280-light.png' }); results.shots.push('v2-imaging-two-col-1280-light.png') }
+    res.push({ w, two: f.left > v.right - 1 && Math.abs(f.top - v.top) < 4, fw: Math.round(f.width), runTop: Math.round(run), asst })
+    await p.close()
+  }
+  const [a, b, c] = res
+  rec('ux3_imaging_two_columns_from_1100_assistant_collapsed', a.two && b.two && !c.two && a.fw === 320 && a.runTop < 900 && a.asst === 'none' && b.asst === 'none', JSON.stringify(res))
+  const p = await open('mock=1', 'today'); const shown = await p.$eval('.dc-asst', e => getComputedStyle(e).display); await p.close()
+  rec('ux3_assistant_still_open_on_other_screens_at_1280', shown !== 'none', shown) }
+{ const p = await open('mock=1', 'claims/CL-001'); const t = await text(p); const acc = (await p.$$('.dc-detail .dc-decide button:has-text("Accept")')).length
+  const pk = await p.$eval('.dc-packet', e => e.innerText)
+  await p.screenshot({ path: OUT + 'v2-claims-ready-1280-light.png' }); results.shots.push('v2-claims-ready-1280-light.png'); await p.close()
+  rec('ux4_seeded_claim_ready_to_accept_packet_clean', acc === 1 && /Drafts left: 0/.test(t) && !/SKILL\.md|Made by following|test-data\/|dental-crew\/|reports\//.test(pk) && pk.includes('the X-ray on file'), `accept=${acc}`)
+  const p2 = await open('mock=1', 'imaging/IMG-001'); await p2.click('button:has-text("Run AI read")'); await p2.click('button:has-text("Send to agent")'); await p2.waitForTimeout(5000)
+  await p2.evaluate(() => { window.location.hash = '#/claims/CL-001' }); await p2.waitForTimeout(900)
+  const t2 = await text(p2); const acc2 = (await p2.$$('.dc-detail .dc-decide button:has-text("Accept")')).length
+  await p2.screenshot({ path: OUT + 'v2-claims-pending-1280-light.png' }); results.shots.push('v2-claims-pending-1280-light.png'); await p2.close()
+  rec('ux4_accept_packet_hidden_while_drafts_left', acc2 === 0 && /The dentist must accept or reject 7 findings first\./.test(t2), `accept=${acc2} after a new AI read on IMG-001`) }
+{ const p = await open('mock=1', 'patients/P-001', 320)
+  const fab = await p.$eval('.dc-fab', e => getComputedStyle(e).display); const ask = await p.$('.dc-bottom-ask')
+  const vis = ask ? await ask.isVisible() : false
+  await p.click('.dc-bottom-ask'); await p.waitForTimeout(300); const open1 = !!(await p.$('.dc-asst.open')); await p.close()
+  const p2 = await open('mock=1', 'today', 800); const pad = await p2.$eval('.dc-main', e => getComputedStyle(e).paddingBottom); await p2.close()
+  rec('ux5_phone_ask_kiro_in_bottom_bar_covers_nothing', fab === 'none' && vis && open1 && pad === '80px', `fab=${fab} bottom_ask=${vis} opens=${open1} tablet_padding=${pad}`) }
+{ const p = await open('mock=1&theme=light', 'halloween'); const btn = await p.$('.dc-hw-primary')
+  const [fg, bg] = await btn.evaluate(e => [getComputedStyle(e).color, getComputedStyle(e).backgroundColor]); const r = contrast(fg, bg)
+  await p.close()
+  rec('ux6_halloween_primary_contrast_light', r >= 4.5, `${fg} on ${bg} = ${r.toFixed(2)}:1`) }
+{ const p = await open('mock=1', 'patients/P-001', 320)
+  const tops = await p.$$eval('.dc-tabs-scroll.dc-row-scroll .kc-seg button', bs => bs.map(b => b.getBoundingClientRect().top))
+  const arch = await p.$$eval('.dc-narrow-only.dc-row-scroll .kc-seg button', bs => bs.map(b => b.getBoundingClientRect().top))
+  const ov = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+  await p.close()
+  rec('ux11_chart_tabs_and_arch_one_row_at_320', tops.length === 5 && new Set(tops).size === 1 && arch.length === 4 && new Set(arch).size === 1 && ov === 0, `tab rows=${new Set(tops).size} arch rows=${new Set(arch).size} page overflow=${ov}`) }
+{ const p = await open('mock=1', 'today', 320); const head = await p.$eval('.dc-you-head', e => getComputedStyle(e).display)
+  await p.click('.dc-bottom button[aria-expanded]'); await p.waitForTimeout(200); const sheet = await (await p.$('.dc-you-sheet select'))?.isVisible()
+  await p.close()
+  const p2 = await open('mock=1', 'today', 1280); const wide = await p2.$eval('.dc-you-head', e => getComputedStyle(e).display); await p2.close()
+  rec('ux12_role_picker_in_more_sheet_on_phones', head === 'none' && sheet === true && wide !== 'none', `header=${head} sheet=${sheet} wide=${wide}`) }
+{ const p = await open('mock=1', 'imaging/IMG-001'); const t = await text(p); const title = await p.$eval('button:has-text("Compare")', e => e.getAttribute('title')); await p.close()
+  rec('ux13_compare_disabled_says_why', t.includes('This patient has one image.') && title === 'This patient has one image.', '') }
+{ const p = await open('mock=1', 'today'); const t = await p.$eval('.dc-asst', e => e.innerText); await p.close()
+  rec('ux14_ask_in_chat_disabled_hint', t.includes('Type a question first.'), '') }
 
 writeFileSync(OUT + 'checks.json', JSON.stringify(results, null, 1))
 await browser.close()

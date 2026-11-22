@@ -228,12 +228,17 @@ async def huddle(app, request, body):
                      "alerts": p["medical_alerts"] if p else [], "flags": flags})
     claims, messages = app.store.get("claims"), app.store.get("messages")
     needs = []
-    for pid in sorted({f["patient_id"] for f in findings.values() if f["state"] == "draft" and f["patient_id"]}):
+    # Only patients seen that day, like stats.ai_drafts; name and image label for the huddle (UX review point 1).
+    for pid in sorted(p for p in seen if p):
         by_img: dict = {}
         for f in findings.values():
             if f["state"] == "draft" and f["patient_id"] == pid:
                 by_img[f["image_id"]] = by_img.get(f["image_id"], 0) + 1
-        needs += [{"kind": "ai_draft", "patient_id": pid, "image_id": i, "count": n} for i, n in by_img.items()]
+        imgs = {i["id"]: i for i in patients[pid]["images"]} if pid in patients else {}
+        needs += [{"kind": "ai_draft", "patient_id": pid, "image_id": i, "count": n,
+                   "patient_name": patient_name(patients.get(pid)),
+                   "image_type": imgs.get(i, {}).get("type"), "taken_on": imgs.get(i, {}).get("taken_on")}
+                  for i, n in by_img.items()]
     needs += [{"kind": "claim_draft", "claim_id": c["id"]} for c in claims.values()
               if (c.get("packet") or {}).get("state") == "draft"]
     needs += [{"kind": "message_draft", "message_id": m["id"]} for m in messages.values()
@@ -463,7 +468,7 @@ async def decide_finding(app, request, body, state):
         if f["state"] != "draft":
             f.setdefault("history", []).append({"state": f["state"], "by": f["decided_by"],
                                                 "at": f["decided_at"], "reason": f["reject_reason"]})
-        f.update(state=state, decided_by=uid, decided_at=now_iso(),
+        f.update(state=state, decided_by=uid, decided_at=now_iso(), seeded=False,
                  reject_reason=reason if state == "rejected" else None)
         app.store.put("findings", findings)
         analyses = app.store.get("analyses")

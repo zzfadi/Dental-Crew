@@ -1571,5 +1571,11 @@
       "source": "dental-crew/reports/batch/SUMMARY.md"
     }
   ],
-  "pairs_rule": "Only the pairs listed here may be sent together to an agent. demo_link images belong to the made-up patient for display only; they are not the same real person as any note."
+  "pairs_rule": "Only the pairs listed here may be sent together to an agent. demo_link images belong to the made-up patient for display only; they are not the same real person as any note.",
+  "seed_review": {
+    "decided_by": "prov-1",
+    "decided_at": "2026-11-20T17:30:00-08:00",
+    "keep_draft_image_ids": ["IMG-014"],
+    "rule": "Demo seed: every seeded finding on an image not in keep_draft_image_ids starts accepted by decided_by at decided_at, marked seeded. So the huddle opens with a few findings to review (today: 4, on IMG-014), not a backlog. Seed rule 4 (ai_accepted conditions) runs first and keeps its own provider."
+  }
 }

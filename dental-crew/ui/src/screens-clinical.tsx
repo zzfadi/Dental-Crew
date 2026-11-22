@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { Btn, Card, InfoTip, Input, MarkdownRenderer, SegmentedControl, StatCard, Toggle } from '@kirocrew/app-sdk/ui'
 import { toApiError } from './api'
-import { DISCLAIMER, Decide, Empty, FactLine, Loaded, Loading, RunFlow, Status, Tooth, fmtDate, fmtTime, nameOf, toothLabel, useApp, useLoad } from './shared'
+import { DISCLAIMER, Decide, Empty, cleanPacket, FactLine, Loaded, Loading, RunFlow, Status, Tooth, fmtDate, fmtTime, nameOf, toothLabel, useApp, useLoad } from './shared'
 import { Plan } from './screens-front'
 import type * as T from './types'
 
@@ -36,7 +36,7 @@ export function ToothChart({ conditions, drafts, selected, onSelect }: { conditi
   const halves = [UPPER.slice(0, 8), UPPER.slice(8), LOWER.slice(8), LOWER.slice(0, 8)]
   return (
     <div className="dc-chart">
-      <div className="dc-narrow-only"><SegmentedControl ariaLabel="Arch quarter" segments={['Upper right', 'Upper left', 'Lower left', 'Lower right'].map((l, i) => ({ key: String(i), label: l }))} value={String(quad)} onChange={v => setQuad(Number(v))} /></div>
+      <div className="dc-narrow-only dc-row-scroll"><SegmentedControl ariaLabel="Arch quarter" segments={['Upper right', 'Upper left', 'Lower left', 'Lower right'].map((l, i) => ({ key: String(i), label: l }))} value={String(quad)} onChange={v => setQuad(Number(v))} /></div>
       <div className="dc-rl" aria-hidden="true"><span>R</span><span>L</span></div>
       <div ref={ref} role="grid" aria-label="Tooth chart, Universal numbers with FDI below" className="dc-grid">
         <div role="row" className="dc-arch dc-wide-flex">{UPPER.slice(0, 8).map(cell)}<span className="dc-mid" />{UPPER.slice(8).map(cell)}</div>
@@ -73,7 +73,7 @@ export function Chart({ pid, tab = 'chart' }: { pid: string; tab?: Tab }) {
             <div><h2 className="dc-h2">{pt.first_name} {pt.last_name} <span className="dc-meta">· {pt.age} · {pt.id} (synthetic)</span></h2>
               <div className="dc-meta">{next ? `Next: ${fmtDate(next.start)} ${fmtTime(next.start)} · ${next.kind}` : 'No visit booked'} · {pt.insurance?.carrier}</div></div>
           </div>
-          <div className="dc-tabs-scroll"><SegmentedControl ariaLabel="Chart sections" segments={[{ key: 'chart', label: 'Chart' }, { key: 'perio', label: 'Perio' }, { key: 'notes', label: 'Notes', count: pt.notes.filter(n => n.state !== 'rejected').length }, { key: 'images', label: 'Images', count: d.images.length }, { key: 'plan', label: 'Plan' }]} value={tab} onChange={v => go(`#/patients/${pid}/${v}`)} /></div>
+          <div className="dc-tabs-scroll dc-row-scroll"><SegmentedControl ariaLabel="Chart sections" segments={[{ key: 'chart', label: 'Chart' }, { key: 'perio', label: 'Perio' }, { key: 'notes', label: 'Notes', count: pt.notes.filter(n => n.state !== 'rejected').length }, { key: 'images', label: 'Images', count: d.images.length }, { key: 'plan', label: 'Plan' }]} value={tab} onChange={v => go(`#/patients/${pid}/${v}`)} /></div>
           {tab === 'chart' && <div className="dc-split">
             <Card className="dc-card dc-chart-card"><ToothChart conditions={pt.conditions} drafts={drafts} selected={sel} onSelect={setSel} /></Card>
             <Card className="dc-card">
@@ -213,7 +213,8 @@ export function Imaging({ imageId }: { imageId: string }) {
             <label className="dc-slider">☀ <input type="range" min={40} max={200} value={view.b} aria-label="Brightness" onChange={e => setView({ ...view, b: Number(e.target.value) })} /></label>
             <label className="dc-slider">◐ <input type="range" min={40} max={250} value={view.c} aria-label="Contrast" onChange={e => setView({ ...view, c: Number(e.target.value) })} /></label>
             <Toggle checked={view.inv} onChange={v => setView({ ...view, inv: v })} label="Invert" />
-            <Btn disabled={others.length === 0} aria-pressed={!!compare} onClick={toggleCompare}>Compare</Btn>
+            <Btn disabled={others.length === 0} aria-pressed={!!compare} onClick={toggleCompare} title={others.length === 0 ? 'This patient has one image.' : undefined}>Compare</Btn>
+            {pat.data && others.length === 0 && <span className="dc-meta dc-why">This patient has one image.</span>}
             <InfoTip text="Keys: + and - zoom, arrows pan, 0 fit, i invert, c compare" />
           </div>
           {compare && others.length > 1 && <SegmentedControl ariaLabel="Compare with" segments={others.map(o => ({ key: o.image.id, label: o.image.id }))} value={compare} onChange={v => setCompare(v as string)} />}
@@ -238,7 +239,8 @@ export function Imaging({ imageId }: { imageId: string }) {
             {findings.map(f => (
               <li key={f.id} id={`f-${f.id}`} tabIndex={-1} className={`dc-frow dc-frow-${f.state}${hi === f.id ? ' hi' : ''}`} onMouseEnter={() => setHi(f.id)}>
                 <div className="dc-row-wrap"><span className="dc-fnum">{num(f)}</span><Tooth t={f} /><span className={`dc-conf dc-conf-${f.confidence}`}>{f.confidence}</span>
-                  {f.state === 'draft' ? <Status s="draft" label="Draft · AI" /> : <Status s={f.state} label={`${f.state === 'accepted' ? 'Accepted' : 'Rejected'} by ${nameOf(people, f.decided_by)}${f.decided_at ? ` ${fmtTime(f.decided_at)}` : ''}`} />}</div>
+                  {f.state === 'draft' ? <Status s="draft" label="Draft · AI" /> : <Status s={f.state} label={`${f.state === 'accepted' ? 'Accepted' : 'Rejected'} by ${nameOf(people, f.decided_by)}${f.decided_at ? ` ${fmtDate(f.decided_at)} ${fmtTime(f.decided_at)}` : ''}`} />}
+                  {f.seeded && <span className="dc-chip dc-seed" title="Set by the demo seed, not by a person in this session">demo seed</span>}</div>
                 <div>{f.finding}</div>
                 {f.location_note && <div className="dc-meta">{f.location_note}</div>}
                 {f.reject_reason && <div className="dc-meta">Reason: {f.reject_reason}</div>}
@@ -309,9 +311,10 @@ function ClaimDetail({ cid, onChange }: { cid: string; onChange: () => void }) {
         {d.packet && <div className={`dc-packet${d.packet.state === 'draft' ? ' dc-draft' : ''}`}>
           <div className="dc-row-wrap"><strong>Packet</strong><Status s={d.packet.state} label={d.packet.state === 'draft' ? 'Draft · AI' : d.packet.state} /></div>
           <FactLine compact />
-          <MarkdownRenderer content={d.packet.markdown} />
+          <MarkdownRenderer content={cleanPacket(d.packet.markdown)} />
         </div>}
-        {d.packet?.state === 'draft' && <Decide onAccept={() => act(() => api.acceptClaim(cid, user.id), 'Packet accepted')} onReject={r => act(() => api.rejectClaim(cid, user.id, r), 'Packet rejected')} reason />}
+        {d.packet?.state === 'draft' && pending > 0 && <div className="dc-row-wrap"><span className="dc-wait dc-pending-reason">The dentist must accept or reject {pending} findings first.</span><Btn onClick={() => go(`#/patients/${d.claim.patient_id}/images`)}>Go to Imaging</Btn></div>}
+        {d.packet?.state === 'draft' && pending === 0 && <Decide onAccept={() => act(() => api.acceptClaim(cid, user.id), 'Packet accepted')} onReject={r => act(() => api.rejectClaim(cid, user.id, r), 'Packet rejected')} reason />}
         {d.claim.status === 'ready' && <Btn primary onClick={() => act(() => api.patchClaim(cid, { user_id: user.id, status: 'sent' }), 'Marked sent (label only)')}>Mark sent (label only)</Btn>}
         {d.claim.status === 'needs_info' && <Btn onClick={() => act(() => api.patchClaim(cid, { user_id: user.id, status: 'sent' }), 'Marked sent again')}>Mark sent again (label only)</Btn>}
       </>

@@ -56,6 +56,8 @@ export default function DentalPage() {
   const [userId, setUserId] = useState(() => flag('as') ?? localStorage.getItem('dc-user') ?? 'prov-1')
   const [focus, setFocusState] = useState<{ patient_id: string | null; image_id: string | null; age?: number; image_path?: string; findings?: T.Finding[] }>({ patient_id: null, image_id: null })
   const [asst, setAsst] = useState(false)
+  // Wide screens show the assistant panel, except on Imaging, where it starts collapsed (UX review point 3).
+  const [asstOff, setAsstOff] = useState(false)
   const [more, setMore] = useState(false)
   const [live, setLive] = useState('')
   const [n, setN] = useState(0)
@@ -115,6 +117,9 @@ export default function DentalPage() {
   const go = useCallback((h: string) => { window.location.hash = h; setMore(false) }, [])
   const pickUser = (id: string) => { setUserId(id); localStorage.setItem('dc-user', id) }
   const dark = theme.mode === 'dark'
+  useEffect(() => { setAsstOff(route.screen === 'imaging') }, [route.screen])
+  const openAsst = () => { setAsst(true); setAsstOff(false); setMore(false) }
+  const closeAsst = () => { setAsst(false); setAsstOff(true) }
   const navKey = route.screen === 'chart' ? 'patients' : route.screen === 'halloween' ? 'messages' : route.screen
 
   if (!ready) return <div className={`dc-root${dark ? ' dc-dark' : ''}`}><style>{CSS}</style><Banner />
@@ -123,7 +128,7 @@ export default function DentalPage() {
   const ctx: Ctx = { api: ready.api, mock: ready.mock, practice: ready.practice, user, people, go, notify, setFocus, ask, refreshBadge }
   return (
     <AppCtx.Provider value={ctx}>
-      <div className={`dc-root${dark ? ' dc-dark' : ''}`}>
+      <div className={`dc-root${dark ? ' dc-dark' : ''}${asstOff ? ' dc-asst-off' : ''}`}>
         <style>{CSS}</style>
         <Banner />
         {ready.health && !ready.health.ok && <div className="dc-degraded" role="alert">
@@ -139,7 +144,7 @@ export default function DentalPage() {
               <PageHeader title={TITLE[route.screen]} subtitle={SUBTITLE[route.screen]} actions={
                 <div className="dc-head-actions">
                   {focus.patient_id && <a className="dc-pchip" href={`#/patients/${focus.patient_id}`}>{focus.patient_id} (synthetic)</a>}
-                  <label className="dc-you"><span>You are</span>
+                  <label className="dc-you dc-you-head"><span>You are</span>
                     <select value={user.id} onChange={e => pickUser(e.target.value)} aria-describedby="dc-demo-roles">
                       {people.map(p => <option key={p.id} value={p.id}>{p.name.replace(' (SYNTHETIC)', '')} · {p.role.replace('_', ' ')}</option>)}
                     </select>
@@ -155,16 +160,24 @@ export default function DentalPage() {
             </footer>
           </main>
           <aside className={`dc-asst${asst ? ' open' : ''}`} aria-label="Assistant">
-            <div className="dc-asst-h"><strong>Ask Kiro</strong><Btn className="dc-asst-x" aria-label="Close assistant" onClick={() => setAsst(false)}>✕</Btn></div>
+            <div className="dc-asst-h"><strong>Ask Kiro</strong><Btn className="dc-asst-x" aria-label="Close assistant" onClick={closeAsst}>✕</Btn></div>
             <Assistant screen={route.screen} focus={focus} ask={ask} />
           </aside>
         </div>
-        <button className="dc-fab" onClick={() => setAsst(true)}>Ask Kiro</button>
+        <button className="dc-fab" onClick={openAsst}>Ask Kiro</button>
         <nav className="dc-bottom" aria-label="Dental screens">
           {NAV.slice(0, 4).map(x => <a key={x.key} href={`#/${x.key}`} className={`dc-nav${navKey === x.key ? ' on' : ''}`}><span aria-hidden="true">{x.icon}</span><span>{x.label}</span></a>)}
           <button className={`dc-nav${more ? ' on' : ''}`} aria-expanded={more} onClick={() => setMore(!more)}><span aria-hidden="true">⋯</span><span>More</span></button>
+          <button className="dc-nav dc-bottom-ask" onClick={openAsst}><span aria-hidden="true">💬</span><span>Ask Kiro</span></button>
         </nav>
-        {more && <div className="dc-sheet" role="dialog" aria-label="More screens">{NAV.slice(4).map(x => <a key={x.key} href={`#/${x.key}`} onClick={() => setMore(false)} className="dc-nav">{x.icon} {x.label}</a>)}</div>}
+        {more && <div className="dc-sheet" role="dialog" aria-label="More screens">{NAV.slice(4).map(x => <a key={x.key} href={`#/${x.key}`} onClick={() => setMore(false)} className="dc-nav">{x.icon} {x.label}</a>)}
+          <label className="dc-you dc-you-sheet"><span>You are</span>
+            <select value={user.id} onChange={e => pickUser(e.target.value)}>
+              {people.map(p => <option key={p.id} value={p.id}>{p.name.replace(' (SYNTHETIC)', '')} · {p.role.replace('_', ' ')}</option>)}
+            </select>
+          </label>
+          <span className="dc-demo-roles">Demo roles, not access control</span>
+        </div>}
         <div className="dc-sr" aria-live="polite">{live}</div>
       </div>
     </AppCtx.Provider>
@@ -184,6 +197,7 @@ function Assistant({ screen, focus, ask }: { screen: string; focus: { patient_id
     <Card className="dc-card dc-notice-card"><span aria-hidden="true">ⓘ</span> {NOTICE}</Card>
     <Input aria-label="Your question" placeholder="Ask about this patient or image" value={q} onChange={e => setQ(e.target.value)} />
     <Btn primary disabled={!q} onClick={() => ask(q)}>Ask in chat</Btn>
+    {!q && <div className="dc-meta dc-ask-hint">Type a question first.</div>}
     <div className="dc-meta">Opens a chat with your question ready. You press send.</div>
   </div>
 }

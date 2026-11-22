@@ -57,9 +57,12 @@ function seed(): Store {
   // Seed rule 4: ai_accepted conditions accept the same patient's findings on that tooth.
   for (const p of s.patients.values()) for (const c of p.conditions) if (c.source === 'ai_accepted') {
     for (const f of s.findings.values()) if (f.patient_id === p.id && f.tooth === c.tooth && f.state === 'draft') {
-      Object.assign(f, { state: 'accepted', decided_by: p.primary_provider_id, decided_at: '2026-11-22T12:00:00-08:00' })
+      Object.assign(f, { state: 'accepted', decided_by: p.primary_provider_id, decided_at: '2026-11-22T12:00:00-08:00', seeded: true })
     }
   }
+  // Seed rule 6, same as backend/store.py: the rest start accepted by the demo dentist, except kept images.
+  const rv = (fx as { seed_review?: { decided_by: string; decided_at: string; keep_draft_image_ids: string[] } }).seed_review
+  if (rv) for (const f of s.findings.values()) if (f.state === 'draft' && !rv.keep_draft_image_ids.includes(f.image_id)) Object.assign(f, { state: 'accepted', decided_by: rv.decided_by, decided_at: rv.decided_at, seeded: true })
   for (const a of fx.appointments as unknown as T.Appointment[]) s.appointments.set(a.id, a)
   for (const c of fx.claims as unknown as T.Claim[]) {
     const md = c.packet_path ? byBase(claimMd, c.packet_path) : null
@@ -77,7 +80,7 @@ function addAnalysis(s: Store, img: T.Img & { patient_id: string | null }, r: T.
   const a: T.Analysis = { id: `AN-${hex(8)}`, image_id: img.id, patient_id: img.patient_id, source, run_id, created_at: source === 'batch_seed' ? '2026-11-22T12:00:00-08:00' : now(), result: r, finding_ids: [], review: 'pending' }
   r.findings.forEach((f, index) => {
     const id = fid()
-    s.findings.set(id, { ...f, tooth_universal: f.tooth_universal ?? null, id, analysis_id: a.id, image_id: img.id, patient_id: img.patient_id, index, state: 'draft', decided_by: null, decided_at: null, reject_reason: null })
+    s.findings.set(id, { ...f, tooth_universal: f.tooth_universal ?? null, id, analysis_id: a.id, image_id: img.id, patient_id: img.patient_id, index, state: 'draft', decided_by: null, decided_at: null, reject_reason: null, seeded: false })
     a.finding_ids.push(id)
   })
   s.analyses.set(a.id, a)
@@ -126,7 +129,7 @@ function huddle(date: string): T.Huddle {
   for (const pid of seen) {
     const byImg = new Map<string, number>()
     for (const f of s.findings.values()) if (f.patient_id === pid && f.state === 'draft') byImg.set(f.image_id, (byImg.get(f.image_id) ?? 0) + 1)
-    for (const [image_id, count] of byImg) needs.push({ kind: 'ai_draft', patient_id: pid, image_id, count })
+    for (const [image_id, count] of byImg) { const im = s.images.get(image_id); needs.push({ kind: 'ai_draft', patient_id: pid, image_id, count, patient_name: pname(pid), image_type: im?.type ?? null, taken_on: im?.taken_on ?? null }) }
   }
   for (const c of s.claims.values()) if (c.packet?.state === 'draft') needs.push({ kind: 'claim_draft', claim_id: c.id, patient_id: c.patient_id })
   for (const m of s.messages.values()) if (m.status === 'draft') needs.push({ kind: 'message_draft', message_id: m.id, patient_id: m.patient_id })
@@ -272,7 +275,7 @@ const routes: [Method, RegExp, H][] = [
     must(b.user_id, ['dentist'])
     const f = need(st().findings.get(m[1]), 'finding')
     const prev = f.state !== 'draft' ? { state: f.state, by: f.decided_by, at: f.decided_at, reason: f.reject_reason } : null
-    Object.assign(f, { state: m[2] === 'accept' ? 'accepted' : 'rejected', decided_by: b.user_id, decided_at: now(), reject_reason: m[2] === 'reject' ? (b.reason ?? null) : null })
+    Object.assign(f, { state: m[2] === 'accept' ? 'accepted' : 'rejected', seeded: false, decided_by: b.user_id, decided_at: now(), reject_reason: m[2] === 'reject' ? (b.reason ?? null) : null })
     if (prev) (f as T.Finding & { history?: unknown[] }).history = [...((f as T.Finding & { history?: unknown[] }).history ?? []), prev]
     return { finding: f }
   }],

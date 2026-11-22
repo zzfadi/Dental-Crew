@@ -14,7 +14,7 @@ export class ApiError extends Error {
 export function toApiError(e: unknown): ApiError {
   if (e instanceof ApiError) return e
   const any = e as { status?: number; body?: string; message?: string }
-  let msg = 'Something went wrong. Please try again.', code = 'unknown'
+  let msg = 'We could not reach Dental. Try again, or check About.', code = 'unknown'
   try { const j = JSON.parse(any.body ?? ''); if (j.error) msg = j.error; if (j.code) code = j.code } catch { /* not JSON */ }
   return new ApiError(any.status ?? 0, msg, code)
 }

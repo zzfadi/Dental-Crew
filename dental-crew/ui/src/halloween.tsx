@@ -30,7 +30,7 @@ export function HalloweenCorner() {
                 {c.costume && <p><strong>Costume idea:</strong> {c.costume}</p>}
                 <div className="dc-hw-meta">For {pl.patients.find(p => p.id === c.patient_id)?.name ?? c.patient_id}</div>
                 {c.status === 'draft' && (['dentist', 'hygienist'].includes(user.role)
-                  ? <div className="dc-actions"><Btn primary onClick={() => act(() => api.keepHalloween(c.id, user.id), 'Card kept')}>Keep</Btn><Btn onClick={() => act(() => api.discardHalloween(c.id, user.id), 'Card discarded')}>Discard</Btn></div>
+                  ? <div className="dc-actions"><Btn primary className="dc-hw-primary" onClick={() => act(() => api.keepHalloween(c.id, user.id), 'Card kept')}>Keep</Btn><Btn onClick={() => act(() => api.discardHalloween(c.id, user.id), 'Card discarded')}>Discard</Btn></div>
                   : <div className="dc-hw-meta">The dentist or hygienist keeps or discards cards.</div>)}
               </Card>
             ))}
@@ -52,7 +52,7 @@ function HwPatient({ pid, name, people, onDone }: { pid: string; name: string; p
       const photo = d.images.find(i => i.image.type === 'photo')?.image, xray = d.images.find(i => i.image.type === 'xray')?.image
       return <>
         <span className="dc-hw-meta"> · OK recorded by {nameOf(people, c.halloween_recorded_by)}{c.halloween_recorded_at ? ` on ${fmtDate(c.halloween_recorded_at)}` : ''}</span>
-        {photo && xray ? <RunFlow action="halloween" label="Make a card with Kiro" disabled={!c.halloween} disabledReason="Only with the patient's OK"
+        {photo && xray ? <RunFlow action="halloween" primaryClass="dc-hw-primary" label="Make a card with Kiro" disabled={!c.halloween} disabledReason="Only with the patient's OK"
           body={{ patient_id: pid, image_id: photo.id, compare_image_id: xray.id }} sends={[photo.path, xray.path]} askText="Use the halloween-content skill. First ask whether the patient agreed." onDone={onDone} />
           : <span className="dc-hw-meta"> · needs one photo and one X-ray</span>}
       </>

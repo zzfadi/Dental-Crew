@@ -100,8 +100,8 @@ export function Loaded<R>({ s, rows, image, children }: { s: { data?: R; error?:
 const ACTION_LABEL: Record<T.Action, string> = { analyze_image: 'AI read', draft_claim_packet: 'Claim packet draft', draft_note: 'Chart note draft', draft_post_op: 'Message draft', halloween: 'Halloween card' }
 const STATE_TEXT: Record<string, string> = { queued: 'Waiting for a free agent (2 runs at a time)', running: 'Kiro is working on it', saving: 'Saving the draft', succeeded: 'Done', cancelled: 'Cancelled', failed: 'Did not finish' }
 
-export function RunFlow({ action, body, label, sends, disabled, disabledReason, onDone, askText, withQuestion }: {
-  action: T.Action; label: string; sends: string[]; disabled?: boolean; disabledReason?: string; withQuestion?: boolean
+export function RunFlow({ action, body, label, sends, disabled, disabledReason, onDone, askText, withQuestion, primaryClass }: {
+  action: T.Action; label: string; primaryClass?: string; sends: string[]; disabled?: boolean; disabledReason?: string; withQuestion?: boolean
   body: { patient_id: string; image_id?: string | null; claim_id?: string | null; message_id?: string | null; compare_image_id?: string | null }
   onDone: (run: T.Run) => void; askText: string
 }) {
@@ -138,7 +138,7 @@ export function RunFlow({ action, body, label, sends, disabled, disabledReason, 
 
   if (step === 'idle') return (
     <div className="dc-runbtn">
-      <Btn primary disabled={disabled} onClick={() => setStep('confirm')}>{label}</Btn>
+      <Btn primary className={primaryClass} disabled={disabled} onClick={() => setStep('confirm')}>{label}</Btn>
       {disabled && disabledReason && <span className="dc-muted">{disabledReason}</span>}
     </div>
   )
@@ -150,7 +150,7 @@ export function RunFlow({ action, body, label, sends, disabled, disabledReason, 
         <ul className="dc-sends">{sends.length ? sends.map(s => <li key={s}><code>{s}</code></li>) : <li>none</li>}</ul>
         {withQuestion && <label className="dc-field"><span>Question for the agent (optional)</span><Input value={question} maxLength={500} onChange={e => setQuestion(e.target.value)} placeholder="What should Kiro look at?" /></label>}
         {err && <ErrText e={err} />}
-        <div className="dc-actions"><Btn primary onClick={start}>Send to agent</Btn><Btn onClick={() => { setStep('idle'); setErr(null) }}>Not now</Btn></div>
+        <div className="dc-actions"><Btn primary className={primaryClass} onClick={start}>Send to agent</Btn><Btn onClick={() => { setStep('idle'); setErr(null) }}>Not now</Btn></div>
       </>}
       {step === 'run' && run && <>
         <div className="dc-run-row">
@@ -172,6 +172,15 @@ export function RunFlow({ action, body, label, sends, disabled, disabledReason, 
       </>}
     </Card>
   )
+}
+
+// Packet text for the screen: drop the dev note ("Made by following ...SKILL.md") and repo paths (UX review point 4).
+// shortcut: path-to-label by folder name only; extend LABEL when the skill cites new folders.
+const LABEL: [RegExp, string][] = [[/\/xray\//, 'the X-ray on file'], [/\/photo\//, 'the photo on file'], [/\/note\//, 'the plan note on file'], [/\/result\//, 'the test result on file'], [/reports\/batch\/SUMMARY/, 'the batch summary'], [/reports\/batch\//, 'the AI result on file']]
+export function cleanPacket(md: string): string {
+  return md.split('\n').filter(l => !/SKILL\.md|Made by following/i.test(l))
+    .map(l => l.replace(/`((?:test-data|dental-crew|reports)\/[^`]+)`/g, (_, p: string) => LABEL.find(([re]) => re.test(p))?.[1] ?? 'a file on record'))
+    .join('\n')
 }
 
 // Accept/Reject pair for dentist-only decisions.

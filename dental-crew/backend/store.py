@@ -59,7 +59,7 @@ def make_findings(analysis: dict) -> dict:
             "tooth": f["tooth"], "tooth_universal": f.get("tooth_universal"),
             "finding": f["finding"], "confidence": f["confidence"],
             "location_note": f["location_note"], "state": "draft",
-            "decided_by": None, "decided_at": None, "reject_reason": None,
+            "decided_by": None, "decided_at": None, "reject_reason": None, "seeded": False,
         }
         analysis["finding_ids"].append(fid)
     return out
@@ -105,7 +105,14 @@ def build_seed(app_root: Path, seeded_at: str) -> dict:
                 continue
             for f in findings.values():
                 if f["patient_id"] == p["id"] and f["tooth"] == c.get("tooth"):
-                    f.update(state="accepted", decided_by=p["primary_provider_id"], decided_at=seeded_at)
+                    f.update(state="accepted", decided_by=p["primary_provider_id"], decided_at=seeded_at, seeded=True)
+    # Seed rule 6 (UX review point 2): the rest start accepted by the demo dentist, except kept images.
+    review = fx.get("seed_review") or {}
+    if review:
+        keep = set(review.get("keep_draft_image_ids", []))
+        for f in findings.values():
+            if f["state"] == "draft" and f["image_id"] not in keep:
+                f.update(state="accepted", decided_by=review["decided_by"], decided_at=review["decided_at"], seeded=True)
     for a in analyses.values():
         a["review"] = review_of(a, findings)
 

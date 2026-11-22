@@ -25,7 +25,7 @@ export interface HalloweenItem { id: string; patient_id: string; status: string;
 export interface ResultFinding extends ToothRef { finding: string; confidence: Conf; location_note?: string }
 export interface AnalysisResult { image_path: string; image_type: string; findings: ResultFinding[]; notes_considered: string[]; follow_ups: string[]; disclaimer: string }
 export interface Analysis { id: string; image_id: string; patient_id: string | null; source: string; run_id: string | null; created_at: string; result: AnalysisResult; finding_ids: string[]; review: string }
-export interface Finding extends ResultFinding { id: string; analysis_id: string; image_id: string; patient_id: string | null; index: number; state: 'draft' | 'accepted' | 'rejected'; decided_by: string | null; decided_at: string | null; reject_reason: string | null }
+export interface Finding extends ResultFinding { id: string; analysis_id: string; image_id: string; patient_id: string | null; index: number; state: 'draft' | 'accepted' | 'rejected'; decided_by: string | null; decided_at: string | null; reject_reason: string | null; seeded?: boolean }
 export type Action = 'analyze_image' | 'draft_claim_packet' | 'draft_note' | 'draft_post_op' | 'halloween'
 export interface Run { id: string; action: Action; state: 'queued' | 'running' | 'saving' | 'succeeded' | 'failed' | 'cancelled'; patient_id: string; image_id: string | null; created_at: string; output: { kind: string; id: string } | null; error: { code: string; message: string } | null }
 export interface Practice { practice: { name: string; closed_dates: string[] }; today: string; week: { start: string; end: string }; providers: Person[]; staff: Person[]; chairs: Chair[]; notice: string }
@@ -33,7 +33,7 @@ export interface Huddle {
   date: string; closed: boolean
   stats: { appointments: number; unconfirmed: number; alerts: number; ai_drafts: number; claims_to_review: number; recalls_due: number }
   appointments: { appointment: Appointment; patient: { id: string; name: string; age: number }; alerts: Alert[]; flags: string[] }[]
-  needs_you: { kind: string; patient_id?: string; image_id?: string; count?: number; claim_id?: string; message_id?: string }[]
+  needs_you: { kind: string; patient_id?: string; image_id?: string; count?: number; claim_id?: string; message_id?: string; patient_name?: string | null; image_type?: string | null; taken_on?: string | null }[]
 }
 export interface PatientRow { id: string; name: string; preferred_name?: string; age: number; primary_provider_id: string; alerts: number; next_appointment: { id: string; start: string } | null; recall_due: string | null; images: number; findings_draft: number }
 export interface ImageDetail { image: Img; patient_id: string | null; license: string | null; author: string | null; source_url: string | null; current_analysis: Analysis | null; findings: Finding[]; pair_note_paths: string[] }

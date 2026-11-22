@@ -65,7 +65,10 @@
   "v2-imaging-frontdesk-1280.png",
   "v2-panel-320.png",
   "v2-imaging-compare-1280.png",
-  "v2-run-unset-1280.png"
+  "v2-run-unset-1280.png",
+  "v2-imaging-two-col-1280-light.png",
+  "v2-claims-ready-1280-light.png",
+  "v2-claims-pending-1280-light.png"
  ],
  "checks": {
   "no_page_sideways_scroll_320_and_1280": {
@@ -108,10 +111,6 @@
    "ok": true,
    "info": ""
   },
-  "claim_packet_blocked_while_drafts": {
-   "ok": true,
-   "info": "CL-001 has a seeded draft packet; Accept/Reject shown for the dentist"
-  },
   "provider_notice_before_every_run": {
    "ok": true,
    "info": "Draft a chart note from the AI read=true Draft with Kiro=true Make a card with Kiro=true"
@@ -126,7 +125,7 @@
   },
   "accept_reject_dentist_only": {
    "ok": true,
-   "info": "dentist=6 beside=6 front_desk=0 hygienist_claims=0"
+   "info": "dentist=4 beside=4 front_desk=0 hygienist_claims=0"
   },
   "demo_roles_line_on_about": {
    "ok": true,
@@ -184,9 +183,57 @@
    "ok": true,
    "info": ""
   },
-  "claim_counts_from_current_analyses": {
+  "ux1_needs_you_name_and_image_first": {
    "ok": true,
-   "info": "Accepted findings used: 1 · Drafts left: 6"
+   "info": "Cora Calculus · 4 findings to review on the X-ray from Mon, Nov 23 | P-011 · IMG-014 | Review"
+  },
+  "ux2_findings_to_review_tile_4_same_as_backend_seed": {
+   "ok": true,
+   "info": "tile=4 (backend test_ux2_demo_seed_leaves_four_drafts_today: 4) tip=true drafts_on_IMG-014=4 border=dashed"
+  },
+  "ux2_seeded_accepts_show_who_when_and_demo_seed": {
+   "ok": true,
+   "info": "seed chips on IMG-001=7; accept on IMG-014 stores who and when; banner=true"
+  },
+  "ux3_imaging_two_columns_from_1100_assistant_collapsed": {
+   "ok": true,
+   "info": "[{\"w\":1280,\"two\":true,\"fw\":320,\"runTop\":351,\"asst\":\"none\"},{\"w\":1100,\"two\":true,\"fw\":320,\"runTop\":351,\"asst\":\"none\"},{\"w\":1099,\"two\":false,\"fw\":987,\"runTop\":955,\"asst\":\"none\"}]"
+  },
+  "ux3_assistant_still_open_on_other_screens_at_1280": {
+   "ok": true,
+   "info": "flex"
+  },
+  "ux4_seeded_claim_ready_to_accept_packet_clean": {
+   "ok": true,
+   "info": "accept=1"
+  },
+  "ux4_accept_packet_hidden_while_drafts_left": {
+   "ok": true,
+   "info": "accept=0 after a new AI read on IMG-001"
+  },
+  "ux5_phone_ask_kiro_in_bottom_bar_covers_nothing": {
+   "ok": true,
+   "info": "fab=none bottom_ask=true opens=true tablet_padding=80px"
+  },
+  "ux6_halloween_primary_contrast_light": {
+   "ok": true,
+   "info": "rgb(26, 15, 0) on rgb(255, 152, 0) = 8.76:1"
+  },
+  "ux11_chart_tabs_and_arch_one_row_at_320": {
+   "ok": true,
+   "info": "tab rows=1 arch rows=1 page overflow=0"
+  },
+  "ux12_role_picker_in_more_sheet_on_phones": {
+   "ok": true,
+   "info": "header=none sheet=true wide=flex"
+  },
+  "ux13_compare_disabled_says_why": {
+   "ok": true,
+   "info": ""
+  },
+  "ux14_ask_in_chat_disabled_hint": {
+   "ok": true,
+   "info": ""
   }
  }
 }
