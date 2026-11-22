@@ -24,10 +24,10 @@ kirocrew app install ./dental-crew && kirocrew app list | grep dental
 - `kirocrew app list` still crashes in the worker sandbox (prints nothing for `dental-crew`), so the listing is confirmed from these files, not from that command.
 
 ## Image used
-- Path: `dental-crew/reports/fixtures/basic-panoramic-radiograph.jpg` (1280x623 thumbnail)
+- Path: `dental-crew/reports/fixtures/basic-panoramic-radiograph.jpg` (resized to 1280px wide, 1280x623; the full 2843px original is `test-data/xray/panoramic/commons_basic_panoramic_radiograph.jpg`)
 - Source: https://commons.wikimedia.org/wiki/File:Basic_panoramic_radiograph.jpg
-- License: CC BY 3.0 (credit the Commons file page author). Public, de-identified panoramic X-ray.
-- `test-data/` did not exist, so I downloaded this one.
+- Author: Coronation Dental Specialty Group. License: [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Public, de-identified panoramic X-ray. Full credit in `dental-crew/reports/fixtures/ATTRIBUTION.md`.
+- The fixture was made before `test-data/` existed; the same image now also lives there at full size.
 
 ## Did the model see the image?
 Yes. I opened the file with the `read` tool. It showed an adult panoramic X-ray with all teeth, and four third molars (upper ones high, lower ones tilted). The findings below come from that content.

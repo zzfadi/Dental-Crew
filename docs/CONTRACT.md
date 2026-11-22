@@ -5,12 +5,13 @@ A JSON array of entries:
 
 | field | type | note |
 |---|---|---|
-| path | string | relative to repo root |
-| type | `xray` \| `photo` \| `result` \| `note` | `result` = lab/test result, `note` = dentist note |
+| path | string | relative to `test-data/` (not the repo root) |
+| type | `xray` \| `photo` \| `result` \| `note` \| `annotation` | `result` = lab/test result, `note` = dentist note, `annotation` = ground-truth JSON (e.g. DenPAR) |
 | source_url | string | where it came from |
-| license | string | e.g. CC0, CC-BY-4.0 |
+| license | string | SPDX id, e.g. `CC0-1.0`, `CC-BY-4.0` |
+| author | string | optional credit for CC-BY items |
 | synthetic | boolean | true if generated |
-| labels | string[] | optional ground-truth tags (e.g. `caries`) |
+| labels | string | optional free-text ground-truth note (e.g. `caries`) |
 
 ## Output: one analysis result (JSON Schema, draft 2020-12)
 ```json

@@ -35,25 +35,28 @@
     "path": "xray/panoramic/commons_basic_panoramic_radiograph.jpg",
     "type": "xray",
     "source_url": "https://commons.wikimedia.org/wiki/File:Basic_panoramic_radiograph.jpg",
-    "license": "CC-BY-3.0 (Coronation Dental Specialty Group)",
+    "license": "CC-BY-3.0",
     "synthetic": false,
-    "labels": "none (normal adult panoramic, 2843x1384)"
+    "labels": "none (normal adult panoramic, 2843x1384)",
+    "author": "Coronation Dental Specialty Group"
   },
   {
     "path": "xray/periapical/commons_xray_dental_calculus.jpg",
     "type": "xray",
     "source_url": "https://commons.wikimedia.org/wiki/File:X-ray_of_dental_calculus.jpg",
-    "license": "CC0-1.0 (Jmarchn)",
+    "license": "CC0-1.0",
     "synthetic": false,
-    "labels": "none (caption: dental calculus)"
+    "labels": "none (caption: dental calculus)",
+    "author": "Jmarchn"
   },
   {
     "path": "xray/periapical/commons_periapical_hyperdense_lesions_1.jpg",
     "type": "xray",
     "source_url": "https://commons.wikimedia.org/wiki/File:Periapical_radiopaque-hyperdense_jaw_lesions_1.jpg",
-    "license": "CC-BY-4.0 (Silva B.S.F. 2017)",
+    "license": "CC-BY-4.0",
     "synthetic": false,
-    "labels": "none (caption: periapical radiopaque-hyperdense jaw lesion)"
+    "labels": "none (caption: periapical radiopaque-hyperdense jaw lesion)",
+    "author": "Silva B.S.F. 2017"
   },
   {
     "path": "xray/periapical/denpar_test_1000.jpg",
@@ -179,15 +182,16 @@
     "path": "photo/commons_intraoral_mesiodens.jpg",
     "type": "photo",
     "source_url": "https://commons.wikimedia.org/wiki/File:Intraoral-photograph-showing-conical-mesiodens.jpg",
-    "license": "CC-BY-4.0 (Singh, Sharma, Sharma)",
+    "license": "CC-BY-4.0",
     "synthetic": false,
-    "labels": "conical mesiodens (by caption); EXIF stripped"
+    "labels": "conical mesiodens (by caption); EXIF stripped",
+    "author": "Singh, Sharma, Sharma"
   },
   {
     "path": "result/synthetic_perio_chart_001.json",
     "type": "result",
     "source_url": "none (generated in this folder)",
-    "license": "CC0-1.0 (synthetic)",
+    "license": "CC0-1.0",
     "synthetic": true,
     "labels": "self-contained values; sites >=5mm = 6, BOP 33.3%"
   },
@@ -195,7 +199,7 @@
     "path": "result/synthetic_lab_panel_001.json",
     "type": "result",
     "source_url": "none (generated in this folder)",
-    "license": "CC0-1.0 (synthetic)",
+    "license": "CC0-1.0",
     "synthetic": true,
     "labels": "HbA1c flagged H"
   },
@@ -203,7 +207,7 @@
     "path": "note/synthetic_soap_note_001.md",
     "type": "note",
     "source_url": "none (generated in this folder)",
-    "license": "CC0-1.0 (synthetic)",
+    "license": "CC0-1.0",
     "synthetic": true,
     "labels": "dx: deep caries tooth 36, reversible pulpitis"
   },
@@ -211,7 +215,7 @@
     "path": "note/synthetic_treatment_plan_001.md",
     "type": "note",
     "source_url": "none (generated in this folder)",
-    "license": "CC0-1.0 (synthetic)",
+    "license": "CC0-1.0",
     "synthetic": true,
     "labels": "4 chart rows (FDI)"
   }
