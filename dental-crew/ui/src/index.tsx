@@ -43,6 +43,7 @@ function Clinical({ onRun }: { onRun: (p: string) => void }) {
   return (
     <>
       <p className="dc-warn">{DISCLAIMER} Findings are for the dentist to check.</p>
+      <p className="dc-warn">Demo only. Not FDA-cleared. Not for clinical decisions.</p>
       <div className="dc-card">
         <div className="dc-label">Run analysis</div>
         <select className="dc-input" aria-label="Image to analyze" value={path} onChange={e => setPath(e.target.value)}>

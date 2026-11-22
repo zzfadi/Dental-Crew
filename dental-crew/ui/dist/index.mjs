@@ -784,6 +784,10 @@ function Clinical({ onRun }) {
 			className: "dc-warn",
 			children: [DISCLAIMER, " Findings are for the dentist to check."]
 		}),
+		/* @__PURE__ */ jsx("p", {
+			className: "dc-warn",
+			children: "Demo only. Not FDA-cleared. Not for clinical decisions."
+		}),
 		/* @__PURE__ */ jsxs("div", {
 			className: "dc-card",
 			children: [

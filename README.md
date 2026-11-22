@@ -5,6 +5,8 @@ A [Kiro Crew](https://kiro.dev/docs/crew/apps/) app that helps a dentist review 
 Give it an X-ray or photo, plus any notes or test results. It returns structured
 **findings for dentist review** (JSON) and a short summary. It is not a diagnosis tool.
 
+**Demo only. Not FDA-cleared. Not for clinical decisions.** See the [fact label](docs/FACT-LABEL.md).
+
 - `dental-crew/`: the app (manifest, agent, skills)
 - `docs/CONTRACT.md`: input and output formats
 - `test-data/`: public or synthetic sample data only. It keeps its own licenses (CC0 / CC-BY); the MIT license covers code only. CC-BY items need credit when redistributed: see `test-data/MANIFEST.md`
