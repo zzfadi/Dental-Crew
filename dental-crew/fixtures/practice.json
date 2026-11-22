@@ -1,0 +1,1575 @@
+{
+  "schema": "dental-crew/practice@1",
+  "synthetic": true,
+  "notice": "SYNTHETIC PRACTICE. Every person, phone, email, plan, fee and claim here is made up. Images are public test images assigned to made-up patients for the demo.",
+  "practice": {
+    "id": "practice-1",
+    "name": "Pumpkin Patch Family Dental (SYNTHETIC)",
+    "timezone": "America/Los_Angeles",
+    "phone": "555-0100",
+    "hours": {
+      "open": "08:00",
+      "close": "17:00"
+    },
+    "closed_dates": [
+      "2026-11-26"
+    ],
+    "synthetic": true
+  },
+  "today": "2026-11-23",
+  "week": {
+    "start": "2026-11-23",
+    "end": "2026-11-27"
+  },
+  "providers": [
+    {
+      "id": "prov-1",
+      "name": "Dr. Ada Molar (SYNTHETIC)",
+      "role": "dentist",
+      "color": "teal",
+      "synthetic": true
+    },
+    {
+      "id": "prov-2",
+      "name": "Dr. Ben Bicuspid (SYNTHETIC)",
+      "role": "dentist",
+      "color": "violet",
+      "synthetic": true
+    },
+    {
+      "id": "prov-3",
+      "name": "Hana Floss, RDH (SYNTHETIC)",
+      "role": "hygienist",
+      "color": "amber",
+      "synthetic": true
+    }
+  ],
+  "staff": [
+    {
+      "id": "staff-1",
+      "name": "Fran Frontdesk (SYNTHETIC)",
+      "role": "front_desk",
+      "synthetic": true
+    },
+    {
+      "id": "staff-2",
+      "name": "Otto Office (SYNTHETIC)",
+      "role": "office_manager",
+      "synthetic": true
+    }
+  ],
+  "chairs": [
+    {
+      "id": "chair-1",
+      "name": "Op 1",
+      "kind": "operatory"
+    },
+    {
+      "id": "chair-2",
+      "name": "Op 2",
+      "kind": "operatory"
+    },
+    {
+      "id": "chair-3",
+      "name": "Hyg 1",
+      "kind": "hygiene"
+    }
+  ],
+  "patients": [
+    {
+      "id": "P-001",
+      "first_name": "Morgan",
+      "last_name": "Molarson",
+      "preferred_name": "Morgan",
+      "birth_year": 1990,
+      "age": 36,
+      "sex": "X",
+      "phone": "555-0101",
+      "email": "morgan@example.invalid",
+      "primary_provider_id": "prov-1",
+      "insurance": {
+        "carrier": "Spooky Mutual (SYNTHETIC)",
+        "member_id": "SYN-M-0001"
+      },
+      "medical_alerts": [
+        {
+          "kind": "allergy",
+          "text": "Penicillin allergy (rash)",
+          "severity": "high"
+        }
+      ],
+      "conditions": [
+        {
+          "tooth": "18",
+          "tooth_universal": "1",
+          "status": "watch",
+          "label": "Third molar, high and tilted",
+          "source": "ai_accepted"
+        },
+        {
+          "tooth": "11",
+          "tooth_universal": "8",
+          "status": "done",
+          "label": "Existing crown (per plan)",
+          "source": "plan"
+        },
+        {
+          "tooth": "24",
+          "tooth_universal": "12",
+          "status": "done",
+          "label": "Existing amalgam, O (per plan)",
+          "source": "plan"
+        },
+        {
+          "tooth": "36",
+          "tooth_universal": "19",
+          "status": "treat",
+          "label": "Composite planned, MOD",
+          "source": "plan"
+        }
+      ],
+      "images": [
+        {
+          "id": "IMG-001",
+          "path": "test-data/xray/panoramic/commons_basic_panoramic_radiograph.jpg",
+          "type": "xray",
+          "taken_on": "2026-11-09",
+          "result_path": "dental-crew/reports/batch/commons_basic_panoramic_radiograph.json",
+          "demo_link": true
+        }
+      ],
+      "notes": [
+        {
+          "id": "N-001",
+          "date": "2026-11-09",
+          "author_id": "prov-1",
+          "kind": "plan",
+          "title": "Treatment plan (SYNTHETIC)",
+          "path": "test-data/note/synthetic_treatment_plan_001.md"
+        },
+        {
+          "id": "N-002",
+          "date": "2026-11-09",
+          "author_id": "staff-1",
+          "kind": "admin",
+          "title": "Asked for a morning slot",
+          "text": "Prefers mornings. Ok to text."
+        }
+      ],
+      "perio_chart": null,
+      "recall_due": "2027-05-09",
+      "consent": {
+        "halloween": false
+      },
+      "synthetic": true
+    },
+    {
+      "id": "P-002",
+      "first_name": "Pip",
+      "last_name": "Pumpkinseed",
+      "preferred_name": "Pip",
+      "birth_year": 2017,
+      "age": 9,
+      "sex": "M",
+      "phone": "555-0102",
+      "email": "pip.family@example.invalid",
+      "primary_provider_id": "prov-2",
+      "insurance": {
+        "carrier": "Candy Corn Kids Plan (SYNTHETIC)",
+        "member_id": "SYN-K-0002"
+      },
+      "medical_alerts": [],
+      "conditions": [
+        {
+          "tooth": null,
+          "tooth_universal": null,
+          "status": "watch",
+          "label": "Extra small tooth between front teeth (photo)",
+          "source": "ai_draft"
+        }
+      ],
+      "images": [
+        {
+          "id": "IMG-002",
+          "path": "test-data/xray/panoramic/age_9_5.jpg",
+          "type": "xray",
+          "taken_on": "2026-11-02",
+          "result_path": "dental-crew/reports/batch/age_9_5.json",
+          "demo_link": true
+        },
+        {
+          "id": "IMG-003",
+          "path": "test-data/photo/commons_intraoral_mesiodens.jpg",
+          "type": "photo",
+          "taken_on": "2026-11-02",
+          "result_path": "dental-crew/reports/batch/commons_intraoral_mesiodens.json",
+          "demo_link": true
+        }
+      ],
+      "notes": [
+        {
+          "id": "N-003",
+          "date": "2026-11-02",
+          "author_id": "prov-2",
+          "kind": "clinical",
+          "title": "Kids exam (SYNTHETIC)",
+          "text": "Mixed dentition. Parent asked about the small front tooth. Review photo with parent."
+        }
+      ],
+      "perio_chart": null,
+      "recall_due": "2027-05-02",
+      "consent": {
+        "halloween": true,
+        "halloween_recorded_by": "staff-1",
+        "halloween_recorded_at": "2026-11-02T09:40:00-08:00"
+      },
+      "synthetic": true
+    },
+    {
+      "id": "P-003",
+      "first_name": "Wren",
+      "last_name": "Wisdomtooth",
+      "preferred_name": "Wren",
+      "birth_year": 2014,
+      "age": 12,
+      "sex": "F",
+      "phone": "555-0103",
+      "email": "wren.family@example.invalid",
+      "primary_provider_id": "prov-2",
+      "insurance": {
+        "carrier": "Candy Corn Kids Plan (SYNTHETIC)",
+        "member_id": "SYN-K-0003"
+      },
+      "medical_alerts": [
+        {
+          "kind": "condition",
+          "text": "Asthma, uses inhaler",
+          "severity": "medium"
+        }
+      ],
+      "conditions": [
+        {
+          "tooth": "37",
+          "tooth_universal": "18",
+          "status": "treat",
+          "label": "Sealant planned when erupted",
+          "source": "plan"
+        }
+      ],
+      "images": [
+        {
+          "id": "IMG-004",
+          "path": "test-data/xray/panoramic/age_12_1.jpg",
+          "type": "xray",
+          "taken_on": "2026-10-26",
+          "result_path": "dental-crew/reports/batch/age_12_1.json",
+          "demo_link": true
+        }
+      ],
+      "notes": [],
+      "perio_chart": null,
+      "recall_due": "2026-11-25",
+      "consent": {
+        "halloween": false
+      },
+      "synthetic": true
+    },
+    {
+      "id": "P-004",
+      "first_name": "Theo",
+      "last_name": "Tartar",
+      "preferred_name": "Theo",
+      "birth_year": 2011,
+      "age": 15,
+      "sex": "M",
+      "phone": "555-0104",
+      "email": "theo.family@example.invalid",
+      "primary_provider_id": "prov-1",
+      "insurance": null,
+      "medical_alerts": [],
+      "conditions": [],
+      "images": [
+        {
+          "id": "IMG-005",
+          "path": "test-data/xray/panoramic/age_15_1.jpg",
+          "type": "xray",
+          "taken_on": "2026-10-19",
+          "result_path": "dental-crew/reports/batch/age_15_1.json",
+          "demo_link": true
+        }
+      ],
+      "notes": [],
+      "perio_chart": null,
+      "recall_due": "2026-12-01",
+      "consent": {
+        "halloween": false
+      },
+      "synthetic": true
+    },
+    {
+      "id": "P-005",
+      "first_name": "Ivy",
+      "last_name": "Incisor",
+      "preferred_name": "Ivy",
+      "birth_year": 2008,
+      "age": 18,
+      "sex": "F",
+      "phone": "555-0105",
+      "email": "ivy@example.invalid",
+      "primary_provider_id": "prov-1",
+      "insurance": {
+        "carrier": "Spooky Mutual (SYNTHETIC)",
+        "member_id": "SYN-M-0005"
+      },
+      "medical_alerts": [],
+      "conditions": [
+        {
+          "tooth": "38",
+          "tooth_universal": "17",
+          "status": "watch",
+          "label": "Third molar forming",
+          "source": "ai_draft"
+        },
+        {
+          "tooth": "48",
+          "tooth_universal": "32",
+          "status": "watch",
+          "label": "Third molar forming",
+          "source": "ai_draft"
+        }
+      ],
+      "images": [
+        {
+          "id": "IMG-006",
+          "path": "test-data/xray/panoramic/age_18_1.jpg",
+          "type": "xray",
+          "taken_on": "2026-11-16",
+          "result_path": "dental-crew/reports/batch/age_18_1.json",
+          "demo_link": true
+        }
+      ],
+      "notes": [],
+      "perio_chart": null,
+      "recall_due": "2027-05-16",
+      "consent": {
+        "halloween": false
+      },
+      "synthetic": true
+    },
+    {
+      "id": "P-006",
+      "first_name": "Gus",
+      "last_name": "Gumline",
+      "preferred_name": "Gus",
+      "birth_year": 1964,
+      "age": 62,
+      "sex": "M",
+      "phone": "555-0106",
+      "email": "gus@example.invalid",
+      "primary_provider_id": "prov-1",
+      "insurance": {
+        "carrier": "Spooky Mutual (SYNTHETIC)",
+        "member_id": "SYN-M-0006"
+      },
+      "medical_alerts": [
+        {
+          "kind": "medication",
+          "text": "Takes a blood thinner (warfarin)",
+          "severity": "high"
+        },
+        {
+          "kind": "condition",
+          "text": "Type 2 diabetes",
+          "severity": "medium"
+        }
+      ],
+      "conditions": [
+        {
+          "tooth": "11",
+          "tooth_universal": "8",
+          "status": "treat",
+          "label": "Bone loss between upper front teeth",
+          "source": "ai_draft"
+        },
+        {
+          "tooth": "21",
+          "tooth_universal": "9",
+          "status": "treat",
+          "label": "Bone loss between upper front teeth",
+          "source": "ai_draft"
+        }
+      ],
+      "images": [
+        {
+          "id": "IMG-007",
+          "path": "test-data/xray/periapical/denpar_test_1007.jpg",
+          "type": "xray",
+          "taken_on": "2026-11-16",
+          "result_path": "dental-crew/reports/batch/denpar_test_1007.json",
+          "demo_link": true
+        }
+      ],
+      "notes": [
+        {
+          "id": "N-004",
+          "date": "2026-11-16",
+          "author_id": "prov-3",
+          "kind": "clinical",
+          "title": "Perio charting (SYNTHETIC)",
+          "text": "Deep pockets upper front. Bleeding on probing. Discussed home care."
+        }
+      ],
+      "perio_chart": {
+        "exam_date": "2026-11-16",
+        "examiner_id": "prov-3",
+        "rows": [
+          {
+            "tooth": "12",
+            "tooth_universal": "7",
+            "probing_depth_mm": {
+              "MB": 5,
+              "B": 4,
+              "DB": 5,
+              "ML": 5,
+              "L": 4,
+              "DL": 6
+            },
+            "bleeding_on_probing": [
+              "MB",
+              "DL"
+            ],
+            "recession_mm": 1,
+            "mobility": 1
+          },
+          {
+            "tooth": "11",
+            "tooth_universal": "8",
+            "probing_depth_mm": {
+              "MB": 6,
+              "B": 5,
+              "DB": 6,
+              "ML": 6,
+              "L": 5,
+              "DL": 6
+            },
+            "bleeding_on_probing": [
+              "MB",
+              "B",
+              "ML"
+            ],
+            "recession_mm": 2,
+            "mobility": 1
+          },
+          {
+            "tooth": "21",
+            "tooth_universal": "9",
+            "probing_depth_mm": {
+              "MB": 6,
+              "B": 5,
+              "DB": 6,
+              "ML": 7,
+              "L": 5,
+              "DL": 6
+            },
+            "bleeding_on_probing": [
+              "MB",
+              "DB",
+              "ML"
+            ],
+            "recession_mm": 2,
+            "mobility": 1
+          },
+          {
+            "tooth": "22",
+            "tooth_universal": "10",
+            "probing_depth_mm": {
+              "MB": 5,
+              "B": 4,
+              "DB": 4,
+              "ML": 5,
+              "L": 4,
+              "DL": 5
+            },
+            "bleeding_on_probing": [
+              "DB"
+            ],
+            "recession_mm": 1,
+            "mobility": 0
+          },
+          {
+            "tooth": "16",
+            "tooth_universal": "3",
+            "probing_depth_mm": {
+              "MB": 3,
+              "B": 3,
+              "DB": 4,
+              "ML": 4,
+              "L": 3,
+              "DL": 3
+            },
+            "bleeding_on_probing": [],
+            "recession_mm": 0,
+            "mobility": 0
+          },
+          {
+            "tooth": "36",
+            "tooth_universal": "19",
+            "probing_depth_mm": {
+              "MB": 3,
+              "B": 2,
+              "DB": 3,
+              "ML": 3,
+              "L": 2,
+              "DL": 3
+            },
+            "bleeding_on_probing": [],
+            "recession_mm": 0,
+            "mobility": 0
+          }
+        ]
+      },
+      "recall_due": "2027-02-16",
+      "consent": {
+        "halloween": false
+      },
+      "synthetic": true
+    },
+    {
+      "id": "P-007",
+      "first_name": "Ruby",
+      "last_name": "Rootcanal",
+      "preferred_name": "Ruby",
+      "birth_year": 1979,
+      "age": 47,
+      "sex": "F",
+      "phone": "555-0107",
+      "email": "ruby@example.invalid",
+      "primary_provider_id": "prov-2",
+      "insurance": {
+        "carrier": "Haunted Health (SYNTHETIC)",
+        "member_id": "SYN-H-0007"
+      },
+      "medical_alerts": [
+        {
+          "kind": "allergy",
+          "text": "Latex allergy",
+          "severity": "high"
+        }
+      ],
+      "conditions": [
+        {
+          "tooth": null,
+          "tooth_universal": null,
+          "status": "done",
+          "label": "Root canal filling (film, tooth not numbered)",
+          "source": "ai_accepted"
+        }
+      ],
+      "images": [
+        {
+          "id": "IMG-008",
+          "path": "test-data/xray/periapical/denpar_test_1027.jpg",
+          "type": "xray",
+          "taken_on": "2026-11-09",
+          "result_path": "dental-crew/reports/batch/denpar_test_1027.json",
+          "demo_link": true
+        }
+      ],
+      "notes": [],
+      "perio_chart": null,
+      "recall_due": "2027-05-09",
+      "consent": {
+        "halloween": false
+      },
+      "synthetic": true
+    },
+    {
+      "id": "P-008",
+      "first_name": "Bram",
+      "last_name": "Bitewing",
+      "preferred_name": "Bram",
+      "birth_year": 1985,
+      "age": 41,
+      "sex": "M",
+      "phone": "555-0108",
+      "email": "bram@example.invalid",
+      "primary_provider_id": "prov-2",
+      "insurance": null,
+      "medical_alerts": [],
+      "conditions": [],
+      "images": [
+        {
+          "id": "IMG-009",
+          "path": "test-data/xray/periapical/denpar_test_1036.jpg",
+          "type": "xray",
+          "taken_on": "2026-11-23",
+          "result_path": "dental-crew/reports/batch/denpar_test_1036.json",
+          "demo_link": true
+        }
+      ],
+      "notes": [],
+      "perio_chart": null,
+      "recall_due": "2026-11-23",
+      "consent": {
+        "halloween": false
+      },
+      "synthetic": true
+    },
+    {
+      "id": "P-009",
+      "first_name": "Luna",
+      "last_name": "Lingual",
+      "preferred_name": "Luna",
+      "birth_year": 1996,
+      "age": 30,
+      "sex": "F",
+      "phone": "555-0109",
+      "email": "luna@example.invalid",
+      "primary_provider_id": "prov-1",
+      "insurance": {
+        "carrier": "Haunted Health (SYNTHETIC)",
+        "member_id": "SYN-H-0009"
+      },
+      "medical_alerts": [
+        {
+          "kind": "condition",
+          "text": "Pregnant, second trimester",
+          "severity": "medium"
+        }
+      ],
+      "conditions": [
+        {
+          "tooth": null,
+          "tooth_universal": null,
+          "status": "watch",
+          "label": "Red gum edge, lower front (photo)",
+          "source": "ai_draft"
+        }
+      ],
+      "images": [
+        {
+          "id": "IMG-010",
+          "path": "test-data/xray/periapical/denpar_test_1000.jpg",
+          "type": "xray",
+          "taken_on": "2026-11-02",
+          "result_path": "dental-crew/reports/batch/denpar_test_1000.json",
+          "demo_link": true
+        },
+        {
+          "id": "IMG-011",
+          "path": "test-data/photo/commons_gingivitis.jpg",
+          "type": "photo",
+          "taken_on": "2026-11-02",
+          "result_path": "dental-crew/reports/batch/commons_gingivitis.json",
+          "demo_link": true
+        }
+      ],
+      "notes": [],
+      "perio_chart": {
+        "exam_date": "2026-11-02",
+        "examiner_id": "prov-3",
+        "rows": [
+          {
+            "tooth": "31",
+            "tooth_universal": "24",
+            "probing_depth_mm": {
+              "MB": 3,
+              "B": 3,
+              "DB": 3,
+              "ML": 4,
+              "L": 3,
+              "DL": 3
+            },
+            "bleeding_on_probing": [
+              "ML"
+            ],
+            "recession_mm": 0,
+            "mobility": 0
+          },
+          {
+            "tooth": "41",
+            "tooth_universal": "25",
+            "probing_depth_mm": {
+              "MB": 3,
+              "B": 3,
+              "DB": 4,
+              "ML": 4,
+              "L": 3,
+              "DL": 3
+            },
+            "bleeding_on_probing": [
+              "MB",
+              "ML"
+            ],
+            "recession_mm": 0,
+            "mobility": 0
+          },
+          {
+            "tooth": "11",
+            "tooth_universal": "8",
+            "probing_depth_mm": {
+              "MB": 2,
+              "B": 2,
+              "DB": 3,
+              "ML": 3,
+              "L": 2,
+              "DL": 2
+            },
+            "bleeding_on_probing": [],
+            "recession_mm": 0,
+            "mobility": 0
+          },
+          {
+            "tooth": "21",
+            "tooth_universal": "9",
+            "probing_depth_mm": {
+              "MB": 2,
+              "B": 2,
+              "DB": 2,
+              "ML": 3,
+              "L": 2,
+              "DL": 3
+            },
+            "bleeding_on_probing": [],
+            "recession_mm": 0,
+            "mobility": 0
+          }
+        ]
+      },
+      "recall_due": "2026-12-02",
+      "consent": {
+        "halloween": true,
+        "halloween_recorded_by": "staff-1",
+        "halloween_recorded_at": "2026-11-02T10:15:00-08:00"
+      },
+      "synthetic": true
+    },
+    {
+      "id": "P-010",
+      "first_name": "Felix",
+      "last_name": "Flossworth",
+      "preferred_name": "Felix",
+      "birth_year": 1971,
+      "age": 55,
+      "sex": "M",
+      "phone": "555-0110",
+      "email": "felix@example.invalid",
+      "primary_provider_id": "prov-1",
+      "insurance": {
+        "carrier": "Spooky Mutual (SYNTHETIC)",
+        "member_id": "SYN-M-0010"
+      },
+      "medical_alerts": [
+        {
+          "kind": "condition",
+          "text": "High blood pressure",
+          "severity": "medium"
+        }
+      ],
+      "conditions": [
+        {
+          "tooth": null,
+          "tooth_universal": null,
+          "status": "done",
+          "label": "Gums calmer after cleaning (photos)",
+          "source": "ai_accepted"
+        }
+      ],
+      "images": [
+        {
+          "id": "IMG-012",
+          "path": "test-data/photo/commons_gingivitis_before.jpg",
+          "type": "photo",
+          "taken_on": "2026-09-14",
+          "result_path": "dental-crew/reports/batch/commons_gingivitis_before.json",
+          "demo_link": true
+        },
+        {
+          "id": "IMG-013",
+          "path": "test-data/photo/commons_gingivitis_after.jpg",
+          "type": "photo",
+          "taken_on": "2026-11-16",
+          "result_path": "dental-crew/reports/batch/commons_gingivitis_after.json",
+          "demo_link": true
+        }
+      ],
+      "notes": [
+        {
+          "id": "N-005",
+          "date": "2026-11-16",
+          "author_id": "prov-3",
+          "kind": "clinical",
+          "title": "Re-check after cleaning (SYNTHETIC)",
+          "text": "Gums look calmer than in September. Keep 3-month recall."
+        }
+      ],
+      "perio_chart": {
+        "exam_date": "2026-11-16",
+        "examiner_id": "prov-3",
+        "rows": [
+          {
+            "tooth": "31",
+            "tooth_universal": "24",
+            "probing_depth_mm": {
+              "MB": 2,
+              "B": 2,
+              "DB": 3,
+              "ML": 3,
+              "L": 2,
+              "DL": 2
+            },
+            "bleeding_on_probing": [],
+            "recession_mm": 0,
+            "mobility": 0
+          },
+          {
+            "tooth": "32",
+            "tooth_universal": "23",
+            "probing_depth_mm": {
+              "MB": 3,
+              "B": 2,
+              "DB": 3,
+              "ML": 3,
+              "L": 2,
+              "DL": 3
+            },
+            "bleeding_on_probing": [
+              "ML"
+            ],
+            "recession_mm": 0,
+            "mobility": 0
+          },
+          {
+            "tooth": "41",
+            "tooth_universal": "25",
+            "probing_depth_mm": {
+              "MB": 2,
+              "B": 2,
+              "DB": 2,
+              "ML": 3,
+              "L": 2,
+              "DL": 2
+            },
+            "bleeding_on_probing": [],
+            "recession_mm": 0,
+            "mobility": 0
+          },
+          {
+            "tooth": "42",
+            "tooth_universal": "26",
+            "probing_depth_mm": {
+              "MB": 3,
+              "B": 2,
+              "DB": 2,
+              "ML": 3,
+              "L": 2,
+              "DL": 3
+            },
+            "bleeding_on_probing": [],
+            "recession_mm": 0,
+            "mobility": 0
+          }
+        ]
+      },
+      "recall_due": "2027-02-16",
+      "consent": {
+        "halloween": false
+      },
+      "synthetic": true
+    },
+    {
+      "id": "P-011",
+      "first_name": "Cora",
+      "last_name": "Calculus",
+      "preferred_name": "Cora",
+      "birth_year": 1958,
+      "age": 68,
+      "sex": "F",
+      "phone": "555-0111",
+      "email": "cora@example.invalid",
+      "primary_provider_id": "prov-2",
+      "insurance": {
+        "carrier": "Haunted Health (SYNTHETIC)",
+        "member_id": "SYN-H-0011"
+      },
+      "medical_alerts": [
+        {
+          "kind": "medication",
+          "text": "Takes a bone drug (bisphosphonate)",
+          "severity": "high"
+        }
+      ],
+      "conditions": [
+        {
+          "tooth": null,
+          "tooth_universal": null,
+          "status": "watch",
+          "label": "Possible calculus (low confidence)",
+          "source": "ai_draft"
+        }
+      ],
+      "images": [
+        {
+          "id": "IMG-014",
+          "path": "test-data/xray/periapical/commons_xray_dental_calculus.jpg",
+          "type": "xray",
+          "taken_on": "2026-11-23",
+          "result_path": "dental-crew/reports/batch/commons_xray_dental_calculus.json",
+          "demo_link": true
+        }
+      ],
+      "notes": [],
+      "perio_chart": null,
+      "recall_due": "2026-11-20",
+      "consent": {
+        "halloween": false
+      },
+      "synthetic": true
+    }
+  ],
+  "unassigned_images": [
+    {
+      "id": "IMG-015",
+      "path": "test-data/xray/periapical/commons_periapical_hyperdense_lesions_1.jpg",
+      "type": "xray",
+      "taken_on": "2026-10-01",
+      "result_path": "dental-crew/reports/batch/commons_periapical_hyperdense_lesions_1.json",
+      "demo_link": false,
+      "why_unassigned": "A 9-panel teaching figure, not one patient's film."
+    }
+  ],
+  "appointments": [
+    {
+      "id": "A-001",
+      "patient_id": "P-008",
+      "provider_id": "prov-3",
+      "chair_id": "chair-3",
+      "start": "2026-11-23T08:00:00-08:00",
+      "minutes": 60,
+      "kind": "hygiene",
+      "status": "checked_in",
+      "note": "New X-ray today"
+    },
+    {
+      "id": "A-002",
+      "patient_id": "P-001",
+      "provider_id": "prov-1",
+      "chair_id": "chair-1",
+      "start": "2026-11-23T08:00:00-08:00",
+      "minutes": 90,
+      "kind": "restorative",
+      "status": "confirmed",
+      "note": "Filling on #19 (FDI 36). Penicillin allergy."
+    },
+    {
+      "id": "A-003",
+      "patient_id": "P-011",
+      "provider_id": "prov-3",
+      "chair_id": "chair-3",
+      "start": "2026-11-23T09:00:00-08:00",
+      "minutes": 60,
+      "kind": "hygiene",
+      "status": "confirmed",
+      "note": "Recall overdue. Bone drug alert."
+    },
+    {
+      "id": "A-004",
+      "patient_id": "P-002",
+      "provider_id": "prov-2",
+      "chair_id": "chair-2",
+      "start": "2026-11-23T09:30:00-08:00",
+      "minutes": 30,
+      "kind": "exam",
+      "status": "confirmed",
+      "note": "Kids exam follow-up. Parent coming."
+    },
+    {
+      "id": "A-005",
+      "patient_id": "P-006",
+      "provider_id": "prov-1",
+      "chair_id": "chair-1",
+      "start": "2026-11-23T10:00:00-08:00",
+      "minutes": 60,
+      "kind": "perio",
+      "status": "unconfirmed",
+      "note": "Deep cleaning, upper right. Blood thinner."
+    },
+    {
+      "id": "A-006",
+      "patient_id": "P-004",
+      "provider_id": "prov-1",
+      "chair_id": "chair-2",
+      "start": "2026-11-23T11:00:00-08:00",
+      "minutes": 30,
+      "kind": "exam",
+      "status": "confirmed",
+      "note": ""
+    },
+    {
+      "id": "A-007",
+      "patient_id": "P-009",
+      "provider_id": "prov-3",
+      "chair_id": "chair-3",
+      "start": "2026-11-23T13:00:00-08:00",
+      "minutes": 60,
+      "kind": "hygiene",
+      "status": "confirmed",
+      "note": "Pregnant. No elective X-rays."
+    },
+    {
+      "id": "A-008",
+      "patient_id": "P-007",
+      "provider_id": "prov-2",
+      "chair_id": "chair-2",
+      "start": "2026-11-23T14:00:00-08:00",
+      "minutes": 60,
+      "kind": "restorative",
+      "status": "confirmed",
+      "note": "Crown prep. Latex allergy."
+    },
+    {
+      "id": "A-009",
+      "patient_id": "P-003",
+      "provider_id": "prov-2",
+      "chair_id": "chair-1",
+      "start": "2026-11-23T15:00:00-08:00",
+      "minutes": 30,
+      "kind": "exam",
+      "status": "unconfirmed",
+      "note": ""
+    },
+    {
+      "id": "A-010",
+      "patient_id": "P-010",
+      "provider_id": "prov-3",
+      "chair_id": "chair-3",
+      "start": "2026-11-24T08:00:00-08:00",
+      "minutes": 60,
+      "kind": "hygiene",
+      "status": "confirmed",
+      "note": "3-month perio recall"
+    },
+    {
+      "id": "A-011",
+      "patient_id": "P-005",
+      "provider_id": "prov-1",
+      "chair_id": "chair-1",
+      "start": "2026-11-24T09:00:00-08:00",
+      "minutes": 60,
+      "kind": "consult",
+      "status": "confirmed",
+      "note": "Third molar talk"
+    },
+    {
+      "id": "A-012",
+      "patient_id": "P-006",
+      "provider_id": "prov-1",
+      "chair_id": "chair-1",
+      "start": "2026-11-24T10:00:00-08:00",
+      "minutes": 90,
+      "kind": "perio",
+      "status": "unconfirmed",
+      "note": "Deep cleaning, upper left"
+    },
+    {
+      "id": "A-013",
+      "patient_id": "P-002",
+      "provider_id": "prov-2",
+      "chair_id": "chair-2",
+      "start": "2026-11-24T13:00:00-08:00",
+      "minutes": 30,
+      "kind": "exam",
+      "status": "confirmed",
+      "note": "Photo review with parent"
+    },
+    {
+      "id": "A-014",
+      "patient_id": "P-011",
+      "provider_id": "prov-2",
+      "chair_id": "chair-2",
+      "start": "2026-11-24T14:00:00-08:00",
+      "minutes": 60,
+      "kind": "consult",
+      "status": "unconfirmed",
+      "note": ""
+    },
+    {
+      "id": "A-015",
+      "patient_id": "P-003",
+      "provider_id": "prov-3",
+      "chair_id": "chair-3",
+      "start": "2026-11-25T08:00:00-08:00",
+      "minutes": 60,
+      "kind": "hygiene",
+      "status": "confirmed",
+      "note": "Recall due today"
+    },
+    {
+      "id": "A-016",
+      "patient_id": "P-007",
+      "provider_id": "prov-2",
+      "chair_id": "chair-2",
+      "start": "2026-11-25T09:00:00-08:00",
+      "minutes": 60,
+      "kind": "restorative",
+      "status": "confirmed",
+      "note": "Crown seat"
+    },
+    {
+      "id": "A-017",
+      "patient_id": "P-001",
+      "provider_id": "prov-1",
+      "chair_id": "chair-1",
+      "start": "2026-11-25T10:00:00-08:00",
+      "minutes": 30,
+      "kind": "post_op",
+      "status": "confirmed",
+      "note": "Post-op check"
+    },
+    {
+      "id": "A-018",
+      "patient_id": "P-004",
+      "provider_id": "prov-3",
+      "chair_id": "chair-3",
+      "start": "2026-11-25T11:00:00-08:00",
+      "minutes": 60,
+      "kind": "hygiene",
+      "status": "unconfirmed",
+      "note": ""
+    },
+    {
+      "id": "A-019",
+      "patient_id": "P-001",
+      "provider_id": "prov-1",
+      "chair_id": "chair-1",
+      "start": "2026-11-25T13:00:00-08:00",
+      "minutes": 120,
+      "kind": "surgery",
+      "status": "confirmed",
+      "note": "Remove #1 (FDI 18). Penicillin allergy."
+    },
+    {
+      "id": "A-020",
+      "patient_id": "P-009",
+      "provider_id": "prov-3",
+      "chair_id": "chair-3",
+      "start": "2026-11-27T08:00:00-08:00",
+      "minutes": 60,
+      "kind": "hygiene",
+      "status": "confirmed",
+      "note": ""
+    },
+    {
+      "id": "A-021",
+      "patient_id": "P-008",
+      "provider_id": "prov-2",
+      "chair_id": "chair-2",
+      "start": "2026-11-27T09:00:00-08:00",
+      "minutes": 30,
+      "kind": "exam",
+      "status": "confirmed",
+      "note": ""
+    },
+    {
+      "id": "A-022",
+      "patient_id": "P-010",
+      "provider_id": "prov-1",
+      "chair_id": "chair-1",
+      "start": "2026-11-27T10:00:00-08:00",
+      "minutes": 60,
+      "kind": "consult",
+      "status": "cancelled",
+      "note": "Called to cancel"
+    },
+    {
+      "id": "A-023",
+      "patient_id": "P-005",
+      "provider_id": "prov-1",
+      "chair_id": "chair-1",
+      "start": "2026-11-27T11:00:00-08:00",
+      "minutes": 30,
+      "kind": "exam",
+      "status": "confirmed",
+      "note": ""
+    }
+  ],
+  "treatment_plans": [
+    {
+      "id": "TP-001",
+      "patient_id": "P-001",
+      "status": "proposed",
+      "created_on": "2026-11-09",
+      "provider_id": "prov-1",
+      "source_path": "test-data/note/synthetic_treatment_plan_001.md",
+      "phases": [
+        {
+          "n": 1,
+          "name": "Fix first",
+          "items": [
+            {
+              "id": "TPI-001",
+              "tooth": "36",
+              "tooth_universal": "19",
+              "surface": "MOD",
+              "plan_wording": "Composite restoration",
+              "plain_language": "Tooth-colored filling on three sides of a lower back tooth",
+              "status": "planned",
+              "estimate": {
+                "fee": 210.0,
+                "insurance": 168.0,
+                "patient": 42.0
+              }
+            },
+            {
+              "id": "TPI-002",
+              "tooth": "18",
+              "tooth_universal": "1",
+              "surface": null,
+              "plan_wording": "Surgical extraction (impacted)",
+              "plain_language": "Remove the stuck upper wisdom tooth",
+              "status": "planned",
+              "estimate": {
+                "fee": 395.0,
+                "insurance": 237.0,
+                "patient": 158.0
+              }
+            }
+          ]
+        },
+        {
+          "n": 2,
+          "name": "Already done",
+          "items": [
+            {
+              "id": "TPI-003",
+              "tooth": "11",
+              "tooth_universal": "8",
+              "surface": null,
+              "plan_wording": "Existing crown",
+              "plain_language": "Cap already on this front tooth",
+              "status": "existing",
+              "estimate": null
+            },
+            {
+              "id": "TPI-004",
+              "tooth": "24",
+              "tooth_universal": "12",
+              "surface": "O",
+              "plan_wording": "Amalgam",
+              "plain_language": "Silver filling already on top of this tooth",
+              "status": "existing",
+              "estimate": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TP-002",
+      "patient_id": "P-006",
+      "status": "accepted",
+      "created_on": "2026-11-16",
+      "provider_id": "prov-1",
+      "source_path": null,
+      "phases": [
+        {
+          "n": 1,
+          "name": "Calm the gums",
+          "items": [
+            {
+              "id": "TPI-005",
+              "tooth": null,
+              "tooth_universal": null,
+              "surface": null,
+              "quadrant": "UR",
+              "plan_wording": "Scaling and root planing, upper right",
+              "plain_language": "Deep cleaning under the gums, upper right",
+              "status": "scheduled",
+              "estimate": {
+                "fee": 240.0,
+                "insurance": 192.0,
+                "patient": 48.0
+              }
+            },
+            {
+              "id": "TPI-006",
+              "tooth": null,
+              "tooth_universal": null,
+              "surface": null,
+              "quadrant": "UL",
+              "plan_wording": "Scaling and root planing, upper left",
+              "plain_language": "Deep cleaning under the gums, upper left",
+              "status": "scheduled",
+              "estimate": {
+                "fee": 240.0,
+                "insurance": 192.0,
+                "patient": 48.0
+              }
+            }
+          ]
+        },
+        {
+          "n": 2,
+          "name": "Keep it healthy",
+          "items": [
+            {
+              "id": "TPI-007",
+              "tooth": null,
+              "tooth_universal": null,
+              "surface": null,
+              "plan_wording": "Periodontal maintenance every 3 months",
+              "plain_language": "Gum cleaning visit every 3 months",
+              "status": "planned",
+              "estimate": {
+                "fee": 150.0,
+                "insurance": 120.0,
+                "patient": 30.0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TP-003",
+      "patient_id": "P-007",
+      "status": "accepted",
+      "created_on": "2026-11-09",
+      "provider_id": "prov-2",
+      "source_path": null,
+      "phases": [
+        {
+          "n": 1,
+          "name": "Protect the tooth",
+          "items": [
+            {
+              "id": "TPI-008",
+              "tooth": null,
+              "tooth_universal": null,
+              "surface": null,
+              "plan_wording": "Crown after root canal (tooth on film not numbered)",
+              "plain_language": "A cap to protect the tooth that had a root canal",
+              "status": "scheduled",
+              "estimate": {
+                "fee": 1150.0,
+                "insurance": 575.0,
+                "patient": 575.0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TP-004",
+      "patient_id": "P-003",
+      "status": "proposed",
+      "created_on": "2026-10-26",
+      "provider_id": "prov-2",
+      "source_path": null,
+      "phases": [
+        {
+          "n": 1,
+          "name": "Prevent",
+          "items": [
+            {
+              "id": "TPI-009",
+              "tooth": "37",
+              "tooth_universal": "18",
+              "surface": "O",
+              "plan_wording": "Sealant when erupted",
+              "plain_language": "A thin coat on the chewing side to stop cavities",
+              "status": "planned",
+              "estimate": {
+                "fee": 55.0,
+                "insurance": 55.0,
+                "patient": 0.0
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "claims": [
+    {
+      "id": "CL-001",
+      "patient_id": "P-001",
+      "plan_item_ids": [
+        "TPI-001",
+        "TPI-002"
+      ],
+      "carrier": "Spooky Mutual (SYNTHETIC)",
+      "status": "draft",
+      "packet_path": "dental-crew/reports/claims/sample-001.md",
+      "analysis_result_path": "dental-crew/reports/batch/commons_basic_panoramic_radiograph.json",
+      "source_note_paths": [
+        "test-data/note/synthetic_treatment_plan_001.md"
+      ],
+      "accepted_by": null,
+      "accepted_at": null,
+      "amount_billed": 605.0,
+      "amount_paid": null,
+      "updated_on": "2026-11-20"
+    },
+    {
+      "id": "CL-002",
+      "patient_id": "P-006",
+      "plan_item_ids": [
+        "TPI-005"
+      ],
+      "carrier": "Spooky Mutual (SYNTHETIC)",
+      "status": "sent",
+      "packet_path": null,
+      "analysis_result_path": null,
+      "source_note_paths": [],
+      "accepted_by": "prov-1",
+      "accepted_at": "2026-11-17T16:05:00-08:00",
+      "amount_billed": 240.0,
+      "amount_paid": null,
+      "updated_on": "2026-11-17"
+    },
+    {
+      "id": "CL-003",
+      "patient_id": "P-007",
+      "plan_item_ids": [
+        "TPI-008"
+      ],
+      "carrier": "Haunted Health (SYNTHETIC)",
+      "status": "paid",
+      "packet_path": null,
+      "analysis_result_path": null,
+      "source_note_paths": [],
+      "accepted_by": "prov-2",
+      "accepted_at": "2026-11-10T11:20:00-08:00",
+      "amount_billed": 1150.0,
+      "amount_paid": 575.0,
+      "updated_on": "2026-11-19"
+    },
+    {
+      "id": "CL-004",
+      "patient_id": "P-010",
+      "plan_item_ids": [],
+      "carrier": "Spooky Mutual (SYNTHETIC)",
+      "status": "needs_info",
+      "packet_path": null,
+      "analysis_result_path": null,
+      "source_note_paths": [],
+      "accepted_by": "prov-1",
+      "accepted_at": "2026-09-15T15:00:00-08:00",
+      "amount_billed": 150.0,
+      "amount_paid": null,
+      "updated_on": "2026-11-18",
+      "payer_note": "Payer asked for the perio chart (SYNTHETIC)."
+    }
+  ],
+  "messages": [
+    {
+      "id": "M-001",
+      "patient_id": "P-011",
+      "kind": "recall",
+      "channel": "sms",
+      "status": "to_send",
+      "due": "2026-11-20",
+      "body": "Hi Cora, it's time for your cleaning. Reply 1 to book. (SYNTHETIC)",
+      "created_by": "staff-1"
+    },
+    {
+      "id": "M-002",
+      "patient_id": "P-003",
+      "kind": "recall",
+      "channel": "sms",
+      "status": "sent",
+      "due": "2026-11-25",
+      "body": "Hi Wren's family, Wren is due for a cleaning on Wed. See you soon! (SYNTHETIC)",
+      "created_by": "staff-1",
+      "sent_at": "2026-11-18T09:00:00-08:00"
+    },
+    {
+      "id": "M-003",
+      "patient_id": "P-004",
+      "kind": "recall",
+      "channel": "email",
+      "status": "to_send",
+      "due": "2026-12-01",
+      "body": "Theo is due for a check-up. Pick a time that works. (SYNTHETIC)",
+      "created_by": "staff-1"
+    },
+    {
+      "id": "M-004",
+      "patient_id": "P-008",
+      "kind": "confirm",
+      "channel": "sms",
+      "status": "replied",
+      "due": "2026-11-23",
+      "body": "Reminder: cleaning Mon 8:00. Reply C to confirm. (SYNTHETIC)",
+      "created_by": "staff-1",
+      "sent_at": "2026-11-21T10:00:00-08:00",
+      "reply": "C"
+    },
+    {
+      "id": "M-005",
+      "patient_id": "P-006",
+      "kind": "confirm",
+      "channel": "sms",
+      "status": "sent",
+      "due": "2026-11-23",
+      "body": "Reminder: visit Mon 10:00. Reply C to confirm. (SYNTHETIC)",
+      "created_by": "staff-1",
+      "sent_at": "2026-11-21T10:00:00-08:00"
+    },
+    {
+      "id": "M-006",
+      "patient_id": "P-001",
+      "kind": "post_op",
+      "channel": "sms",
+      "status": "draft",
+      "due": "2026-11-25",
+      "body": "",
+      "created_by": null,
+      "draft_from": "agent",
+      "for_appointment_id": "A-019"
+    },
+    {
+      "id": "M-007",
+      "patient_id": "P-007",
+      "kind": "post_op",
+      "channel": "email",
+      "status": "sent",
+      "due": "2026-11-09",
+      "body": "Your temporary cap is on. Chew on the other side today. Call us if it comes off. (SYNTHETIC)",
+      "created_by": "prov-2",
+      "sent_at": "2026-11-09T15:30:00-08:00"
+    }
+  ],
+  "halloween": [
+    {
+      "id": "H-001",
+      "patient_id": "P-002",
+      "photo_image_id": "IMG-003",
+      "xray_image_id": "IMG-002",
+      "status": "sample",
+      "content_path": "dental-crew/reports/halloween/skeleton-smile.md",
+      "svg_path": "dental-crew/reports/halloween/skeleton-smile.svg"
+    },
+    {
+      "id": "H-002",
+      "patient_id": "P-009",
+      "photo_image_id": "IMG-011",
+      "xray_image_id": "IMG-010",
+      "status": "sample",
+      "content_path": "dental-crew/reports/halloween/candy-corn-grin.md",
+      "svg_path": "dental-crew/reports/halloween/candy-corn-grin.svg"
+    }
+  ],
+  "pairs": [
+    {
+      "image_path": "test-data/xray/panoramic/commons_basic_panoramic_radiograph.jpg",
+      "note_paths": [
+        "test-data/note/synthetic_treatment_plan_001.md"
+      ],
+      "source": "dental-crew/reports/batch/SUMMARY.md"
+    }
+  ],
+  "pairs_rule": "Only the pairs listed here may be sent together to an agent. demo_link images belong to the made-up patient for display only; they are not the same real person as any note."
+}
