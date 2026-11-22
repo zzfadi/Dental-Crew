@@ -34,7 +34,14 @@ Machine-readable twin: `manifest.json` (same entries). Only CC0 or CC-BY items w
 | `note/synthetic_soap_note_001.md` | note | none (generated in this folder) | CC0-1.0 | synthetic | dx: deep caries tooth 36, reversible pulpitis |
 | `note/synthetic_treatment_plan_001.md` | note | none (generated in this folder) | CC0-1.0 | synthetic | 4 chart rows (FDI) |
 
-Attribution (CC-BY): Zenodo 16745408 "Panoramic Dental X-rays for Age Estimation"; Zenodo 16645076 "DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset"; Wikimedia Commons authors named in the license column. Changes: subset only; photos metadata-stripped.
+Attribution (CC-BY):
+- Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. "DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+- saher, duaa; Saadoon, Bashar. "Panoramic Dental X-rays for Age Estimation". Zenodo, 2025. https://zenodo.org/records/16745408 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+- Coronation Dental Specialty Group. "Basic panoramic radiograph", [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Basic_panoramic_radiograph.jpg). CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
+- Silva B.S.F. 2017. "Periapical radiopaque-hyperdense jaw lesions 1", [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Periapical_radiopaque-hyperdense_jaw_lesions_1.jpg). CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+- Singh, Sharma, Sharma. "Intraoral photograph showing conical mesiodens", [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Intraoral-photograph-showing-conical-mesiodens.jpg). CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+
+Changes: subset only; photos metadata-stripped.
 
 Verified pixel sizes: age_* 400x187 (low res); commons_basic_panoramic 2843x1384; periapical commons 1463x980 and 1500x1803; denpar 749x1167, 885x1167, 1171x886 x2; photos 4000x3000, 4608x2016, 4608x1800, 600x322.
 

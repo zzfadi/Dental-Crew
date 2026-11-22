@@ -19,6 +19,6 @@ Image prompt: "Smiling candy corn character with striped white, orange and yello
 
 **Credits:**
 - Photo: `test-data/photo/commons_gingivitis.jpg`, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Gingivitis.jpg), CC0-1.0.
-- X-ray: `test-data/xray/periapical/denpar_test_1000.jpg`, [Zenodo 16645076](https://zenodo.org/records/16645076), CC-BY-4.0.
+- X-ray: `test-data/xray/periapical/denpar_test_1000.jpg`, "DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset", Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. 2024. [Zenodo record 16645076](https://zenodo.org/records/16645076). [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Subset used.
 
 Just for fun. Not dental advice.

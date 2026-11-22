@@ -5,7 +5,8 @@
     "source_url": "https://zenodo.org/records/16745408",
     "license": "CC-BY-4.0",
     "synthetic": false,
-    "labels": "chronological age 9 y (inferred from filename prefix in source zip); low-res 400px"
+    "labels": "chronological age 9 y (inferred from filename prefix in source zip); low-res 400px",
+    "author": "saher, duaa; Saadoon, Bashar. \"Panoramic Dental X-rays for Age Estimation\". Zenodo, 2025. https://zenodo.org/records/16745408 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
   },
   {
     "path": "xray/panoramic/age_12_1.jpg",
@@ -13,7 +14,8 @@
     "source_url": "https://zenodo.org/records/16745408",
     "license": "CC-BY-4.0",
     "synthetic": false,
-    "labels": "chronological age 12 y (inferred from filename prefix in source zip); low-res 400px"
+    "labels": "chronological age 12 y (inferred from filename prefix in source zip); low-res 400px",
+    "author": "saher, duaa; Saadoon, Bashar. \"Panoramic Dental X-rays for Age Estimation\". Zenodo, 2025. https://zenodo.org/records/16745408 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
   },
   {
     "path": "xray/panoramic/age_15_1.jpg",
@@ -21,7 +23,8 @@
     "source_url": "https://zenodo.org/records/16745408",
     "license": "CC-BY-4.0",
     "synthetic": false,
-    "labels": "chronological age 15 y (inferred from filename prefix in source zip); low-res 400px"
+    "labels": "chronological age 15 y (inferred from filename prefix in source zip); low-res 400px",
+    "author": "saher, duaa; Saadoon, Bashar. \"Panoramic Dental X-rays for Age Estimation\". Zenodo, 2025. https://zenodo.org/records/16745408 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
   },
   {
     "path": "xray/panoramic/age_18_1.jpg",
@@ -29,7 +32,8 @@
     "source_url": "https://zenodo.org/records/16745408",
     "license": "CC-BY-4.0",
     "synthetic": false,
-    "labels": "chronological age 18 y (inferred from filename prefix in source zip); low-res 400px"
+    "labels": "chronological age 18 y (inferred from filename prefix in source zip); low-res 400px",
+    "author": "saher, duaa; Saadoon, Bashar. \"Panoramic Dental X-rays for Age Estimation\". Zenodo, 2025. https://zenodo.org/records/16745408 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
   },
   {
     "path": "xray/panoramic/commons_basic_panoramic_radiograph.jpg",
@@ -38,7 +42,7 @@
     "license": "CC-BY-3.0",
     "synthetic": false,
     "labels": "none (normal adult panoramic, 2843x1384)",
-    "author": "Coronation Dental Specialty Group"
+    "author": "Coronation Dental Specialty Group. \"Basic panoramic radiograph\" (Wikimedia Commons). License: CC BY 3.0 https://creativecommons.org/licenses/by/3.0/"
   },
   {
     "path": "xray/periapical/commons_xray_dental_calculus.jpg",
@@ -56,7 +60,7 @@
     "license": "CC-BY-4.0",
     "synthetic": false,
     "labels": "none (caption: periapical radiopaque-hyperdense jaw lesion)",
-    "author": "Silva B.S.F. 2017"
+    "author": "Silva B.S.F. 2017. \"Periapical radiopaque-hyperdense jaw lesions 1\" (Wikimedia Commons). License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
   },
   {
     "path": "xray/periapical/denpar_test_1000.jpg",
@@ -64,7 +68,8 @@
     "source_url": "https://zenodo.org/records/16645076",
     "license": "CC-BY-4.0",
     "synthetic": false,
-    "labels": "alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_1000_*.json"
+    "labels": "alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_1000_*.json",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
   },
   {
     "path": "xray/periapical/denpar_annotations/denpar_test_1000_bone_level.json",
@@ -72,7 +77,8 @@
     "source_url": "https://zenodo.org/records/16645076",
     "license": "CC-BY-4.0",
     "synthetic": false,
-    "labels": "ground truth: Bone_Lines polylines (pixel xy)"
+    "labels": "ground truth: Bone_Lines polylines (pixel xy)",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
   },
   {
     "path": "xray/periapical/denpar_annotations/denpar_test_1000_keypoints.json",
@@ -80,7 +86,8 @@
     "source_url": "https://zenodo.org/records/16645076",
     "license": "CC-BY-4.0",
     "synthetic": false,
-    "labels": "ground truth: tooth bboxes, CEJ points, apex points"
+    "labels": "ground truth: tooth bboxes, CEJ points, apex points",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
   },
   {
     "path": "xray/periapical/denpar_test_1007.jpg",
@@ -88,7 +95,8 @@
     "source_url": "https://zenodo.org/records/16645076",
     "license": "CC-BY-4.0",
     "synthetic": false,
-    "labels": "alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_1007_*.json"
+    "labels": "alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_1007_*.json",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
   },
   {
     "path": "xray/periapical/denpar_annotations/denpar_test_1007_bone_level.json",
@@ -96,7 +104,8 @@
     "source_url": "https://zenodo.org/records/16645076",
     "license": "CC-BY-4.0",
     "synthetic": false,
-    "labels": "ground truth: Bone_Lines polylines (pixel xy)"
+    "labels": "ground truth: Bone_Lines polylines (pixel xy)",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
   },
   {
     "path": "xray/periapical/denpar_annotations/denpar_test_1007_keypoints.json",
@@ -104,7 +113,8 @@
     "source_url": "https://zenodo.org/records/16645076",
     "license": "CC-BY-4.0",
     "synthetic": false,
-    "labels": "ground truth: tooth bboxes, CEJ points, apex points"
+    "labels": "ground truth: tooth bboxes, CEJ points, apex points",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
   },
   {
     "path": "xray/periapical/denpar_test_1027.jpg",
@@ -112,7 +122,8 @@
     "source_url": "https://zenodo.org/records/16645076",
     "license": "CC-BY-4.0",
     "synthetic": false,
-    "labels": "alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_1027_*.json"
+    "labels": "alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_1027_*.json",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
   },
   {
     "path": "xray/periapical/denpar_annotations/denpar_test_1027_bone_level.json",
@@ -120,7 +131,8 @@
     "source_url": "https://zenodo.org/records/16645076",
     "license": "CC-BY-4.0",
     "synthetic": false,
-    "labels": "ground truth: Bone_Lines polylines (pixel xy)"
+    "labels": "ground truth: Bone_Lines polylines (pixel xy)",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
   },
   {
     "path": "xray/periapical/denpar_annotations/denpar_test_1027_keypoints.json",
@@ -128,7 +140,8 @@
     "source_url": "https://zenodo.org/records/16645076",
     "license": "CC-BY-4.0",
     "synthetic": false,
-    "labels": "ground truth: tooth bboxes, CEJ points, apex points"
+    "labels": "ground truth: tooth bboxes, CEJ points, apex points",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
   },
   {
     "path": "xray/periapical/denpar_test_1036.jpg",
@@ -136,7 +149,8 @@
     "source_url": "https://zenodo.org/records/16645076",
     "license": "CC-BY-4.0",
     "synthetic": false,
-    "labels": "alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_1036_*.json"
+    "labels": "alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_1036_*.json",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
   },
   {
     "path": "xray/periapical/denpar_annotations/denpar_test_1036_bone_level.json",
@@ -144,7 +158,8 @@
     "source_url": "https://zenodo.org/records/16645076",
     "license": "CC-BY-4.0",
     "synthetic": false,
-    "labels": "ground truth: Bone_Lines polylines (pixel xy)"
+    "labels": "ground truth: Bone_Lines polylines (pixel xy)",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
   },
   {
     "path": "xray/periapical/denpar_annotations/denpar_test_1036_keypoints.json",
@@ -152,7 +167,8 @@
     "source_url": "https://zenodo.org/records/16645076",
     "license": "CC-BY-4.0",
     "synthetic": false,
-    "labels": "ground truth: tooth bboxes, CEJ points, apex points"
+    "labels": "ground truth: tooth bboxes, CEJ points, apex points",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
   },
   {
     "path": "photo/commons_gingivitis.jpg",
@@ -185,7 +201,7 @@
     "license": "CC-BY-4.0",
     "synthetic": false,
     "labels": "conical mesiodens (by caption); EXIF stripped",
-    "author": "Singh, Sharma, Sharma"
+    "author": "Singh, Sharma, Sharma. \"Intraoral photograph showing conical mesiodens\" (Wikimedia Commons). License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
   },
   {
     "path": "result/synthetic_perio_chart_001.json",

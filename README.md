@@ -16,7 +16,13 @@ without consent/approval. Check which model that is before using real data.
 
 ## Install (local)
 ```
+cd dental-crew/ui && npm install && npm run build   # build the UI page
+cd ../..
 kirocrew app install ./dental-crew
 ```
+
+Update after changes: run `kirocrew app update dental-crew` in your own terminal, or press Update in Apps > Library.
+
+The app has two skills: `dental-image-analysis` (findings for dentist review) and `halloween-content` (fun content from a smile photo and X-ray, with the patient's OK; never clinical). It also adds a UI page (hub dashboard) with a Halloween tab.
 
 License: MIT

@@ -12,7 +12,7 @@ Made with the patient's OK.
 Image prompt: "Cute green monster kid with a big happy grin, mismatched fun teeth, Halloween street at night, warm lanterns, picture-book style."
 
 **Credits:**
-- Photo: `test-data/photo/commons_intraoral_mesiodens.jpg`, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Intraoral-photograph-showing-conical-mesiodens.jpg), CC-BY-4.0, Singh, Sharma, Sharma.
-- X-ray: `test-data/xray/panoramic/age_12_1.jpg`, [Zenodo 16745408](https://zenodo.org/records/16745408), CC-BY-4.0.
+- Photo: `test-data/photo/commons_intraoral_mesiodens.jpg`, "Intraoral photograph showing conical mesiodens", Singh, Sharma, Sharma. [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Intraoral-photograph-showing-conical-mesiodens.jpg). [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- X-ray: `test-data/xray/panoramic/age_12_1.jpg`, "Panoramic Dental X-rays for Age Estimation", saher, duaa; Saadoon, Bashar. 2025. [Zenodo record 16745408](https://zenodo.org/records/16745408). [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Subset used.
 
 Just for fun. Not dental advice.

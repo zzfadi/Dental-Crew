@@ -19,6 +19,6 @@ Image prompt: "Friendly cartoon skeleton with a wide bright grin, big yellow moo
 
 **Credits:**
 - Photo: `test-data/photo/commons_gingivitis_after.jpg`, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Gingivitis-after.JPG), CC0-1.0.
-- X-ray: `test-data/xray/panoramic/commons_basic_panoramic_radiograph.jpg`, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Basic_panoramic_radiograph.jpg), CC-BY-3.0, Coronation Dental Specialty Group.
+- X-ray: `test-data/xray/panoramic/commons_basic_panoramic_radiograph.jpg`, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Basic_panoramic_radiograph.jpg), "Basic panoramic radiograph", Coronation Dental Specialty Group. [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
 
 Just for fun. Not dental advice.

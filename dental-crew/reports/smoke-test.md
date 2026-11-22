@@ -1,3 +1,5 @@
+> **Superseded:** the app is now installed and enabled, and the skill is registered (commit 9797227).
+
 # Smoke test: dental-image-analysis
 
 Date: 2026-11-22. Result: **vision OK, schema OK, install BLOCKED by sandbox.**
