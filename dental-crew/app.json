@@ -20,5 +20,15 @@
   "skills": [
     "skills/dental-image-analysis",
     "skills/halloween-content"
-  ]
+  ],
+  "ui": {
+    "entry": "dist/index.mjs",
+    "pages": [
+      {
+        "route": "/apps/dental-crew",
+        "label": "Dental",
+        "icon": "Stethoscope"
+      }
+    ]
+  }
 }
