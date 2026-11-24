@@ -3,667 +3,267 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
-<title>Dental Crew: how it works</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Dental Crew vs the Crew apps docs</title>
 <!--
-  How to update this page for a new release:
-  1. Change the version, commit and "Last updated" in the header.
-  2. Edit only the <section> whose comment names the topic.
-  3. Add one line at the top of the "Changes" list.
-  Diagram boxes use one class per owner: .you .app .mac .cloud (see the color key).
+  Slides of one comparison only: dental-crew/ vs the Kiro Crew apps docs
+  (overview, Build your first app, Manifest reference, SDK reference).
+  Full rows and full cites: docs/reviews/docs-vs-app.md. Edit that file first, then these slides.
+  Docs keys: O overview, F build-first-app, M manifest, S sdk.
 -->
 <style>
 :root{
-  --bg:#fbfbfd;--fg:#1d2330;--muted:#5b6475;--line:#d9dde6;--card:#fff;--focus:#1d4ed8;
-  --you:#2563eb;--app:#0f8a7e;--mac:#7c3aed;--cloud:#c26a00;
-  --you-bg:#eaf1ff;--app-bg:#e4f6f3;--mac-bg:#f1eaff;--cloud-bg:#fff2dd;
-  --ok:#137a3a;--no:#b42318;
-  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --bg:#f7f8fa;--card:#fff;--ink:#17202a;--muted:#5b6673;--line:#d9dee5;
+  --g1:#1f8a4c;--g1b:#e3f5ea;--g2:#b5530f;--g2b:#fdeedf;--g3:#8a6d00;--g3b:#fbf3d0;--g4:#5b6673;--g4b:#eceff3;
+  --warn:#9b1c1c;--warnb:#fde8e8;
 }
 @media (prefers-color-scheme:dark){:root{
-  --bg:#12151c;--fg:#e7eaf0;--muted:#a3abba;--line:#2d3340;--card:#1a1e27;--focus:#8ab4ff;
-  --you:#79a6ff;--app:#3cc7b6;--mac:#b393ff;--cloud:#f0a640;
-  --you-bg:#1b2840;--app-bg:#132e2b;--mac-bg:#271d3d;--cloud-bg:#33260f;
-  --ok:#5fd38a;--no:#ff8a80;
+  --bg:#11151a;--card:#1a2028;--ink:#e8edf2;--muted:#9aa6b2;--line:#2c3541;
+  --g1:#5fd38f;--g1b:#173226;--g2:#f3a46b;--g2b:#3a2617;--g3:#e8cc5a;--g3b:#352f14;--g4:#a9b3bd;--g4b:#252c35;
+  --warn:#f5a3a3;--warnb:#3b1d1d;
 }}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);line-height:1.5;font-size:16px}
-.wrap{max-width:980px;margin:0 auto;padding:16px}
-header h1{margin:.2em 0 .1em;font-size:1.6rem}
-header p{margin:.2em 0}
-.meta{color:var(--muted);font-size:.9rem}
-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.88em;background:var(--line);padding:0 .25em;border-radius:4px;overflow-wrap:anywhere}
-a{color:var(--you)}
-:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
-/* color key */
-.key{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;padding:0;list-style:none;font-size:.85rem}
-.key li{padding:2px 8px;border-radius:999px;border-width:2px;border-style:solid}
-/* tabs: shown only when the script runs */
-.tabs{display:none;flex-wrap:wrap;gap:4px;margin:12px 0;border-bottom:1px solid var(--line)}
-.js .tabs{display:flex}
-.tabs button{font:inherit;font-size:.9rem;background:none;color:var(--muted);border:0;border-bottom:3px solid transparent;padding:6px 10px;cursor:pointer}
-.tabs button[aria-selected=true]{color:var(--fg);border-bottom-color:var(--you);font-weight:600}
-.js section[role=tabpanel][hidden]{display:none}
-section{margin:20px 0 32px}
-section h2{font-size:1.3rem;margin:.2em 0}
-.answer{font-size:1.08rem;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--you);border-radius:8px;padding:10px 14px;margin:8px 0 14px}
-h3{font-size:1rem;margin:18px 0 6px}
-ul.pts{padding-left:1.2em}ul.pts li{margin:3px 0}
-.src{font-size:.78rem;color:var(--muted);border-top:1px dashed var(--line);margin-top:14px;padding-top:6px}
-.src code{font-size:.95em}
-.ours{font-size:.75rem;color:var(--muted);font-style:italic}
-.nc{font-size:.72rem;font-weight:600;color:var(--cloud);border:1px solid var(--cloud);border-radius:4px;padding:0 4px;white-space:nowrap}
-/* diagram parts */
-.dia{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0}
-.dia figcaption{font-size:.8rem;color:var(--muted);margin-top:8px}
-.n{display:block;border:2px solid;border-radius:8px;padding:6px 9px;font-size:.9rem;font-weight:600;text-align:center}
-.n small{display:block;font-weight:400;color:var(--muted);font-size:.75rem}
-.you{border-color:var(--you);background:var(--you-bg)}
-.app{border-color:var(--app);background:var(--app-bg)}
-.mac{border-color:var(--mac);background:var(--mac-bg)}
-.cloud{border-color:var(--cloud);background:var(--cloud-bg)}
-/* zone map */
-.zones{display:grid;grid-template-columns:1fr 1.4fr 1.4fr 1fr;gap:10px}
-.zone{border-width:2px;border-style:dashed;border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px}
-.zone>b{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em}
-.zone.you>b{color:var(--you)}.zone.app>b{color:var(--app)}.zone.mac>b{color:var(--mac)}.zone.cloud>b{color:var(--cloud)}
-.zone .n{background:var(--card)}
-.badge{display:inline-block;min-width:1.4em;height:1.4em;line-height:1.4em;border-radius:50%;background:var(--fg);color:var(--bg);font-size:.72rem;text-align:center;margin-right:4px;font-weight:700}
-ol.links{columns:2;font-size:.88rem;padding-left:1.2em;margin:10px 0 0}
-/* flow: steps with arrows */
-ol.flow{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;align-items:stretch;gap:0}
-ol.flow>li{display:flex;align-items:center}
-ol.flow>li+li::before{content:"\2192";color:var(--muted);padding:0 6px;font-weight:700}
-ol.flow.v{flex-direction:column;align-items:stretch}
-ol.flow.v>li{flex-direction:column;align-items:stretch}
-ol.flow.v>li+li::before{content:"\2193";text-align:center;padding:2px 0}
-ol.flow.v .n{text-align:left}
-ol.flow.v .n .no{display:inline-block;width:1.6em;color:var(--muted)}
-/* decision tree */
-.tree{display:flex;flex-direction:column;gap:0}
-.q{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
-.q .yes{font-size:.85rem;padding:4px 8px;border-radius:6px;border:2px solid;white-space:nowrap}
-.yes.ok{border-color:var(--ok);color:var(--ok)}.yes.no{border-color:var(--no);color:var(--no)}
-.down{color:var(--muted);font-size:.8rem;padding:2px 0 2px 14px}
-.tag{font-size:.72rem;font-weight:700;border-radius:4px;padding:0 5px;margin-left:6px;vertical-align:middle}
-.tag.today{background:var(--no);color:var(--bg)}
-/* tables */
-.tw{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:.88rem;background:var(--card)}
-th,td{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
-th{background:var(--bg)}
-td.y{color:var(--ok);font-weight:700}td.x{color:var(--no);font-weight:700}
-/* two columns on wide screens */
-.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.changes li{margin:3px 0}
-footer{color:var(--muted);font-size:.8rem;border-top:1px solid var(--line);margin-top:24px;padding-top:8px}
-/* motion: a light walks the button-to-draft steps; it shows order, nothing else */
-@media (prefers-reduced-motion:no-preference){
-  .walk .n{animation:walk 24s infinite}
-  @keyframes walk{0%,7%{box-shadow:0 0 0 3px var(--focus)}9%,100%{box-shadow:none}}
-}
-@media (max-width:720px){
-  .zones{grid-template-columns:1fr}
-  .two{grid-template-columns:1fr}
-  ol.links{columns:1}
-  table{font-size:.8rem;table-layout:fixed}
-  th,td{overflow-wrap:anywhere;word-break:break-word}
-  td .nc{white-space:normal}
-  th,td{padding:4px 5px}
-  ol.flow:not(.v){flex-direction:column;align-items:stretch}
-  ol.flow:not(.v)>li{flex-direction:column;align-items:stretch}
-  ol.flow:not(.v)>li+li::before{content:"\2193";text-align:center;padding:2px 0}
-}
-@media print{
-  .tabs{display:none!important}
-  .js section[role=tabpanel][hidden]{display:block!important}
-  section{break-inside:auto;page-break-before:always}
-  .walk .n{animation:none}
-  body{background:#fff;color:#000}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column}
+.demo{background:var(--warnb);color:var(--warn);font-size:13px;font-weight:600;text-align:center;padding:6px 10px}
+main{flex:1;min-height:0;position:relative}
+.slide{display:none;height:100%;overflow:auto;padding:28px 40px 20px;max-width:1100px;margin:0 auto}
+.slide.on{display:block;animation:in .25s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.slide.on{animation:none}*{transition:none!important}}
+h1{font-size:34px;margin:8px 0 16px}
+h2{font-size:26px;margin:0 0 16px}
+.sub{color:var(--muted);margin:0 0 18px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.t1{background:var(--g1b);color:var(--g1)}.t2{background:var(--g2b);color:var(--g2)}
+.t3{background:var(--g3b);color:var(--g3)}.t4{background:var(--g4b);color:var(--g4)}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:18px 0}
+.legend div{background:var(--card);border:1px solid var(--line);border-left:6px solid;border-radius:10px;padding:12px 14px}
+.legend b{display:block;font-size:18px}.legend span{color:var(--muted);font-size:14px}
+.l1{border-left-color:var(--g1)!important}.l2{border-left-color:var(--g2)!important}
+.l3{border-left-color:var(--g3)!important}.l4{border-left-color:var(--g4)!important}
+.src{font-size:14px;color:var(--muted)}
+.map{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.box h3{margin:0 0 10px;font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:13px;padding:4px 9px;border-radius:8px;border:1px solid transparent}
+.c1{background:var(--g1b);color:var(--g1);border-color:var(--g1)}
+.c2{background:var(--g2b);color:var(--g2);border-color:var(--g2);font-weight:700}
+.c3{background:var(--g3b);color:var(--g3);border-color:var(--g3);border-style:dashed}
+.c4{background:var(--g4b);color:var(--g4)}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:14px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+td code,.cite{font:12px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted)}
+tr:last-child td{border-bottom:0}
+.yes{color:var(--g1);font-weight:700}
+.grid4{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;margin-top:14px}
+.mini{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:14px}
+.mini .cite{display:block}
+h3.small{font-size:15px;margin:18px 0 0;color:var(--muted)}
+ol.mean{font-size:20px;line-height:1.7;padding-left:28px}
+nav{display:flex;align-items:center;justify-content:center;gap:12px;padding:10px;border-top:1px solid var(--line);background:var(--card)}
+nav button{font:inherit;font-size:15px;padding:6px 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+nav button:disabled{opacity:.4;cursor:default}
+nav button:focus-visible{outline:3px solid var(--g1);outline-offset:2px}
+#num{min-width:64px;text-align:center;font-variant-numeric:tabular-nums}
+@media (max-width:640px){
+  .slide{padding:18px 14px}
+  h1{font-size:26px}h2{font-size:21px}
+  .map{grid-template-columns:1fr}
+  table,thead,tbody,tr,td{display:block;width:100%}
+  thead{display:none}
+  table{border:0;background:none}
+  tr{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:8px;padding:4px 0}
+  td{border:0;padding:3px 12px}
+  td::before{content:attr(data-l);display:block;font-size:11px;text-transform:uppercase;color:var(--muted)}
+  ol.mean{font-size:17px}
 }
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="demo" role="note">SYNTHETIC data · For dentist review only · Demo only. Not FDA-cleared.</div>
+<main id="deck" aria-live="polite">
 
-<!-- ============ HEADER ============ -->
-<header>
-  <h1>Dental Crew: how it works</h1>
-  <p>A Kiro Crew app for a dental office. AI reads X-rays and notes and drafts findings for dentist review.</p>
-  <p class="meta">Version <b>0.3.4</b> · app commit <code>509d73b</code> · installed by Sync 2026-11-24 11:43 PST · Last updated <b>2026-11-24</b></p>
-  <p class="meta">"K" below means the gateway code: <code>/Applications/KiroCrew.app/Contents/Resources/backend-dist/kirocrew-backend-arm64/lib/python3.12/site-packages/kiro_crew</code>. Where docs and that code disagree, the code wins.</p>
-  <ul class="key" aria-label="Color key used in every diagram">
-    <li class="you">You</li>
-    <li class="app">The app</li>
-    <li class="mac">Kiro Crew on the Mac</li>
-    <li class="cloud">The cloud</li>
-  </ul>
-</header>
-
-<nav class="tabs" role="tablist" aria-label="Topics">
-  <button role="tab" id="t-arch" aria-controls="arch">1 Architecture</button>
-  <button role="tab" id="t-features" aria-controls="features">2 Features</button>
-  <button role="tab" id="t-modes" aria-controls="modes">3 Agents and modes</button>
-  <button role="tab" id="t-agent" aria-controls="agent">4 The agent</button>
-  <button role="tab" id="t-mcp" aria-controls="mcp">5 MCP</button>
-  <button role="tab" id="t-models" aria-controls="models">6 Models</button>
-  <button role="tab" id="t-intel" aria-controls="intel">7 Intelligence</button>
-  <button role="tab" id="t-dist" aria-controls="dist">8 Distribution</button>
-  <button role="tab" id="t-tele" aria-controls="tele">9 Telemetry</button>
-</nav>
-
-<main>
-
-<!-- ============ TAB 1: ARCHITECTURE ============ -->
-<section id="arch" role="tabpanel" aria-labelledby="t-arch" tabindex="0">
-  <h2>1. Architecture</h2>
-  <p class="answer">The app is a page, a backend, one agent and a save tool, all inside Kiro Crew. The model in the cloud does the reading. The app shows, checks and stores.</p>
-
-  <figure class="dia" aria-label="Architecture map">
-    <div class="zones">
-      <div class="zone you"><b>You</b>
-        <span class="n you">Dental page<small>in the dashboard</small></span>
-        <span class="n you">Bell<small>approval prompts</small></span>
-        <span class="n you">Chat<small>Ask Kiro, Cmd+K</small></span>
-      </div>
-      <div class="zone app"><b>The app</b>
-        <span class="n app">UI bundle<small>ui/dist</small></span>
-        <span class="n app">Backend<small>routes, engine, checks</small></span>
-        <span class="n app">Store MCP<small>mcp_server.py</small></span>
-        <span class="n app">Agent + skills<small>dental-analyst</small></span>
-        <span class="n app">Data folder<small>data/kv, runs, inbox</small></span>
-      </div>
-      <div class="zone mac"><b>Kiro Crew on the Mac</b>
-        <span class="n mac">Gateway<small>proxy, storage</small></span>
-        <span class="n mac">ctx.turns<small>app turn SDK</small></span>
-        <span class="n mac">Hook gate<small>tool OKs</small></span>
-        <span class="n mac">Agent session<small>KAS or kiro-cli</small></span>
-      </div>
-      <div class="zone cloud"><b>The cloud</b>
-        <span class="n cloud">Model<small>Kiro sign-in</small></span>
-      </div>
-    </div>
-    <ol class="links">
-      <li>Page → backend: calls through the gateway</li>
-      <li>Backend → ctx.turns: one hidden turn</li>
-      <li>ctx.turns → agent session</li>
-      <li>Session ↔ model: prompt and image</li>
-      <li>Agent → store MCP: one save call</li>
-      <li>Gate → bell: asks you, if needed</li>
-      <li>MCP → data/inbox: the draft file</li>
-      <li>Backend: checks again, stores draft</li>
-      <li>Page → chat: you press send</li>
-    </ol>
-    <figcaption>Each box is colored by who owns it. Numbers are the links, in order.</figcaption>
-  </figure>
-
-  <ul class="pts">
-    <li>On install the gateway copies the agent to <code>~/.kiro/agents/dental-crew--dental-analyst.json</code>. It puts the store MCP inside that file.</li>
-    <li>Skills are linked, not copied: <code>~/.kiro/crew/skills/dental-crew/</code> holds symlinks into the installed app. The agent file names them.</li>
-    <li>The backend runs inside the gateway process. These are "in-gateway hooks": Python the gateway loads.</li>
-    <li>At most 2 AI runs go at once. More wait in a queue.</li>
-    <li>Drafts never become final by themselves. A person accepts or rejects each one.</li>
-  </ul>
-  <p class="src">Sources: <code>dental-crew/app.json:14-50</code> · <code>backend/engine.py:15,23,155-158</code> · <code>backend/mcp_server.py:1-8</code> · <code>K/apps/bridges_skills.py:52,144-146</code> · installed <code>~/.kiro/agents/dental-crew--dental-analyst.json</code> (keys <code>mcpServers</code>, <code>resources</code>) · <a href="https://kiro.dev/docs/crew/apps/">kiro.dev/docs/crew/apps</a> · <a href="https://kiro.dev/docs/crew/apps/sdk/">SDK reference</a> (in-gateway hooks).</p>
-</section>
-
-<!-- ============ TAB 2: FEATURES ============ -->
-<section id="features" role="tabpanel" aria-labelledby="t-features" tabindex="0">
-  <h2>2. Features</h2>
-  <p class="answer">We use 12 Crew App features. We skip crons, file menus, session controls, events, network and memory.</p>
-
-  <div class="two">
-    <figure class="dia" aria-label="Features in use">
-      <div class="tw"><table>
-        <caption class="meta">In use</caption>
-        <tr><th>Feature</th><th>What for</th></tr>
-        <tr><td>Agent</td><td>dental-analyst</td></tr>
-        <tr><td>Skills</td><td>image analysis, claim packet, Halloween</td></tr>
-        <tr><td>MCP server</td><td>store: 4 save tools</td></tr>
-        <tr><td>UI page</td><td>"Dental", <code>/apps/dental-crew</code></td></tr>
-        <tr><td>Side-panel tab</td><td>"Patient" beside a chat</td></tr>
-        <tr><td>Command Bar rows</td><td>4 rows in Cmd+K</td></tr>
-        <tr><td>Backend hooks</td><td>routes, start, stop</td></tr>
-        <tr><td>Storage</td><td>JSON in <code>data/kv</code></td></tr>
-        <tr><td>Agent turns</td><td>hidden AI runs</td></tr>
-        <tr><td>API scope</td><td>only <code>/api/apps/dental-crew/*</code></td></tr>
-        <tr><td>Chat launcher</td><td>Ask Kiro opens a chat</td></tr>
-        <tr><td>Small hooks</td><td>toast, badge, theme, navigate, scrub</td></tr>
-      </table></div>
-    </figure>
-    <figure class="dia" aria-label="Features not used">
-      <div class="tw"><table>
-        <caption class="meta">Not used</caption>
-        <tr><th>Feature</th><th>Why not</th></tr>
-        <tr><td>Crons, background jobs</td><td>nothing runs on a timer</td></tr>
-        <tr><td>File menu rows</td><td>not needed yet</td></tr>
-        <tr><td>Session controls</td><td>not needed yet</td></tr>
-        <tr><td>Events (useAppEvents)</td><td>the page polls runs</td></tr>
-        <tr><td><code>mcpTools</code></td><td>calls no Crew tools</td></tr>
-        <tr><td>Network</td><td><code>"network": false</code></td></tr>
-        <tr><td>Shared memory</td><td>patient data stays out</td></tr>
-        <tr><td><code>setup.onInstall</code></td><td>no install script</td></tr>
-        <tr><td>One-shot turns, spawn</td><td>needs tools, one agent</td></tr>
-        <tr><td>Self-managed mode</td><td>gateway manages it</td></tr>
-      </table></div>
-    </figure>
+<section class="slide on" aria-label="Slide 1: title and legend">
+  <h1>Dental Crew vs Crew apps docs</h1>
+  <p class="sub">Each documented feature, and how dental-crew uses it.</p>
+  <div class="legend">
+    <div class="l1"><b>1 Used directly</b><span>As the docs show</span></div>
+    <div class="l2"><b>2 Built ourselves</b><span>Own version of docs feature</span></div>
+    <div class="l3"><b>3 Under-used</b><span>Helpful parts left off</span></div>
+    <div class="l4"><b>4 Not used</b><span>Skipped, with need</span></div>
   </div>
-
-  <ul class="pts">
-    <li>"Agent turns" means the app's backend can run the agent without a chat. It needs <code>permissions.agentTurns</code>.</li>
-    <li>Docs gap: the SDK and manifest pages do not list <code>ctx.turns</code> or <code>agentTurns</code>. The code has both, so the code wins.</li>
-    <li>The "Why not" column is ours.</li>
-  </ul>
-  <p class="src">Sources: <code>dental-crew/app.json:14-100</code> · <code>ui/src/index.tsx:3</code> · <code>ui/src/panel.tsx:3</code> · <code>backend/engine.py:166</code> (scrub) · <code>K/apps/agent_turn_sdk.py:43-46</code> · <a href="https://kiro.dev/docs/crew/apps/">Apps overview</a> (contribution list) · <a href="https://kiro.dev/docs/crew/apps/sdk/">SDK reference</a> · <a href="https://kiro.dev/docs/crew/apps/manifest/">Manifest reference</a> (no "agentTurns" found).</p>
+  <p class="src">Docs: O overview · F first app · M manifest · S SDK. App 0.3.4. Full cites: <code>docs/reviews/docs-vs-app.md</code></p>
 </section>
 
-<!-- ============ TAB 3: AGENTS AND MODES ============ -->
-<section id="modes" role="tabpanel" aria-labelledby="t-modes" tabindex="0">
-  <h2>3. Agents and modes</h2>
-  <p class="answer">One agent, dental-analyst, does all AI work. An AI button runs a hidden app turn. Ask Kiro and Cmd+K open a chat that you send.</p>
-
-  <div class="two">
-    <figure class="dia" aria-label="App turn path">
-      <b>AI button path</b>
-      <ol class="flow v">
-        <li><span class="n you">AI button</span></li>
-        <li><span class="n app">Backend run<small>R-… id</small></span></li>
-        <li><span class="n mac">Hidden turn<small>ctx.turns.run</small></span></li>
-        <li><span class="n cloud">Model</span></li>
-        <li><span class="n mac">Save call<small>may ask in bell</small></span></li>
-        <li><span class="n app">Draft saved</span></li>
-      </ol>
-      <figcaption>No chat tab. A fresh session per run: <code>dental-crew-R-…</code>.</figcaption>
-    </figure>
-    <figure class="dia" aria-label="Chat path">
-      <b>Chat path</b>
-      <ol class="flow v">
-        <li><span class="n you">Ask Kiro / Cmd+K</span></li>
-        <li><span class="n mac">Chat opens<small>text filled, not sent</small></span></li>
-        <li><span class="n you">You press send</span></li>
-        <li><span class="n mac">Chat session<small>dental-analyst</small></span></li>
-        <li><span class="n cloud">Model</span></li>
-        <li><span class="n you">Reply in chat<small>nothing saved</small></span></li>
-      </ol>
-      <figcaption>The chat has no run id, so the save tools refuse.</figcaption>
-    </figure>
+<section class="slide" aria-label="Slide 2: map">
+  <h2>Map: manifest and SDK parts</h2>
+  <div class="map">
+    <div class="box"><h3>Manifest (M, O, F)</h3><div class="chips">
+      <span class="chip c1">Identity</span><span class="chip c1">Recommended</span><span class="chip c1">agents</span><span class="chip c1">skills</span>
+      <span class="chip c1">mcpServers</span><span class="chip c1">ui</span><span class="chip c1">backend.hooks</span><span class="chip c1">panelTabs</span>
+      <span class="chip c1">Lifecycle modes</span><span class="chip c1">Validation</span><span class="chip c1">Forward compat</span><span class="chip c1">Full-stack type</span>
+      <span class="chip c1">Session grant</span>
+      <span class="chip c2">setup.configSchema</span>
+      <span class="chip c3">permissions</span><span class="chip c3">commands</span>
+      <span class="chip c4">agentReadOnlyDirs</span><span class="chip c4">fileMenuItems</span><span class="chip c4">dependencies</span>
+      <span class="chip c4">sops</span><span class="chip c4">Store listing</span><span class="chip c4">Hero images</span><span class="chip c4">crons</span>
+      <span class="chip c4">Backend process</span><span class="chip c4">sessionControls</span><span class="chip c4">setup scripts</span>
+      <span class="chip c4">platform</span><span class="chip c4">openCommand</span><span class="chip c4">Dev mode</span><span class="chip c4">Import plugin</span>
+      <span class="chip c4">Registry install</span><span class="chip c4">Chat text</span><span class="chip c4">Other app types</span>
+    </div></div>
+    <div class="box"><h3>SDK (S)</h3><div class="chips">
+      <span class="chip c1">useAppApi</span><span class="chip c1">useTheme</span><span class="chip c1">useNotify</span><span class="chip c1">useNavBadge</span>
+      <span class="chip c1">useNavigate</span><span class="chip c1">useChatLauncher</span><span class="chip c1">UI components</span>
+      <span class="chip c1">Security helpers</span><span class="chip c1">App storage</span>
+      <span class="chip c2">Agent runtime</span><span class="chip c2">App config</span><span class="chip c2">Context injection</span>
+      <span class="chip c4">useAppEvents</span><span class="chip c4">useAppInfo</span><span class="chip c4">Python client</span><span class="chip c4">Chat slots</span>
+      <span class="chip c4">Subagents</span><span class="chip c4">Cron client</span><span class="chip c4">Lessons</span><span class="chip c4">Notifications</span>
+      <span class="chip c4">Approvals</span><span class="chip c4">Models</span><span class="chip c4">MCP client</span><span class="chip c4">Agent install</span>
+      <span class="chip c4">Gateway config</span><span class="chip c4">Memory</span><span class="chip c4">Proxy auth</span><span class="chip c4">REST endpoints</span>
+      <span class="chip c4">Lifecycle helpers</span><span class="chip c4">Errors</span>
+    </div></div>
   </div>
-
-  <h3>Approval modes</h3>
-  <ul class="pts">
-    <li>Setting <code>agent.approval_mode</code>: <b>auto</b> (default) or <b>interactive</b>. A change needs a restart.</li>
-    <li>This Mac uses <b>auto</b>. Read with the gateway's own config loader.</li>
-    <li>Chat extras: "Trust this session", YOLO (a timed trust-all), and "Always allow this tool".</li>
-  </ul>
-
-  <figure class="dia" aria-label="Approval decision for one tool call in an app turn">
-    <b>App turn: does a tool call ask you?</b>
-    <div class="tree">
-      <div class="q"><span class="n mac">Hook gate denies?</span><span class="yes no">yes → refused</span></div>
-      <div class="down">↓ no</div>
-      <div class="q"><span class="n mac">A grant matches?<small>e.g. Always allow</small></span><span class="yes ok">yes → runs</span></div>
-      <div class="down">↓ no</div>
-      <div class="q"><span class="n mac">Own agent + auto?<small>and policy allows trust</small></span><span class="yes ok">yes → runs, no ask</span></div>
-      <div class="down">↓ no <span class="tag today">today</span></div>
-      <div class="q"><span class="n you">Bell prompt<small>and Slack, if set</small></span><span class="yes ok">OK → runs</span></div>
-      <div class="down">↓ no answer in 180 s</div>
-      <div class="q"><span class="n app">Save refused</span><span class="yes no">run fails</span></div>
-    </div>
-    <figcaption>Today every app turn is "not own", so each save reaches the bell. See tab 4.</figcaption>
-  </figure>
-
-  <figure class="dia" aria-label="Approval decision for one tool call in a chat">
-    <b>Chat: does a tool call ask you?</b>
-    <ol class="flow">
-      <li><span class="n mac">Gate denies?<small>yes → refused</small></span></li>
-      <li><span class="n mac">Grant matches?<small>yes → runs</small></span></li>
-      <li><span class="n mac">Session trusted / YOLO?<small>yes → runs</small></span></li>
-      <li><span class="n you">Card in chat<small>you answer</small></span></li>
-    </ol>
-    <figcaption><code>agent.approval_mode</code> does not reach dashboard chats. Only channel turns (Slack and others) and app turns read it. A chat uses its own trust and YOLO.</figcaption>
-  </figure>
-
-  <ul class="pts">
-    <li>The agent's tools: <code>read</code>, <code>glob</code>, <code>grep</code>, and the store MCP.</li>
-    <li>The prompt says: open skills with <code>read</code>, not <code>load_resource</code>. That one asks for an extra OK.</li>
-  </ul>
-  <p class="src">Sources: <code>agents/dental-analyst.json:5-10</code> · <code>backend/engine.py:61-63,155-158</code> · <code>ui/src/index.tsx:107-116</code> (<code>autoSend: false</code>) · <code>backend/prompts.py:33-36</code> · <code>K/config/sections_agent.py:96-106</code> · <code>K/apps/agent_turn_sdk.py:12-21,326-336</code> · <code>K/slack/gateway_runtime/service_boot.py:696-707</code> · <code>K/slack/gateway_runtime/turn_approvals.py:129-169,264-296</code> · <code>K/dashboard/state_parts/dashboard_state.py:1056</code> (180 s) · <code>K/dashboard/chat_turn/tool_approval.py:232-256</code> · <code>K/dashboard/always_allow_tool.py:1-24</code> · <code>K/slack/events_queue.py:550-558</code> (<code>_configured_approval_mode</code>; its callers are under <code>K/slack/</code>, none under <code>K/dashboard/</code>).</p>
+  <p class="src"><span class="tag t1">1</span> solid · <span class="tag t2">2</span> bold · <span class="tag t3">3</span> dashed · <span class="tag t4">4</span> gray</p>
 </section>
 
-<!-- ============ TAB 4: THE AGENT ============ -->
-<section id="agent" role="tabpanel" aria-labelledby="t-agent" tabindex="0">
-  <h2>4. The agent</h2>
-  <p class="answer">Keep dental-analyst inside the app. The app needs no chat, you are right. But an app turn counts as "own" only on the app's own agent, and Cmd+K rows need it too.</p>
-
-  <figure class="dia" aria-label="What the gateway says, checked on this Mac">
-    <b>Asked the gateway's own code, read-only, on this Mac</b>
-    <div class="tw"><table>
-      <tr><th>Question</th><th>Name asked</th><th>Answer</th></tr>
-      <tr><td>App turn may run it?</td><td><code>dental-crew--dental-analyst</code></td><td class="y">yes</td></tr>
-      <tr><td>App turn may run it?</td><td><code>dental-analyst</code></td><td class="y">yes</td></tr>
-      <tr><td>App turn may run it?</td><td><code>kirocrew</code> (not the app's)</td><td class="y">yes</td></tr>
-      <tr><td>Own agent?</td><td><code>dental-crew--dental-analyst</code> <span class="tag today">engine uses</span></td><td class="x">no</td></tr>
-      <tr><td>Own agent?</td><td><code>dental-analyst</code></td><td class="y">yes</td></tr>
-      <tr><td>Chat finds it?</td><td><code>dental-analyst</code></td><td class="y">yes</td></tr>
-      <tr><td>Chat finds it?</td><td><code>dental-crew--dental-analyst</code></td><td class="x">no</td></tr>
-      <tr><td>Cmd+K row may pick?</td><td>only the app's own agents</td><td>-</td></tr>
-    </table></div>
-    <figcaption>"Own agent" means: the name resolves to <code>~/.kiro/agents/dental-crew--&lt;name&gt;.json</code>. With the long name that is <code>dental-crew--dental-crew--dental-analyst.json</code>, which does not exist.</figcaption>
-  </figure>
-
-  <ul class="pts">
-    <li>An earlier report had this backwards. <code>FIX-0.3.4.md:32</code> says app turns need the long name to be "own". The code says the opposite. <code>pre-check-0.3.4.md</code> finding 1 is right.</li>
-    <li>Today no app turn is "own". So it never follows your auto mode. Every save asks in the bell.</li>
-    <li>"Own" is judged once, when the run's session starts.</li>
-  </ul>
-
-  <h3>The options</h3>
-  <div class="tw"><table>
-    <tr><th>Option</th><th>Approvals</th><th>Moving the app</th><th>Risk</th></tr>
-    <tr><td><b>A. Keep in app, as today</b></td><td>Every save asks (bell, 180 s)</td><td>Comes along by itself</td><td>A missed prompt fails the run</td></tr>
-    <tr><td><b>B. Keep in app, engine uses the short name</b></td><td>Follows your mode. Under auto: no save prompt. Under interactive: asks.</td><td>Comes along by itself</td><td>Fewer OKs: a save runs with only the checks guarding it. Your call.</td></tr>
-    <tr><td><b>C. Move it out</b> (hand-made agent)</td><td>Never "own": always asks</td><td>Hand copy on each Mac. Sync stops updating it. Cmd+K rows that still name it make Install and Sync fail; they must drop their agent.</td><td>Files drift apart. More prompts.</td></tr>
-    <tr><td><b>D. App agent + chat agent</b> (both in app)</td><td>Same as A or B for turns</td><td>Comes along by itself</td><td>Two files to keep in step</td></tr>
-  </table></div>
-  <p class="ours">The table is our comparison, built from the facts above.</p>
-
-  <ul class="pts">
-    <li><b>Fits your thinking:</b> the app runs the work, so it needs no chat or sessions page. It still needs its own agent. A, B and D fit. C does not help.</li>
-    <li>You can drop Ask Kiro and Cmd+K without moving the agent out.</li>
-    <li>B lowers the number of OKs. It is yours to decide. This page recommends no change.</li>
-  </ul>
-  <p class="src">Sources: <code>K/apps/agent_turn_sdk.py:114-139</code> (<code>_is_own_agent</code>), <code>:158-175</code> (<code>_spawn_denial</code>), <code>:326-336</code> · <code>K/apps/bridges_sources.py:89-101</code> · <code>K/apps/manifest.py:840-859</code> · <code>K/config/loader_snapshots.py:1019-1050</code> · <code>K/apps/manifest_containment.py:276-282</code> · <code>backend/engine.py:15</code> · <code>ui/src/shared.tsx:10-13</code> · <code>dental-crew/reports/integration/FIX-0.3.4.md:32</code> · <code>docs/reviews/pre-check-0.3.4.md:11</code> · run with gateway Python, <code>PYTHONDONTWRITEBYTECODE=1</code>, scripts in <code>/tmp/hiw-check/</code>.</p>
+<section class="slide" aria-label="Slide 3: used directly, manifest">
+  <h2><span class="tag t1">1</span> Used directly: manifest</h2>
+  <table><thead><tr><th>Feature</th><th>Docs</th><th>Ours</th><th>Fit</th></tr></thead><tbody>
+    <tr><td data-l="Feature">Identity fields</td><td data-l="Docs" class="cite">M Required fields</td><td data-l="Ours"><code>app.json:2</code></td><td data-l="Fit">All set</td></tr>
+    <tr><td data-l="Feature">Recommended fields</td><td data-l="Docs" class="cite">M Recommended fields</td><td data-l="Ours"><code>app.json:6</code></td><td data-l="Fit">No jobFamilies</td></tr>
+    <tr><td data-l="Feature">agents</td><td data-l="Docs" class="cite">M Resources</td><td data-l="Ours"><code>agents/dental-analyst.json</code></td><td data-l="Fit">Read-only tools</td></tr>
+    <tr><td data-l="Feature">skills</td><td data-l="Docs" class="cite">F Write the skill</td><td data-l="Ours"><code>skills/*/SKILL.md</code></td><td data-l="Fit">Triggers format unchecked</td></tr>
+    <tr><td data-l="Feature">mcpServers</td><td data-l="Docs" class="cite">M Resources</td><td data-l="Ours"><code>backend/mcp_server.py</code></td><td data-l="Fit">Inbox writes only</td></tr>
+    <tr><td data-l="Feature">ui page</td><td data-l="Docs" class="cite">M ui</td><td data-l="Ours"><code>app.json:28</code></td><td data-l="Fit">One page</td></tr>
+    <tr><td data-l="Feature">backend.hooks</td><td data-l="Docs" class="cite">M backend.hooks</td><td data-l="Ours"><code>backend/hooks.py</code></td><td data-l="Fit">In-gateway routes</td></tr>
+    <tr><td data-l="Feature">panelTabs</td><td data-l="Docs" class="cite">M panelTabs</td><td data-l="Ours"><code>ui/src/panel.tsx</code></td><td data-l="Fit">Patient tab</td></tr>
+    <tr><td data-l="Feature">Lifecycle modes</td><td data-l="Docs" class="cite">O Two lifecycle modes</td><td data-l="Ours"><code>app.json</code> default</td><td data-l="Fit">Simplest mode</td></tr>
+    <tr><td data-l="Feature">Validation rules</td><td data-l="Docs" class="cite">M Validation rules</td><td data-l="Ours"><code>backend/tests</code></td><td data-l="Fit">Passes</td></tr>
+    <tr><td data-l="Feature">Forward compat</td><td data-l="Docs" class="cite">M Forward compatibility</td><td data-l="Ours"><code>app.json:13</code></td><td data-l="Fit">Unnamed fields, unchecked</td></tr>
+    <tr><td data-l="Feature">Full-stack type</td><td data-l="Docs" class="cite">O App types</td><td data-l="Ours"><code>app.json:20</code></td><td data-l="Fit">Matches example</td></tr>
+    <tr><td data-l="Feature">Session grant</td><td data-l="Docs" class="cite">O Apps that act</td><td data-l="Ours"><code>backend/engine.py:156</code></td><td data-l="Fit">agentTurns, unchecked</td></tr>
+  </tbody></table>
 </section>
 
-<!-- ============ TAB 5: MCP ============ -->
-<section id="mcp" role="tabpanel" aria-labelledby="t-mcp" tabindex="0">
-  <h2>5. MCP</h2>
-  <p class="answer">The store MCP server is how the agent hands a draft to the app. It ships inside the app. The gateway wires it into the agent file.</p>
-  <p class="meta">MCP (Model Context Protocol) = a small program that gives an agent tools.</p>
-
-  <figure class="dia" aria-label="Save path through the store MCP">
-    <ol class="flow">
-      <li><span class="n mac">Agent<small>calls save_*</small></span></li>
-      <li><span class="n you">OK?<small>gate, maybe bell</small></span></li>
-      <li><span class="n app">Store MCP<small>check 1</small></span></li>
-      <li><span class="n app">data/inbox<small>R-….json</small></span></li>
-      <li><span class="n app">Backend<small>check 2, counts</small></span></li>
-      <li><span class="n app">Draft<small>in storage</small></span></li>
-    </ol>
-    <figcaption>Check 1 tells the agent what is wrong, so it can fix it in the same turn.</figcaption>
-  </figure>
-
-  <ul class="pts">
-    <li>4 tools: <code>save_analysis</code>, <code>save_note_draft</code>, <code>save_claim_packet</code>, <code>save_halloween</code>.</li>
-    <li>It refuses an unknown run id, a wrong action, a closed run and a bad draft.</li>
-    <li>Plain Python, standard library, no network. The gateway's Python runs it.</li>
-    <li>It finds the data folder from its own path. So it must sit in the app folder.</li>
-    <li>Shipping it beside the app (own install, own agent file) would break that rule. Each Mac would need hand setup.</li>
-  </ul>
-
-  <h3>Other ways to do the same job</h3>
-  <div class="tw"><table>
-    <tr><th>Way</th><th>Prompts</th><th>Checks</th><th>Cost</th></tr>
-    <tr><td><b>Store MCP</b> (today)</td><td>1 save call, asks today</td><td>MCP + backend</td><td>Works, tested live</td></tr>
-    <tr><td><b>Reply JSON</b>, backend parses it</td><td>No save call, so no save prompt</td><td>Backend only</td><td>No fix-and-retry in the turn. Big replies. <span class="nc">not tested</span></td></tr>
-    <tr><td><b>"Always allow this tool"</b></td><td>None for that tool</td><td>MCP + backend</td><td>Loosens: holds in every session with that tool. Listed in Settings → Security.</td></tr>
-    <tr><td><b>One-shot turn</b> (<code>run_oneshot</code>)</td><td>None: all tools refused</td><td>Backend only</td><td>Runs kirocrew-lite, not dental-analyst. Cannot open files. Image attach <span class="nc">not checked</span>.</td></tr>
-  </table></div>
-  <p class="ours">The "Cost" column is our comparison. Nothing here is a recommendation to loosen approvals.</p>
-  <ul class="pts">
-    <li><b>Fits your thinking:</b> "Reply JSON" keeps the app in control and drops the save prompt. It costs a rewrite and the in-turn retry.</li>
-  </ul>
-  <p class="src">Sources: <code>dental-crew/app.json:45-50</code> · <code>backend/mcp_server.py:1-8,15-22,28-48,81-113</code> · <code>backend/checks.py:1-5,21-26</code> · <code>backend/engine.py:184-210</code> · <code>backend/hooks.py:19-21</code> · installed agent file key <code>mcpServers.dental-crew:store</code> · <code>K/apps/agent_turn_sdk.py:12-14,66-68</code> · <code>K/dashboard/always_allow_tool.py:1-24</code>.</p>
+<section class="slide" aria-label="Slide 4: used directly, SDK">
+  <h2><span class="tag t1">1</span> Used directly: SDK</h2>
+  <table><thead><tr><th>Feature</th><th>Docs</th><th>Ours</th><th>Fit</th></tr></thead><tbody>
+    <tr><td data-l="Feature">useAppApi</td><td data-l="Docs" class="cite">S Hooks</td><td data-l="Ours"><code>ui/src/api.ts:74</code></td><td data-l="Fit">All calls</td></tr>
+    <tr><td data-l="Feature">useTheme</td><td data-l="Docs" class="cite">S Hooks</td><td data-l="Ours"><code>ui/src/index.tsx:49</code></td><td data-l="Fit">Host light/dark</td></tr>
+    <tr><td data-l="Feature">useNotify</td><td data-l="Docs" class="cite">S Hooks</td><td data-l="Ours"><code>ui/src/index.tsx:50</code></td><td data-l="Fit">Toasts</td></tr>
+    <tr><td data-l="Feature">useNavBadge</td><td data-l="Docs" class="cite">S Hooks</td><td data-l="Ours"><code>ui/src/index.tsx:51</code></td><td data-l="Fit">Draft count</td></tr>
+    <tr><td data-l="Feature">useNavigate</td><td data-l="Docs" class="cite">S Hooks</td><td data-l="Ours"><code>ui/src/panel.tsx:14</code></td><td data-l="Fit">Tab to page</td></tr>
+    <tr><td data-l="Feature">useChatLauncher</td><td data-l="Docs" class="cite">S Hooks</td><td data-l="Ours"><code>ui/src/index.tsx:115</code></td><td data-l="Fit">Ask Kiro chat</td></tr>
+    <tr><td data-l="Feature">UI components</td><td data-l="Docs" class="cite">S Shared UI components</td><td data-l="Ours"><code>ui/src/screens-*.tsx:3</code></td><td data-l="Fit">Host look</td></tr>
+    <tr><td data-l="Feature">Security helpers</td><td data-l="Docs" class="cite">S App security helpers</td><td data-l="Ours"><code>backend/core.py:64</code></td><td data-l="Fit">Scrub and audit</td></tr>
+    <tr><td data-l="Feature">App storage</td><td data-l="Docs" class="cite">S App storage</td><td data-l="Ours"><code>backend/store.py:163</code></td><td data-l="Fit">JSON store</td></tr>
+  </tbody></table>
 </section>
 
-<!-- ============ TAB 6: MODELS ============ -->
-<section id="models" role="tabpanel" aria-labelledby="t-models" tabindex="0">
-  <h2>6. Models</h2>
-  <p class="answer">The agent file says "auto", which means "let a higher setting pick". Today your global model setting picks for both paths.</p>
-
-  <figure class="dia" aria-label="Model ladder, highest first">
-    <b>Who picks the model, highest first</b>
-    <ol class="flow v">
-      <li><span class="n you"><span class="no">1</span>Chat model menu<small>that chat only</small></span></li>
-      <li><span class="n mac"><span class="no">2</span>Crew agent pin<small>not used here</small></span></li>
-      <li><span class="n app"><span class="no">3</span>Agent file "model"<small>"auto": skipped</small></span></li>
-      <li><span class="n mac"><span class="no">4</span>apps.dental-crew.model<small>app turns only; not set</small></span></li>
-      <li><span class="n mac"><span class="no">5</span>agent.model<small>set here: wins today</small></span></li>
-      <li><span class="n mac"><span class="no">6</span>Installed defaults<small>kirocrew.json</small></span></li>
-      <li><span class="n cloud"><span class="no">7</span>Backend default<small>if all say auto</small></span></li>
-    </ol>
-    <figcaption>"" and "auto" step down to the next row.</figcaption>
-  </figure>
-
-  <div class="tw"><table>
-    <tr><th>Knob</th><th>Changes</th><th>How</th></tr>
-    <tr><td>Chat model menu</td><td>One chat</td><td>In the chat</td></tr>
-    <tr><td><code>agent.model</code></td><td>Both paths</td><td>Settings</td></tr>
-    <tr><td><code>apps.dental-crew.model</code></td><td>App turns only</td><td>Config <span class="nc">UI place not checked</span></td></tr>
-    <tr><td>Agent file "model"</td><td>Both, if 4-5 unset</td><td>New release, then Sync</td></tr>
-    <tr><td>App SDK</td><td>Nothing</td><td><code>ctx.turns.run</code> takes no model</td></tr>
-  </table></div>
-
-  <ul class="pts">
-    <li>Checked with the gateway's own <code>_session_model</code>: both paths get a pinned model today. The value is not shown here.</li>
-    <li>Docs gap: the field help says "'auto' resolves from agent config". The code ladder lets a global pin win first.</li>
-    <li><code>agent.role_models</code> has no effect on app runs. Its keys are background, subagent and subagent_light. The app ladder has no role step.</li>
-  </ul>
-  <p class="src">Sources: <code>agents/dental-analyst.json:12</code> · <code>K/session_parts/policy.py:345-418</code> · <code>K/config/loader.py:547-575</code> · <code>K/config/sections_agent.py:111-130,1775-1785</code> · <code>K/agent_parts/spec_build.py:125</code> · <code>K/apps/agent_turn_sdk.py:280-288</code> · <code>K/dashboard/chat_turn/turn_admission.py:1588</code> · <a href="https://kiro.dev/docs/crew/apps/sdk/">SDK reference</a> (<code>setSlotModel</code>).</p>
+<section class="slide" aria-label="Slide 5: built ourselves">
+  <h2><span class="tag t2">2</span> Built ourselves</h2>
+  <table><thead><tr><th>Docs feature</th><th>Docs</th><th>Our version</th><th>Ours</th></tr></thead><tbody>
+    <tr><td data-l="Docs feature">Agent runtime</td><td data-l="Docs" class="cite">S Agent runtime</td><td data-l="Our version">Own run engine</td><td data-l="Ours"><code>backend/engine.py:95</code></td></tr>
+    <tr><td data-l="Docs feature">App config</td><td data-l="Docs" class="cite">S Config; M setup</td><td data-l="Our version">Own settings route</td><td data-l="Ours"><code>backend/routes.py:152</code></td></tr>
+    <tr><td data-l="Docs feature">Context injection</td><td data-l="Docs" class="cite">S Context injection</td><td data-l="Our version">Polled /context, chat header</td><td data-l="Ours"><code>backend/routes.py:178</code></td></tr>
+  </tbody></table>
+  <p class="src">Engine wraps ctx.turns.run, which these pages never name (unchecked).</p>
 </section>
 
-<!-- ============ TAB 7: INTELLIGENCE ============ -->
-<section id="intel" role="tabpanel" aria-labelledby="t-intel" tabindex="0">
-  <h2>7. Intelligence</h2>
-  <p class="answer">The app calls no cloud API and holds no key. It asks Kiro Crew for a turn. Kiro Crew's agent session talks to the model with your Kiro sign-in.</p>
-
-  <figure class="dia" aria-label="From a button press to a saved draft">
-    <ol class="flow v walk">
-      <li><span class="n you" style="animation-delay:0s"><span class="no">1</span>Press AI button</span></li>
-      <li><span class="n you" style="animation-delay:2s"><span class="no">2</span>Confirm notice<small>data leaves the Mac</small></span></li>
-      <li><span class="n app" style="animation-delay:4s"><span class="no">3</span>POST /runs<small>through the gateway</small></span></li>
-      <li><span class="n app" style="animation-delay:6s"><span class="no">4</span>Write prompt<small>expect.json, prompt.txt</small></span></li>
-      <li><span class="n mac" style="animation-delay:8s"><span class="no">5</span>ctx.turns.run<small>check, admit, start</small></span></li>
-      <li><span class="n cloud" style="animation-delay:10s"><span class="no">6</span>Model reads<small>prompt + image</small></span></li>
-      <li><span class="n mac" style="animation-delay:12s"><span class="no">7</span>Agent opens files<small>read tool, on the Mac</small></span></li>
-      <li><span class="n you" style="animation-delay:14s"><span class="no">8</span>Save OK<small>bell, today</small></span></li>
-      <li><span class="n app" style="animation-delay:16s"><span class="no">9</span>MCP check, inbox</span></li>
-      <li><span class="n app" style="animation-delay:18s"><span class="no">10</span>Backend check, store</span></li>
-      <li><span class="n you" style="animation-delay:20s"><span class="no">11</span>Draft shows<small>dentist reviews</small></span></li>
-    </ol>
-    <figcaption>The moving light only shows the order. It stops if you ask for less motion.</figcaption>
-  </figure>
-
-  <div class="tw"><table>
-    <tr><th>APIs the app uses</th><th>Where</th></tr>
-    <tr><td>App page hooks (<code>useAppApi</code>, <code>useChatLauncher</code>…)</td><td>Mac</td></tr>
-    <tr><td>Gateway proxy to the backend</td><td>Mac</td></tr>
-    <tr><td><code>ctx.turns.run</code></td><td>Mac</td></tr>
-    <tr><td><code>ctx.storage</code>, <code>ctx.data_dir</code></td><td>Mac</td></tr>
-    <tr><td><code>ctx.scrub.outbound</code>, <code>ctx.logger</code></td><td>Mac</td></tr>
-    <tr><td>Model call (by the agent session, not the app)</td><td>Cloud</td></tr>
-  </table></div>
-
-  <ul class="pts">
-    <li>On the Mac: page, backend, gateway, agent session, MCP, files, drafts.</li>
-    <li>To the cloud: the prompt, the image and files the agent opens, and the reply.</li>
-    <li>The session runs on the gateway's agent backend: KAS by default, or kiro-cli.</li>
-    <li>Sign-in: the Kiro account signed in on this Mac. <span class="nc">not traced in code</span></li>
-    <li><code>"network": false</code>. The backend imports no web client. The gateway only warns on <code>network: true</code>; it is a promise, not a lock.</li>
-    <li>No API key or token in the app code. Ids use <code>secrets</code> for random ids only.</li>
-  </ul>
-  <p class="src">Sources: <code>ui/src/shared.tsx:135-206</code> · <code>backend/routes.py:555,635-652</code> · <code>backend/engine.py:95-210</code> · <code>backend/prompts.py:68-73</code> · <code>K/apps/agent_turn_sdk.py:308-336</code> · <code>K/config/sections_agent.py:251-256</code> (KAS / kiro-cli) · <code>K/apps/permissions.py:52-53</code> · <code>dental-crew/app.json:14-19</code> · <a href="https://kiro.dev/docs/crew/apps/">Apps overview</a> (proxy, HMAC).</p>
+<section class="slide" aria-label="Slide 6: under-used">
+  <h2><span class="tag t3">3</span> Under-used</h2>
+  <table><thead><tr><th>Feature</th><th>Docs</th><th>Ours</th><th>Left off</th></tr></thead><tbody>
+    <tr><td data-l="Feature">permissions</td><td data-l="Docs" class="cite">M Permissions</td><td data-l="Ours"><code>app.json:14</code></td><td data-l="Left off">events, jobs, memory</td></tr>
+    <tr><td data-l="Feature">commands</td><td data-l="Docs" class="cite">M contributes.commands</td><td data-l="Ours"><code>app.json:52</code></td><td data-l="Left off">autoSend</td></tr>
+  </tbody></table>
+  <p class="src">Without permissions.events, live events cannot replace our polling.</p>
 </section>
 
-<!-- ============ TAB 8: DISTRIBUTION ============ -->
-<section id="dist" role="tabpanel" aria-labelledby="t-dist" tabindex="0">
-  <h2>8. Distribution</h2>
-  <p class="answer">Clone the repo on the other Mac, install the dental-crew folder, enable it, then pick test-data.</p>
-
-  <figure class="dia" aria-label="Steps to run the app on another Mac">
-    <ol class="flow v">
-      <li><span class="n you"><span class="no">1</span>Move main<small>push or merge PR</small></span></li>
-      <li><span class="n mac"><span class="no">2</span>Kiro Crew 0.13.0+<small>signed in to Kiro</small></span></li>
-      <li><span class="n you"><span class="no">3</span>Get the code<small>git clone</small></span></li>
-      <li><span class="n mac"><span class="no">4</span>Install<small>Apps, or CLI</small></span></li>
-      <li><span class="n you"><span class="no">5</span>Enable + trust<small>starts off</small></span></li>
-      <li><span class="n app"><span class="no">6</span>Pick test-data<small>About → Settings</small></span></li>
-      <li><span class="n app"><span class="no">7</span>First start<small>seeds demo patients</small></span></li>
-    </ol>
-  </figure>
-
-  <h3>Commands</h3>
-  <ul class="pts">
-    <li><code>git clone https://github.com/zzfadi/kiroween2026.git</code></li>
-    <li>Install the folder: <code>kirocrew app install ./kiroween2026/dental-crew</code> (or from Apps, by local path).</li>
-    <li>Clone anyway. The git-URL install copies only <code>dental-crew/</code>, so there is no test-data: <code>kirocrew app install https://github.com/zzfadi/kiroween2026.git --ref main --subdirectory dental-crew</code></li>
-    <li>The test-data folder must be named <code>test-data</code> and hold <code>manifest.json</code>.</li>
-  </ul>
-
-  <div class="two">
-    <figure class="dia" aria-label="What comes along">
-      <b>Comes along</b>
-      <ul class="pts"><li>Code, built UI, agent, skills, MCP</li><li>Demo fixtures (patients, images)</li><li><code>test-data/</code>: 219 files in the repo</li></ul>
-    </figure>
-    <figure class="dia" aria-label="What stays">
-      <b>Stays on this Mac</b>
-      <ul class="pts"><li><code>data/</code>: runs, drafts, decisions, settings (git ignores it)</li><li>Your Kiro Crew settings: mode, model, grants</li><li>Your Kiro sign-in</li></ul>
-    </figure>
+<section class="slide" aria-label="Slide 7: not used">
+  <h2><span class="tag t4">4</span> Not used</h2>
+  <table><thead><tr><th>Need: yes</th><th>Docs</th><th>Ours</th><th>Why</th></tr></thead><tbody>
+    <tr><td data-l="Need: yes"><span class="yes">agentReadOnlyDirs</span></td><td data-l="Docs" class="cite">M Keep agents from writing</td><td data-l="Ours">none</td><td data-l="Why">Seal patient store</td></tr>
+    <tr><td data-l="Need: yes"><span class="yes">fileMenuItems</span></td><td data-l="Docs" class="cite">M fileMenuItems</td><td data-l="Ours">none</td><td data-l="Why">Read X-ray row</td></tr>
+    <tr><td data-l="Need: yes"><span class="yes">dependencies</span></td><td data-l="Docs" class="cite">M Dependencies</td><td data-l="Ours">none</td><td data-l="Why">Require python3</td></tr>
+    <tr><td data-l="Need: yes"><span class="yes">useAppEvents</span></td><td data-l="Docs" class="cite">S WebSocket events</td><td data-l="Ours"><code>ui/src/shared.tsx:151</code> polls</td><td data-l="Why">Stop polling, unchecked</td></tr>
+  </tbody></table>
+  <h3 class="small">Need: no (31)</h3>
+  <div class="grid4">
+    <div class="mini">sops<span class="cite">M Resources</span></div>
+    <div class="mini">Store listing<span class="cite">M Store listing</span></div>
+    <div class="mini">Hero images<span class="cite">M Hero images</span></div>
+    <div class="mini">crons<span class="cite">M crons</span></div>
+    <div class="mini">Backend process<span class="cite">M backend</span></div>
+    <div class="mini">sessionControls<span class="cite">M sessionControls</span></div>
+    <div class="mini">setup scripts<span class="cite">M setup</span></div>
+    <div class="mini">platform<span class="cite">M Platform</span></div>
+    <div class="mini">openCommand<span class="cite">M Open command</span></div>
+    <div class="mini">useAppInfo<span class="cite">S Hooks</span></div>
+    <div class="mini">Python client<span class="cite">S Python client</span></div>
+    <div class="mini">Chat slots<span class="cite">S Chat slots</span></div>
+    <div class="mini">Subagents<span class="cite">S Subagents</span></div>
+    <div class="mini">Cron client<span class="cite">S Cron jobs</span></div>
+    <div class="mini">Lessons<span class="cite">S Lessons</span></div>
+    <div class="mini">Notifications client<span class="cite">S Notifications</span></div>
+    <div class="mini">Approvals<span class="cite">S Approvals</span></div>
+    <div class="mini">Models<span class="cite">S Models</span></div>
+    <div class="mini">MCP client<span class="cite">S MCP servers</span></div>
+    <div class="mini">Agent install<span class="cite">S Agent &amp; skill install</span></div>
+    <div class="mini">Gateway config<span class="cite">S Config</span></div>
+    <div class="mini">Memory search<span class="cite">S Memory</span></div>
+    <div class="mini">Proxy auth<span class="cite">S Proxy authentication</span></div>
+    <div class="mini">REST endpoints<span class="cite">S Gateway REST</span></div>
+    <div class="mini">Lifecycle helpers<span class="cite">S AppLifecycle</span></div>
+    <div class="mini">Error handling<span class="cite">S Error handling</span></div>
+    <div class="mini">Chat text<span class="cite">O Apps sending text</span></div>
+    <div class="mini">Dev mode<span class="cite">O Dev mode</span></div>
+    <div class="mini">Import plugin<span class="cite">O Import a plugin</span></div>
+    <div class="mini">Registry install<span class="cite">O Federated app model</span></div>
+    <div class="mini">Other app types<span class="cite">O App types</span></div>
   </div>
-
-  <h3>Other routes</h3>
-  <div class="tw"><table>
-    <tr><th>Route</th><th>What it is</th><th>Carries</th></tr>
-    <tr><td>App Store</td><td>Built-in registry, by PR to the KiroCrew repo</td><td>Whole app</td></tr>
-    <tr><td>Team registry</td><td>Your own catalog; adding it is a trust choice</td><td>Whole app</td></tr>
-    <tr><td>Plugin / Power</td><td>Agent Plugins format: <code>plugin.json</code>, skills, MCP</td><td>Skills + MCP only. No page, backend or turns.</td></tr>
-    <tr><td><code>kirocrew app import</code></td><td>Turns a plugin into a Crew app</td><td>What it can map</td></tr>
-  </table></div>
-  <ul class="pts">
-    <li>Each change goes to a GitHub branch and pull request. Agent chats cannot push main: the Kiro Crew safety rule <code>git-publish-push-protected-branch-name</code> blocks it.</li>
-    <li>You move main: push it from your own terminal, or merge the PR. Check GitHub with <code>git fetch</code>, then <code>git log origin/main -1</code>.</li>
-  </ul>
-  <p class="src">Sources: <code>dental-crew/app.json:11-13</code> · <code>backend/core.py:89-98,184-217</code> · <code>backend/hooks.py:17-29</code> · <code>.gitignore</code> (<code>dental-crew/data/</code>) · <code>K/cli_parser_agent.py:1119-1125</code> · <a href="https://kiro.dev/docs/crew/apps/">Apps overview</a> (install, enable, trust dialog, registries, import) · <a href="https://kiro.dev/docs/crew/apps/publishing/">Publishing</a> (git install, starts disabled) · <code>K/security/denied_rules_catalog.py:1235</code> (push rule) · <a href="https://kiro.dev/docs/powers/">Powers</a> · <a href="https://agent-plugins.org/specification">Agent Plugins spec</a>.</p>
+  <p class="src">Ours for every need-no row: none. Reasons per row in the .md file.</p>
 </section>
 
-<!-- ============ TAB 9: TELEMETRY ============ -->
-<section id="tele" role="tabpanel" aria-labelledby="t-tele" tabindex="0">
-  <h2>9. Telemetry</h2>
-  <p class="answer">Today you debug from the app's run records, the run transcript, the gateway log and security events. Kiro has token and time rows per turn, but none are written for AI-button runs yet.</p>
-  <p class="meta">Telemetry = records of what ran, how long, and what it cost.</p>
-
-  <figure class="dia" aria-label="Where telemetry lives for one AI run">
-    <div class="zones">
-      <div class="zone you"><b>You</b>
-        <span class="n you">Run card<small>state, error</small></span>
-        <span class="n you">Telemetry page<small>dashboard</small></span>
-      </div>
-      <div class="zone app"><b>The app</b>
-        <span class="n app">Run record<small>GET /runs</small></span>
-        <span class="n app">Run folder<small>prompt, expect</small></span>
-        <span class="n app">Audit rows<small>ctx.audit</small></span>
-      </div>
-      <div class="zone mac"><b>Kiro Crew on the Mac</b>
-        <span class="n mac">Transcript<small>~/.kiro/sessions</small></span>
-        <span class="n mac">Gateway log<small>gateway.log</small></span>
-        <span class="n mac">Security events<small>approvals</small></span>
-        <span class="n mac">Usage rows<small>chats only</small></span>
-        <span class="n mac">Metrics<small>local JSONL</small></span>
-      </div>
-      <div class="zone cloud"><b>The cloud</b>
-        <span class="n cloud">Kiro product metrics<small>reviewed set</small></span>
-        <span class="n cloud">Your collector<small>OTLP, opt-in</small></span>
-      </div>
-    </div>
-    <figcaption>Each box is colored by who owns it.</figcaption>
-  </figure>
-
-  <h3>Q1. What you can see today</h3>
-  <div class="tw"><table>
-    <tr><th>Source</th><th>Shows</th><th>Where</th><th>App uses?</th><th>Cost</th></tr>
-    <tr><td>Run record</td><td>state, start, finish, error code, reply start, agent, session key</td><td><code>GET /api/apps/dental-crew/runs</code>, <code>/runs/{id}</code></td><td class="y">yes</td><td>none</td></tr>
-    <tr><td>Run folder</td><td>exact prompt, expected ids, done mark, saved draft</td><td><code>~/.kiro/crew/apps/dental-crew/data/runs/R-…/</code>, <code>data/inbox/</code></td><td class="y">yes</td><td>none</td></tr>
-    <tr><td>App audit rows</td><td>run_start, note_add, decisions, refusals</td><td><code>ctx.audit.record</code> → security events</td><td class="y">yes</td><td>none</td></tr>
-    <tr><td>Run transcript</td><td>every message, tool call and image of a run</td><td><code>~/.kiro/sessions/&lt;id&gt;/sess_…/messages.jsonl</code>. Find it by searching for the Run id (<code>R-…</code>). The gateway log names both only when a turn is cut.</td><td class="x">no</td><td>owner reads files</td></tr>
-    <tr><td>Gateway log</td><td>warnings: idle expiry, cut turns, errors</td><td><code>~/.kiro/crew/gateway.log</code>, <code>kirocrew logs -f</code></td><td>writes via <code>ctx.logger</code></td><td>none</td></tr>
-    <tr><td>Security events</td><td>each tool OK: auto, asked, refused, timed out</td><td><code>~/.kiro/crew/security_events.jsonl</code> + <code>security_events.d/</code></td><td class="x">no</td><td>owner reads files</td></tr>
-    <tr><td>kiro-cli log</td><td>agent process log</td><td><code>$TMPDIR/kiro-log/kiro-chat.log</code></td><td class="x">no</td><td>only on kiro-cli</td></tr>
-    <tr><td>Health</td><td>version, uptime, CPU, memory</td><td><code>GET /api/status</code>, <code>/api/system</code></td><td class="x">no</td><td>adds to <code>permissions.api</code></td></tr>
-  </table></div>
-
-  <h3>Q2. What Kiro offers to plug in</h3>
-  <div class="tw"><table>
-    <tr><th>Hook</th><th>Gives</th><th>Where</th><th>App uses?</th><th>Cost</th></tr>
-    <tr><td>Per-turn usage</td><td>tokens, credits, cost, duration, model, stop reason</td><td><code>GET /api/usage/turns?slot=…</code></td><td class="x">no</td><td>adds to <code>permissions.api</code>; rows are app-stamped</td></tr>
-    <tr><td>App events</td><td>live slot, notification, session events</td><td><code>useAppEvents</code> + <code>permissions.events</code></td><td class="x">no</td><td>new events grant; app-turn slots <span class="nc">not checked</span></td></tr>
-    <tr><td><code>ctx.turns.run</code> reply</td><td>the reply text only</td><td>backend</td><td class="y">yes</td><td>none</td></tr>
-    <tr><td>Local metrics</td><td>turn time, tokens, faults, by trigger (app is one)</td><td><code>~/.kiro/crew/metrics/*.jsonl</code>, Telemetry page</td><td>-</td><td>on by default. The public build also sends a reviewed product-metrics list to Kiro, tagged with a hashed install id. No prompts, files or sign-in token. Off: Settings → Privacy, or <code>kirocrew telemetry disable</code>.</td></tr>
-    <tr><td>Traces</td><td>one trace per turn, a span per tool call</td><td>setting <code>telemetry.traces_enabled</code> → <code>~/.kiro/crew/traces</code></td><td>-</td><td>off here; no prompt text kept</td></tr>
-    <tr><td>OTLP export</td><td>metrics or traces to your collector</td><td>settings <code>telemetry.otlp_endpoints</code>, <code>traces_otlp_endpoint</code></td><td>-</td><td>not set here; data leaves the Mac</td></tr>
-    <tr><td>Audit and scrub</td><td>app rows in security events</td><td><code>ctx.audit.record</code>, <code>ctx.scrub.outbound</code></td><td class="y">yes</td><td>none</td></tr>
-  </table></div>
-
-  <h3>What is missing</h3>
-  <ul class="pts">
-    <li>No usage row for AI-button runs. 0 rows for <code>dental-crew-R-…</code>; chat turns on dental-analyst have them.</li>
-    <li>Why: <code>ctx.turns.run</code> returns text only, and its path never writes the usage row.</li>
-    <li>So <code>/api/usage/turns</code> for a run would come back empty today.</li>
-    <li>The run record has no tokens, model, approval wait or retry count.</li>
-    <li>The app audits run start, not run end.</li>
-    <li>No in-app view of the transcript or the approvals for one run.</li>
-  </ul>
-  <p class="ours">"What is missing" is our reading of the code and files above.</p>
-  <p class="src">Sources: <code>backend/engine.py:95-105,136-169,181</code> · <code>backend/routes.py:631,635-652</code> · <code>backend/core.py:64-66</code> · <code>backend/hooks.py:37,43</code> · <code>K/apps/context.py:83,103,110</code> · <code>K/sel.py:12-17,93</code> · <code>K/agent_scratch.py:181,808</code> · <code>K/dashboard/routes/realtime.py:45-46</code> · <code>K/dashboard/routes/system.py:130</code> · <code>K/dashboard/handlers/telemetry.py:1646-1670</code> · <code>K/dashboard/handlers/usage_store.py:95-99</code> · <code>K/apps/agent_turn_sdk.py:280-288</code> · <code>K/llm_helpers_parts/turn_stream.py:662-675</code> (usage kept on the provider, not stored) · <code>K/metrics/turns.py:1-33</code> · <code>K/metrics/usage_attrs.py:42</code> · <code>K/metrics/local_exporter.py:1-10</code> · <code>K/config/sections_telemetry.py:28-60,102-160</code> · <code>K/metrics/kiro_export.py:1-51</code> · <code>K/dashboard/ws_event_scope.py:1-60</code> · settings read with the gateway loader (values not shown) · row counts from <code>~/.kiro/crew/usage/tokens/*.jsonl</code> (keys only) · <a href="https://kiro.dev/docs/crew/apps/sdk/">SDK reference</a> (<code>useAppEvents</code>, <code>ctx.audit</code>, <code>ctx.scrub</code>).</p>
+<section class="slide" aria-label="Slide 8: what it means">
+  <h2>What it means</h2>
+  <ol class="mean">
+    <li>Manifest and UI hooks fit the docs.</li>
+    <li>Three home-made parts have docs versions.</li>
+    <li>Polling could become live events.</li>
+    <li>Seal the patient store from agents.</li>
+    <li>Add a file-menu X-ray row.</li>
+  </ol>
 </section>
 
 </main>
-
-<!-- ============ CHANGES (add one line per release, newest first) ============ -->
-<section id="changes" aria-labelledby="h-changes">
-  <h2 id="h-changes">Changes</h2>
-  <ul class="changes">
-    <li><b>0.3.4 page fix 2</b>: main moves by your push or a merged PR; product metrics cost named; transcript found by Run id; tab 9 tables wrap.</li>
-    <li><b>0.3.4 page fix 1</b>: skills are links; Option C blocks Install; git-URL has no test-data; settled chat mode and role_models; tab 9 Telemetry added.</li>
-    <li><b>0.3.4</b> (509d73b): Ask Kiro and Cmd+K use the name <code>dental-analyst</code>. Post-op prompts leave out medical history. One-line Halloween title. Repo paths shown as plain text. This page added.</li>
-  </ul>
-</section>
-
-<footer>Demo app with synthetic data. Findings are for dentist review only. Not FDA-cleared.</footer>
-</div>
-
+<nav aria-label="Slides">
+  <button id="prev" type="button" aria-label="Previous slide">◀ Prev</button>
+  <span id="num" aria-live="polite">1 / 8</span>
+  <button id="next" type="button" aria-label="Next slide">Next ▶</button>
+</nav>
 <script>
-(function () {
-  document.documentElement.classList.add('js');
-  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role=tab]'));
-  var panels = tabs.map(function (t) { return document.getElementById(t.getAttribute('aria-controls')); });
-  function show(i, focus) {
-    tabs.forEach(function (t, j) {
-      var on = i === j;
-      t.setAttribute('aria-selected', on ? 'true' : 'false');
-      t.tabIndex = on ? 0 : -1;
-      panels[j].hidden = !on;
-    });
-    if (focus) tabs[i].focus();
-    if (location.hash !== '#' + panels[i].id) history.replaceState(null, '', '#' + panels[i].id);
+(function(){
+  var s=[].slice.call(document.querySelectorAll('.slide')),i=0,
+      prev=document.getElementById('prev'),next=document.getElementById('next'),num=document.getElementById('num');
+  function show(n){
+    i=Math.max(0,Math.min(s.length-1,n));
+    s.forEach(function(el,k){el.classList.toggle('on',k===i);el.setAttribute('aria-hidden',k===i?'false':'true')});
+    num.textContent=(i+1)+' / '+s.length;
+    prev.disabled=i===0;next.disabled=i===s.length-1;
   }
-  function fromHash() {
-    var id = location.hash.slice(1);
-    var i = panels.findIndex(function (p) { return p.id === id; });
-    show(i < 0 ? 0 : i, false);
-  }
-  tabs.forEach(function (t, i) {
-    t.addEventListener('click', function () { show(i, false); });
-    t.addEventListener('keydown', function (e) {
-      var n = tabs.length, k = e.key, j = null;
-      if (k === 'ArrowRight') j = (i + 1) % n;
-      else if (k === 'ArrowLeft') j = (i - 1 + n) % n;
-      else if (k === 'Home') j = 0;
-      else if (k === 'End') j = n - 1;
-      if (j !== null) { e.preventDefault(); show(j, true); }
-    });
+  prev.onclick=function(){show(i-1)};next.onclick=function(){show(i+1)};
+  document.addEventListener('keydown',function(e){
+    if(e.altKey||e.ctrlKey||e.metaKey)return;
+    var k=e.key;
+    if(k==='ArrowRight'||k==='PageDown'){show(i+1);e.preventDefault()}
+    else if(k==='ArrowLeft'||k==='PageUp'){show(i-1);e.preventDefault()}
+    else if(k==='Home'){show(0);e.preventDefault()}
+    else if(k==='End'){show(s.length-1);e.preventDefault()}
   });
-  window.addEventListener('hashchange', fromHash);
-  fromHash();
+  show(0);
 })();
 </script>
 </body>
