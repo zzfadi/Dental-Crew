@@ -1,0 +1,40 @@
+{"_notice": "SYNTHETIC SAMPLE. Invented values, not a real patient. For dental-crew demo only.",
+ "patient": {
+  "id": "SYN-0111",
+  "name": "Tyler Taffy (SYNTHETIC)",
+  "age": 16,
+  "sex": "M"
+ },
+ "date": "2026-11-09",
+ "tool": "CAMBRA-style form (SYNTHETIC)",
+ "disease_indicators": {
+  "new_cavities_last_3y": true,
+  "white_spots": true,
+  "restorations_last_3y": true,
+  "enamel_lesions_on_xray": true
+ },
+ "risk_factors": {
+  "visible_heavy_plaque": true,
+  "frequent_snacks": true,
+  "deep_pits_fissures": true,
+  "dry_mouth": false,
+  "appliances": true,
+  "energy_drinks_per_day": 2
+ },
+ "protective_factors": {
+  "fluoridated_water": false,
+  "fluoride_toothpaste_2x_day": false,
+  "sealants": false,
+  "chlorhexidine": false
+ },
+ "result": {
+  "risk": "high",
+  "recall_months": 3,
+  "advice": [
+   "5000 ppm fluoride toothpaste at night",
+   "fluoride varnish every 3 months",
+   "cut energy drinks",
+   "brush around braces brackets"
+  ]
+ }
+}

@@ -1,0 +1,34 @@
+{"_notice": "SYNTHETIC SAMPLE. Invented values, not a real patient. For dental-crew demo only.",
+ "patient": {
+  "id": "SYN-0103",
+  "name": "Wanda Warfarin-Wells (SYNTHETIC)",
+  "age": 71,
+  "sex": "F"
+ },
+ "collected": "2026-11-20",
+ "lab": "Synthetic Lab Co. (SYNTHETIC)",
+ "results": [
+  {
+   "test": "PT",
+   "value": 29.8,
+   "unit": "s",
+   "ref_range": "11.0-13.5",
+   "flag": "H"
+  },
+  {
+   "test": "INR",
+   "value": 2.6,
+   "unit": "",
+   "ref_range": "0.8-1.2 (target on warfarin for AF: 2.0-3.0)",
+   "flag": "H"
+  },
+  {
+   "test": "Platelets",
+   "value": 228,
+   "unit": "10^3/uL",
+   "ref_range": "150-400",
+   "flag": ""
+  }
+ ],
+ "comment": "INR in the warfarin target range. Many guides allow simple extraction with local measures when INR is under 3.5."
+}

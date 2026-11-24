@@ -1,0 +1,33 @@
+{"_notice": "SYNTHETIC SAMPLE. Invented values, not a real patient. For dental-crew demo only.",
+ "patient": {
+  "id": "SYN-0107",
+  "name": "Carl Crown (SYNTHETIC)",
+  "age": 45,
+  "sex": "M"
+ },
+ "collected": "2026-11-05",
+ "lab": "Synthetic Lab Co. (SYNTHETIC)",
+ "results": [
+  {
+   "test": "PT",
+   "value": 12.4,
+   "unit": "s",
+   "ref_range": "11.0-13.5",
+   "flag": ""
+  },
+  {
+   "test": "INR",
+   "value": 1.0,
+   "unit": "",
+   "ref_range": "0.8-1.2",
+   "flag": ""
+  },
+  {
+   "test": "aPTT",
+   "value": 31,
+   "unit": "s",
+   "ref_range": "25-35",
+   "flag": ""
+  }
+ ]
+}
