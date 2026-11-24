@@ -29,19 +29,25 @@ Source: [FDA Digital Health Policy Navigator, Step 6](https://www.fda.gov/medica
 
 ## Test data
 
-From `test-data/MANIFEST.md`:
+From `test-data/manifest.json` (216 entries: 146 images, 52 annotation files, 18 synthetic files):
 
 | kind | count | source | license |
 |---|---|---|---|
-| Panoramic X-rays (age-labeled, 400 px wide) | 4 | Zenodo 16745408 | CC-BY-4.0 |
-| Periapical X-rays with bone-level ground truth | 4 | Zenodo 16645076 (DenPAR) | CC-BY-4.0 |
-| Other X-rays (1 panoramic, 2 periapical) | 3 | Wikimedia Commons | CC0 / CC-BY |
+| Panoramic X-rays (age-labeled, 187-400 px tall) | 17 | Zenodo 16745408 | CC-BY-4.0 |
+| Panoramic X-rays (adult, no labels) | 30 | Zenodo 7812323 (DENTEX validation) | CC-BY-4.0 |
+| Periapical X-rays with bone-level ground truth | 26 | Zenodo 16645076 (DenPAR) | CC-BY-4.0 |
+| Intraoral X-rays (view not given), source boxes (who drew them unknown) | 26 | Zenodo 4907880 | CC-BY-4.0 |
+| Photos, 224 px, source boxes (who drew them unknown) | 32 | Zenodo 4907880 | CC-BY-4.0 |
+| Other X-rays (9 panoramic, 2 periapical) | 11 | Wikimedia Commons | CC0 / CC-BY |
 | Photos (3 gingivitis, 1 mesiodens) | 4 | Wikimedia Commons | CC0 / CC-BY |
-| Synthetic perio chart, lab panel, SOAP note, treatment plan | 4 | made up here | CC0 |
+| Bone-level and keypoint annotation files | 52 | Zenodo 16645076 (DenPAR) | CC-BY-4.0 |
+| Synthetic notes and results (perio charts, labs, histories, SOAP notes, biopsies, caries risk, treatment plan) | 18 | made up here | CC0 |
+
+Image licenses: CC-BY-4.0 135, CC0-1.0 7, CC-BY-3.0 2, CC-BY-2.0 2. Source boxes are not expert labels and are not used in any accuracy count.
 
 - All real images are public and de-identified at the source.
 - Photo metadata (EXIF) was stripped.
-- Text burned into pixels was not checked.
+- Data v2 images were viewed for burned-in names or dates; files with them were dropped.
 - For most images the only "truth" is a caption or a filename label.
 - No real lab results or real clinical notes are included.
 

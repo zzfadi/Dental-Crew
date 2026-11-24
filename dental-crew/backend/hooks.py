@@ -4,7 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from .core import drop_app, get_app
-from .store import SeedError, build_seed, now_iso
+from .store import SeedError, build_seed, migrate_additive, now_iso
 
 
 def _degrade(app, ctx, reason: str) -> None:
@@ -27,6 +27,17 @@ async def on_startup(ctx) -> None:
             return
         async with app.store.lock:
             app.store.apply_seed(seed)
+    else:
+        # Additive migration to a newer fixture (review r5 #10): add new patients and images only.
+        try:
+            seed = build_seed(app.app_root, now_iso())
+            async with app.store.lock:
+                out = migrate_additive(app.store, seed, now_iso())
+            if out["applied"]:
+                ctx.logger.info("dental-crew: migration added %d patient(s), %d image(s)",
+                                len(out["patients"]), len(out["images"]))
+        except Exception as exc:  # noqa: BLE001 - a bad store must degrade, never stop the start or the sweep
+            _degrade(app, ctx, f"migration failed: {type(exc).__name__}: {exc}")
     flipped = await app.engine.sweep()
     if flipped:
         ctx.logger.info("dental-crew: %d run(s) marked failed/gateway_restart", flipped)

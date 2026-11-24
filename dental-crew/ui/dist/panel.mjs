@@ -47,6 +47,7 @@ function makeClient(t) {
 			provider_id: f.provider_id,
 			has_alert: f.has_alert || void 0
 		})}`),
+		credits: () => g("/credits"),
 		patient: (id) => g(`/patients/${id}`),
 		addNote: (id, b) => w("POST", `/patients/${id}/notes`, b),
 		appointments: (from, to) => g(`/appointments${q({
@@ -126,6 +127,31 @@ var fmtTime = (d) => new Date(d).toLocaleTimeString("en-US", {
 	minute: "2-digit",
 	timeZone: "America/Los_Angeles"
 });
+var LIC = {
+	"CC0-1.0": "https://creativecommons.org/publicdomain/zero/1.0/",
+	"CC-BY-2.0": "https://creativecommons.org/licenses/by/2.0/",
+	"CC-BY-3.0": "https://creativecommons.org/licenses/by/3.0/",
+	"CC-BY-4.0": "https://creativecommons.org/licenses/by/4.0/"
+};
+var authorOf = (a) => (typeof a === "string" ? a : "").split(/\. License:/)[0].trim();
+function Credit({ d, small }) {
+	if (!d.license) return null;
+	const href = Object.hasOwn(LIC, d.license) ? LIC[d.license] : null;
+	return /* @__PURE__ */ jsxs("div", {
+		className: `dc-credit${small ? " dc-credit-sm" : ""}`,
+		children: [
+			authorOf(d.author) || "Author not given",
+			" · ",
+			href ? /* @__PURE__ */ jsx("a", {
+				href,
+				target: "_blank",
+				rel: "noreferrer",
+				children: d.license
+			}) : d.license,
+			" · resized, metadata removed"
+		]
+	});
+}
 // src/styles.ts
 var CSS = `
 .dc-root{--dc-bg:var(--bg,#fbfaf7);--dc-surface:var(--card,#ffffff);--dc-text:var(--text,#1f2328);--dc-muted:var(--muted,#5b636e);--dc-accent:var(--accent,#127a74);
@@ -165,6 +191,7 @@ var CSS = `
 .dc-unset-note{font-size:13px;border:1px dashed var(--dc-watch);border-left:3px solid var(--dc-watch);border-radius:6px;padding:8px 10px;background:color-mix(in srgb,var(--dc-watch) 10%,transparent);color:var(--dc-text)}.dc-unset-sm{font-size:12px;padding:4px 8px}
 .dc-thumb-ph{display:flex;align-items:center;justify-content:center;padding:6px}.dc-thumb-ph .dc-unset-note{background:var(--dc-surface)}
 .dc-viewer-unset{aspect-ratio:16/9;justify-content:center}
+.dc-credit{font-size:12px;color:var(--dc-muted);margin-top:4px;overflow-wrap:anywhere}.dc-credit-sm{font-size:11px}
 .dc-row-scroll{overflow-x:auto;max-width:100%}.dc-row-scroll>*{flex-wrap:nowrap!important;max-width:none!important;width:max-content}.dc-row-scroll button{white-space:nowrap;flex:none}
 .dc-need-main{display:flex;flex-direction:column;gap:2px}.dc-need-ids{font-size:11px}
 .dc-seed{font-style:italic;border-style:dotted}
@@ -280,9 +307,10 @@ var CSS = `
 .dc-slider{display:flex;gap:4px;align-items:center;font-size:13px}
 .dc-slider input{width:90px}
 /* R3h: a real film (1463-2843 px) was cropped at fit, since max-height:100% has no definite height here.
-   The img now fills the 16:9 box and object-fit keeps the whole film in view. */
+   The img fills the 16:9 box; object-fit scale-down keeps the whole film in view and never
+   upscales, so a small image shows at native size, centered (review r5 #9). */
 .dc-viewer{background:var(--dc-viewer);border-radius:8px;aspect-ratio:16/9;overflow:hidden;position:relative;cursor:grab;touch-action:none;width:100%}
-.dc-viewer img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:transform .12s ease-out;user-select:none}
+.dc-viewer img{position:absolute;inset:0;width:100%;height:100%;object-fit:scale-down;transition:transform .12s ease-out;user-select:none}
 .dc-compare{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .dc-strip{display:flex;flex-direction:column;gap:4px;background:var(--dc-soft);border-radius:8px;padding:8px;overflow-x:auto}
 .dc-strip-row{display:flex;gap:2px;align-items:flex-start;min-width:min-content;font-size:12px;flex-wrap:nowrap}
@@ -488,6 +516,10 @@ function PatientPanel() {
 							v.url && /* @__PURE__ */ jsx("img", {
 								src: v.url,
 								alt: `${v.img.image.type} ${v.img.image.id}`
+							}),
+							v.url && /* @__PURE__ */ jsx(Credit, {
+								d: v.img,
+								small: true
 							}),
 							!v.url && v.unset && /* @__PURE__ */ jsx("div", {
 								className: "dc-unset-note dc-unset-sm",

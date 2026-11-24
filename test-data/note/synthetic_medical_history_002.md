@@ -1,6 +1,6 @@
 # SYNTHETIC medical history (not a real patient)
 
-Patient: Gary Gumline (SYNTHETIC), ID SYN-0102, 54 y, M. Form updated 2026-10-14.
+Patient: Gus Gumline (SYNTHETIC), ID P-006, 62 y, M. Form updated 2026-10-14.
 
 | item | answer |
 |---|---|

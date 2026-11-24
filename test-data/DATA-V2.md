@@ -9,7 +9,7 @@ Data v2: 131 images, 14 synthetic files
 |---|---|---|
 | panoramic X-ray | 51 | Zenodo 16745408 (13), DENTEX val 7812323 (30), Commons (8) |
 | periapical X-ray | 22 | DenPAR 16645076 |
-| intraoral X-ray, view not given | 26 | Zenodo 4907880 |
+| Intraoral X-ray (view not given) | 26 | Zenodo 4907880 |
 | bitewing X-ray | 0 | none found under CC0/CC-BY |
 | intraoral photo | 32 | Zenodo 4907880 (224x224, teeth only) |
 | annotation JSON | 44 | DenPAR (2 per periapical) |
@@ -46,9 +46,16 @@ Every candidate was viewed on contact sheets. Dropped: 7 high-res age panoramics
 | paths | label type |
 |---|---|
 | `xray/periapical/denpar_test_*.jpg` (22 new + 4 old) | expert bone-level lines, tooth boxes, CEJ and apex keypoints (JSON in `denpar_annotations/`) |
-| `xray/intraoral/caries_xray_*.jpg` (26) | source cavity and tooth boxes (Pascal VOC), copied into `labels` as px coords |
-| `photo/caries_photo_*.jpg` (32) | source cavity and tooth boxes, copied into `labels` |
 | `xray/panoramic/age_*.jpg` (13 new) | chronological age from source filename (not pathology) |
+
+## Source boxes (who drew them unknown)
+
+| paths | label type |
+|---|---|
+| `xray/intraoral/caries_xray_*.jpg` (26), shown as "Intraoral X-ray (view not given)" | Source boxes (who drew them unknown), Pascal VOC cavity and tooth boxes, copied into `labels` as px coords |
+| `photo/caries_photo_*.jpg` (32) | Source boxes (who drew them unknown), copied into `labels` |
+
+Zenodo 4907880 has no description, so where the images came from and who drew the boxes are unknown. These boxes are not expert labels and not ground truth. They stay out of the dentist kit and out of any accuracy count (review r5 #2, #13).
 
 DENTEX validation images have no labels in that zip. Commons labels are captions, not expert labels. The caries set does not say who drew the boxes.
 
@@ -72,4 +79,8 @@ M	test-data/manifest.json
 
 No old data file is modified, moved or deleted. MANIFEST.md only gained a "Data v2 additions" section with per-file rows and a credit table.
 
-Not done: credits in the app UI (the merging chat owns that). Not checked: who drew the caries-set boxes.
+Large v1 files (review r5 #5): `photo/commons_gingivitis.jpg` and `photo/commons_gingivitis_after.jpg` are over 1.5 MB. They are dentist-kit images and are left as they are.
+
+Synthetic files now name practice patients (review r5 #7, d-wire): 002 and 006 = P-006 Gus Gumline, 003 = P-012 Wanda Warfarin-Wells (new patient), 004 = P-011 Cora Calculus, 005 = P-002 Pip Pumpkinseed, 007 and 008 = P-008 Bram Bitewing, 009 = P-010 Felix Flossworth, 010 = P-009 Luna Lingual, 011 = P-004 Theo Tartar. Each manifest label ends `patient: P-0xx`.
+
+Credits in the app UI: added in d-wire (under each viewer image and About -> Credits). Not checked: who drew the caries-set boxes.

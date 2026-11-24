@@ -136,6 +136,110 @@
           "taken_on": "2026-11-09",
           "result_path": "dental-crew/reports/batch/commons_basic_panoramic_radiograph.json",
           "demo_link": true
+        },
+        {
+          "id": "IMG-024",
+          "path": "test-data/xray/panoramic/dentex_val_0.jpg",
+          "type": "xray",
+          "taken_on": "2026-06-05",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-033",
+          "path": "test-data/xray/panoramic/dentex_val_17.jpg",
+          "type": "xray",
+          "taken_on": "2026-04-03",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-042",
+          "path": "test-data/xray/panoramic/dentex_val_25.jpg",
+          "type": "xray",
+          "taken_on": "2026-11-06",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-051",
+          "path": "test-data/xray/panoramic/dentex_val_34.jpg",
+          "type": "xray",
+          "taken_on": "2026-09-04",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-060",
+          "path": "test-data/xray/panoramic/commons_panorex_radiograph_from_a_patient_with_dentinogene.jpg",
+          "type": "xray",
+          "taken_on": "2026-07-03",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-061",
+          "path": "test-data/xray/periapical/denpar_test_301.jpg",
+          "type": "xray",
+          "taken_on": "2026-06-26",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-070",
+          "path": "test-data/xray/periapical/denpar_test_716.jpg",
+          "type": "xray",
+          "taken_on": "2026-04-24",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-079",
+          "path": "test-data/xray/periapical/denpar_test_178.jpg",
+          "type": "xray",
+          "taken_on": "2026-02-20",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-083",
+          "path": "test-data/xray/intraoral/caries_xray_133.jpg",
+          "type": "xray",
+          "taken_on": "2026-10-30",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-092",
+          "path": "test-data/xray/intraoral/caries_xray_663.jpg",
+          "type": "xray",
+          "taken_on": "2026-08-28",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-101",
+          "path": "test-data/xray/intraoral/caries_xray_369.jpg",
+          "type": "xray",
+          "taken_on": "2026-06-26",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-109",
+          "path": "test-data/photo/caries_photo_77.jpg",
+          "type": "photo",
+          "taken_on": "2026-05-01",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-118",
+          "path": "test-data/photo/caries_photo_46.jpg",
+          "type": "photo",
+          "taken_on": "2026-02-27",
+          "result_path": null,
+          "demo_link": true
         }
       ],
       "notes": [
@@ -204,6 +308,22 @@
           "taken_on": "2026-11-02",
           "result_path": "dental-crew/reports/batch/commons_intraoral_mesiodens.json",
           "demo_link": true
+        },
+        {
+          "id": "IMG-016",
+          "path": "test-data/xray/panoramic/age_9_2.jpg",
+          "type": "xray",
+          "taken_on": "2026-07-31",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-017",
+          "path": "test-data/xray/panoramic/age_10_0.jpg",
+          "type": "xray",
+          "taken_on": "2026-07-24",
+          "result_path": null,
+          "demo_link": true
         }
       ],
       "notes": [
@@ -264,6 +384,30 @@
           "taken_on": "2026-10-26",
           "result_path": "dental-crew/reports/batch/age_12_1.json",
           "demo_link": true
+        },
+        {
+          "id": "IMG-018",
+          "path": "test-data/xray/panoramic/age_11_2.jpg",
+          "type": "xray",
+          "taken_on": "2026-07-17",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-019",
+          "path": "test-data/xray/panoramic/age_12_2.jpg",
+          "type": "xray",
+          "taken_on": "2026-07-10",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-020",
+          "path": "test-data/xray/panoramic/age_13_2.jpg",
+          "type": "xray",
+          "taken_on": "2026-07-03",
+          "result_path": null,
+          "demo_link": true
         }
       ],
       "notes": [],
@@ -295,6 +439,30 @@
           "type": "xray",
           "taken_on": "2026-10-19",
           "result_path": "dental-crew/reports/batch/age_15_1.json",
+          "demo_link": true
+        },
+        {
+          "id": "IMG-021",
+          "path": "test-data/xray/panoramic/age_14_2.jpg",
+          "type": "xray",
+          "taken_on": "2026-06-26",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-022",
+          "path": "test-data/xray/panoramic/age_15_2.jpg",
+          "type": "xray",
+          "taken_on": "2026-06-19",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-023",
+          "path": "test-data/xray/panoramic/age_16_2.jpg",
+          "type": "xray",
+          "taken_on": "2026-06-12",
+          "result_path": null,
           "demo_link": true
         }
       ],
@@ -345,6 +513,102 @@
           "type": "xray",
           "taken_on": "2026-11-16",
           "result_path": "dental-crew/reports/batch/age_18_1.json",
+          "demo_link": true
+        },
+        {
+          "id": "IMG-025",
+          "path": "test-data/xray/panoramic/dentex_val_1.jpg",
+          "type": "xray",
+          "taken_on": "2026-05-29",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-034",
+          "path": "test-data/xray/panoramic/dentex_val_18.jpg",
+          "type": "xray",
+          "taken_on": "2026-03-27",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-043",
+          "path": "test-data/xray/panoramic/dentex_val_26.jpg",
+          "type": "xray",
+          "taken_on": "2026-10-30",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-052",
+          "path": "test-data/xray/panoramic/dentex_val_35.jpg",
+          "type": "xray",
+          "taken_on": "2026-08-28",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-062",
+          "path": "test-data/xray/periapical/denpar_test_1242.jpg",
+          "type": "xray",
+          "taken_on": "2026-06-19",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-071",
+          "path": "test-data/xray/periapical/denpar_test_1082.jpg",
+          "type": "xray",
+          "taken_on": "2026-04-17",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-080",
+          "path": "test-data/xray/periapical/denpar_test_1137.jpg",
+          "type": "xray",
+          "taken_on": "2026-11-20",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-084",
+          "path": "test-data/xray/intraoral/caries_xray_927.jpg",
+          "type": "xray",
+          "taken_on": "2026-10-23",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-093",
+          "path": "test-data/xray/intraoral/caries_xray_672.jpg",
+          "type": "xray",
+          "taken_on": "2026-08-21",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-102",
+          "path": "test-data/xray/intraoral/caries_xray_502.jpg",
+          "type": "xray",
+          "taken_on": "2026-06-19",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-110",
+          "path": "test-data/photo/caries_photo_76.jpg",
+          "type": "photo",
+          "taken_on": "2026-04-24",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-119",
+          "path": "test-data/photo/caries_photo_63.jpg",
+          "type": "photo",
+          "taken_on": "2026-02-20",
+          "result_path": null,
           "demo_link": true
         }
       ],
@@ -406,6 +670,102 @@
           "type": "xray",
           "taken_on": "2026-11-16",
           "result_path": "dental-crew/reports/batch/denpar_test_1007.json",
+          "demo_link": true
+        },
+        {
+          "id": "IMG-026",
+          "path": "test-data/xray/panoramic/dentex_val_10.jpg",
+          "type": "xray",
+          "taken_on": "2026-05-22",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-035",
+          "path": "test-data/xray/panoramic/dentex_val_19.jpg",
+          "type": "xray",
+          "taken_on": "2026-03-20",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-044",
+          "path": "test-data/xray/panoramic/dentex_val_27.jpg",
+          "type": "xray",
+          "taken_on": "2026-10-23",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-053",
+          "path": "test-data/xray/panoramic/dentex_val_36.jpg",
+          "type": "xray",
+          "taken_on": "2026-08-21",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-063",
+          "path": "test-data/xray/periapical/denpar_test_458.jpg",
+          "type": "xray",
+          "taken_on": "2026-06-12",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-072",
+          "path": "test-data/xray/periapical/denpar_test_583.jpg",
+          "type": "xray",
+          "taken_on": "2026-04-10",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-081",
+          "path": "test-data/xray/periapical/denpar_test_666.jpg",
+          "type": "xray",
+          "taken_on": "2026-11-13",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-085",
+          "path": "test-data/xray/intraoral/caries_xray_652.jpg",
+          "type": "xray",
+          "taken_on": "2026-10-16",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-094",
+          "path": "test-data/xray/intraoral/caries_xray_479.jpg",
+          "type": "xray",
+          "taken_on": "2026-08-14",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-103",
+          "path": "test-data/xray/intraoral/caries_xray_220.jpg",
+          "type": "xray",
+          "taken_on": "2026-06-12",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-111",
+          "path": "test-data/photo/caries_photo_83.jpg",
+          "type": "photo",
+          "taken_on": "2026-04-17",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-120",
+          "path": "test-data/photo/caries_photo_62.jpg",
+          "type": "photo",
+          "taken_on": "2026-11-20",
+          "result_path": null,
           "demo_link": true
         }
       ],
@@ -573,6 +933,102 @@
           "taken_on": "2026-11-09",
           "result_path": "dental-crew/reports/batch/denpar_test_1027.json",
           "demo_link": true
+        },
+        {
+          "id": "IMG-027",
+          "path": "test-data/xray/panoramic/dentex_val_11.jpg",
+          "type": "xray",
+          "taken_on": "2026-05-15",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-036",
+          "path": "test-data/xray/panoramic/dentex_val_2.jpg",
+          "type": "xray",
+          "taken_on": "2026-03-13",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-045",
+          "path": "test-data/xray/panoramic/dentex_val_28.jpg",
+          "type": "xray",
+          "taken_on": "2026-10-16",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-054",
+          "path": "test-data/xray/panoramic/commons_cleidocranial_dysplasia_teeth.jpg",
+          "type": "xray",
+          "taken_on": "2026-08-14",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-064",
+          "path": "test-data/xray/periapical/denpar_test_851.jpg",
+          "type": "xray",
+          "taken_on": "2026-06-05",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-073",
+          "path": "test-data/xray/periapical/denpar_test_152.jpg",
+          "type": "xray",
+          "taken_on": "2026-04-03",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-082",
+          "path": "test-data/xray/periapical/denpar_test_483.jpg",
+          "type": "xray",
+          "taken_on": "2026-11-06",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-086",
+          "path": "test-data/xray/intraoral/caries_xray_199.jpg",
+          "type": "xray",
+          "taken_on": "2026-10-09",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-095",
+          "path": "test-data/xray/intraoral/caries_xray_123.jpg",
+          "type": "xray",
+          "taken_on": "2026-08-07",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-104",
+          "path": "test-data/xray/intraoral/caries_xray_626.jpg",
+          "type": "xray",
+          "taken_on": "2026-06-05",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-112",
+          "path": "test-data/photo/caries_photo_52.jpg",
+          "type": "photo",
+          "taken_on": "2026-04-10",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-121",
+          "path": "test-data/photo/caries_photo_51.jpg",
+          "type": "photo",
+          "taken_on": "2026-11-13",
+          "result_path": null,
+          "demo_link": true
         }
       ],
       "notes": [],
@@ -604,6 +1060,94 @@
           "type": "xray",
           "taken_on": "2026-11-23",
           "result_path": "dental-crew/reports/batch/denpar_test_1036.json",
+          "demo_link": true
+        },
+        {
+          "id": "IMG-028",
+          "path": "test-data/xray/panoramic/dentex_val_12.jpg",
+          "type": "xray",
+          "taken_on": "2026-05-08",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-037",
+          "path": "test-data/xray/panoramic/dentex_val_20.jpg",
+          "type": "xray",
+          "taken_on": "2026-03-06",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-046",
+          "path": "test-data/xray/panoramic/dentex_val_29.jpg",
+          "type": "xray",
+          "taken_on": "2026-10-09",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-055",
+          "path": "test-data/xray/panoramic/commons_dental_panorama_x_ray.jpg",
+          "type": "xray",
+          "taken_on": "2026-08-07",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-065",
+          "path": "test-data/xray/periapical/denpar_test_1079.jpg",
+          "type": "xray",
+          "taken_on": "2026-05-29",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-074",
+          "path": "test-data/xray/periapical/denpar_test_107.jpg",
+          "type": "xray",
+          "taken_on": "2026-03-27",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-087",
+          "path": "test-data/xray/intraoral/caries_xray_301.jpg",
+          "type": "xray",
+          "taken_on": "2026-10-02",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-096",
+          "path": "test-data/xray/intraoral/caries_xray_299.jpg",
+          "type": "xray",
+          "taken_on": "2026-07-31",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-105",
+          "path": "test-data/xray/intraoral/caries_xray_193.jpg",
+          "type": "xray",
+          "taken_on": "2026-05-29",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-113",
+          "path": "test-data/photo/caries_photo_73.jpg",
+          "type": "photo",
+          "taken_on": "2026-04-03",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-122",
+          "path": "test-data/photo/caries_photo_90.jpg",
+          "type": "photo",
+          "taken_on": "2026-11-06",
+          "result_path": null,
           "demo_link": true
         }
       ],
@@ -661,6 +1205,94 @@
           "type": "photo",
           "taken_on": "2026-11-02",
           "result_path": "dental-crew/reports/batch/commons_gingivitis.json",
+          "demo_link": true
+        },
+        {
+          "id": "IMG-029",
+          "path": "test-data/xray/panoramic/dentex_val_13.jpg",
+          "type": "xray",
+          "taken_on": "2026-05-01",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-038",
+          "path": "test-data/xray/panoramic/dentex_val_21.jpg",
+          "type": "xray",
+          "taken_on": "2026-02-27",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-047",
+          "path": "test-data/xray/panoramic/dentex_val_30.jpg",
+          "type": "xray",
+          "taken_on": "2026-10-02",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-056",
+          "path": "test-data/xray/panoramic/commons_idealpano.jpg",
+          "type": "xray",
+          "taken_on": "2026-07-31",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-066",
+          "path": "test-data/xray/periapical/denpar_test_109.jpg",
+          "type": "xray",
+          "taken_on": "2026-05-22",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-075",
+          "path": "test-data/xray/periapical/denpar_test_1121.jpg",
+          "type": "xray",
+          "taken_on": "2026-03-20",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-088",
+          "path": "test-data/xray/intraoral/caries_xray_718.jpg",
+          "type": "xray",
+          "taken_on": "2026-09-25",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-097",
+          "path": "test-data/xray/intraoral/caries_xray_120.jpg",
+          "type": "xray",
+          "taken_on": "2026-07-24",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-106",
+          "path": "test-data/xray/intraoral/caries_xray_657.jpg",
+          "type": "xray",
+          "taken_on": "2026-05-22",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-114",
+          "path": "test-data/photo/caries_photo_75.jpg",
+          "type": "photo",
+          "taken_on": "2026-03-27",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-123",
+          "path": "test-data/photo/caries_photo_68.jpg",
+          "type": "photo",
+          "taken_on": "2026-10-30",
+          "result_path": null,
           "demo_link": true
         }
       ],
@@ -791,6 +1423,94 @@
           "taken_on": "2026-11-16",
           "result_path": "dental-crew/reports/batch/commons_gingivitis_after.json",
           "demo_link": true
+        },
+        {
+          "id": "IMG-030",
+          "path": "test-data/xray/panoramic/dentex_val_14.jpg",
+          "type": "xray",
+          "taken_on": "2026-04-24",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-039",
+          "path": "test-data/xray/panoramic/dentex_val_22.jpg",
+          "type": "xray",
+          "taken_on": "2026-02-20",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-048",
+          "path": "test-data/xray/panoramic/dentex_val_31.jpg",
+          "type": "xray",
+          "taken_on": "2026-09-25",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-057",
+          "path": "test-data/xray/panoramic/commons_opg_bild.jpg",
+          "type": "xray",
+          "taken_on": "2026-07-24",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-067",
+          "path": "test-data/xray/periapical/denpar_test_641.jpg",
+          "type": "xray",
+          "taken_on": "2026-05-15",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-076",
+          "path": "test-data/xray/periapical/denpar_test_5.jpg",
+          "type": "xray",
+          "taken_on": "2026-03-13",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-089",
+          "path": "test-data/xray/intraoral/caries_xray_715.jpg",
+          "type": "xray",
+          "taken_on": "2026-09-18",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-098",
+          "path": "test-data/xray/intraoral/caries_xray_643.jpg",
+          "type": "xray",
+          "taken_on": "2026-07-17",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-107",
+          "path": "test-data/xray/intraoral/caries_xray_388.jpg",
+          "type": "xray",
+          "taken_on": "2026-05-15",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-115",
+          "path": "test-data/photo/caries_photo_67.jpg",
+          "type": "photo",
+          "taken_on": "2026-03-20",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-124",
+          "path": "test-data/photo/caries_photo_60.jpg",
+          "type": "photo",
+          "taken_on": "2026-10-23",
+          "result_path": null,
+          "demo_link": true
         }
       ],
       "notes": [
@@ -916,11 +1636,201 @@
           "taken_on": "2026-11-23",
           "result_path": "dental-crew/reports/batch/commons_xray_dental_calculus.json",
           "demo_link": true
+        },
+        {
+          "id": "IMG-031",
+          "path": "test-data/xray/panoramic/dentex_val_15.jpg",
+          "type": "xray",
+          "taken_on": "2026-04-17",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-040",
+          "path": "test-data/xray/panoramic/dentex_val_23.jpg",
+          "type": "xray",
+          "taken_on": "2026-11-20",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-049",
+          "path": "test-data/xray/panoramic/dentex_val_32.jpg",
+          "type": "xray",
+          "taken_on": "2026-09-18",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-058",
+          "path": "test-data/xray/panoramic/commons_opg_2015_02_04.jpg",
+          "type": "xray",
+          "taken_on": "2026-07-17",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-068",
+          "path": "test-data/xray/periapical/denpar_test_1140.jpg",
+          "type": "xray",
+          "taken_on": "2026-05-08",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-077",
+          "path": "test-data/xray/periapical/denpar_test_474.jpg",
+          "type": "xray",
+          "taken_on": "2026-03-06",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-090",
+          "path": "test-data/xray/intraoral/caries_xray_669.jpg",
+          "type": "xray",
+          "taken_on": "2026-09-11",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-099",
+          "path": "test-data/xray/intraoral/caries_xray_957.jpg",
+          "type": "xray",
+          "taken_on": "2026-07-10",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-108",
+          "path": "test-data/xray/intraoral/caries_xray_646.jpg",
+          "type": "xray",
+          "taken_on": "2026-05-08",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-116",
+          "path": "test-data/photo/caries_photo_71.jpg",
+          "type": "photo",
+          "taken_on": "2026-03-13",
+          "result_path": null,
+          "demo_link": true
         }
       ],
       "notes": [],
       "perio_chart": null,
       "recall_due": "2026-11-20",
+      "consent": {
+        "halloween": false
+      },
+      "synthetic": true
+    },
+    {
+      "id": "P-012",
+      "first_name": "Wanda",
+      "last_name": "Warfarin-Wells",
+      "preferred_name": "Wanda",
+      "birth_year": 1955,
+      "age": 71,
+      "sex": "F",
+      "phone": "555-0112",
+      "email": "wanda@example.invalid",
+      "primary_provider_id": "prov-2",
+      "insurance": {
+        "carrier": "Spooky Mutual (SYNTHETIC)",
+        "member_id": "SYN-M-0012"
+      },
+      "medical_alerts": [
+        {
+          "kind": "medication",
+          "text": "Takes a blood thinner (warfarin)",
+          "severity": "high"
+        },
+        {
+          "kind": "condition",
+          "text": "Atrial fibrillation",
+          "severity": "medium"
+        }
+      ],
+      "conditions": [],
+      "images": [
+        {
+          "id": "IMG-032",
+          "path": "test-data/xray/panoramic/dentex_val_16.jpg",
+          "type": "xray",
+          "taken_on": "2026-04-10",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-041",
+          "path": "test-data/xray/panoramic/dentex_val_24.jpg",
+          "type": "xray",
+          "taken_on": "2026-11-13",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-050",
+          "path": "test-data/xray/panoramic/dentex_val_33.jpg",
+          "type": "xray",
+          "taken_on": "2026-09-11",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-059",
+          "path": "test-data/xray/panoramic/commons_panoramic_radiograph_depicting_transmigrant_maxill.jpg",
+          "type": "xray",
+          "taken_on": "2026-07-10",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-069",
+          "path": "test-data/xray/periapical/denpar_test_394.jpg",
+          "type": "xray",
+          "taken_on": "2026-05-01",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-078",
+          "path": "test-data/xray/periapical/denpar_test_1088.jpg",
+          "type": "xray",
+          "taken_on": "2026-02-27",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-091",
+          "path": "test-data/xray/intraoral/caries_xray_136.jpg",
+          "type": "xray",
+          "taken_on": "2026-09-04",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-100",
+          "path": "test-data/xray/intraoral/caries_xray_209.jpg",
+          "type": "xray",
+          "taken_on": "2026-07-03",
+          "result_path": null,
+          "demo_link": true
+        },
+        {
+          "id": "IMG-117",
+          "path": "test-data/photo/caries_photo_59.jpg",
+          "type": "photo",
+          "taken_on": "2026-03-06",
+          "result_path": null,
+          "demo_link": true
+        }
+      ],
+      "notes": [],
+      "perio_chart": null,
+      "recall_due": "2027-03-02",
       "consent": {
         "halloween": false
       },
@@ -1575,7 +2485,9 @@
   "seed_review": {
     "decided_by": "prov-1",
     "decided_at": "2026-11-20T17:30:00-08:00",
-    "keep_draft_image_ids": ["IMG-014"],
+    "keep_draft_image_ids": [
+      "IMG-014"
+    ],
     "rule": "Demo seed: every seeded finding on an image not in keep_draft_image_ids starts accepted by decided_by at decided_at, marked seeded. So the huddle opens with a few findings to review (today: 4, on IMG-014), not a backlog. Seed rule 4 (ai_accepted conditions) runs first and keeps its own provider."
   }
 }

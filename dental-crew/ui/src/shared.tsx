@@ -76,6 +76,21 @@ export const UNSET = 'The test-data folder is not set yet. Go to About → Setti
 // R3h: one note for every image spot and AI button while the folder is unset or fails the check.
 export const UnsetNote = ({ small }: { small?: boolean }) => <div className={`dc-unset-note${small ? ' dc-unset-sm' : ''}`} role="note">
   <span>The test-data folder is not set. Images and AI runs need it.</span> <a href="#/about">Set it in About → Settings</a></div>
+// d-wire (review r5 #13, #14): one view name and one credit line for every place an image shows.
+export function viewLabel(img: T.Img): string {
+  if (img.type === 'photo') return 'Intraoral photo'
+  if (img.path.includes('/panoramic/')) return 'Panoramic X-ray'
+  if (img.path.includes('/periapical/')) return 'Periapical X-ray'
+  return 'Intraoral X-ray (view not given)'
+}
+const LIC: Record<string, string> = { 'CC0-1.0': 'https://creativecommons.org/publicdomain/zero/1.0/', 'CC-BY-2.0': 'https://creativecommons.org/licenses/by/2.0/', 'CC-BY-3.0': 'https://creativecommons.org/licenses/by/3.0/', 'CC-BY-4.0': 'https://creativecommons.org/licenses/by/4.0/' }
+export const authorOf = (a: unknown) => (typeof a === 'string' ? a : '').split(/\. License:/)[0].trim()
+export function Credit({ d, small }: { d: { author: string | null; license: string | null }; small?: boolean }) {
+  if (!d.license) return null
+  const href = Object.hasOwn(LIC, d.license) ? LIC[d.license] : null // fixed map: a manifest field never becomes a link
+  return <div className={`dc-credit${small ? ' dc-credit-sm' : ''}`}>{authorOf(d.author) || 'Author not given'} · {href ? <a href={href} target="_blank" rel="noreferrer">{d.license}</a> : d.license} · resized, metadata removed</div>
+}
+export const safeHref = (u: string | null | undefined) => (u && /^https:\/\/[A-Za-z0-9.-]+(\/[^\s"'<>\\]*)?$/.test(u) ? u : null)
 export function ErrText({ e }: { e: ApiError }) {
   if (e.code === 'test_data_root_unset') return <div className="dc-inline-err dc-unset" role="alert">{UNSET} <a href="#/about">Open About</a> <code className="dc-code">{e.code}</code></div>
   return <div className="dc-inline-err" role="alert">{e.message} <code className="dc-code">{e.code}</code></div>

@@ -14,6 +14,7 @@ from pathlib import Path
 
 from backend import checks, core, hooks, mcp_server, routes
 from backend.engine import error_code_for
+from backend.store import build_seed, migrate_additive, now_iso
 from backend.tests.harness import APP_ROOT, REPO, TEST_DATA, make_client, make_ctx, wait_for
 
 BASE = "/api/apps/dental-crew"
@@ -122,7 +123,7 @@ class TestContractAndSeed(Base):
 
     async def test_seed_counts(self):
         s = self.app.store
-        self.assertEqual(len(s.get("patients")), 11)
+        self.assertEqual(len(s.get("patients")), 12)  # d-wire: P-012 Wanda Warfarin-Wells
         self.assertEqual(len(s.get("appointments")), 23)
         self.assertEqual(len(s.get("analyses")), 15)
         states = {f["state"] for f in s.get("findings").values()}
@@ -176,7 +177,7 @@ class TestRoutes(Base):
         table = api.split("## 3. Routes", 1)[1].split("### 3.1", 1)[0]
         want = set(re.findall(r"^\| (GET|POST|PUT|PATCH|DELETE) \| `([^`]+)` \|", table, re.M))
         have = {(r.method, r.path) for r in routes.register_routes(self.ctx)}
-        self.assertEqual(len(want), 40)
+        self.assertEqual(len(want), 41)
         self.assertEqual(want - have, set())
         self.assertEqual(have - want, set())
 
@@ -770,6 +771,171 @@ class TestImageFiles(Base):
             raw = base64.b64decode(f["data_url"].split(",", 1)[1])
             want = (TEST_DATA / img["image"]["path"][len("test-data/"):]).read_bytes()
             self.assertEqual((f["mime"], raw[:3], raw), ("image/jpeg", b"\xff\xd8\xff", want), iid)
+
+
+class TestDWire(Base):
+    """d-wire 0.3.0: additive migration, credits, patient files, view labels (review r5)."""
+
+    KIT = ["IMG-001", "IMG-002", "IMG-003", "IMG-004", "IMG-005", "IMG-006", "IMG-007", "IMG-008",
+           "IMG-009", "IMG-010", "IMG-011", "IMG-012", "IMG-013", "IMG-014"]
+
+    def old_seed(self):
+        """The 0.2.0 shape: no P-012, no image after IMG-015."""
+        seed = build_seed(APP_ROOT, "2026-11-22T13:34:18-08:00")
+        seed["patients"].pop("P-012")
+        for p in seed["patients"].values():
+            p["images"] = [i for i in p["images"] if int(i["id"][4:]) <= 15]
+        seed["meta"]["fixture_sha256"] = "0.2.0-fixture"
+        return seed
+
+    async def reset_to_old(self):
+        async with self.app.store.lock:
+            self.app.store.apply_seed(self.old_seed())
+            self.app.store.put("migrations", {})
+            runs = {"R-0000000000aa": {"id": "R-0000000000aa", "state": "succeeded", "session_key": "dental-crew-R-0000000000aa",
+                                       "created_at": now_iso(), "action": "analyze_image", "patient_id": "P-011"}}
+            self.app.store.put("runs", runs)
+
+    def snapshot(self):
+        return {k: json.dumps(self.app.store.get(k), sort_keys=True) for k in
+                ("runs", "analyses", "findings", "claims", "settings", "practice", "meta", "messages", "plans", "appointments", "halloween")}
+
+    async def migrate(self):
+        async with self.app.store.lock:
+            return migrate_additive(self.app.store, build_seed(APP_ROOT, now_iso()), now_iso())
+
+    async def test_migration_adds_only_and_is_idempotent(self):
+        await self.reset_to_old()
+        before, pat0 = self.snapshot(), self.app.store.get("patients")
+        out = await self.migrate()
+        self.assertEqual((out["applied"], out["patients"]), (True, ["P-012"]))
+        self.assertEqual(len(out["images"]), 100)
+        self.assertTrue(all(int(i[4:]) > 15 for i in out["images"]))
+        self.assertEqual(self.snapshot(), before)  # runs, analyses, findings, claims, settings ... untouched
+        pat1 = self.app.store.get("patients")
+        for pid, p in pat0.items():
+            self.assertEqual({k: v for k, v in pat1[pid].items() if k != "images"}, {k: v for k, v in p.items() if k != "images"})
+            self.assertEqual(pat1[pid]["images"][:len(p["images"])], p["images"])
+        backups = sorted((self.ctx.data_dir / "backups").glob("pre-migrate-*"))
+        self.assertEqual(len(backups), 1)
+        self.assertTrue((backups[0] / "runs.json").is_file())
+        mtime = backups[0].stat().st_mtime_ns
+        writes = len(self.ctx.storage.writes)
+        out2 = await self.migrate()
+        self.assertEqual((out2["applied"], len(self.ctx.storage.writes)), (False, writes))  # second run writes nothing
+        self.assertEqual(self.app.store.get("patients"), pat1)
+        self.assertEqual(backups[0].stat().st_mtime_ns, mtime)
+
+    async def test_partly_migrated_store_gets_only_what_is_missing(self):
+        await self.reset_to_old()
+        seed = build_seed(APP_ROOT, now_iso())
+        async with self.app.store.lock:
+            pats = self.app.store.get("patients")
+            pats["P-012"] = seed["patients"]["P-012"]
+            pats["P-001"]["images"].append(seed["patients"]["P-001"]["images"][1])
+            # a person attached a file by path that the new fixture also adds, under another id
+            dup = dict(seed["patients"]["P-005"]["images"][1], id="IMG-abcd1234")
+            pats["P-005"]["images"].append(dup)
+            self.app.store.put("patients", pats)
+        before = self.snapshot()
+        out = await self.migrate()
+        self.assertEqual(out["patients"], [])
+        self.assertNotIn(seed["patients"]["P-001"]["images"][1]["id"], out["images"])
+        self.assertNotIn(seed["patients"]["P-005"]["images"][1]["id"], out["images"])
+        pats = self.app.store.get("patients")
+        for p in pats.values():
+            ids = [i["id"] for i in p["images"]]
+            paths = [i["path"] for i in p["images"]]
+            self.assertEqual((len(ids), len(paths)), (len(set(ids)), len(set(paths))), p["id"])
+        self.assertEqual(self.snapshot(), before)
+
+    async def test_fresh_install_seeds_full_fixture_and_skips_migration(self):
+        self.assertEqual(len(self.app.store.get("patients")), 12)
+        self.assertEqual((await self.migrate())["applied"], False)
+
+    async def test_kit_records_unchanged_from_0_2_0(self):
+        import subprocess
+        old = json.loads(subprocess.run(["git", "show", "232dbdd:dental-crew/fixtures/practice.json"], cwd=APP_ROOT,
+                                        capture_output=True, text=True, check=True).stdout)
+        new = json.loads((APP_ROOT / "fixtures" / "practice.json").read_text())
+        def imgs(fx):
+            return {i["id"]: (p["id"], i) for p in fx["patients"] for i in p["images"]}
+        o, n = imgs(old), imgs(new)
+        for iid in self.KIT:
+            self.assertEqual(n[iid], o[iid], iid)
+        self.assertEqual(new["unassigned_images"], old["unassigned_images"])
+
+    async def test_credits_files_and_view_labels(self):
+        s, c = await self.get("/credits")
+        self.assertEqual(s, 200)
+        self.assertTrue(all(g["license_url"].startswith("https://creativecommons.org/") for g in c["credits"]))
+        self.assertEqual(sum(g["images"] for g in c["credits"]), 146)
+        s, p = await self.get("/patients/P-006")
+        self.assertEqual(sorted(f["path"].split("/")[-1] for f in p["files"]),
+                         ["synthetic_hba1c_002.json", "synthetic_medical_history_002.md", "synthetic_perio_chart_002.json",
+                          "synthetic_soap_note_006.md"])
+        intra = next(i["image"] for i in p["images"] if "/intraoral/" in i["image"]["path"])
+        s, d = await self.get(f"/images/{intra['id']}")
+        self.assertEqual((d["view_label"], d["license_url"]), ("Intraoral X-ray (view not given)", "https://creativecommons.org/licenses/by/4.0/"))
+        s, f = await self.get(f"/images/{intra['id']}/file")
+        self.assertEqual(s, 200)
+        async with self.app.store.lock:
+            self.app.store.put("settings", {"test_data_root": ""})
+        s, c = await self.get("/credits")
+        self.assertEqual((s, c["code"]), (409, "test_data_root_unset"))
+        s, p = await self.get("/patients/P-006")
+        self.assertEqual(p["files"], [])
+
+    async def test_break_try_fixes(self):
+        # 1. one file, four spellings: one attach, stored as test-data/<real path>
+        path = "xray/intraoral/caries_xray_120.jpg"
+        async with self.app.store.lock:  # drop the fixture copy so the first attach is allowed
+            pats = self.app.store.get("patients")
+            for p in pats.values():
+                p["images"] = [i for i in p["images"] if not i["path"].endswith(path)]
+            self.app.store.put("patients", pats)
+        got = []
+        for spelling in ["test-data/" + path, path, "test-data/xray/intraoral/./caries_xray_120.jpg",
+                         "test-data/xray/periapical/../intraoral/caries_xray_120.jpg"]:
+            s, b = await self.post("/patients/P-006/images", {"user_id": DENTIST, "path": spelling, "type": "xray"})
+            got.append((s, b.get("code") or b["image"]["path"]))
+        self.assertEqual(got[0], (201, "test-data/" + path))
+        self.assertEqual([g[1] for g in got[1:]], ["already_attached"] * 3)
+        # 2. migration dedupes an un-prefixed spelling
+        await self.reset_to_old()
+        seed = build_seed(APP_ROOT, now_iso())
+        img = seed["patients"]["P-001"]["images"][1]
+        async with self.app.store.lock:
+            pats = self.app.store.get("patients")
+            pats["P-001"]["images"].append(dict(img, id="IMG-deadbeef", path=img["path"][len("test-data/"):]))
+            self.app.store.put("patients", pats)
+        out = await self.migrate()
+        self.assertNotIn(img["id"], out["images"])
+        # 3. a corrupt "migrations" value neither raises nor stops the start
+        for bad in ("corrupt", ["x"], 5):
+            await self.reset_to_old()
+            async with self.app.store.lock:
+                self.app.store.put("migrations", bad)
+            out = await self.migrate()
+            self.assertTrue(out["applied"])
+            self.assertIsInstance(self.app.store.get("migrations"), dict)
+        # 4. a non-string author fails check_root, so no 500 and no crash
+        root = self.tmp / "auth" / "test-data"
+        (root / "xray").mkdir(parents=True)
+        (root / "manifest.json").write_text(json.dumps([dict(GOOD_ENTRY, author=["x"])]))
+        s, b = await self.put("/settings", {"user_id": OFFICE, "test_data_root": str(root)})
+        self.assertEqual((s, b["code"]), (400, "bad_manifest"))
+        # 6. trailing newline does not tag a patient
+        from backend.core import PATIENT_TAG
+        self.assertIsNone(PATIENT_TAG.search("x; patient: P-001\n"))
+
+    def test_safe_url_and_tag(self):
+        from backend.core import PATIENT_TAG, safe_url
+        for bad in ["javascript:alert(1)", "http://x.org", "https://x.org/a b", "https://x.org/\"<script>", "data:text/html,1", None, 5]:
+            self.assertIsNone(safe_url(bad), bad)
+        self.assertEqual(safe_url("https://zenodo.org/records/4907880"), "https://zenodo.org/records/4907880")
+        self.assertIsNone(PATIENT_TAG.search("x; patient: P-006 extra"))
+        self.assertEqual(PATIENT_TAG.search("a; patient: P-006").group(1), "P-006")
 
 
 class TestSaveCaps(unittest.TestCase):

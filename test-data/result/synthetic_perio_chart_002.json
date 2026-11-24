@@ -1,8 +1,9 @@
-{"_notice": "SYNTHETIC SAMPLE. Invented values, not a real patient. For dental-crew demo only.",
+{
+ "_notice": "SYNTHETIC SAMPLE. Invented values, not a real patient. For dental-crew demo only.",
  "patient": {
-  "id": "SYN-0102",
-  "name": "Gary Gumline (SYNTHETIC)",
-  "age": 54,
+  "id": "P-006",
+  "name": "Gus Gumline (SYNTHETIC)",
+  "age": 62,
   "sex": "M"
  },
  "exam_date": "2026-10-14",
@@ -15,61 +16,1069 @@
   "48"
  ],
  "teeth": [
-  {"tooth": "17","sites": "DB,B,MB,DL,L,ML","probing_mm": [ 4, 6, 5, 4, 8, 4],"recession_mm": [ 3, 2, 3, 2, 1, 2],"cal_mm": [ 7, 8, 8, 6, 9, 6],"bop": [ true, true, false, true, false, false],"mobility": 0,"furcation": ""
+  {
+   "tooth": "17",
+   "sites": "DB,B,MB,DL,L,ML",
+   "probing_mm": [
+    4,
+    6,
+    5,
+    4,
+    8,
+    4
+   ],
+   "recession_mm": [
+    3,
+    2,
+    3,
+    2,
+    1,
+    2
+   ],
+   "cal_mm": [
+    7,
+    8,
+    8,
+    6,
+    9,
+    6
+   ],
+   "bop": [
+    true,
+    true,
+    false,
+    true,
+    false,
+    false
+   ],
+   "mobility": 0,
+   "furcation": ""
   },
-  {"tooth": "16","sites": "DB,B,MB,DL,L,ML","probing_mm": [ 7, 5, 6, 7, 6, 6],"recession_mm": [ 2, 1, 1, 2, 2, 1],"cal_mm": [ 9, 6, 7, 9, 8, 7],"bop": [ false, true, true, false, false, false],"mobility": 0,"furcation": "II"
+  {
+   "tooth": "16",
+   "sites": "DB,B,MB,DL,L,ML",
+   "probing_mm": [
+    7,
+    5,
+    6,
+    7,
+    6,
+    6
+   ],
+   "recession_mm": [
+    2,
+    1,
+    1,
+    2,
+    2,
+    1
+   ],
+   "cal_mm": [
+    9,
+    6,
+    7,
+    9,
+    8,
+    7
+   ],
+   "bop": [
+    false,
+    true,
+    true,
+    false,
+    false,
+    false
+   ],
+   "mobility": 0,
+   "furcation": "II"
   },
-  {"tooth": "15","sites": "DB,B,MB,DL,L,ML","probing_mm": [ 3, 3, 4, 4, 4, 4],"recession_mm": [ 1, 1, 1, 2, 2, 1],"cal_mm": [ 4, 4, 5, 6, 6, 5],"bop": [ true, false, false, false, false, true],"mobility": 0,"furcation": ""
+  {
+   "tooth": "15",
+   "sites": "DB,B,MB,DL,L,ML",
+   "probing_mm": [
+    3,
+    3,
+    4,
+    4,
+    4,
+    4
+   ],
+   "recession_mm": [
+    1,
+    1,
+    1,
+    2,
+    2,
+    1
+   ],
+   "cal_mm": [
+    4,
+    4,
+    5,
+    6,
+    6,
+    5
+   ],
+   "bop": [
+    true,
+    false,
+    false,
+    false,
+    false,
+    true
+   ],
+   "mobility": 0,
+   "furcation": ""
   },
-  {"tooth": "14","sites": "DB,B,MB,DL,L,ML","probing_mm": [ 5, 3, 4, 3, 3, 3],"recession_mm": [ 1, 2, 2, 2, 1, 1],"cal_mm": [ 6, 5, 6, 5, 4, 4],"bop": [ false, true, true, false, true, false],"mobility": 0,"furcation": ""
+  {
+   "tooth": "14",
+   "sites": "DB,B,MB,DL,L,ML",
+   "probing_mm": [
+    5,
+    3,
+    4,
+    3,
+    3,
+    3
+   ],
+   "recession_mm": [
+    1,
+    2,
+    2,
+    2,
+    1,
+    1
+   ],
+   "cal_mm": [
+    6,
+    5,
+    6,
+    5,
+    4,
+    4
+   ],
+   "bop": [
+    false,
+    true,
+    true,
+    false,
+    true,
+    false
+   ],
+   "mobility": 0,
+   "furcation": ""
   },
-  {"tooth": "13","sites": "DB,B,MB,DL,L,ML","probing_mm": [ 3, 3, 5, 5, 4, 5],"recession_mm": [ 0, 0, 1, 1, 2, 0],"cal_mm": [ 3, 3, 6, 6, 6, 5],"bop": [ true, true, true, false, true, true],"mobility": 0,"furcation": ""
+  {
+   "tooth": "13",
+   "sites": "DB,B,MB,DL,L,ML",
+   "probing_mm": [
+    3,
+    3,
+    5,
+    5,
+    4,
+    5
+   ],
+   "recession_mm": [
+    0,
+    0,
+    1,
+    1,
+    2,
+    0
+   ],
+   "cal_mm": [
+    3,
+    3,
+    6,
+    6,
+    6,
+    5
+   ],
+   "bop": [
+    true,
+    true,
+    true,
+    false,
+    true,
+    true
+   ],
+   "mobility": 0,
+   "furcation": ""
   },
-  {"tooth": "12","sites": "DB,B,MB,DL,L,ML","probing_mm": [ 4, 4, 5, 4, 5, 4],"recession_mm": [ 2, 2, 1, 2, 3, 2],"cal_mm": [ 6, 6, 6, 6, 8, 6],"bop": [ false, false, true, false, false, true],"mobility": 0,"furcation": ""
+  {
+   "tooth": "12",
+   "sites": "DB,B,MB,DL,L,ML",
+   "probing_mm": [
+    4,
+    4,
+    5,
+    4,
+    5,
+    4
+   ],
+   "recession_mm": [
+    2,
+    2,
+    1,
+    2,
+    3,
+    2
+   ],
+   "cal_mm": [
+    6,
+    6,
+    6,
+    6,
+    8,
+    6
+   ],
+   "bop": [
+    false,
+    false,
+    true,
+    false,
+    false,
+    true
+   ],
+   "mobility": 0,
+   "furcation": ""
   },
-  {"tooth": "11","sites": "DB,B,MB,DL,L,ML","probing_mm": [ 4, 3, 4, 5, 3, 5],"recession_mm": [ 2, 1, 2, 3, 1, 1],"cal_mm": [ 6, 4, 6, 8, 4, 6],"bop": [ false, false, true, false, false, true],"mobility": 0,"furcation": ""
+  {
+   "tooth": "11",
+   "sites": "DB,B,MB,DL,L,ML",
+   "probing_mm": [
+    4,
+    3,
+    4,
+    5,
+    3,
+    5
+   ],
+   "recession_mm": [
+    2,
+    1,
+    2,
+    3,
+    1,
+    1
+   ],
+   "cal_mm": [
+    6,
+    4,
+    6,
+    8,
+    4,
+    6
+   ],
+   "bop": [
+    false,
+    false,
+    true,
+    false,
+    false,
+    true
+   ],
+   "mobility": 0,
+   "furcation": ""
   },
-  {"tooth": "21","sites": "DB,B,MB,DL,L,ML","probing_mm": [ 4, 4, 3, 3, 3, 5],"recession_mm": [ 2, 3, 2, 2, 3, 2],"cal_mm": [ 6, 7, 5, 5, 6, 7],"bop": [ false, true, true, true, false, false],"mobility": 0,"furcation": ""
+  {
+   "tooth": "21",
+   "sites": "DB,B,MB,DL,L,ML",
+   "probing_mm": [
+    4,
+    4,
+    3,
+    3,
+    3,
+    5
+   ],
+   "recession_mm": [
+    2,
+    3,
+    2,
+    2,
+    3,
+    2
+   ],
+   "cal_mm": [
+    6,
+    7,
+    5,
+    5,
+    6,
+    7
+   ],
+   "bop": [
+    false,
+    true,
+    true,
+    true,
+    false,
+    false
+   ],
+   "mobility": 0,
+   "furcation": ""
   },
-  {"tooth": "22","sites": "DB,B,MB,DL,L,ML","probing_mm": [ 5, 3, 4, 4, 4, 4],"recession_mm": [ 2, 1, 1, 1, 2, 1],"cal_mm": [ 7, 4, 5, 5, 6, 5],"bop": [ false, true, true, true, true, true],"mobility": 0,"furcation": ""
+  {
+   "tooth": "22",
+   "sites": "DB,B,MB,DL,L,ML",
+   "probing_mm": [
+    5,
+    3,
+    4,
+    4,
+    4,
+    4
+   ],
+   "recession_mm": [
+    2,
+    1,
+    1,
+    1,
+    2,
+    1
+   ],
+   "cal_mm": [
+    7,
+    4,
+    5,
+    5,
+    6,
+    5
+   ],
+   "bop": [
+    false,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "mobility": 0,
+   "furcation": ""
   },
-  {"tooth": "23","sites": "DB,B,MB,DL,L,ML","probing_mm": [ 3, 4, 3, 5, 3, 4],"recession_mm": [ 2, 2, 1, 0, 0, 2],"cal_mm": [ 5, 6, 4, 5, 3, 6],"bop": [ false, true, true, false, true, true],"mobility": 0,"furcation": ""
+  {
+   "tooth": "23",
+   "sites": "DB,B,MB,DL,L,ML",
+   "probing_mm": [
+    3,
+    4,
+    3,
+    5,
+    3,
+    4
+   ],
+   "recession_mm": [
+    2,
+    2,
+    1,
+    0,
+    0,
+    2
+   ],
+   "cal_mm": [
+    5,
+    6,
+    4,
+    5,
+    3,
+    6
+   ],
+   "bop": [
+    false,
+    true,
+    true,
+    false,
+    true,
+    true
+   ],
+   "mobility": 0,
+   "furcation": ""
   },
-  {"tooth": "24","sites": "DB,B,MB,DL,L,ML","probing_mm": [ 4, 4, 4, 4, 3, 3],"recession_mm": [ 1, 2, 1, 1, 2, 1],"cal_mm": [ 5, 6, 5, 5, 5, 4],"bop": [ true, false, false, true, true, false],"mobility": 0,"furcation": ""
+  {
+   "tooth": "24",
+   "sites": "DB,B,MB,DL,L,ML",
+   "probing_mm": [
+    4,
+    4,
+    4,
+    4,
+    3,
+    3
+   ],
+   "recession_mm": [
+    1,
+    2,
+    1,
+    1,
+    2,
+    1
+   ],
+   "cal_mm": [
+    5,
+    6,
+    5,
+    5,
+    5,
+    4
+   ],
+   "bop": [
+    true,
+    false,
+    false,
+    true,
+    true,
+    false
+   ],
+   "mobility": 0,
+   "furcation": ""
   },
-  {"tooth": "25","sites": "DB,B,MB,DL,L,ML","probing_mm": [ 3, 4, 5, 3, 3, 5],"recession_mm": [ 1, 2, 0, 1, 2, 0],"cal_mm": [ 4, 6, 5, 4, 5, 5],"bop": [ false, false, false, false, true, true],"mobility": 0,"furcation": ""
+  {
+   "tooth": "25",
+   "sites": "DB,B,MB,DL,L,ML",
+   "probing_mm": [
+    3,
+    4,
+    5,
+    3,
+    3,
+    5
+   ],
+   "recession_mm": [
+    1,
+    2,
+    0,
+    1,
+    2,
+    0
+   ],
+   "cal_mm": [
+    4,
+    6,
+    5,
+    4,
+    5,
+    5
+   ],
+   "bop": [
+    false,
+    false,
+    false,
+    false,
+    true,
+    true
+   ],
+   "mobility": 0,
+   "furcation": ""
   },
-  {"tooth": "26","sites": "DB,B,MB,DL,L,ML","probing_mm": [ 7, 7, 8, 6, 4, 6],"recession_mm": [ 2, 1, 1, 2, 3, 1],"cal_mm": [ 9, 8, 9, 8, 7, 7],"bop": [ true, true, false, true, false, true],"mobility": 0,"furcation": "I"
+  {
+   "tooth": "26",
+   "sites": "DB,B,MB,DL,L,ML",
+   "probing_mm": [
+    7,
+    7,
+    8,
+    6,
+    4,
+    6
+   ],
+   "recession_mm": [
+    2,
+    1,
+    1,
+    2,
+    3,
+    1
+   ],
+   "cal_mm": [
+    9,
+    8,
+    9,
+    8,
+    7,
+    7
+   ],
+   "bop": [
+    true,
+    true,
+    false,
+    true,
+    false,
+    true
+   ],
+   "mobility": 0,
+   "furcation": "I"
   },
-  {"tooth": "27","sites": "DB,B,MB,DL,L,ML","probing_mm": [ 7, 6, 6, 6, 6, 6],"recession_mm": [ 1, 3, 1, 1, 2, 2],"cal_mm": [ 8, 9, 7, 7, 8, 8],"bop": [ true, true, false, true, false, false],"mobility": 0,"furcation": ""
+  {
+   "tooth": "27",
+   "sites": "DB,B,MB,DL,L,ML",
+   "probing_mm": [
+    7,
+    6,
+    6,
+    6,
+    6,
+    6
+   ],
+   "recession_mm": [
+    1,
+    3,
+    1,
+    1,
+    2,
+    2
+   ],
+   "cal_mm": [
+    8,
+    9,
+    7,
+    7,
+    8,
+    8
+   ],
+   "bop": [
+    true,
+    true,
+    false,
+    true,
+    false,
+    false
+   ],
+   "mobility": 0,
+   "furcation": ""
   },
-  {"tooth": "47","sites": "DB,B,MB,DL,L,ML","probing_mm": [ 5, 5, 6, 6, 7, 6],"recession_mm": [ 1, 2, 2, 2, 2, 2],"cal_mm": [ 6, 7, 8, 8, 9, 8],"bop": [ false, true, false, true, false, true],"mobility": 0,"furcation": ""
+  {
+   "tooth": "47",
+   "sites": "DB,B,MB,DL,L,ML",
+   "probing_mm": [
+    5,
+    5,
+    6,
+    6,
+    7,
+    6
+   ],
+   "recession_mm": [
+    1,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "cal_mm": [
+    6,
+    7,
+    8,
+    8,
+    9,
+    8
+   ],
+   "bop": [
+    false,
+    true,
+    false,
+    true,
+    false,
+    true
+   ],
+   "mobility": 0,
+   "furcation": ""
   },
-  {"tooth": "46","sites": "DB,B,MB,DL,L,ML","probing_mm": [ 7, 5, 7, 7, 5, 7],"recession_mm": [ 2, 2, 3, 2, 1, 2],"cal_mm": [ 9, 7, 10, 9, 6, 9],"bop": [ true, true, false, false, true, true],"mobility": 0,"furcation": "II"
+  {
+   "tooth": "46",
+   "sites": "DB,B,MB,DL,L,ML",
+   "probing_mm": [
+    7,
+    5,
+    7,
+    7,
+    5,
+    7
+   ],
+   "recession_mm": [
+    2,
+    2,
+    3,
+    2,
+    1,
+    2
+   ],
+   "cal_mm": [
+    9,
+    7,
+    10,
+    9,
+    6,
+    9
+   ],
+   "bop": [
+    true,
+    true,
+    false,
+    false,
+    true,
+    true
+   ],
+   "mobility": 0,
+   "furcation": "II"
   },
-  {"tooth": "45","sites": "DB,B,MB,DL,L,ML","probing_mm": [ 4, 3, 4, 3, 3, 3],"recession_mm": [ 1, 1, 1, 2, 0, 1],"cal_mm": [ 5, 4, 5, 5, 3, 4],"bop": [ false, false, false, false, false, false],"mobility": 0,"furcation": ""
+  {
+   "tooth": "45",
+   "sites": "DB,B,MB,DL,L,ML",
+   "probing_mm": [
+    4,
+    3,
+    4,
+    3,
+    3,
+    3
+   ],
+   "recession_mm": [
+    1,
+    1,
+    1,
+    2,
+    0,
+    1
+   ],
+   "cal_mm": [
+    5,
+    4,
+    5,
+    5,
+    3,
+    4
+   ],
+   "bop": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "mobility": 0,
+   "furcation": ""
   },
-  {"tooth": "44","sites": "DB,B,MB,DL,L,ML","probing_mm": [ 4, 4, 3, 4, 3, 3],"recession_mm": [ 1, 1, 0, 1, 2, 1],"cal_mm": [ 5, 5, 3, 5, 5, 4],"bop": [ false, true, false, true, false, false],"mobility": 0,"furcation": ""
+  {
+   "tooth": "44",
+   "sites": "DB,B,MB,DL,L,ML",
+   "probing_mm": [
+    4,
+    4,
+    3,
+    4,
+    3,
+    3
+   ],
+   "recession_mm": [
+    1,
+    1,
+    0,
+    1,
+    2,
+    1
+   ],
+   "cal_mm": [
+    5,
+    5,
+    3,
+    5,
+    5,
+    4
+   ],
+   "bop": [
+    false,
+    true,
+    false,
+    true,
+    false,
+    false
+   ],
+   "mobility": 0,
+   "furcation": ""
   },
-  {"tooth": "43","sites": "DB,B,MB,DL,L,ML","probing_mm": [ 4, 3, 4, 4, 5, 4],"recession_mm": [ 1, 0, 0, 2, 1, 1],"cal_mm": [ 5, 3, 4, 6, 6, 5],"bop": [ false, false, true, true, false, true],"mobility": 0,"furcation": ""
+  {
+   "tooth": "43",
+   "sites": "DB,B,MB,DL,L,ML",
+   "probing_mm": [
+    4,
+    3,
+    4,
+    4,
+    5,
+    4
+   ],
+   "recession_mm": [
+    1,
+    0,
+    0,
+    2,
+    1,
+    1
+   ],
+   "cal_mm": [
+    5,
+    3,
+    4,
+    6,
+    6,
+    5
+   ],
+   "bop": [
+    false,
+    false,
+    true,
+    true,
+    false,
+    true
+   ],
+   "mobility": 0,
+   "furcation": ""
   },
-  {"tooth": "42","sites": "DB,B,MB,DL,L,ML","probing_mm": [ 4, 5, 5, 3, 4, 5],"recession_mm": [ 2, 2, 3, 1, 2, 2],"cal_mm": [ 6, 7, 8, 4, 6, 7],"bop": [ true, true, true, true, false, false],"mobility": 0,"furcation": ""
+  {
+   "tooth": "42",
+   "sites": "DB,B,MB,DL,L,ML",
+   "probing_mm": [
+    4,
+    5,
+    5,
+    3,
+    4,
+    5
+   ],
+   "recession_mm": [
+    2,
+    2,
+    3,
+    1,
+    2,
+    2
+   ],
+   "cal_mm": [
+    6,
+    7,
+    8,
+    4,
+    6,
+    7
+   ],
+   "bop": [
+    true,
+    true,
+    true,
+    true,
+    false,
+    false
+   ],
+   "mobility": 0,
+   "furcation": ""
   },
-  {"tooth": "41","sites": "DB,B,MB,DL,L,ML","probing_mm": [ 3, 4, 5, 4, 4, 4],"recession_mm": [ 2, 2, 3, 1, 2, 2],"cal_mm": [ 5, 6, 8, 5, 6, 6],"bop": [ true, true, true, true, false, false],"mobility": 1,"furcation": ""
+  {
+   "tooth": "41",
+   "sites": "DB,B,MB,DL,L,ML",
+   "probing_mm": [
+    3,
+    4,
+    5,
+    4,
+    4,
+    4
+   ],
+   "recession_mm": [
+    2,
+    2,
+    3,
+    1,
+    2,
+    2
+   ],
+   "cal_mm": [
+    5,
+    6,
+    8,
+    5,
+    6,
+    6
+   ],
+   "bop": [
+    true,
+    true,
+    true,
+    true,
+    false,
+    false
+   ],
+   "mobility": 1,
+   "furcation": ""
   },
-  {"tooth": "31","sites": "DB,B,MB,DL,L,ML","probing_mm": [ 3, 4, 5, 5, 4, 4],"recession_mm": [ 1, 2, 2, 1, 2, 2],"cal_mm": [ 4, 6, 7, 6, 6, 6],"bop": [ true, false, true, false, false, false],"mobility": 1,"furcation": ""
+  {
+   "tooth": "31",
+   "sites": "DB,B,MB,DL,L,ML",
+   "probing_mm": [
+    3,
+    4,
+    5,
+    5,
+    4,
+    4
+   ],
+   "recession_mm": [
+    1,
+    2,
+    2,
+    1,
+    2,
+    2
+   ],
+   "cal_mm": [
+    4,
+    6,
+    7,
+    6,
+    6,
+    6
+   ],
+   "bop": [
+    true,
+    false,
+    true,
+    false,
+    false,
+    false
+   ],
+   "mobility": 1,
+   "furcation": ""
   },
-  {"tooth": "32","sites": "DB,B,MB,DL,L,ML","probing_mm": [ 3, 3, 3, 3, 3, 3],"recession_mm": [ 3, 3, 3, 2, 2, 1],"cal_mm": [ 6, 6, 6, 5, 5, 4],"bop": [ false, false, false, false, false, false],"mobility": 0,"furcation": ""
+  {
+   "tooth": "32",
+   "sites": "DB,B,MB,DL,L,ML",
+   "probing_mm": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "recession_mm": [
+    3,
+    3,
+    3,
+    2,
+    2,
+    1
+   ],
+   "cal_mm": [
+    6,
+    6,
+    6,
+    5,
+    5,
+    4
+   ],
+   "bop": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "mobility": 0,
+   "furcation": ""
   },
-  {"tooth": "33","sites": "DB,B,MB,DL,L,ML","probing_mm": [ 3, 4, 3, 3, 5, 4],"recession_mm": [ 1, 2, 2, 2, 1, 2],"cal_mm": [ 4, 6, 5, 5, 6, 6],"bop": [ true, true, false, true, false, false],"mobility": 0,"furcation": ""
+  {
+   "tooth": "33",
+   "sites": "DB,B,MB,DL,L,ML",
+   "probing_mm": [
+    3,
+    4,
+    3,
+    3,
+    5,
+    4
+   ],
+   "recession_mm": [
+    1,
+    2,
+    2,
+    2,
+    1,
+    2
+   ],
+   "cal_mm": [
+    4,
+    6,
+    5,
+    5,
+    6,
+    6
+   ],
+   "bop": [
+    true,
+    true,
+    false,
+    true,
+    false,
+    false
+   ],
+   "mobility": 0,
+   "furcation": ""
   },
-  {"tooth": "34","sites": "DB,B,MB,DL,L,ML","probing_mm": [ 4, 4, 3, 4, 5, 4],"recession_mm": [ 0, 1, 1, 1, 2, 1],"cal_mm": [ 4, 5, 4, 5, 7, 5],"bop": [ false, true, true, true, true, true],"mobility": 0,"furcation": ""
+  {
+   "tooth": "34",
+   "sites": "DB,B,MB,DL,L,ML",
+   "probing_mm": [
+    4,
+    4,
+    3,
+    4,
+    5,
+    4
+   ],
+   "recession_mm": [
+    0,
+    1,
+    1,
+    1,
+    2,
+    1
+   ],
+   "cal_mm": [
+    4,
+    5,
+    4,
+    5,
+    7,
+    5
+   ],
+   "bop": [
+    false,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "mobility": 0,
+   "furcation": ""
   },
-  {"tooth": "35","sites": "DB,B,MB,DL,L,ML","probing_mm": [ 3, 3, 4, 4, 4, 5],"recession_mm": [ 0, 2, 2, 0, 1, 1],"cal_mm": [ 3, 5, 6, 4, 5, 6],"bop": [ true, true, false, true, false, false],"mobility": 0,"furcation": ""
+  {
+   "tooth": "35",
+   "sites": "DB,B,MB,DL,L,ML",
+   "probing_mm": [
+    3,
+    3,
+    4,
+    4,
+    4,
+    5
+   ],
+   "recession_mm": [
+    0,
+    2,
+    2,
+    0,
+    1,
+    1
+   ],
+   "cal_mm": [
+    3,
+    5,
+    6,
+    4,
+    5,
+    6
+   ],
+   "bop": [
+    true,
+    true,
+    false,
+    true,
+    false,
+    false
+   ],
+   "mobility": 0,
+   "furcation": ""
   },
-  {"tooth": "36","sites": "DB,B,MB,DL,L,ML","probing_mm": [ 7, 6, 7, 7, 6, 6],"recession_mm": [ 2, 1, 2, 3, 2, 2],"cal_mm": [ 9, 7, 9, 10, 8, 8],"bop": [ false, true, false, true, true, false],"mobility": 0,"furcation": "I"
+  {
+   "tooth": "36",
+   "sites": "DB,B,MB,DL,L,ML",
+   "probing_mm": [
+    7,
+    6,
+    7,
+    7,
+    6,
+    6
+   ],
+   "recession_mm": [
+    2,
+    1,
+    2,
+    3,
+    2,
+    2
+   ],
+   "cal_mm": [
+    9,
+    7,
+    9,
+    10,
+    8,
+    8
+   ],
+   "bop": [
+    false,
+    true,
+    false,
+    true,
+    true,
+    false
+   ],
+   "mobility": 0,
+   "furcation": "I"
   },
-  {"tooth": "37","sites": "DB,B,MB,DL,L,ML","probing_mm": [ 6, 7, 7, 5, 5, 6],"recession_mm": [ 2, 2, 1, 2, 2, 2],"cal_mm": [ 8, 9, 8, 7, 7, 8],"bop": [ false, true, false, false, false, false],"mobility": 0,"furcation": ""
+  {
+   "tooth": "37",
+   "sites": "DB,B,MB,DL,L,ML",
+   "probing_mm": [
+    6,
+    7,
+    7,
+    5,
+    5,
+    6
+   ],
+   "recession_mm": [
+    2,
+    2,
+    1,
+    2,
+    2,
+    2
+   ],
+   "cal_mm": [
+    8,
+    9,
+    8,
+    7,
+    7,
+    8
+   ],
+   "bop": [
+    false,
+    true,
+    false,
+    false,
+    false,
+    false
+   ],
+   "mobility": 0,
+   "furcation": ""
   }
  ],
  "summary": {

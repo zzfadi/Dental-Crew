@@ -5,6 +5,8 @@ import fixtureJson from '../../fixtures/practice.json'
 import manifestJson from '../../../test-data/manifest.json'
 import { ApiError, flag, type Method, type Transport } from './api'
 import type * as T from './types'
+import { viewLabel } from './shared'
+const MAN = manifestJson as { path: string; type: string; license: string; author?: string; source_url: string; labels: string }[]
 
 // shortcut: mock images are 480 px copies in src/mock-images (about 350 KB), not the 6.4 MB test-data; rebuild them with sips if test-data changes.
 const imgUrls = import.meta.glob('./mock-images/*.jpg', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
@@ -199,6 +201,12 @@ type B = Record<string, unknown>
 type H = (m: RegExpMatchArray, b: B, query: URLSearchParams) => unknown
 const routes: [Method, RegExp, H][] = [
   ['GET', /^\/health$/, () => ({ ok: flag('degraded') !== '1', degraded: flag('degraded') === '1' ? 'The data folder is not the app\'s own data folder (mock).' : null, store_version: 1, mock: true, test_data_root_set: !mockUnset, test_data_root_ok: !mockUnset, runs_active: 0, mcp_inbox_ok: true })],
+  ['GET', /^\/credits$/, () => {
+    if (mockUnset) throw UNSET_ERR()
+    const g = new Map<string, { author: string | null; license: string; license_url: string | null; source_url: string | null; images: number }>()
+    for (const e of MAN) if (e.type === 'xray' || e.type === 'photo') { const k = `${e.author}|${e.license}`; const x = g.get(k) ?? { author: e.author ?? null, license: e.license, license_url: null, source_url: e.source_url, images: 0 }; x.images++; g.set(k, x) }
+    return { credits: [...g.values()].sort((a, b) => b.images - a.images), note: 'Images resized, metadata removed.' }
+  }],
   ['GET', /^\/practice$/, () => { const f = st().fx; return { synthetic: true, notice: f.notice, practice: f.practice, today: f.today, week: f.week, providers: f.providers, staff: f.staff, chairs: f.chairs } }],
   ['GET', /^\/settings$/, () => st().settings],
   ['PUT', /^\/settings$/, (_m, b) => {
@@ -232,6 +240,7 @@ const routes: [Method, RegExp, H][] = [
       treatment_plans: (s.fx.treatment_plans as unknown as T.Plan[]).filter(t => t.patient_id === p.id),
       appointments: [...s.appointments.values()].filter(a => a.patient_id === p.id),
       claims: [...s.claims.values()].filter(c => c.patient_id === p.id).map(c => ({ id: c.id, status: c.status, carrier: c.carrier, updated_on: c.updated_on })),
+      files: MAN.filter(e => (e.type === 'note' || e.type === 'result') && new RegExp(`(?:^|; )patient: ${p.id}(?![\\s\\S])`).test(e.labels)).map(e => ({ path: `test-data/${e.path}`, type: e.type, labels: e.labels })),
       images: p.images.map(i => ({ image: i, current_analysis_id: analysesOf(i.id)[0]?.id ?? null, findings_draft: [...s.findings.values()].filter(f => f.image_id === i.id && f.state === 'draft').length })),
     }
   }],
@@ -265,7 +274,7 @@ const routes: [Method, RegExp, H][] = [
     const man = (manifestJson as { path: string; license: string; author?: string; source_url: string }[]).find(e => `test-data/${e.path}` === img.path)
     const a = analysesOf(img.id)[0]
     const pair = (s.fx.pairs as { image_path: string; note_paths: string[] }[]).find(p => p.image_path === img.path)
-    return { image: img, patient_id: img.patient_id, license: man?.license ?? null, author: man?.author ?? null, source_url: man?.source_url ?? null, current_analysis: a ? review(a) : null, findings: a ? fOf(a) : [], pair_note_paths: pair?.note_paths ?? [] }
+    return { image: img, patient_id: img.patient_id, license: man?.license ?? null, author: man?.author ?? null, source_url: man?.source_url ?? null, view_label: viewLabel(img), current_analysis: a ? review(a) : null, findings: a ? fOf(a) : [], pair_note_paths: pair?.note_paths ?? [] }
   }],
   ['GET', /^\/images\/([^/]+)\/file$/, m => {
     if (mockUnset) throw UNSET_ERR()

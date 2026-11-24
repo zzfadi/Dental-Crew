@@ -38,6 +38,7 @@ Sources: `dental-crew/reports/backend/BACKEND-CHECK.md` "API changes for the int
 | R3-2 | `mcpServers.store` has no `autoApprove`. Each save waits for the owner's tool approval (dashboard prompt, or Slack DM); unanswered prompts are refused after 180 s, and the run then ends `no_output`. | §4 |
 | R3-5, R3-6, R3-8 | One root check (`App.resolve_test_file`) for images, notes and plan files, in routes and prompts. `PUT /settings` takes only a real `test-data` folder with a valid manifest (`not_test_data`, `bad_manifest`). `uploads_enabled` is gone. `POST /runs` gives `400 outside_test_data` when a paired note or plan file is outside the root. | §3.1, §3.3, §3.6 |
 | R3-break | `question` must be one line with no file paths, and is quoted in the prompt, so it cannot add an "Image:" or "Notes:" line. | §3.6, §7 |
+| D-WIRE | 0.3.0. `GET /credits` (new): `{"credits": [{author, license, license_url, source_url, images}], "note"}`, 409 `test_data_root_unset` while unset. `GET /images/{id}` adds `license_url` (fixed map) and `view_label` ("Panoramic X-ray", "Periapical X-ray", "Intraoral X-ray (view not given)", "Intraoral photo"); `source_url` is null unless a plain https URL. `GET /patients/{id}` adds `files`: synthetic notes and results whose manifest label ends `patient: <id>`. On start, an additive migration (fixture hash) adds new patients and new images only, after one copy of `data/kv` to `data/backups/pre-migrate-<hash>/`; key `migrations` records it. | §3.1, §3.3, §3.5, §5 |
 | R3H | Question rule: the agent-folder word rule is gone; `’` maps to `'`; `%` after a digit, `&` between spaces and `+` are allowed. While the test-data folder is unset or fails `check_root`, the UI disables every AI button and shows a note on every image spot (`/health` `test_data_root_ok`). | §3.6 |
 | R3-7 | `save_analysis` caps every string at 1 000 characters, every list at 40 items and the result at 64 KB (`too_long`), and refuses a CDT-like code in any string (`cdt_code_found`). `save_halloween` checks every text field and the SVG for CDT-like codes. | §4 |
 | X2 | Finding has `seeded` (bool): true when the demo seed accepted it; a person's accept or reject sets it false. New seed rule 6: fixture `seed_review` accepts every seeded finding outside `keep_draft_image_ids` by `decided_by` at `decided_at`. Fixture result: 4 draft findings (IMG-014), `findings_draft` 4, `stats.ai_drafts` 4. | §1.3, §5 |
@@ -227,6 +228,7 @@ Table first, then each route.
 | GET | `/appointments` | schedule |
 | PATCH | `/appointments/{appointment_id}` | change status (mock front desk) |
 | GET | `/treatment-plans` | plans for a patient |
+| GET | `/credits` | image credits from manifest.json (d-wire) |
 | GET | `/images/{image_id}` | image record + current analysis |
 | GET | `/images/{image_id}/file` | image bytes as a data URL |
 | GET | `/images/{image_id}/analyses` | all analyses with findings |

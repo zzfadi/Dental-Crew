@@ -1,6 +1,6 @@
 # SYNTHETIC medical history (not a real patient)
 
-Patient: Barb Bisphos (SYNTHETIC), ID SYN-0104, 68 y, F. Form updated 2026-09-30.
+Patient: Cora Calculus (SYNTHETIC), ID P-011, 68 y, F. Form updated 2026-09-30.
 
 | item | answer |
 |---|---|

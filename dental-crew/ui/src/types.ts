@@ -36,5 +36,7 @@ export interface Huddle {
   needs_you: { kind: string; patient_id?: string; image_id?: string; count?: number; claim_id?: string; message_id?: string; patient_name?: string | null; image_type?: string | null; taken_on?: string | null }[]
 }
 export interface PatientRow { id: string; name: string; preferred_name?: string; age: number; primary_provider_id: string; alerts: number; next_appointment: { id: string; start: string } | null; recall_due: string | null; images: number; findings_draft: number }
-export interface ImageDetail { image: Img; patient_id: string | null; license: string | null; author: string | null; source_url: string | null; current_analysis: Analysis | null; findings: Finding[]; pair_note_paths: string[] }
+export interface ImageDetail { image: Img; patient_id: string | null; license: string | null; author: string | null; source_url: string | null; license_url?: string | null; view_label?: string; current_analysis: Analysis | null; findings: Finding[]; pair_note_paths: string[] }
+export interface Credit { author: string | null; license: string; license_url: string | null; source_url: string | null; images: number }
+export interface PatientFile { path: string; type: string; labels: string }
 export interface Settings { test_data_root: string; provider_notice_text: string }

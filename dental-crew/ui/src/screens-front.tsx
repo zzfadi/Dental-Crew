@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Btn, Card, InfoTip, Input, MarkdownRenderer, SearchInput, SegmentedControl, StatCard, Toggle } from '@kirocrew/app-sdk/ui'
 import factLabelMd from '../../../docs/FACT-LABEL.md?raw'
 import manifestMd from '../../../test-data/MANIFEST.md?raw'
-import { DEMO_ROLES, Empty, FactLine, Loaded, NOTICE, Status, Tooth, fmtDate, fmtTime, money, nameOf, toothLabel, useApp, useLoad } from './shared'
+import { DEMO_ROLES, authorOf, Empty, FactLine, Loaded, NOTICE, Status, Tooth, fmtDate, fmtTime, money, nameOf, toothLabel, useApp, useLoad } from './shared'
 import { toApiError } from './api'
 import type * as T from './types'
 
@@ -225,6 +225,7 @@ const credits = manifestMd.slice(manifestMd.indexOf('Attribution (CC-BY):'), man
 export function About() {
   const { api, user, notify, mock, rootOk, recheckRoot } = useApp()
   const s = useLoad(() => api.settings(), [])
+  const cr = useLoad(() => rootOk ? api.credits() : Promise.resolve(null), [rootOk])
   const [root, setRoot] = useState<string | null>(null)
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null)
   const [confirm, setConfirm] = useState('')
@@ -256,6 +257,9 @@ export function About() {
           </label>
         </>}</Loaded>
       </Card>
+      {cr.data && <Card className="dc-card dc-credits"><h3 className="dc-h3">Credits</h3>
+        <p className="dc-meta">From manifest.json in your test-data folder. {cr.data.note}</p>
+        <ul className="dc-plain">{cr.data.credits.map(c => <li key={`${c.author}|${c.license}`}>{authorOf(c.author) || 'Author not given'} · {c.license_url ? <a href={c.license_url} target="_blank" rel="noreferrer">{c.license}</a> : c.license} · {c.images} {c.images === 1 ? 'image' : 'images'}</li>)}</ul></Card>}
       <Card className="dc-card"><h3 className="dc-h3">Test image credits</h3><MarkdownRenderer content={credits} /><p className="dc-meta">Mock mode shows 480 px copies of these images.</p></Card>
     </div>
   )

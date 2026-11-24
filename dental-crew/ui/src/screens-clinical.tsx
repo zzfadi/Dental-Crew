@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { Btn, Card, InfoTip, Input, MarkdownRenderer, SegmentedControl, StatCard, Toggle } from '@kirocrew/app-sdk/ui'
 import { toApiError } from './api'
-import { DISCLAIMER, Decide, Empty, UnsetNote, cleanPacket, FactLine, Loaded, Loading, RunFlow, Status, Tooth, fmtDate, fmtTime, nameOf, toothLabel, useApp, useLoad } from './shared'
+import { Credit, DISCLAIMER, Decide, Empty, UnsetNote, cleanPacket, safeHref, viewLabel, FactLine, Loaded, Loading, RunFlow, Status, Tooth, fmtDate, fmtTime, nameOf, toothLabel, useApp, useLoad } from './shared'
 import { Plan } from './screens-front'
 import type * as T from './types'
 
@@ -106,6 +106,8 @@ export function Chart({ pid, tab = 'chart' }: { pid: string; tab?: Tab }) {
               </Card>
             ))}
             {pt.notes.length === 0 && <Empty icon="📝" title="No notes yet." />}
+            {(d.files ?? []).length > 0 && <Card className="dc-card"><h3 className="dc-h3">Synthetic files on record</h3>
+              <ul className="dc-plain">{d.files!.map(f => <li key={f.path}><code>{f.path.split('/').pop()}</code> <span className="dc-meta">{f.type} · {f.labels.replace(/; patient: P-\d{3}$/, '')}</span></li>)}</ul></Card>}
           </div>}
           {tab === 'images' && (d.images.length === 0 ? <Empty icon="🩻" title="No images for this patient yet." /> : <div className="dc-thumbs">
             {d.images.map(i => <Thumb key={i.image.id} img={i.image} drafts={i.findings_draft} onOpen={() => go(`#/imaging/${i.image.id}`)} />)}
@@ -137,13 +139,16 @@ function useImageUrl(id: string | null) {
   const { api } = useApp()
   return useLoad(() => id ? api.imageFile(id) : Promise.resolve(null), [id])
 }
-const altOf = (img: T.Img, pid: string | null) => `${img.type === 'xray' ? (img.path.includes('panoramic') ? 'Panoramic X-ray' : 'Periapical X-ray') : 'Intraoral photo'}, ${fmtDate(img.taken_on)}, ${pid ?? 'unassigned'}`
+const altOf = (img: T.Img, pid: string | null) => `${viewLabel(img)}, ${fmtDate(img.taken_on)}, ${pid ?? 'unassigned'}`
 
 function Thumb({ img, drafts, onOpen }: { img: T.Img; drafts: number; onOpen: () => void }) {
+  const { api } = useApp()
   const f = useImageUrl(img.id)
+  const info = useLoad(() => api.image(img.id), [img.id])
   return <button className="dc-thumb" onClick={onOpen}>
     {f.data ? <img src={f.data.data_url} alt={altOf(img, null)} /> : <span className="dc-thumb-ph">{f.error?.code === 'test_data_root_unset' && <UnsetNote small />}</span>}
-    <span><strong>{img.id}</strong> · {img.type} · {fmtDate(img.taken_on)}</span>
+    <span><strong>{img.id}</strong> · {viewLabel(img)} · {fmtDate(img.taken_on)}</span>
+    {f.data && info.data && <Credit d={info.data} small />}
     {drafts > 0 ? <Status s="draft" label={`${drafts} drafts`} /> : <Status s="accepted" label="reviewed" />}
   </button>
 }
@@ -174,6 +179,7 @@ export function Imaging({ imageId }: { imageId: string }) {
   const [histIdx, setHistIdx] = useState('0')
   const pat = useLoad(() => s.data?.patient_id ? api.patient(s.data.patient_id) : Promise.resolve(null), [s.data?.patient_id])
   const cmpFile = useImageUrl(compare)
+  const cmpInfo = useLoad(() => compare ? api.image(compare) : Promise.resolve(null), [compare])
   const reloadAll = useCallback(() => { s.reload(); hist.reload(); setHistIdx('0') }, [s, hist])
   const shown = hist.data?.analyses[Number(histIdx)]
   const findings = shown?.findings ?? s.data?.findings ?? []
@@ -200,8 +206,8 @@ export function Imaging({ imageId }: { imageId: string }) {
     findings.forEach(f => { if (f.tooth_universal) { const u = Number(f.tooth_universal); byU.set(u, [...(byU.get(u) ?? []), f]) } })
     return <>
       <div className="dc-img-head">
-        <h2 className="dc-h2">{img.id} · {img.type === 'xray' ? (img.path.includes('panoramic') ? 'panoramic' : 'periapical') : 'photo'} · {fmtDate(img.taken_on)}</h2>
-        <div className="dc-meta">{d.patient_id ? <a href={`#/patients/${d.patient_id}`}>{d.patient_id} (synthetic)</a> : 'Not linked to a patient'} · {d.license ?? 'license unknown'}{d.author ? ` · ${d.author.split('. License')[0]}` : ''}{d.source_url && <> · <a href={d.source_url} target="_blank" rel="noreferrer">source</a></>}</div>
+        <h2 className="dc-h2">{img.id} · {viewLabel(img)} · {fmtDate(img.taken_on)}</h2>
+        <div className="dc-meta">{d.patient_id ? <a href={`#/patients/${d.patient_id}`}>{d.patient_id} (synthetic)</a> : 'Not linked to a patient'} · {d.license ?? 'license unknown'}{safeHref(d.source_url) && <> · <a href={safeHref(d.source_url)!} target="_blank" rel="noreferrer">source</a></>}</div>
         <FactLine />
       </div>
       <div className="dc-imaging">
@@ -220,9 +226,9 @@ export function Imaging({ imageId }: { imageId: string }) {
           {compare && others.length > 1 && <SegmentedControl ariaLabel="Compare with" segments={others.map(o => ({ key: o.image.id, label: o.image.id }))} value={compare} onChange={v => setCompare(v as string)} />}
           <div className={compare ? 'dc-compare' : ''}>
             {file.error?.code === 'test_data_root_unset' ? <Card className="dc-card dc-viewer-unset"><UnsetNote /></Card> : file.error ? <Card className="dc-card dc-error"><div>We could not load this X-ray. Check the test-data folder in About.</div><code className="dc-code">{file.error.code}</code><Btn onClick={file.reload}>Try again</Btn></Card> :
-              <Viewer url={file.data?.data_url ?? null} alt={altOf(img, d.patient_id)} view={view} setView={setView} onKey={onKey} />}
+              <div><Viewer url={file.data?.data_url ?? null} alt={altOf(img, d.patient_id)} view={view} setView={setView} onKey={onKey} />{file.data && <Credit d={d} />}</div>}
             {compare && cmpFile.error && <Card className="dc-card dc-viewer-unset">{cmpFile.error.code === 'test_data_root_unset' ? <UnsetNote /> : <div>We could not load {compare}. <code className="dc-code">{cmpFile.error.code}</code></div>}</Card>}
-            {compare && !cmpFile.error && <div><Viewer url={cmpFile.data?.data_url ?? null} alt={`Compare: ${compare}`} view={view} setView={setView} onKey={onKey} /><div className="dc-meta">{compare} · linked zoom and pan</div></div>}
+            {compare && !cmpFile.error && <div><Viewer url={cmpFile.data?.data_url ?? null} alt={`Compare: ${compare}`} view={view} setView={setView} onKey={onKey} /><div className="dc-meta">{compare} · linked zoom and pan</div>{cmpFile.data && cmpInfo.data && <Credit d={cmpInfo.data} />}</div>}
           </div>
           <div className="dc-strip" aria-label="Tooth strip, Universal order">
             {[UPPER, [...LOWER].reverse()].map((row, ri) => <div key={ri} className="dc-strip-row">{row.map(u => <span key={u} className={`dc-pin-cell${byU.has(u) ? ' on' : ''}`}><span className="dc-strip-n">{u}</span>

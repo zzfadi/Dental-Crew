@@ -1,6 +1,6 @@
 # SYNTHETIC medical history, child (not a real patient)
 
-Patient: Penny Pumpkin (SYNTHETIC), ID SYN-0105, 9 y, F. Form filled by parent 2026-10-21.
+Patient: Pip Pumpkinseed (SYNTHETIC), ID P-002, 9 y, M. Form filled by parent 2026-10-21.
 
 | item | answer |
 |---|---|

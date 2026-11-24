@@ -1,8 +1,9 @@
-{"_notice": "SYNTHETIC SAMPLE. Invented values, not a real patient. For dental-crew demo only.",
+{
+ "_notice": "SYNTHETIC SAMPLE. Invented values, not a real patient. For dental-crew demo only.",
  "patient": {
-  "id": "SYN-0102",
-  "name": "Gary Gumline (SYNTHETIC)",
-  "age": 54,
+  "id": "P-006",
+  "name": "Gus Gumline (SYNTHETIC)",
+  "age": 62,
   "sex": "M"
  },
  "collected": "2026-10-10",

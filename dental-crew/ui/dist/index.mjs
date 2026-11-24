@@ -47,6 +47,7 @@ function makeClient(t) {
 			provider_id: f.provider_id,
 			has_alert: f.has_alert || void 0
 		})}`),
+		credits: () => g("/credits"),
 		patient: (id) => g(`/patients/${id}`),
 		addNote: (id, b) => w("POST", `/patients/${id}/notes`, b),
 		appointments: (from, to) => g(`/appointments${q({
@@ -859,14 +860,120 @@ var practice_default = {
 					"source": "plan"
 				}
 			],
-			"images": [{
-				"id": "IMG-001",
-				"path": "test-data/xray/panoramic/commons_basic_panoramic_radiograph.jpg",
-				"type": "xray",
-				"taken_on": "2026-11-09",
-				"result_path": "dental-crew/reports/batch/commons_basic_panoramic_radiograph.json",
-				"demo_link": true
-			}],
+			"images": [
+				{
+					"id": "IMG-001",
+					"path": "test-data/xray/panoramic/commons_basic_panoramic_radiograph.jpg",
+					"type": "xray",
+					"taken_on": "2026-11-09",
+					"result_path": "dental-crew/reports/batch/commons_basic_panoramic_radiograph.json",
+					"demo_link": true
+				},
+				{
+					"id": "IMG-024",
+					"path": "test-data/xray/panoramic/dentex_val_0.jpg",
+					"type": "xray",
+					"taken_on": "2026-06-05",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-033",
+					"path": "test-data/xray/panoramic/dentex_val_17.jpg",
+					"type": "xray",
+					"taken_on": "2026-04-03",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-042",
+					"path": "test-data/xray/panoramic/dentex_val_25.jpg",
+					"type": "xray",
+					"taken_on": "2026-11-06",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-051",
+					"path": "test-data/xray/panoramic/dentex_val_34.jpg",
+					"type": "xray",
+					"taken_on": "2026-09-04",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-060",
+					"path": "test-data/xray/panoramic/commons_panorex_radiograph_from_a_patient_with_dentinogene.jpg",
+					"type": "xray",
+					"taken_on": "2026-07-03",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-061",
+					"path": "test-data/xray/periapical/denpar_test_301.jpg",
+					"type": "xray",
+					"taken_on": "2026-06-26",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-070",
+					"path": "test-data/xray/periapical/denpar_test_716.jpg",
+					"type": "xray",
+					"taken_on": "2026-04-24",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-079",
+					"path": "test-data/xray/periapical/denpar_test_178.jpg",
+					"type": "xray",
+					"taken_on": "2026-02-20",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-083",
+					"path": "test-data/xray/intraoral/caries_xray_133.jpg",
+					"type": "xray",
+					"taken_on": "2026-10-30",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-092",
+					"path": "test-data/xray/intraoral/caries_xray_663.jpg",
+					"type": "xray",
+					"taken_on": "2026-08-28",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-101",
+					"path": "test-data/xray/intraoral/caries_xray_369.jpg",
+					"type": "xray",
+					"taken_on": "2026-06-26",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-109",
+					"path": "test-data/photo/caries_photo_77.jpg",
+					"type": "photo",
+					"taken_on": "2026-05-01",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-118",
+					"path": "test-data/photo/caries_photo_46.jpg",
+					"type": "photo",
+					"taken_on": "2026-02-27",
+					"result_path": null,
+					"demo_link": true
+				}
+			],
 			"notes": [{
 				"id": "N-001",
 				"date": "2026-11-09",
@@ -910,21 +1017,40 @@ var practice_default = {
 				"label": "Extra small tooth between front teeth (photo)",
 				"source": "ai_draft"
 			}],
-			"images": [{
-				"id": "IMG-002",
-				"path": "test-data/xray/panoramic/age_9_5.jpg",
-				"type": "xray",
-				"taken_on": "2026-11-02",
-				"result_path": "dental-crew/reports/batch/age_9_5.json",
-				"demo_link": true
-			}, {
-				"id": "IMG-003",
-				"path": "test-data/photo/commons_intraoral_mesiodens.jpg",
-				"type": "photo",
-				"taken_on": "2026-11-02",
-				"result_path": "dental-crew/reports/batch/commons_intraoral_mesiodens.json",
-				"demo_link": true
-			}],
+			"images": [
+				{
+					"id": "IMG-002",
+					"path": "test-data/xray/panoramic/age_9_5.jpg",
+					"type": "xray",
+					"taken_on": "2026-11-02",
+					"result_path": "dental-crew/reports/batch/age_9_5.json",
+					"demo_link": true
+				},
+				{
+					"id": "IMG-003",
+					"path": "test-data/photo/commons_intraoral_mesiodens.jpg",
+					"type": "photo",
+					"taken_on": "2026-11-02",
+					"result_path": "dental-crew/reports/batch/commons_intraoral_mesiodens.json",
+					"demo_link": true
+				},
+				{
+					"id": "IMG-016",
+					"path": "test-data/xray/panoramic/age_9_2.jpg",
+					"type": "xray",
+					"taken_on": "2026-07-31",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-017",
+					"path": "test-data/xray/panoramic/age_10_0.jpg",
+					"type": "xray",
+					"taken_on": "2026-07-24",
+					"result_path": null,
+					"demo_link": true
+				}
+			],
 			"notes": [{
 				"id": "N-003",
 				"date": "2026-11-02",
@@ -969,14 +1095,40 @@ var practice_default = {
 				"label": "Sealant planned when erupted",
 				"source": "plan"
 			}],
-			"images": [{
-				"id": "IMG-004",
-				"path": "test-data/xray/panoramic/age_12_1.jpg",
-				"type": "xray",
-				"taken_on": "2026-10-26",
-				"result_path": "dental-crew/reports/batch/age_12_1.json",
-				"demo_link": true
-			}],
+			"images": [
+				{
+					"id": "IMG-004",
+					"path": "test-data/xray/panoramic/age_12_1.jpg",
+					"type": "xray",
+					"taken_on": "2026-10-26",
+					"result_path": "dental-crew/reports/batch/age_12_1.json",
+					"demo_link": true
+				},
+				{
+					"id": "IMG-018",
+					"path": "test-data/xray/panoramic/age_11_2.jpg",
+					"type": "xray",
+					"taken_on": "2026-07-17",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-019",
+					"path": "test-data/xray/panoramic/age_12_2.jpg",
+					"type": "xray",
+					"taken_on": "2026-07-10",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-020",
+					"path": "test-data/xray/panoramic/age_13_2.jpg",
+					"type": "xray",
+					"taken_on": "2026-07-03",
+					"result_path": null,
+					"demo_link": true
+				}
+			],
 			"notes": [],
 			"perio_chart": null,
 			"recall_due": "2026-11-25",
@@ -997,14 +1149,40 @@ var practice_default = {
 			"insurance": null,
 			"medical_alerts": [],
 			"conditions": [],
-			"images": [{
-				"id": "IMG-005",
-				"path": "test-data/xray/panoramic/age_15_1.jpg",
-				"type": "xray",
-				"taken_on": "2026-10-19",
-				"result_path": "dental-crew/reports/batch/age_15_1.json",
-				"demo_link": true
-			}],
+			"images": [
+				{
+					"id": "IMG-005",
+					"path": "test-data/xray/panoramic/age_15_1.jpg",
+					"type": "xray",
+					"taken_on": "2026-10-19",
+					"result_path": "dental-crew/reports/batch/age_15_1.json",
+					"demo_link": true
+				},
+				{
+					"id": "IMG-021",
+					"path": "test-data/xray/panoramic/age_14_2.jpg",
+					"type": "xray",
+					"taken_on": "2026-06-26",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-022",
+					"path": "test-data/xray/panoramic/age_15_2.jpg",
+					"type": "xray",
+					"taken_on": "2026-06-19",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-023",
+					"path": "test-data/xray/panoramic/age_16_2.jpg",
+					"type": "xray",
+					"taken_on": "2026-06-12",
+					"result_path": null,
+					"demo_link": true
+				}
+			],
 			"notes": [],
 			"perio_chart": null,
 			"recall_due": "2026-12-01",
@@ -1040,14 +1218,112 @@ var practice_default = {
 				"label": "Third molar forming",
 				"source": "ai_draft"
 			}],
-			"images": [{
-				"id": "IMG-006",
-				"path": "test-data/xray/panoramic/age_18_1.jpg",
-				"type": "xray",
-				"taken_on": "2026-11-16",
-				"result_path": "dental-crew/reports/batch/age_18_1.json",
-				"demo_link": true
-			}],
+			"images": [
+				{
+					"id": "IMG-006",
+					"path": "test-data/xray/panoramic/age_18_1.jpg",
+					"type": "xray",
+					"taken_on": "2026-11-16",
+					"result_path": "dental-crew/reports/batch/age_18_1.json",
+					"demo_link": true
+				},
+				{
+					"id": "IMG-025",
+					"path": "test-data/xray/panoramic/dentex_val_1.jpg",
+					"type": "xray",
+					"taken_on": "2026-05-29",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-034",
+					"path": "test-data/xray/panoramic/dentex_val_18.jpg",
+					"type": "xray",
+					"taken_on": "2026-03-27",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-043",
+					"path": "test-data/xray/panoramic/dentex_val_26.jpg",
+					"type": "xray",
+					"taken_on": "2026-10-30",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-052",
+					"path": "test-data/xray/panoramic/dentex_val_35.jpg",
+					"type": "xray",
+					"taken_on": "2026-08-28",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-062",
+					"path": "test-data/xray/periapical/denpar_test_1242.jpg",
+					"type": "xray",
+					"taken_on": "2026-06-19",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-071",
+					"path": "test-data/xray/periapical/denpar_test_1082.jpg",
+					"type": "xray",
+					"taken_on": "2026-04-17",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-080",
+					"path": "test-data/xray/periapical/denpar_test_1137.jpg",
+					"type": "xray",
+					"taken_on": "2026-11-20",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-084",
+					"path": "test-data/xray/intraoral/caries_xray_927.jpg",
+					"type": "xray",
+					"taken_on": "2026-10-23",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-093",
+					"path": "test-data/xray/intraoral/caries_xray_672.jpg",
+					"type": "xray",
+					"taken_on": "2026-08-21",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-102",
+					"path": "test-data/xray/intraoral/caries_xray_502.jpg",
+					"type": "xray",
+					"taken_on": "2026-06-19",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-110",
+					"path": "test-data/photo/caries_photo_76.jpg",
+					"type": "photo",
+					"taken_on": "2026-04-24",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-119",
+					"path": "test-data/photo/caries_photo_63.jpg",
+					"type": "photo",
+					"taken_on": "2026-02-20",
+					"result_path": null,
+					"demo_link": true
+				}
+			],
 			"notes": [],
 			"perio_chart": null,
 			"recall_due": "2027-05-16",
@@ -1091,14 +1367,112 @@ var practice_default = {
 				"label": "Bone loss between upper front teeth",
 				"source": "ai_draft"
 			}],
-			"images": [{
-				"id": "IMG-007",
-				"path": "test-data/xray/periapical/denpar_test_1007.jpg",
-				"type": "xray",
-				"taken_on": "2026-11-16",
-				"result_path": "dental-crew/reports/batch/denpar_test_1007.json",
-				"demo_link": true
-			}],
+			"images": [
+				{
+					"id": "IMG-007",
+					"path": "test-data/xray/periapical/denpar_test_1007.jpg",
+					"type": "xray",
+					"taken_on": "2026-11-16",
+					"result_path": "dental-crew/reports/batch/denpar_test_1007.json",
+					"demo_link": true
+				},
+				{
+					"id": "IMG-026",
+					"path": "test-data/xray/panoramic/dentex_val_10.jpg",
+					"type": "xray",
+					"taken_on": "2026-05-22",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-035",
+					"path": "test-data/xray/panoramic/dentex_val_19.jpg",
+					"type": "xray",
+					"taken_on": "2026-03-20",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-044",
+					"path": "test-data/xray/panoramic/dentex_val_27.jpg",
+					"type": "xray",
+					"taken_on": "2026-10-23",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-053",
+					"path": "test-data/xray/panoramic/dentex_val_36.jpg",
+					"type": "xray",
+					"taken_on": "2026-08-21",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-063",
+					"path": "test-data/xray/periapical/denpar_test_458.jpg",
+					"type": "xray",
+					"taken_on": "2026-06-12",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-072",
+					"path": "test-data/xray/periapical/denpar_test_583.jpg",
+					"type": "xray",
+					"taken_on": "2026-04-10",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-081",
+					"path": "test-data/xray/periapical/denpar_test_666.jpg",
+					"type": "xray",
+					"taken_on": "2026-11-13",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-085",
+					"path": "test-data/xray/intraoral/caries_xray_652.jpg",
+					"type": "xray",
+					"taken_on": "2026-10-16",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-094",
+					"path": "test-data/xray/intraoral/caries_xray_479.jpg",
+					"type": "xray",
+					"taken_on": "2026-08-14",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-103",
+					"path": "test-data/xray/intraoral/caries_xray_220.jpg",
+					"type": "xray",
+					"taken_on": "2026-06-12",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-111",
+					"path": "test-data/photo/caries_photo_83.jpg",
+					"type": "photo",
+					"taken_on": "2026-04-17",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-120",
+					"path": "test-data/photo/caries_photo_62.jpg",
+					"type": "photo",
+					"taken_on": "2026-11-20",
+					"result_path": null,
+					"demo_link": true
+				}
+			],
 			"notes": [{
 				"id": "N-004",
 				"date": "2026-11-16",
@@ -1242,14 +1616,112 @@ var practice_default = {
 				"label": "Root canal filling (film, tooth not numbered)",
 				"source": "ai_accepted"
 			}],
-			"images": [{
-				"id": "IMG-008",
-				"path": "test-data/xray/periapical/denpar_test_1027.jpg",
-				"type": "xray",
-				"taken_on": "2026-11-09",
-				"result_path": "dental-crew/reports/batch/denpar_test_1027.json",
-				"demo_link": true
-			}],
+			"images": [
+				{
+					"id": "IMG-008",
+					"path": "test-data/xray/periapical/denpar_test_1027.jpg",
+					"type": "xray",
+					"taken_on": "2026-11-09",
+					"result_path": "dental-crew/reports/batch/denpar_test_1027.json",
+					"demo_link": true
+				},
+				{
+					"id": "IMG-027",
+					"path": "test-data/xray/panoramic/dentex_val_11.jpg",
+					"type": "xray",
+					"taken_on": "2026-05-15",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-036",
+					"path": "test-data/xray/panoramic/dentex_val_2.jpg",
+					"type": "xray",
+					"taken_on": "2026-03-13",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-045",
+					"path": "test-data/xray/panoramic/dentex_val_28.jpg",
+					"type": "xray",
+					"taken_on": "2026-10-16",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-054",
+					"path": "test-data/xray/panoramic/commons_cleidocranial_dysplasia_teeth.jpg",
+					"type": "xray",
+					"taken_on": "2026-08-14",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-064",
+					"path": "test-data/xray/periapical/denpar_test_851.jpg",
+					"type": "xray",
+					"taken_on": "2026-06-05",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-073",
+					"path": "test-data/xray/periapical/denpar_test_152.jpg",
+					"type": "xray",
+					"taken_on": "2026-04-03",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-082",
+					"path": "test-data/xray/periapical/denpar_test_483.jpg",
+					"type": "xray",
+					"taken_on": "2026-11-06",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-086",
+					"path": "test-data/xray/intraoral/caries_xray_199.jpg",
+					"type": "xray",
+					"taken_on": "2026-10-09",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-095",
+					"path": "test-data/xray/intraoral/caries_xray_123.jpg",
+					"type": "xray",
+					"taken_on": "2026-08-07",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-104",
+					"path": "test-data/xray/intraoral/caries_xray_626.jpg",
+					"type": "xray",
+					"taken_on": "2026-06-05",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-112",
+					"path": "test-data/photo/caries_photo_52.jpg",
+					"type": "photo",
+					"taken_on": "2026-04-10",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-121",
+					"path": "test-data/photo/caries_photo_51.jpg",
+					"type": "photo",
+					"taken_on": "2026-11-13",
+					"result_path": null,
+					"demo_link": true
+				}
+			],
 			"notes": [],
 			"perio_chart": null,
 			"recall_due": "2027-05-09",
@@ -1270,14 +1742,104 @@ var practice_default = {
 			"insurance": null,
 			"medical_alerts": [],
 			"conditions": [],
-			"images": [{
-				"id": "IMG-009",
-				"path": "test-data/xray/periapical/denpar_test_1036.jpg",
-				"type": "xray",
-				"taken_on": "2026-11-23",
-				"result_path": "dental-crew/reports/batch/denpar_test_1036.json",
-				"demo_link": true
-			}],
+			"images": [
+				{
+					"id": "IMG-009",
+					"path": "test-data/xray/periapical/denpar_test_1036.jpg",
+					"type": "xray",
+					"taken_on": "2026-11-23",
+					"result_path": "dental-crew/reports/batch/denpar_test_1036.json",
+					"demo_link": true
+				},
+				{
+					"id": "IMG-028",
+					"path": "test-data/xray/panoramic/dentex_val_12.jpg",
+					"type": "xray",
+					"taken_on": "2026-05-08",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-037",
+					"path": "test-data/xray/panoramic/dentex_val_20.jpg",
+					"type": "xray",
+					"taken_on": "2026-03-06",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-046",
+					"path": "test-data/xray/panoramic/dentex_val_29.jpg",
+					"type": "xray",
+					"taken_on": "2026-10-09",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-055",
+					"path": "test-data/xray/panoramic/commons_dental_panorama_x_ray.jpg",
+					"type": "xray",
+					"taken_on": "2026-08-07",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-065",
+					"path": "test-data/xray/periapical/denpar_test_1079.jpg",
+					"type": "xray",
+					"taken_on": "2026-05-29",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-074",
+					"path": "test-data/xray/periapical/denpar_test_107.jpg",
+					"type": "xray",
+					"taken_on": "2026-03-27",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-087",
+					"path": "test-data/xray/intraoral/caries_xray_301.jpg",
+					"type": "xray",
+					"taken_on": "2026-10-02",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-096",
+					"path": "test-data/xray/intraoral/caries_xray_299.jpg",
+					"type": "xray",
+					"taken_on": "2026-07-31",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-105",
+					"path": "test-data/xray/intraoral/caries_xray_193.jpg",
+					"type": "xray",
+					"taken_on": "2026-05-29",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-113",
+					"path": "test-data/photo/caries_photo_73.jpg",
+					"type": "photo",
+					"taken_on": "2026-04-03",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-122",
+					"path": "test-data/photo/caries_photo_90.jpg",
+					"type": "photo",
+					"taken_on": "2026-11-06",
+					"result_path": null,
+					"demo_link": true
+				}
+			],
 			"notes": [],
 			"perio_chart": null,
 			"recall_due": "2026-11-23",
@@ -1311,21 +1873,112 @@ var practice_default = {
 				"label": "Red gum edge, lower front (photo)",
 				"source": "ai_draft"
 			}],
-			"images": [{
-				"id": "IMG-010",
-				"path": "test-data/xray/periapical/denpar_test_1000.jpg",
-				"type": "xray",
-				"taken_on": "2026-11-02",
-				"result_path": "dental-crew/reports/batch/denpar_test_1000.json",
-				"demo_link": true
-			}, {
-				"id": "IMG-011",
-				"path": "test-data/photo/commons_gingivitis.jpg",
-				"type": "photo",
-				"taken_on": "2026-11-02",
-				"result_path": "dental-crew/reports/batch/commons_gingivitis.json",
-				"demo_link": true
-			}],
+			"images": [
+				{
+					"id": "IMG-010",
+					"path": "test-data/xray/periapical/denpar_test_1000.jpg",
+					"type": "xray",
+					"taken_on": "2026-11-02",
+					"result_path": "dental-crew/reports/batch/denpar_test_1000.json",
+					"demo_link": true
+				},
+				{
+					"id": "IMG-011",
+					"path": "test-data/photo/commons_gingivitis.jpg",
+					"type": "photo",
+					"taken_on": "2026-11-02",
+					"result_path": "dental-crew/reports/batch/commons_gingivitis.json",
+					"demo_link": true
+				},
+				{
+					"id": "IMG-029",
+					"path": "test-data/xray/panoramic/dentex_val_13.jpg",
+					"type": "xray",
+					"taken_on": "2026-05-01",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-038",
+					"path": "test-data/xray/panoramic/dentex_val_21.jpg",
+					"type": "xray",
+					"taken_on": "2026-02-27",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-047",
+					"path": "test-data/xray/panoramic/dentex_val_30.jpg",
+					"type": "xray",
+					"taken_on": "2026-10-02",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-056",
+					"path": "test-data/xray/panoramic/commons_idealpano.jpg",
+					"type": "xray",
+					"taken_on": "2026-07-31",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-066",
+					"path": "test-data/xray/periapical/denpar_test_109.jpg",
+					"type": "xray",
+					"taken_on": "2026-05-22",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-075",
+					"path": "test-data/xray/periapical/denpar_test_1121.jpg",
+					"type": "xray",
+					"taken_on": "2026-03-20",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-088",
+					"path": "test-data/xray/intraoral/caries_xray_718.jpg",
+					"type": "xray",
+					"taken_on": "2026-09-25",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-097",
+					"path": "test-data/xray/intraoral/caries_xray_120.jpg",
+					"type": "xray",
+					"taken_on": "2026-07-24",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-106",
+					"path": "test-data/xray/intraoral/caries_xray_657.jpg",
+					"type": "xray",
+					"taken_on": "2026-05-22",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-114",
+					"path": "test-data/photo/caries_photo_75.jpg",
+					"type": "photo",
+					"taken_on": "2026-03-27",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-123",
+					"path": "test-data/photo/caries_photo_68.jpg",
+					"type": "photo",
+					"taken_on": "2026-10-30",
+					"result_path": null,
+					"demo_link": true
+				}
+			],
 			"notes": [],
 			"perio_chart": {
 				"exam_date": "2026-11-02",
@@ -1428,21 +2081,112 @@ var practice_default = {
 				"label": "Gums calmer after cleaning (photos)",
 				"source": "ai_accepted"
 			}],
-			"images": [{
-				"id": "IMG-012",
-				"path": "test-data/photo/commons_gingivitis_before.jpg",
-				"type": "photo",
-				"taken_on": "2026-09-14",
-				"result_path": "dental-crew/reports/batch/commons_gingivitis_before.json",
-				"demo_link": true
-			}, {
-				"id": "IMG-013",
-				"path": "test-data/photo/commons_gingivitis_after.jpg",
-				"type": "photo",
-				"taken_on": "2026-11-16",
-				"result_path": "dental-crew/reports/batch/commons_gingivitis_after.json",
-				"demo_link": true
-			}],
+			"images": [
+				{
+					"id": "IMG-012",
+					"path": "test-data/photo/commons_gingivitis_before.jpg",
+					"type": "photo",
+					"taken_on": "2026-09-14",
+					"result_path": "dental-crew/reports/batch/commons_gingivitis_before.json",
+					"demo_link": true
+				},
+				{
+					"id": "IMG-013",
+					"path": "test-data/photo/commons_gingivitis_after.jpg",
+					"type": "photo",
+					"taken_on": "2026-11-16",
+					"result_path": "dental-crew/reports/batch/commons_gingivitis_after.json",
+					"demo_link": true
+				},
+				{
+					"id": "IMG-030",
+					"path": "test-data/xray/panoramic/dentex_val_14.jpg",
+					"type": "xray",
+					"taken_on": "2026-04-24",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-039",
+					"path": "test-data/xray/panoramic/dentex_val_22.jpg",
+					"type": "xray",
+					"taken_on": "2026-02-20",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-048",
+					"path": "test-data/xray/panoramic/dentex_val_31.jpg",
+					"type": "xray",
+					"taken_on": "2026-09-25",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-057",
+					"path": "test-data/xray/panoramic/commons_opg_bild.jpg",
+					"type": "xray",
+					"taken_on": "2026-07-24",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-067",
+					"path": "test-data/xray/periapical/denpar_test_641.jpg",
+					"type": "xray",
+					"taken_on": "2026-05-15",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-076",
+					"path": "test-data/xray/periapical/denpar_test_5.jpg",
+					"type": "xray",
+					"taken_on": "2026-03-13",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-089",
+					"path": "test-data/xray/intraoral/caries_xray_715.jpg",
+					"type": "xray",
+					"taken_on": "2026-09-18",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-098",
+					"path": "test-data/xray/intraoral/caries_xray_643.jpg",
+					"type": "xray",
+					"taken_on": "2026-07-17",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-107",
+					"path": "test-data/xray/intraoral/caries_xray_388.jpg",
+					"type": "xray",
+					"taken_on": "2026-05-15",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-115",
+					"path": "test-data/photo/caries_photo_67.jpg",
+					"type": "photo",
+					"taken_on": "2026-03-20",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-124",
+					"path": "test-data/photo/caries_photo_60.jpg",
+					"type": "photo",
+					"taken_on": "2026-10-23",
+					"result_path": null,
+					"demo_link": true
+				}
+			],
 			"notes": [{
 				"id": "N-005",
 				"date": "2026-11-16",
@@ -1548,17 +2292,204 @@ var practice_default = {
 				"label": "Possible calculus (low confidence)",
 				"source": "ai_draft"
 			}],
-			"images": [{
-				"id": "IMG-014",
-				"path": "test-data/xray/periapical/commons_xray_dental_calculus.jpg",
-				"type": "xray",
-				"taken_on": "2026-11-23",
-				"result_path": "dental-crew/reports/batch/commons_xray_dental_calculus.json",
-				"demo_link": true
-			}],
+			"images": [
+				{
+					"id": "IMG-014",
+					"path": "test-data/xray/periapical/commons_xray_dental_calculus.jpg",
+					"type": "xray",
+					"taken_on": "2026-11-23",
+					"result_path": "dental-crew/reports/batch/commons_xray_dental_calculus.json",
+					"demo_link": true
+				},
+				{
+					"id": "IMG-031",
+					"path": "test-data/xray/panoramic/dentex_val_15.jpg",
+					"type": "xray",
+					"taken_on": "2026-04-17",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-040",
+					"path": "test-data/xray/panoramic/dentex_val_23.jpg",
+					"type": "xray",
+					"taken_on": "2026-11-20",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-049",
+					"path": "test-data/xray/panoramic/dentex_val_32.jpg",
+					"type": "xray",
+					"taken_on": "2026-09-18",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-058",
+					"path": "test-data/xray/panoramic/commons_opg_2015_02_04.jpg",
+					"type": "xray",
+					"taken_on": "2026-07-17",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-068",
+					"path": "test-data/xray/periapical/denpar_test_1140.jpg",
+					"type": "xray",
+					"taken_on": "2026-05-08",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-077",
+					"path": "test-data/xray/periapical/denpar_test_474.jpg",
+					"type": "xray",
+					"taken_on": "2026-03-06",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-090",
+					"path": "test-data/xray/intraoral/caries_xray_669.jpg",
+					"type": "xray",
+					"taken_on": "2026-09-11",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-099",
+					"path": "test-data/xray/intraoral/caries_xray_957.jpg",
+					"type": "xray",
+					"taken_on": "2026-07-10",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-108",
+					"path": "test-data/xray/intraoral/caries_xray_646.jpg",
+					"type": "xray",
+					"taken_on": "2026-05-08",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-116",
+					"path": "test-data/photo/caries_photo_71.jpg",
+					"type": "photo",
+					"taken_on": "2026-03-13",
+					"result_path": null,
+					"demo_link": true
+				}
+			],
 			"notes": [],
 			"perio_chart": null,
 			"recall_due": "2026-11-20",
+			"consent": { "halloween": false },
+			"synthetic": true
+		},
+		{
+			"id": "P-012",
+			"first_name": "Wanda",
+			"last_name": "Warfarin-Wells",
+			"preferred_name": "Wanda",
+			"birth_year": 1955,
+			"age": 71,
+			"sex": "F",
+			"phone": "555-0112",
+			"email": "wanda@example.invalid",
+			"primary_provider_id": "prov-2",
+			"insurance": {
+				"carrier": "Spooky Mutual (SYNTHETIC)",
+				"member_id": "SYN-M-0012"
+			},
+			"medical_alerts": [{
+				"kind": "medication",
+				"text": "Takes a blood thinner (warfarin)",
+				"severity": "high"
+			}, {
+				"kind": "condition",
+				"text": "Atrial fibrillation",
+				"severity": "medium"
+			}],
+			"conditions": [],
+			"images": [
+				{
+					"id": "IMG-032",
+					"path": "test-data/xray/panoramic/dentex_val_16.jpg",
+					"type": "xray",
+					"taken_on": "2026-04-10",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-041",
+					"path": "test-data/xray/panoramic/dentex_val_24.jpg",
+					"type": "xray",
+					"taken_on": "2026-11-13",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-050",
+					"path": "test-data/xray/panoramic/dentex_val_33.jpg",
+					"type": "xray",
+					"taken_on": "2026-09-11",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-059",
+					"path": "test-data/xray/panoramic/commons_panoramic_radiograph_depicting_transmigrant_maxill.jpg",
+					"type": "xray",
+					"taken_on": "2026-07-10",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-069",
+					"path": "test-data/xray/periapical/denpar_test_394.jpg",
+					"type": "xray",
+					"taken_on": "2026-05-01",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-078",
+					"path": "test-data/xray/periapical/denpar_test_1088.jpg",
+					"type": "xray",
+					"taken_on": "2026-02-27",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-091",
+					"path": "test-data/xray/intraoral/caries_xray_136.jpg",
+					"type": "xray",
+					"taken_on": "2026-09-04",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-100",
+					"path": "test-data/xray/intraoral/caries_xray_209.jpg",
+					"type": "xray",
+					"taken_on": "2026-07-03",
+					"result_path": null,
+					"demo_link": true
+				},
+				{
+					"id": "IMG-117",
+					"path": "test-data/photo/caries_photo_59.jpg",
+					"type": "photo",
+					"taken_on": "2026-03-06",
+					"result_path": null,
+					"demo_link": true
+				}
+			],
+			"notes": [],
+			"perio_chart": null,
+			"recall_due": "2027-03-02",
 			"consent": { "halloween": false },
 			"synthetic": true
 		}
@@ -2173,952 +3104,10 @@ var practice_default = {
 	}
 };
 // ../../test-data/manifest.json
-var manifest_default = /*#__PURE__*/ JSON.parse("[{\"path\":\"xray/panoramic/age_9_5.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/16745408\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"chronological age 9 y (inferred from filename prefix in source zip); low-res 400px\",\"author\":\"saher, duaa; Saadoon, Bashar. \\\"Panoramic Dental X-rays for Age Estimation\\\". Zenodo, 2025. https://zenodo.org/records/16745408 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/panoramic/age_12_1.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/16745408\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"chronological age 12 y (inferred from filename prefix in source zip); low-res 400px\",\"author\":\"saher, duaa; Saadoon, Bashar. \\\"Panoramic Dental X-rays for Age Estimation\\\". Zenodo, 2025. https://zenodo.org/records/16745408 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/panoramic/age_15_1.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/16745408\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"chronological age 15 y (inferred from filename prefix in source zip); low-res 400px\",\"author\":\"saher, duaa; Saadoon, Bashar. \\\"Panoramic Dental X-rays for Age Estimation\\\". Zenodo, 2025. https://zenodo.org/records/16745408 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/panoramic/age_18_1.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/16745408\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"chronological age 18 y (inferred from filename prefix in source zip); low-res 400px\",\"author\":\"saher, duaa; Saadoon, Bashar. \\\"Panoramic Dental X-rays for Age Estimation\\\". Zenodo, 2025. https://zenodo.org/records/16745408 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/panoramic/commons_basic_panoramic_radiograph.jpg\",\"type\":\"xray\",\"source_url\":\"https://commons.wikimedia.org/wiki/File:Basic_panoramic_radiograph.jpg\",\"license\":\"CC-BY-3.0\",\"synthetic\":false,\"labels\":\"none (normal adult panoramic, 2843x1384)\",\"author\":\"Coronation Dental Specialty Group. \\\"Basic panoramic radiograph\\\" (Wikimedia Commons). License: CC BY 3.0 https://creativecommons.org/licenses/by/3.0/\"},{\"path\":\"xray/periapical/commons_xray_dental_calculus.jpg\",\"type\":\"xray\",\"source_url\":\"https://commons.wikimedia.org/wiki/File:X-ray_of_dental_calculus.jpg\",\"license\":\"CC0-1.0\",\"synthetic\":false,\"labels\":\"none (caption: dental calculus)\",\"author\":\"Jmarchn\"},{\"path\":\"xray/periapical/commons_periapical_hyperdense_lesions_1.jpg\",\"type\":\"xray\",\"source_url\":\"https://commons.wikimedia.org/wiki/File:Periapical_radiopaque-hyperdense_jaw_lesions_1.jpg\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"none (caption: periapical radiopaque-hyperdense jaw lesion)\",\"author\":\"Silva B.S.F. 2017. \\\"Periapical radiopaque-hyperdense jaw lesions 1\\\" (Wikimedia Commons). License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_test_1000.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_1000_*.json\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_1000_bone_level.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: Bone_Lines polylines (pixel xy)\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_1000_keypoints.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: tooth bboxes, CEJ points, apex points\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_test_1007.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_1007_*.json\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_1007_bone_level.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: Bone_Lines polylines (pixel xy)\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_1007_keypoints.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: tooth bboxes, CEJ points, apex points\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_test_1027.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_1027_*.json\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_1027_bone_level.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: Bone_Lines polylines (pixel xy)\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_1027_keypoints.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: tooth bboxes, CEJ points, apex points\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_test_1036.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_1036_*.json\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_1036_bone_level.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: Bone_Lines polylines (pixel xy)\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_1036_keypoints.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: tooth bboxes, CEJ points, apex points\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"photo/commons_gingivitis.jpg\",\"type\":\"photo\",\"source_url\":\"https://commons.wikimedia.org/wiki/File:Gingivitis.jpg\",\"license\":\"CC0-1.0\",\"synthetic\":false,\"labels\":\"gingivitis (by caption); EXIF stripped\"},{\"path\":\"photo/commons_gingivitis_before.jpg\",\"type\":\"photo\",\"source_url\":\"https://commons.wikimedia.org/wiki/File:Gingivitis-before.JPG\",\"license\":\"CC0-1.0\",\"synthetic\":false,\"labels\":\"gingivitis, before treatment (by caption); EXIF stripped\"},{\"path\":\"photo/commons_gingivitis_after.jpg\",\"type\":\"photo\",\"source_url\":\"https://commons.wikimedia.org/wiki/File:Gingivitis-after.JPG\",\"license\":\"CC0-1.0\",\"synthetic\":false,\"labels\":\"gingivitis, after treatment (by caption); EXIF stripped\"},{\"path\":\"photo/commons_intraoral_mesiodens.jpg\",\"type\":\"photo\",\"source_url\":\"https://commons.wikimedia.org/wiki/File:Intraoral-photograph-showing-conical-mesiodens.jpg\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"conical mesiodens (by caption); EXIF stripped\",\"author\":\"Singh, Sharma, Sharma. \\\"Intraoral photograph showing conical mesiodens\\\" (Wikimedia Commons). License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"result/synthetic_perio_chart_001.json\",\"type\":\"result\",\"source_url\":\"none (generated in this folder)\",\"license\":\"CC0-1.0\",\"synthetic\":true,\"labels\":\"self-contained values; sites >=5mm = 6, BOP 33.3%\"},{\"path\":\"result/synthetic_lab_panel_001.json\",\"type\":\"result\",\"source_url\":\"none (generated in this folder)\",\"license\":\"CC0-1.0\",\"synthetic\":true,\"labels\":\"HbA1c flagged H\"},{\"path\":\"note/synthetic_soap_note_001.md\",\"type\":\"note\",\"source_url\":\"none (generated in this folder)\",\"license\":\"CC0-1.0\",\"synthetic\":true,\"labels\":\"dx: deep caries tooth 36, reversible pulpitis\"},{\"path\":\"note/synthetic_treatment_plan_001.md\",\"type\":\"note\",\"source_url\":\"none (generated in this folder)\",\"license\":\"CC0-1.0\",\"synthetic\":true,\"labels\":\"4 chart rows (FDI)\"}]");
-// src/mock.ts
-var imgUrls = /* #__PURE__ */ Object.assign({
-	"./mock-images/age_12_1.jpg": age_12_1_default$1,
-	"./mock-images/age_15_1.jpg": age_15_1_default$1,
-	"./mock-images/age_18_1.jpg": age_18_1_default$1,
-	"./mock-images/age_9_5.jpg": age_9_5_default$1,
-	"./mock-images/commons_basic_panoramic_radiograph.jpg": commons_basic_panoramic_radiograph_default$1,
-	"./mock-images/commons_gingivitis.jpg": commons_gingivitis_default$1,
-	"./mock-images/commons_gingivitis_after.jpg": commons_gingivitis_after_default$1,
-	"./mock-images/commons_gingivitis_before.jpg": commons_gingivitis_before_default$1,
-	"./mock-images/commons_intraoral_mesiodens.jpg": commons_intraoral_mesiodens_default$1,
-	"./mock-images/commons_periapical_hyperdense_lesions_1.jpg": commons_periapical_hyperdense_lesions_1_default$1,
-	"./mock-images/commons_xray_dental_calculus.jpg": commons_xray_dental_calculus_default$1,
-	"./mock-images/denpar_test_1000.jpg": denpar_test_1000_default$1,
-	"./mock-images/denpar_test_1007.jpg": denpar_test_1007_default$1,
-	"./mock-images/denpar_test_1027.jpg": denpar_test_1027_default$1,
-	"./mock-images/denpar_test_1036.jpg": denpar_test_1036_default$1
-});
-var batch = /* #__PURE__ */ Object.assign({
-	"../../reports/batch/age_12_1.json": age_12_1_default,
-	"../../reports/batch/age_15_1.json": age_15_1_default,
-	"../../reports/batch/age_18_1.json": age_18_1_default,
-	"../../reports/batch/age_9_5.json": age_9_5_default,
-	"../../reports/batch/commons_basic_panoramic_radiograph.json": commons_basic_panoramic_radiograph_default,
-	"../../reports/batch/commons_gingivitis.json": commons_gingivitis_default,
-	"../../reports/batch/commons_gingivitis_after.json": commons_gingivitis_after_default,
-	"../../reports/batch/commons_gingivitis_before.json": commons_gingivitis_before_default,
-	"../../reports/batch/commons_intraoral_mesiodens.json": commons_intraoral_mesiodens_default,
-	"../../reports/batch/commons_periapical_hyperdense_lesions_1.json": commons_periapical_hyperdense_lesions_1_default,
-	"../../reports/batch/commons_xray_dental_calculus.json": commons_xray_dental_calculus_default,
-	"../../reports/batch/denpar_test_1000.json": denpar_test_1000_default,
-	"../../reports/batch/denpar_test_1007.json": denpar_test_1007_default,
-	"../../reports/batch/denpar_test_1027.json": denpar_test_1027_default,
-	"../../reports/batch/denpar_test_1036.json": denpar_test_1036_default
-});
-var hwMd = /* #__PURE__ */ Object.assign({
-	"../../reports/halloween/SAMPLES.md": SAMPLES_default,
-	"../../reports/halloween/candy-corn-grin.md": candy_corn_grin_default$1,
-	"../../reports/halloween/skeleton-smile.md": skeleton_smile_default$1,
-	"../../reports/halloween/tiny-monster-mix.md": tiny_monster_mix_default$1
-});
-var hwSvg = /* #__PURE__ */ Object.assign({
-	"../../reports/halloween/candy-corn-grin.svg": candy_corn_grin_default,
-	"../../reports/halloween/skeleton-smile.svg": skeleton_smile_default,
-	"../../reports/halloween/tiny-monster-mix.svg": tiny_monster_mix_default
-});
-var claimMd = /* #__PURE__ */ Object.assign({ "../../reports/claims/sample-001.md": sample_001_default });
+var manifest_default = /*#__PURE__*/ JSON.parse("[{\"path\":\"xray/panoramic/age_9_5.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/16745408\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"chronological age 9 y (inferred from filename prefix in source zip); low-res 400px\",\"author\":\"saher, duaa; Saadoon, Bashar. \\\"Panoramic Dental X-rays for Age Estimation\\\". Zenodo, 2025. https://zenodo.org/records/16745408 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/panoramic/age_12_1.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/16745408\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"chronological age 12 y (inferred from filename prefix in source zip); low-res 400px\",\"author\":\"saher, duaa; Saadoon, Bashar. \\\"Panoramic Dental X-rays for Age Estimation\\\". Zenodo, 2025. https://zenodo.org/records/16745408 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/panoramic/age_15_1.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/16745408\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"chronological age 15 y (inferred from filename prefix in source zip); low-res 400px\",\"author\":\"saher, duaa; Saadoon, Bashar. \\\"Panoramic Dental X-rays for Age Estimation\\\". Zenodo, 2025. https://zenodo.org/records/16745408 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/panoramic/age_18_1.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/16745408\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"chronological age 18 y (inferred from filename prefix in source zip); low-res 400px\",\"author\":\"saher, duaa; Saadoon, Bashar. \\\"Panoramic Dental X-rays for Age Estimation\\\". Zenodo, 2025. https://zenodo.org/records/16745408 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/panoramic/commons_basic_panoramic_radiograph.jpg\",\"type\":\"xray\",\"source_url\":\"https://commons.wikimedia.org/wiki/File:Basic_panoramic_radiograph.jpg\",\"license\":\"CC-BY-3.0\",\"synthetic\":false,\"labels\":\"none (normal adult panoramic, 2843x1384)\",\"author\":\"Coronation Dental Specialty Group. \\\"Basic panoramic radiograph\\\" (Wikimedia Commons). License: CC BY 3.0 https://creativecommons.org/licenses/by/3.0/\"},{\"path\":\"xray/periapical/commons_xray_dental_calculus.jpg\",\"type\":\"xray\",\"source_url\":\"https://commons.wikimedia.org/wiki/File:X-ray_of_dental_calculus.jpg\",\"license\":\"CC0-1.0\",\"synthetic\":false,\"labels\":\"none (caption: dental calculus)\",\"author\":\"Jmarchn\"},{\"path\":\"xray/periapical/commons_periapical_hyperdense_lesions_1.jpg\",\"type\":\"xray\",\"source_url\":\"https://commons.wikimedia.org/wiki/File:Periapical_radiopaque-hyperdense_jaw_lesions_1.jpg\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"none (caption: periapical radiopaque-hyperdense jaw lesion)\",\"author\":\"Silva B.S.F. 2017. \\\"Periapical radiopaque-hyperdense jaw lesions 1\\\" (Wikimedia Commons). License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_test_1000.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_1000_*.json\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_1000_bone_level.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: Bone_Lines polylines (pixel xy)\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_1000_keypoints.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: tooth bboxes, CEJ points, apex points\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_test_1007.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_1007_*.json\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_1007_bone_level.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: Bone_Lines polylines (pixel xy)\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_1007_keypoints.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: tooth bboxes, CEJ points, apex points\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_test_1027.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_1027_*.json\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_1027_bone_level.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: Bone_Lines polylines (pixel xy)\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_1027_keypoints.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: tooth bboxes, CEJ points, apex points\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_test_1036.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_1036_*.json\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_1036_bone_level.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: Bone_Lines polylines (pixel xy)\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_1036_keypoints.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: tooth bboxes, CEJ points, apex points\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"photo/commons_gingivitis.jpg\",\"type\":\"photo\",\"source_url\":\"https://commons.wikimedia.org/wiki/File:Gingivitis.jpg\",\"license\":\"CC0-1.0\",\"synthetic\":false,\"labels\":\"gingivitis (by caption); EXIF stripped\"},{\"path\":\"photo/commons_gingivitis_before.jpg\",\"type\":\"photo\",\"source_url\":\"https://commons.wikimedia.org/wiki/File:Gingivitis-before.JPG\",\"license\":\"CC0-1.0\",\"synthetic\":false,\"labels\":\"gingivitis, before treatment (by caption); EXIF stripped\"},{\"path\":\"photo/commons_gingivitis_after.jpg\",\"type\":\"photo\",\"source_url\":\"https://commons.wikimedia.org/wiki/File:Gingivitis-after.JPG\",\"license\":\"CC0-1.0\",\"synthetic\":false,\"labels\":\"gingivitis, after treatment (by caption); EXIF stripped\"},{\"path\":\"photo/commons_intraoral_mesiodens.jpg\",\"type\":\"photo\",\"source_url\":\"https://commons.wikimedia.org/wiki/File:Intraoral-photograph-showing-conical-mesiodens.jpg\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"conical mesiodens (by caption); EXIF stripped\",\"author\":\"Singh, Sharma, Sharma. \\\"Intraoral photograph showing conical mesiodens\\\" (Wikimedia Commons). License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"result/synthetic_perio_chart_001.json\",\"type\":\"result\",\"source_url\":\"none (generated in this folder)\",\"license\":\"CC0-1.0\",\"synthetic\":true,\"labels\":\"self-contained values; sites >=5mm = 6, BOP 33.3%\"},{\"path\":\"result/synthetic_lab_panel_001.json\",\"type\":\"result\",\"source_url\":\"none (generated in this folder)\",\"license\":\"CC0-1.0\",\"synthetic\":true,\"labels\":\"HbA1c flagged H\"},{\"path\":\"note/synthetic_soap_note_001.md\",\"type\":\"note\",\"source_url\":\"none (generated in this folder)\",\"license\":\"CC0-1.0\",\"synthetic\":true,\"labels\":\"dx: deep caries tooth 36, reversible pulpitis\"},{\"path\":\"note/synthetic_treatment_plan_001.md\",\"type\":\"note\",\"source_url\":\"none (generated in this folder)\",\"license\":\"CC0-1.0\",\"synthetic\":true,\"labels\":\"4 chart rows (FDI)\"},{\"path\":\"xray/panoramic/age_9_2.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/16745408\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"chronological age 9 y (inferred from filename prefix in source zip); view: panoramic\",\"author\":\"saher, duaa; Saadoon, Bashar. \\\"Panoramic Dental X-rays for Age Estimation\\\". Zenodo, 2025. https://zenodo.org/records/16745408 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/panoramic/age_10_2.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/16745408\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"chronological age 10 y (inferred from filename prefix in source zip); view: panoramic\",\"author\":\"saher, duaa; Saadoon, Bashar. \\\"Panoramic Dental X-rays for Age Estimation\\\". Zenodo, 2025. https://zenodo.org/records/16745408 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/panoramic/age_11_2.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/16745408\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"chronological age 11 y (inferred from filename prefix in source zip); view: panoramic\",\"author\":\"saher, duaa; Saadoon, Bashar. \\\"Panoramic Dental X-rays for Age Estimation\\\". Zenodo, 2025. https://zenodo.org/records/16745408 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/panoramic/age_12_2.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/16745408\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"chronological age 12 y (inferred from filename prefix in source zip); view: panoramic\",\"author\":\"saher, duaa; Saadoon, Bashar. \\\"Panoramic Dental X-rays for Age Estimation\\\". Zenodo, 2025. https://zenodo.org/records/16745408 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/panoramic/age_13_2.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/16745408\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"chronological age 13 y (inferred from filename prefix in source zip); view: panoramic\",\"author\":\"saher, duaa; Saadoon, Bashar. \\\"Panoramic Dental X-rays for Age Estimation\\\". Zenodo, 2025. https://zenodo.org/records/16745408 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/panoramic/age_14_2.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/16745408\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"chronological age 14 y (inferred from filename prefix in source zip); view: panoramic\",\"author\":\"saher, duaa; Saadoon, Bashar. \\\"Panoramic Dental X-rays for Age Estimation\\\". Zenodo, 2025. https://zenodo.org/records/16745408 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/panoramic/age_15_2.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/16745408\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"chronological age 15 y (inferred from filename prefix in source zip); view: panoramic\",\"author\":\"saher, duaa; Saadoon, Bashar. \\\"Panoramic Dental X-rays for Age Estimation\\\". Zenodo, 2025. https://zenodo.org/records/16745408 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/panoramic/age_16_2.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/16745408\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"chronological age 16 y (inferred from filename prefix in source zip); view: panoramic\",\"author\":\"saher, duaa; Saadoon, Bashar. \\\"Panoramic Dental X-rays for Age Estimation\\\". Zenodo, 2025. https://zenodo.org/records/16745408 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/panoramic/age_17_2.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/16745408\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"chronological age 17 y (inferred from filename prefix in source zip); view: panoramic\",\"author\":\"saher, duaa; Saadoon, Bashar. \\\"Panoramic Dental X-rays for Age Estimation\\\". Zenodo, 2025. https://zenodo.org/records/16745408 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/panoramic/age_19_2.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/16745408\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"chronological age 19 y (inferred from filename prefix in source zip); view: panoramic\",\"author\":\"saher, duaa; Saadoon, Bashar. \\\"Panoramic Dental X-rays for Age Estimation\\\". Zenodo, 2025. https://zenodo.org/records/16745408 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/panoramic/age_13_18.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/16745408\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"chronological age 13 y (inferred from filename prefix in source zip); view: panoramic\",\"author\":\"saher, duaa; Saadoon, Bashar. \\\"Panoramic Dental X-rays for Age Estimation\\\". Zenodo, 2025. https://zenodo.org/records/16745408 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/panoramic/age_10_0.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/16745408\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"chronological age 10 y (inferred from filename prefix in source zip); view: panoramic\",\"author\":\"saher, duaa; Saadoon, Bashar. \\\"Panoramic Dental X-rays for Age Estimation\\\". Zenodo, 2025. https://zenodo.org/records/16745408 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/panoramic/age_18_22.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/16745408\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"chronological age 18 y (inferred from filename prefix in source zip); view: panoramic\",\"author\":\"saher, duaa; Saadoon, Bashar. \\\"Panoramic Dental X-rays for Age Estimation\\\". Zenodo, 2025. https://zenodo.org/records/16745408 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/panoramic/dentex_val_0.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/7812323\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: panoramic (adult); DENTEX 2023 validation image val_0; no labels in this zip\",\"author\":\"Er, Sezgin et al. \\\"DENTEX CHALLENGE 2023\\\". Zenodo, 2023. https://zenodo.org/records/7812323 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/panoramic/dentex_val_1.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/7812323\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: panoramic (adult); DENTEX 2023 validation image val_1; no labels in this zip\",\"author\":\"Er, Sezgin et al. \\\"DENTEX CHALLENGE 2023\\\". Zenodo, 2023. https://zenodo.org/records/7812323 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/panoramic/dentex_val_10.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/7812323\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: panoramic (adult); DENTEX 2023 validation image val_10; no labels in this zip\",\"author\":\"Er, Sezgin et al. \\\"DENTEX CHALLENGE 2023\\\". Zenodo, 2023. https://zenodo.org/records/7812323 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/panoramic/dentex_val_11.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/7812323\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: panoramic (adult); DENTEX 2023 validation image val_11; no labels in this zip\",\"author\":\"Er, Sezgin et al. \\\"DENTEX CHALLENGE 2023\\\". Zenodo, 2023. https://zenodo.org/records/7812323 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/panoramic/dentex_val_12.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/7812323\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: panoramic (adult); DENTEX 2023 validation image val_12; no labels in this zip\",\"author\":\"Er, Sezgin et al. \\\"DENTEX CHALLENGE 2023\\\". Zenodo, 2023. https://zenodo.org/records/7812323 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/panoramic/dentex_val_13.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/7812323\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: panoramic (adult); DENTEX 2023 validation image val_13; no labels in this zip\",\"author\":\"Er, Sezgin et al. \\\"DENTEX CHALLENGE 2023\\\". Zenodo, 2023. https://zenodo.org/records/7812323 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/panoramic/dentex_val_14.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/7812323\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: panoramic (adult); DENTEX 2023 validation image val_14; no labels in this zip\",\"author\":\"Er, Sezgin et al. \\\"DENTEX CHALLENGE 2023\\\". Zenodo, 2023. https://zenodo.org/records/7812323 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/panoramic/dentex_val_15.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/7812323\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: panoramic (adult); DENTEX 2023 validation image val_15; no labels in this zip\",\"author\":\"Er, Sezgin et al. \\\"DENTEX CHALLENGE 2023\\\". Zenodo, 2023. https://zenodo.org/records/7812323 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/panoramic/dentex_val_16.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/7812323\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: panoramic (adult); DENTEX 2023 validation image val_16; no labels in this zip\",\"author\":\"Er, Sezgin et al. \\\"DENTEX CHALLENGE 2023\\\". Zenodo, 2023. https://zenodo.org/records/7812323 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/panoramic/dentex_val_17.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/7812323\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: panoramic (adult); DENTEX 2023 validation image val_17; no labels in this zip\",\"author\":\"Er, Sezgin et al. \\\"DENTEX CHALLENGE 2023\\\". Zenodo, 2023. https://zenodo.org/records/7812323 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/panoramic/dentex_val_18.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/7812323\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: panoramic (adult); DENTEX 2023 validation image val_18; no labels in this zip\",\"author\":\"Er, Sezgin et al. \\\"DENTEX CHALLENGE 2023\\\". Zenodo, 2023. https://zenodo.org/records/7812323 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/panoramic/dentex_val_19.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/7812323\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: panoramic (adult); DENTEX 2023 validation image val_19; no labels in this zip\",\"author\":\"Er, Sezgin et al. \\\"DENTEX CHALLENGE 2023\\\". Zenodo, 2023. https://zenodo.org/records/7812323 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/panoramic/dentex_val_2.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/7812323\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: panoramic (adult); DENTEX 2023 validation image val_2; no labels in this zip\",\"author\":\"Er, Sezgin et al. \\\"DENTEX CHALLENGE 2023\\\". Zenodo, 2023. https://zenodo.org/records/7812323 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/panoramic/dentex_val_20.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/7812323\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: panoramic (adult); DENTEX 2023 validation image val_20; no labels in this zip\",\"author\":\"Er, Sezgin et al. \\\"DENTEX CHALLENGE 2023\\\". Zenodo, 2023. https://zenodo.org/records/7812323 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/panoramic/dentex_val_21.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/7812323\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: panoramic (adult); DENTEX 2023 validation image val_21; no labels in this zip\",\"author\":\"Er, Sezgin et al. \\\"DENTEX CHALLENGE 2023\\\". Zenodo, 2023. https://zenodo.org/records/7812323 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/panoramic/dentex_val_22.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/7812323\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: panoramic (adult); DENTEX 2023 validation image val_22; no labels in this zip\",\"author\":\"Er, Sezgin et al. \\\"DENTEX CHALLENGE 2023\\\". Zenodo, 2023. https://zenodo.org/records/7812323 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/panoramic/dentex_val_23.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/7812323\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: panoramic (adult); DENTEX 2023 validation image val_23; no labels in this zip\",\"author\":\"Er, Sezgin et al. \\\"DENTEX CHALLENGE 2023\\\". Zenodo, 2023. https://zenodo.org/records/7812323 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/panoramic/dentex_val_24.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/7812323\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: panoramic (adult); DENTEX 2023 validation image val_24; no labels in this zip\",\"author\":\"Er, Sezgin et al. \\\"DENTEX CHALLENGE 2023\\\". Zenodo, 2023. https://zenodo.org/records/7812323 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/panoramic/dentex_val_25.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/7812323\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: panoramic (adult); DENTEX 2023 validation image val_25; no labels in this zip\",\"author\":\"Er, Sezgin et al. \\\"DENTEX CHALLENGE 2023\\\". Zenodo, 2023. https://zenodo.org/records/7812323 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/panoramic/dentex_val_26.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/7812323\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: panoramic (adult); DENTEX 2023 validation image val_26; no labels in this zip\",\"author\":\"Er, Sezgin et al. \\\"DENTEX CHALLENGE 2023\\\". Zenodo, 2023. https://zenodo.org/records/7812323 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/panoramic/dentex_val_27.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/7812323\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: panoramic (adult); DENTEX 2023 validation image val_27; no labels in this zip\",\"author\":\"Er, Sezgin et al. \\\"DENTEX CHALLENGE 2023\\\". Zenodo, 2023. https://zenodo.org/records/7812323 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/panoramic/dentex_val_28.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/7812323\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: panoramic (adult); DENTEX 2023 validation image val_28; no labels in this zip\",\"author\":\"Er, Sezgin et al. \\\"DENTEX CHALLENGE 2023\\\". Zenodo, 2023. https://zenodo.org/records/7812323 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/panoramic/dentex_val_29.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/7812323\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: panoramic (adult); DENTEX 2023 validation image val_29; no labels in this zip\",\"author\":\"Er, Sezgin et al. \\\"DENTEX CHALLENGE 2023\\\". Zenodo, 2023. https://zenodo.org/records/7812323 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/panoramic/dentex_val_30.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/7812323\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: panoramic (adult); DENTEX 2023 validation image val_30; no labels in this zip\",\"author\":\"Er, Sezgin et al. \\\"DENTEX CHALLENGE 2023\\\". Zenodo, 2023. https://zenodo.org/records/7812323 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/panoramic/dentex_val_31.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/7812323\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: panoramic (adult); DENTEX 2023 validation image val_31; no labels in this zip\",\"author\":\"Er, Sezgin et al. \\\"DENTEX CHALLENGE 2023\\\". Zenodo, 2023. https://zenodo.org/records/7812323 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/panoramic/dentex_val_32.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/7812323\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: panoramic (adult); DENTEX 2023 validation image val_32; no labels in this zip\",\"author\":\"Er, Sezgin et al. \\\"DENTEX CHALLENGE 2023\\\". Zenodo, 2023. https://zenodo.org/records/7812323 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/panoramic/dentex_val_33.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/7812323\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: panoramic (adult); DENTEX 2023 validation image val_33; no labels in this zip\",\"author\":\"Er, Sezgin et al. \\\"DENTEX CHALLENGE 2023\\\". Zenodo, 2023. https://zenodo.org/records/7812323 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/panoramic/dentex_val_34.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/7812323\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: panoramic (adult); DENTEX 2023 validation image val_34; no labels in this zip\",\"author\":\"Er, Sezgin et al. \\\"DENTEX CHALLENGE 2023\\\". Zenodo, 2023. https://zenodo.org/records/7812323 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/panoramic/dentex_val_35.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/7812323\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: panoramic (adult); DENTEX 2023 validation image val_35; no labels in this zip\",\"author\":\"Er, Sezgin et al. \\\"DENTEX CHALLENGE 2023\\\". Zenodo, 2023. https://zenodo.org/records/7812323 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/panoramic/dentex_val_36.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/7812323\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: panoramic (adult); DENTEX 2023 validation image val_36; no labels in this zip\",\"author\":\"Er, Sezgin et al. \\\"DENTEX CHALLENGE 2023\\\". Zenodo, 2023. https://zenodo.org/records/7812323 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_301_bone_level.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: Bone_Lines polylines (pixel xy)\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_301_keypoints.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: tooth bboxes, CEJ points, apex points\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_test_301.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_301_*.json\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_1242_bone_level.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: Bone_Lines polylines (pixel xy)\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_1242_keypoints.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: tooth bboxes, CEJ points, apex points\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_test_1242.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_1242_*.json\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_458_bone_level.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: Bone_Lines polylines (pixel xy)\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_458_keypoints.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: tooth bboxes, CEJ points, apex points\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_test_458.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_458_*.json\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_851_bone_level.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: Bone_Lines polylines (pixel xy)\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_851_keypoints.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: tooth bboxes, CEJ points, apex points\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_test_851.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_851_*.json\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_1079_bone_level.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: Bone_Lines polylines (pixel xy)\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_1079_keypoints.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: tooth bboxes, CEJ points, apex points\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_test_1079.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_1079_*.json\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_109_bone_level.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: Bone_Lines polylines (pixel xy)\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_109_keypoints.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: tooth bboxes, CEJ points, apex points\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_test_109.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_109_*.json\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_641_bone_level.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: Bone_Lines polylines (pixel xy)\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_641_keypoints.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: tooth bboxes, CEJ points, apex points\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_test_641.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_641_*.json\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_1140_bone_level.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: Bone_Lines polylines (pixel xy)\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_1140_keypoints.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: tooth bboxes, CEJ points, apex points\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_test_1140.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_1140_*.json\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_394_bone_level.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: Bone_Lines polylines (pixel xy)\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_394_keypoints.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: tooth bboxes, CEJ points, apex points\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_test_394.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_394_*.json\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_716_bone_level.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: Bone_Lines polylines (pixel xy)\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_716_keypoints.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: tooth bboxes, CEJ points, apex points\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_test_716.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_716_*.json\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_1082_bone_level.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: Bone_Lines polylines (pixel xy)\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_1082_keypoints.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: tooth bboxes, CEJ points, apex points\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_test_1082.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_1082_*.json\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_583_bone_level.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: Bone_Lines polylines (pixel xy)\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_583_keypoints.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: tooth bboxes, CEJ points, apex points\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_test_583.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_583_*.json\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_152_bone_level.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: Bone_Lines polylines (pixel xy)\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_152_keypoints.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: tooth bboxes, CEJ points, apex points\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_test_152.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_152_*.json\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_107_bone_level.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: Bone_Lines polylines (pixel xy)\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_107_keypoints.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: tooth bboxes, CEJ points, apex points\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_test_107.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_107_*.json\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_1121_bone_level.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: Bone_Lines polylines (pixel xy)\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_1121_keypoints.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: tooth bboxes, CEJ points, apex points\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_test_1121.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_1121_*.json\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_5_bone_level.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: Bone_Lines polylines (pixel xy)\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_5_keypoints.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: tooth bboxes, CEJ points, apex points\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_test_5.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_5_*.json\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_474_bone_level.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: Bone_Lines polylines (pixel xy)\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_474_keypoints.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: tooth bboxes, CEJ points, apex points\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_test_474.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_474_*.json\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_1088_bone_level.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: Bone_Lines polylines (pixel xy)\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_1088_keypoints.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: tooth bboxes, CEJ points, apex points\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_test_1088.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_1088_*.json\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_178_bone_level.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: Bone_Lines polylines (pixel xy)\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_178_keypoints.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: tooth bboxes, CEJ points, apex points\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_test_178.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_178_*.json\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_1137_bone_level.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: Bone_Lines polylines (pixel xy)\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_1137_keypoints.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: tooth bboxes, CEJ points, apex points\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_test_1137.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_1137_*.json\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_666_bone_level.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: Bone_Lines polylines (pixel xy)\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_666_keypoints.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: tooth bboxes, CEJ points, apex points\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_test_666.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_666_*.json\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_483_bone_level.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: Bone_Lines polylines (pixel xy)\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_annotations/denpar_test_483_keypoints.json\",\"type\":\"annotation\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"ground truth: tooth bboxes, CEJ points, apex points\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/periapical/denpar_test_483.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/16645076\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_483_*.json\",\"author\":\"Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \\\"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\\\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/intraoral/caries_xray_133.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/4907880\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: Intraoral X-ray (view not given); Source boxes (who drew them unknown; not expert labels, not ground truth), Pascal VOC: 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es)\",\"author\":\"Rashid, Umer. \\\"Dental Caries Dataset\\\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/intraoral/caries_xray_927.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/4907880\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: Intraoral X-ray (view not given); Source boxes (who drew them unknown; not expert labels, not ground truth), Pascal VOC: 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es)\",\"author\":\"Rashid, Umer. \\\"Dental Caries Dataset\\\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/intraoral/caries_xray_652.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/4907880\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: Intraoral X-ray (view not given); Source boxes (who drew them unknown; not expert labels, not ground truth), Pascal VOC: 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es)\",\"author\":\"Rashid, Umer. \\\"Dental Caries Dataset\\\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/intraoral/caries_xray_199.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/4907880\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: Intraoral X-ray (view not given); Source boxes (who drew them unknown; not expert labels, not ground truth), Pascal VOC: 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es)\",\"author\":\"Rashid, Umer. \\\"Dental Caries Dataset\\\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/intraoral/caries_xray_301.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/4907880\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: Intraoral X-ray (view not given); Source boxes (who drew them unknown; not expert labels, not ground truth), Pascal VOC: 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es)\",\"author\":\"Rashid, Umer. \\\"Dental Caries Dataset\\\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/intraoral/caries_xray_718.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/4907880\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: Intraoral X-ray (view not given); Source boxes (who drew them unknown; not expert labels, not ground truth), Pascal VOC: 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es)\",\"author\":\"Rashid, Umer. \\\"Dental Caries Dataset\\\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/intraoral/caries_xray_715.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/4907880\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: Intraoral X-ray (view not given); Source boxes (who drew them unknown; not expert labels, not ground truth), Pascal VOC: 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es)\",\"author\":\"Rashid, Umer. \\\"Dental Caries Dataset\\\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/intraoral/caries_xray_669.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/4907880\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: Intraoral X-ray (view not given); Source boxes (who drew them unknown; not expert labels, not ground truth), Pascal VOC: 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es)\",\"author\":\"Rashid, Umer. \\\"Dental Caries Dataset\\\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/intraoral/caries_xray_136.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/4907880\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: Intraoral X-ray (view not given); Source boxes (who drew them unknown; not expert labels, not ground truth), Pascal VOC: 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es)\",\"author\":\"Rashid, Umer. \\\"Dental Caries Dataset\\\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/intraoral/caries_xray_663.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/4907880\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: Intraoral X-ray (view not given); Source boxes (who drew them unknown; not expert labels, not ground truth), Pascal VOC: 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es)\",\"author\":\"Rashid, Umer. \\\"Dental Caries Dataset\\\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/intraoral/caries_xray_672.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/4907880\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: Intraoral X-ray (view not given); Source boxes (who drew them unknown; not expert labels, not ground truth), Pascal VOC: 1 cavity box(es) xmin,ymin,xmax,ymax px: (693,147,738,233); 0 tooth box(es)\",\"author\":\"Rashid, Umer. \\\"Dental Caries Dataset\\\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/intraoral/caries_xray_479.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/4907880\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: Intraoral X-ray (view not given); Source boxes (who drew them unknown; not expert labels, not ground truth), Pascal VOC: 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es)\",\"author\":\"Rashid, Umer. \\\"Dental Caries Dataset\\\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/intraoral/caries_xray_123.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/4907880\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: Intraoral X-ray (view not given); Source boxes (who drew them unknown; not expert labels, not ground truth), Pascal VOC: 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es)\",\"author\":\"Rashid, Umer. \\\"Dental Caries Dataset\\\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/intraoral/caries_xray_299.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/4907880\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: Intraoral X-ray (view not given); Source boxes (who drew them unknown; not expert labels, not ground truth), Pascal VOC: 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es)\",\"author\":\"Rashid, Umer. \\\"Dental Caries Dataset\\\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/intraoral/caries_xray_120.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/4907880\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: Intraoral X-ray (view not given); Source boxes (who drew them unknown; not expert labels, not ground truth), Pascal VOC: 1 cavity box(es) xmin,ymin,xmax,ymax px: (234,55,343,190); 0 tooth box(es)\",\"author\":\"Rashid, Umer. \\\"Dental Caries Dataset\\\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/intraoral/caries_xray_643.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/4907880\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: Intraoral X-ray (view not given); Source boxes (who drew them unknown; not expert labels, not ground truth), Pascal VOC: 1 cavity box(es) xmin,ymin,xmax,ymax px: (269,86,362,236); 0 tooth box(es)\",\"author\":\"Rashid, Umer. \\\"Dental Caries Dataset\\\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/intraoral/caries_xray_957.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/4907880\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: Intraoral X-ray (view not given); Source boxes (who drew them unknown; not expert labels, not ground truth), Pascal VOC: 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es)\",\"author\":\"Rashid, Umer. \\\"Dental Caries Dataset\\\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/intraoral/caries_xray_209.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/4907880\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: Intraoral X-ray (view not given); Source boxes (who drew them unknown; not expert labels, not ground truth), Pascal VOC: 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es)\",\"author\":\"Rashid, Umer. \\\"Dental Caries Dataset\\\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/intraoral/caries_xray_369.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/4907880\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: Intraoral X-ray (view not given); Source boxes (who drew them unknown; not expert labels, not ground truth), Pascal VOC: 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es)\",\"author\":\"Rashid, Umer. \\\"Dental Caries Dataset\\\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/intraoral/caries_xray_502.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/4907880\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: Intraoral X-ray (view not given); Source boxes (who drew them unknown; not expert labels, not ground truth), Pascal VOC: 1 cavity box(es) xmin,ymin,xmax,ymax px: (279,225,375,330); 0 tooth box(es)\",\"author\":\"Rashid, Umer. \\\"Dental Caries Dataset\\\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/intraoral/caries_xray_220.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/4907880\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: Intraoral X-ray (view not given); Source boxes (who drew them unknown; not expert labels, not ground truth), Pascal VOC: 1 cavity box(es) xmin,ymin,xmax,ymax px: (132,14,219,52); 0 tooth box(es)\",\"author\":\"Rashid, Umer. \\\"Dental Caries Dataset\\\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/intraoral/caries_xray_626.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/4907880\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: Intraoral X-ray (view not given); Source boxes (who drew them unknown; not expert labels, not ground truth), Pascal VOC: 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es)\",\"author\":\"Rashid, Umer. \\\"Dental Caries Dataset\\\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/intraoral/caries_xray_193.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/4907880\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: Intraoral X-ray (view not given); Source boxes (who drew them unknown; not expert labels, not ground truth), Pascal VOC: 1 cavity box(es) xmin,ymin,xmax,ymax px: (344,102,446,209); 0 tooth box(es)\",\"author\":\"Rashid, Umer. \\\"Dental Caries Dataset\\\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/intraoral/caries_xray_657.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/4907880\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: Intraoral X-ray (view not given); Source boxes (who drew them unknown; not expert labels, not ground truth), Pascal VOC: 1 cavity box(es) xmin,ymin,xmax,ymax px: (351,83,425,152); 0 tooth box(es)\",\"author\":\"Rashid, Umer. \\\"Dental Caries Dataset\\\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/intraoral/caries_xray_388.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/4907880\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: Intraoral X-ray (view not given); Source boxes (who drew them unknown; not expert labels, not ground truth), Pascal VOC: 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es)\",\"author\":\"Rashid, Umer. \\\"Dental Caries Dataset\\\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/intraoral/caries_xray_646.jpg\",\"type\":\"xray\",\"source_url\":\"https://zenodo.org/records/4907880\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: Intraoral X-ray (view not given); Source boxes (who drew them unknown; not expert labels, not ground truth), Pascal VOC: 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es)\",\"author\":\"Rashid, Umer. \\\"Dental Caries Dataset\\\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"photo/caries_photo_9.jpg\",\"type\":\"photo\",\"source_url\":\"https://zenodo.org/records/4907880\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown; not expert labels, not ground truth), Pascal VOC: 9 cavity box(es) xmin,ymin,xmax,ymax px: (34,147,58,163) (23,123,33,137) (68,125,82,140) (77,135,96,159) (98,124,116,142) (119,154,135,170) (144,131,153,144) (112,73,118,83) (14,134,24,144); 10 tooth box(es)\",\"author\":\"Rashid, Umer. \\\"Dental Caries Dataset\\\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"photo/caries_photo_30.jpg\",\"type\":\"photo\",\"source_url\":\"https://zenodo.org/records/4907880\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown; not expert labels, not ground truth), Pascal VOC: 4 cavity box(es) xmin,ymin,xmax,ymax px: (72,113,84,143) (118,122,127,147) (170,69,177,79) (103,71,114,92); 10 tooth box(es)\",\"author\":\"Rashid, Umer. \\\"Dental Caries Dataset\\\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"photo/caries_photo_21.jpg\",\"type\":\"photo\",\"source_url\":\"https://zenodo.org/records/4907880\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown; not expert labels, not ground truth), Pascal VOC: 4 cavity box(es) xmin,ymin,xmax,ymax px: (100,78,112,102) (166,80,177,98) (190,142,206,164) (184,116,189,131); 10 tooth box(es)\",\"author\":\"Rashid, Umer. \\\"Dental Caries Dataset\\\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"photo/caries_photo_77.jpg\",\"type\":\"photo\",\"source_url\":\"https://zenodo.org/records/4907880\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown; not expert labels, not ground truth), Pascal VOC: 4 cavity box(es) xmin,ymin,xmax,ymax px: (122,120,135,142) (97,157,128,174) (160,119,171,146) (108,60,121,82); 0 tooth box(es)\",\"author\":\"Rashid, Umer. \\\"Dental Caries Dataset\\\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"photo/caries_photo_76.jpg\",\"type\":\"photo\",\"source_url\":\"https://zenodo.org/records/4907880\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown; not expert labels, not ground truth), Pascal VOC: 5 cavity box(es) xmin,ymin,xmax,ymax px: (80,113,94,145) (120,113,129,135) (39,123,53,145) (164,113,173,139) (156,50,173,77); 0 tooth box(es)\",\"author\":\"Rashid, Umer. \\\"Dental Caries Dataset\\\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"photo/caries_photo_83.jpg\",\"type\":\"photo\",\"source_url\":\"https://zenodo.org/records/4907880\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown; not expert labels, not ground truth), Pascal VOC: 1 cavity box(es) xmin,ymin,xmax,ymax px: (71,135,82,156); 0 tooth box(es)\",\"author\":\"Rashid, Umer. \\\"Dental Caries Dataset\\\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"photo/caries_photo_31.jpg\",\"type\":\"photo\",\"source_url\":\"https://zenodo.org/records/4907880\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown; not expert labels, not ground truth), Pascal VOC: 7 cavity box(es) xmin,ymin,xmax,ymax px: (1,71,11,98) (42,122,51,144) (82,122,92,139) (122,113,131,135) (166,113,172,138) (159,61,169,79) (94,69,106,97); 10 tooth box(es)\",\"author\":\"Rashid, Umer. \\\"Dental Caries Dataset\\\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"photo/caries_photo_52.jpg\",\"type\":\"photo\",\"source_url\":\"https://zenodo.org/records/4907880\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown; not expert labels, not ground truth), Pascal VOC: 3 cavity box(es) xmin,ymin,xmax,ymax px: (167,78,177,98) (117,133,124,156) (73,131,86,152); 0 tooth box(es)\",\"author\":\"Rashid, Umer. \\\"Dental Caries Dataset\\\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"photo/caries_photo_20.jpg\",\"type\":\"photo\",\"source_url\":\"https://zenodo.org/records/4907880\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown; not expert labels, not ground truth), Pascal VOC: 6 cavity box(es) xmin,ymin,xmax,ymax px: (48,64,55,90) (37,116,41,135) (76,119,83,138) (112,114,119,141) (147,121,152,141) (184,128,194,148); 10 tooth box(es)\",\"author\":\"Rashid, Umer. \\\"Dental Caries Dataset\\\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"photo/caries_photo_73.jpg\",\"type\":\"photo\",\"source_url\":\"https://zenodo.org/records/4907880\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown; not expert labels, not ground truth), Pascal VOC: 1 cavity box(es) xmin,ymin,xmax,ymax px: (119,118,130,148); 0 tooth box(es)\",\"author\":\"Rashid, Umer. \\\"Dental Caries Dataset\\\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"photo/caries_photo_17.jpg\",\"type\":\"photo\",\"source_url\":\"https://zenodo.org/records/4907880\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown; not expert labels, not ground truth), Pascal VOC: 6 cavity box(es) xmin,ymin,xmax,ymax px: (109,62,116,71) (168,71,176,89) (22,122,33,137) (32,147,52,164) (69,121,99,157) (112,149,133,171); 10 tooth box(es)\",\"author\":\"Rashid, Umer. \\\"Dental Caries Dataset\\\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"photo/caries_photo_75.jpg\",\"type\":\"photo\",\"source_url\":\"https://zenodo.org/records/4907880\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown; not expert labels, not ground truth), Pascal VOC: 4 cavity box(es) xmin,ymin,xmax,ymax px: (115,122,131,145) (101,69,113,90) (168,67,182,82) (72,117,83,133); 0 tooth box(es)\",\"author\":\"Rashid, Umer. \\\"Dental Caries Dataset\\\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"photo/caries_photo_16.jpg\",\"type\":\"photo\",\"source_url\":\"https://zenodo.org/records/4907880\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown; not expert labels, not ground truth), Pascal VOC: 5 cavity box(es) xmin,ymin,xmax,ymax px: (34,125,44,138) (78,123,84,141) (105,124,112,141) (145,131,155,143) (185,133,195,148); 10 tooth box(es)\",\"author\":\"Rashid, Umer. \\\"Dental Caries Dataset\\\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"photo/caries_photo_33.jpg\",\"type\":\"photo\",\"source_url\":\"https://zenodo.org/records/4907880\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown; not expert labels, not ground truth), Pascal VOC: 4 cavity box(es) xmin,ymin,xmax,ymax px: (173,131,187,149) (130,128,140,143) (84,134,98,145) (39,135,50,144); 9 tooth box(es)\",\"author\":\"Rashid, Umer. \\\"Dental Caries Dataset\\\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"photo/caries_photo_67.jpg\",\"type\":\"photo\",\"source_url\":\"https://zenodo.org/records/4907880\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown; not expert labels, not ground truth), Pascal VOC: 2 cavity box(es) xmin,ymin,xmax,ymax px: (84,117,93,144) (69,40,96,53); 0 tooth box(es)\",\"author\":\"Rashid, Umer. \\\"Dental Caries Dataset\\\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"photo/caries_photo_71.jpg\",\"type\":\"photo\",\"source_url\":\"https://zenodo.org/records/4907880\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown; not expert labels, not ground truth), Pascal VOC: 5 cavity box(es) xmin,ymin,xmax,ymax px: (63,128,74,146) (101,122,110,141) (102,75,114,100) (170,72,179,93) (120,55,162,73); 0 tooth box(es)\",\"author\":\"Rashid, Umer. \\\"Dental Caries Dataset\\\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"photo/caries_photo_59.jpg\",\"type\":\"photo\",\"source_url\":\"https://zenodo.org/records/4907880\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown; not expert labels, not ground truth), Pascal VOC: 8 cavity box(es) xmin,ymin,xmax,ymax px: (42,70,60,106) (54,121,62,155) (125,71,150,84) (80,135,94,162) (191,71,207,88) (120,142,130,167) (152,143,160,166) (188,144,196,168); 0 tooth box(es)\",\"author\":\"Rashid, Umer. \\\"Dental Caries Dataset\\\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"photo/caries_photo_46.jpg\",\"type\":\"photo\",\"source_url\":\"https://zenodo.org/records/4907880\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown; not expert labels, not ground truth), Pascal VOC: 4 cavity box(es) xmin,ymin,xmax,ymax px: (108,83,117,106) (127,57,160,76) (171,79,184,100) (61,120,75,138); 0 tooth box(es)\",\"author\":\"Rashid, Umer. \\\"Dental Caries Dataset\\\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"photo/caries_photo_63.jpg\",\"type\":\"photo\",\"source_url\":\"https://zenodo.org/records/4907880\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown; not expert labels, not ground truth), Pascal VOC: 1 cavity box(es) xmin,ymin,xmax,ymax px: (51,124,67,147); 0 tooth box(es)\",\"author\":\"Rashid, Umer. \\\"Dental Caries Dataset\\\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"photo/caries_photo_62.jpg\",\"type\":\"photo\",\"source_url\":\"https://zenodo.org/records/4907880\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown; not expert labels, not ground truth), Pascal VOC: 6 cavity box(es) xmin,ymin,xmax,ymax px: (14,124,33,143) (31,138,52,164) (63,118,104,155) (111,147,132,172) (107,60,118,82) (46,62,56,82); 0 tooth box(es)\",\"author\":\"Rashid, Umer. \\\"Dental Caries Dataset\\\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"photo/caries_photo_51.jpg\",\"type\":\"photo\",\"source_url\":\"https://zenodo.org/records/4907880\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown; not expert labels, not ground truth), Pascal VOC: 3 cavity box(es) xmin,ymin,xmax,ymax px: (127,129,138,154) (161,72,171,89) (169,137,177,160); 0 tooth box(es)\",\"author\":\"Rashid, Umer. \\\"Dental Caries Dataset\\\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"photo/caries_photo_44.jpg\",\"type\":\"photo\",\"source_url\":\"https://zenodo.org/records/4907880\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown; not expert labels, not ground truth), Pascal VOC: 6 cavity box(es) xmin,ymin,xmax,ymax px: (43,51,51,74) (105,61,111,89) (165,55,173,66) (46,111,51,135) (83,111,92,134) (118,121,128,142); 9 tooth box(es)\",\"author\":\"Rashid, Umer. \\\"Dental Caries Dataset\\\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"photo/caries_photo_38.jpg\",\"type\":\"photo\",\"source_url\":\"https://zenodo.org/records/4907880\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown; not expert labels, not ground truth), Pascal VOC: 4 cavity box(es) xmin,ymin,xmax,ymax px: (30,132,43,155) (71,133,83,156) (107,130,117,157) (181,147,193,166); 10 tooth box(es)\",\"author\":\"Rashid, Umer. \\\"Dental Caries Dataset\\\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"photo/caries_photo_90.jpg\",\"type\":\"photo\",\"source_url\":\"https://zenodo.org/records/4907880\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown; not expert labels, not ground truth), Pascal VOC: 3 cavity box(es) xmin,ymin,xmax,ymax px: (93,127,103,143) (129,127,143,147) (165,136,176,158); 0 tooth box(es)\",\"author\":\"Rashid, Umer. \\\"Dental Caries Dataset\\\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"photo/caries_photo_7.jpg\",\"type\":\"photo\",\"source_url\":\"https://zenodo.org/records/4907880\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown; not expert labels, not ground truth), Pascal VOC: 6 cavity box(es) xmin,ymin,xmax,ymax px: (72,126,85,148) (116,129,128,157) (167,78,178,97) (105,79,113,101) (162,125,168,148) (46,67,58,85); 10 tooth box(es)\",\"author\":\"Rashid, Umer. \\\"Dental Caries Dataset\\\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"photo/caries_photo_19.jpg\",\"type\":\"photo\",\"source_url\":\"https://zenodo.org/records/4907880\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown; not expert labels, not ground truth), Pascal VOC: 4 cavity box(es) xmin,ymin,xmax,ymax px: (38,60,46,89) (56,124,65,147) (136,120,142,148) (95,128,102,142); 10 tooth box(es)\",\"author\":\"Rashid, Umer. \\\"Dental Caries Dataset\\\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"photo/caries_photo_42.jpg\",\"type\":\"photo\",\"source_url\":\"https://zenodo.org/records/4907880\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown; not expert labels, not ground truth), Pascal VOC: 4 cavity box(es) xmin,ymin,xmax,ymax px: (75,128,87,148) (105,88,112,103) (117,130,127,147) (162,133,170,151); 10 tooth box(es)\",\"author\":\"Rashid, Umer. \\\"Dental Caries Dataset\\\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"photo/caries_photo_27.jpg\",\"type\":\"photo\",\"source_url\":\"https://zenodo.org/records/4907880\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown; not expert labels, not ground truth), Pascal VOC: 6 cavity box(es) xmin,ymin,xmax,ymax px: (47,79,56,95) (110,87,119,107) (49,122,56,140) (84,124,93,148) (123,130,130,156) (164,131,172,152); 9 tooth box(es)\",\"author\":\"Rashid, Umer. \\\"Dental Caries Dataset\\\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"photo/caries_photo_4.jpg\",\"type\":\"photo\",\"source_url\":\"https://zenodo.org/records/4907880\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown; not expert labels, not ground truth), Pascal VOC: 7 cavity box(es) xmin,ymin,xmax,ymax px: (44,69,53,95) (108,78,117,96) (171,71,183,94) (78,126,84,149) (40,133,47,150) (114,136,122,155) (191,145,201,157); 10 tooth box(es)\",\"author\":\"Rashid, Umer. \\\"Dental Caries Dataset\\\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"photo/caries_photo_68.jpg\",\"type\":\"photo\",\"source_url\":\"https://zenodo.org/records/4907880\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown; not expert labels, not ground truth), Pascal VOC: 7 cavity box(es) xmin,ymin,xmax,ymax px: (14,131,25,151) (42,130,59,157) (76,131,97,158) (122,127,139,151) (157,125,173,149) (106,83,118,105) (35,84,54,107); 0 tooth box(es)\",\"author\":\"Rashid, Umer. \\\"Dental Caries Dataset\\\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"photo/caries_photo_60.jpg\",\"type\":\"photo\",\"source_url\":\"https://zenodo.org/records/4907880\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown; not expert labels, not ground truth), Pascal VOC: 11 cavity box(es) xmin,ymin,xmax,ymax px: (27,139,61,176) (61,126,78,157) (79,164,113,195) (101,128,119,157) (119,163,147,185) (144,132,154,158) (24,20,107,45) (7,177,63,213) (171,185,198,205) (118,203,160,219) (127,17,177,32); 0 tooth box(es)\",\"author\":\"Rashid, Umer. \\\"Dental Caries Dataset\\\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"photo/caries_photo_29.jpg\",\"type\":\"photo\",\"source_url\":\"https://zenodo.org/records/4907880\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown; not expert labels, not ground truth), Pascal VOC: 8 cavity box(es) xmin,ymin,xmax,ymax px: (32,126,43,145) (70,132,80,147) (179,137,185,152) (108,127,118,152) (144,135,153,157) (6,153,18,168) (45,161,62,170) (87,163,104,171); 10 tooth box(es)\",\"author\":\"Rashid, Umer. \\\"Dental Caries Dataset\\\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/panoramic/commons_cleidocranial_dysplasia_teeth.jpg\",\"type\":\"xray\",\"source_url\":\"https://commons.wikimedia.org/wiki/File:Cleidocranial_dysplasia_teeth.jpg\",\"license\":\"CC-BY-2.0\",\"synthetic\":false,\"labels\":\"view: panoramic; caption: Panoramic view of the jaws showing multiple unerupted supernumerary teeth mimicking premolar, missing gonial angles and underdeveloped maxillary sinuses.\",\"author\":\"Garg RK, Agrawal P. Clinical spectrum of cleidocranial dysplasia: a case report. Cases Journal 2008;1:377. doi:10.1186/1757-1626-1-377. \\\"Cleidocranial dysplasia teeth.jpg\\\" (Wikimedia Commons). License: CC BY 2.0 https://creativecommons.org/licenses/by/2.0/\"},{\"path\":\"xray/panoramic/commons_dental_panorama_x_ray.jpg\",\"type\":\"xray\",\"source_url\":\"https://commons.wikimedia.org/wiki/File:Dental_Panorama_X-ray.jpg\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: panoramic; caption: Dental panoramic x-ray of an adult man (21 years of age). All four (4) third molars (also known as wisdom teeth) have been removed\",\"author\":\"Farhang Amini. \\\"Dental Panorama X-ray.jpg\\\" (Wikimedia Commons). License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/panoramic/commons_idealpano.jpg\",\"type\":\"xray\",\"source_url\":\"https://commons.wikimedia.org/wiki/File:Idealpano.png\",\"license\":\"CC0-1.0\",\"synthetic\":false,\"labels\":\"view: panoramic; caption: Panoramic x-ray of the full permanent dentition, in very good condition. 19-year-old European male. He wears orthodontic retainers.\",\"author\":\"Roquex. \\\"Idealpano.png\\\" (Wikimedia Commons). License: CC0\"},{\"path\":\"xray/panoramic/commons_opg_bild.jpg\",\"type\":\"xray\",\"source_url\":\"https://commons.wikimedia.org/wiki/File:OPG-Bild.jpg\",\"license\":\"CC0-1.0\",\"synthetic\":false,\"labels\":\"view: panoramic; caption: OPG-Bild (Orthopantomogramm; siehe Orthopantomographie)\",\"author\":\"Vater von Benutzer:Sloyment. \\\"OPG-Bild.jpg\\\" (Wikimedia Commons). License: CC0\"},{\"path\":\"xray/panoramic/commons_opg_2015_02_04.jpg\",\"type\":\"xray\",\"source_url\":\"https://commons.wikimedia.org/wiki/File:Opg-2015-02-04.jpg\",\"license\":\"CC0-1.0\",\"synthetic\":false,\"labels\":\"view: panoramic; caption: An Orthopantomogram of an 24-year old patient.\",\"author\":\"MartinThoma. \\\"Opg-2015-02-04.jpg\\\" (Wikimedia Commons). License: CC0\"},{\"path\":\"xray/panoramic/commons_panoramic_radiograph_depicting_transmigrant_maxill.jpg\",\"type\":\"xray\",\"source_url\":\"https://commons.wikimedia.org/wiki/File:Panoramic-radiograph-depicting-transmigrant-maxillary-right-canine-case-20-with-overretained-deciduous-right-maxillary-c.jpg\",\"license\":\"CC-BY-4.0\",\"synthetic\":false,\"labels\":\"view: panoramic; caption: Panoramic radiograph depicting transmigrant maxillary right canine (case 20) with overretained deciduous right maxillary canine.\",\"author\":\"Gaurav Sharma, Archna Nagpal. \\\"Panoramic-radiograph-depicting-transmigrant-maxillary-right-canine-case-20-with-overretained-deciduous-right-maxillary-c.jpg\\\" (Wikimedia Commons). License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\"},{\"path\":\"xray/panoramic/commons_panoramicrxhoriz.jpg\",\"type\":\"xray\",\"source_url\":\"https://commons.wikimedia.org/wiki/File:PanoramicRXhoriz.jpg\",\"license\":\"CC-BY-3.0\",\"synthetic\":false,\"labels\":\"view: panoramic; caption: Radiografía Panorámica, observe la pieza 48 (abajo la última de la izquierda) invertida retenida. Se realizó la cirugía y se extrajo exitosamente.\",\"author\":\"DrShay. \\\"PanoramicRXhoriz.jpg\\\" (Wikimedia Commons). License: CC BY 3.0 https://creativecommons.org/licenses/by/3.0/\"},{\"path\":\"xray/panoramic/commons_panorex_radiograph_from_a_patient_with_dentinogene.jpg\",\"type\":\"xray\",\"source_url\":\"https://commons.wikimedia.org/wiki/File:Panorex_radiograph_from_a_patient_with_dentinogenesis_imperfecta.jpg\",\"license\":\"CC-BY-2.0\",\"synthetic\":false,\"labels\":\"view: panoramic; caption: Panorex radiograph from a patient with dentinogenesis imperfecta\",\"author\":\"Zhang X, Chen L, Liu J, Zhao Z, Qu E, Wang X, Chang W, Xu C, Wang QK, Liu M. \\\"A novel DSPP mutation is associated with type II dentinogenesis imperfecta in a Chinese family.\\\" BMC Medical Genetics 2007, 8:52 (https://doi.org/10.1186/1471-2350-8-52). \\\"Panorex radiograph from a patient with dentinogenesis imperfecta.jpg\\\" (Wikimedia Commons). License: CC BY 2.0 https://creativecommons.org/licenses/by/2.0/\"},{\"path\":\"note/synthetic_medical_history_002.md\",\"type\":\"note\",\"source_url\":\"none (generated in this folder)\",\"license\":\"CC0-1.0\",\"synthetic\":true,\"labels\":\"diabetes type 2, HbA1c 8.1, penicillin allergy; pairs with synthetic_perio_chart_002 and synthetic_hba1c_002; patient: P-006\"},{\"path\":\"note/synthetic_medication_list_003.md\",\"type\":\"note\",\"source_url\":\"none (generated in this folder)\",\"license\":\"CC0-1.0\",\"synthetic\":true,\"labels\":\"anticoagulated (warfarin), INR 2.6; pairs with synthetic_inr_003; patient: P-012\"},{\"path\":\"note/synthetic_medical_history_004.md\",\"type\":\"note\",\"source_url\":\"none (generated in this folder)\",\"license\":\"CC0-1.0\",\"synthetic\":true,\"labels\":\"oral bisphosphonate 6 y (MRONJ risk); patient: P-011\"},{\"path\":\"note/synthetic_medical_history_005.md\",\"type\":\"note\",\"source_url\":\"none (generated in this folder)\",\"license\":\"CC0-1.0\",\"synthetic\":true,\"labels\":\"child 9 y, mild asthma; mixed dentition age; pairs with synthetic_caries_risk_005; patient: P-002\"},{\"path\":\"note/synthetic_soap_note_006.md\",\"type\":\"note\",\"source_url\":\"none (generated in this folder)\",\"license\":\"CC0-1.0\",\"synthetic\":true,\"labels\":\"perio re-eval: stage III grade B periodontitis, improving; patient: P-006\"},{\"path\":\"result/synthetic_hba1c_002.json\",\"type\":\"result\",\"source_url\":\"none (generated in this folder)\",\"license\":\"CC0-1.0\",\"synthetic\":true,\"labels\":\"HbA1c 8.1 % flagged H, fasting glucose 162 H; patient: P-006\"},{\"path\":\"result/synthetic_inr_003.json\",\"type\":\"result\",\"source_url\":\"none (generated in this folder)\",\"license\":\"CC0-1.0\",\"synthetic\":true,\"labels\":\"INR 2.6 on warfarin (in target range), PT 29.8 H; patient: P-012\"},{\"path\":\"result/synthetic_cbc_007.json\",\"type\":\"result\",\"source_url\":\"none (generated in this folder)\",\"license\":\"CC0-1.0\",\"synthetic\":true,\"labels\":\"CBC all within range (pre-implant); patient: P-008\"},{\"path\":\"result/synthetic_inr_008.json\",\"type\":\"result\",\"source_url\":\"none (generated in this folder)\",\"license\":\"CC0-1.0\",\"synthetic\":true,\"labels\":\"INR 1.0 normal, not anticoagulated; patient: P-008\"},{\"path\":\"result/synthetic_biopsy_009.md\",\"type\":\"result\",\"source_url\":\"none (generated in this folder)\",\"license\":\"CC0-1.0\",\"synthetic\":true,\"labels\":\"biopsy: leukoplakia lateral tongue, mild epithelial dysplasia, no carcinoma; patient: P-010\"},{\"path\":\"result/synthetic_biopsy_010.md\",\"type\":\"result\",\"source_url\":\"none (generated in this folder)\",\"license\":\"CC0-1.0\",\"synthetic\":true,\"labels\":\"biopsy: irritation fibroma buccal mucosa, benign; patient: P-009\"},{\"path\":\"result/synthetic_perio_chart_002.json\",\"type\":\"result\",\"source_url\":\"none (generated in this folder)\",\"license\":\"CC0-1.0\",\"synthetic\":true,\"labels\":\"periodontitis pattern; sites >=5mm = 67, BOP 47.6%; patient: P-006\"},{\"path\":\"result/synthetic_caries_risk_005.json\",\"type\":\"result\",\"source_url\":\"none (generated in this folder)\",\"license\":\"CC0-1.0\",\"synthetic\":true,\"labels\":\"caries risk moderate (child 9 y); patient: P-002\"},{\"path\":\"result/synthetic_caries_risk_011.json\",\"type\":\"result\",\"source_url\":\"none (generated in this folder)\",\"license\":\"CC0-1.0\",\"synthetic\":true,\"labels\":\"caries risk high (teen 16 y, braces); patient: P-004\"}]");
+// src/shared.tsx
 var FACT$1 = "Demo only. Not FDA-cleared. Not for clinical decisions.";
 var NOTICE$1 = "Images and notes you send go to the model provider your Crew agent uses. They leave this machine.";
-var base = (p) => p.split("/").pop() ?? p;
-var byBase = (glob, p) => Object.entries(glob).find(([k]) => base(k) === base(p))?.[1] ?? null;
-var hex = (n) => Array.from({ length: n }, () => Math.floor(Math.random() * 16).toString(16)).join("");
-var now = () => (/* @__PURE__ */ new Date()).toISOString();
-function parseHw(md) {
-	const field = (label) => md.match(new RegExp(`\\*\\*${label}:\\*\\*\\s*([\\s\\S]*?)(?=\\n\\*\\*[^*]+?:\\*\\*|\\nJust for fun|$)`))?.[1].replace(/"/g, "").trim() ?? null;
-	return {
-		title: md.match(/^#\s+(.+)$/m)?.[1].trim() ?? null,
-		caption: field("Caption"),
-		poem: field("Poem"),
-		costume: field("Costume idea")
-	};
-}
-function seed() {
-	const fx = structuredClone(practice_default);
-	const s = {
-		fx,
-		patients: /* @__PURE__ */ new Map(),
-		images: /* @__PURE__ */ new Map(),
-		analyses: /* @__PURE__ */ new Map(),
-		findings: /* @__PURE__ */ new Map(),
-		appointments: /* @__PURE__ */ new Map(),
-		claims: /* @__PURE__ */ new Map(),
-		messages: /* @__PURE__ */ new Map(),
-		halloween: /* @__PURE__ */ new Map(),
-		runs: /* @__PURE__ */ new Map(),
-		context: {
-			patient_id: null,
-			image_id: null,
-			screen: null,
-			updated_at: now()
-		},
-		settings: {
-			test_data_root: "",
-			provider_notice_text: NOTICE$1
-		}
-	};
-	for (const p of fx.patients) {
-		p.notes = p.notes.map((n) => ({
-			...n,
-			state: n.state ?? "final",
-			source: n.source ?? "human"
-		}));
-		s.patients.set(p.id, p);
-		for (const i of p.images) s.images.set(i.id, {
-			...i,
-			patient_id: p.id
-		});
-	}
-	for (const i of fx.unassigned_images) s.images.set(i.id, {
-		...i,
-		patient_id: null
-	});
-	let n = 1;
-	for (const img of s.images.values()) {
-		const r = img.result_path ? byBase(batch, img.result_path) : null;
-		if (r) addAnalysis(s, img, r, "batch_seed", null, () => `F-${String(n++).padStart(8, "0")}`);
-	}
-	for (const p of s.patients.values()) for (const c of p.conditions) if (c.source === "ai_accepted") {
-		for (const f of s.findings.values()) if (f.patient_id === p.id && f.tooth === c.tooth && f.state === "draft") Object.assign(f, {
-			state: "accepted",
-			decided_by: p.primary_provider_id,
-			decided_at: "2026-11-22T12:00:00-08:00",
-			seeded: true
-		});
-	}
-	const rv = fx.seed_review;
-	if (rv) {
-		for (const f of s.findings.values()) if (f.state === "draft" && !rv.keep_draft_image_ids.includes(f.image_id)) Object.assign(f, {
-			state: "accepted",
-			decided_by: rv.decided_by,
-			decided_at: rv.decided_at,
-			seeded: true
-		});
-	}
-	for (const a of fx.appointments) s.appointments.set(a.id, a);
-	for (const c of fx.claims) {
-		const md = c.packet_path ? byBase(claimMd, c.packet_path) : null;
-		s.claims.set(c.id, {
-			...c,
-			packet: md ? {
-				state: "draft",
-				markdown: md,
-				run_id: null,
-				created_at: "2026-11-20T12:00:00-08:00",
-				accepted_by: null,
-				accepted_at: null
-			} : null
-		});
-	}
-	for (const m of fx.messages) s.messages.set(m.id, m);
-	for (const h of fx.halloween) {
-		const md = h.content_path ? byBase(hwMd, h.content_path) : null;
-		s.halloween.set(h.id, {
-			...h,
-			...md ? parseHw(md) : {
-				title: null,
-				caption: null,
-				poem: null,
-				costume: null
-			},
-			svg: h.svg_path ? byBase(hwSvg, h.svg_path) : null
-		});
-	}
-	return s;
-}
-function addAnalysis(s, img, r, source, run_id, fid) {
-	const a = {
-		id: `AN-${hex(8)}`,
-		image_id: img.id,
-		patient_id: img.patient_id,
-		source,
-		run_id,
-		created_at: source === "batch_seed" ? "2026-11-22T12:00:00-08:00" : now(),
-		result: r,
-		finding_ids: [],
-		review: "pending"
-	};
-	r.findings.forEach((f, index) => {
-		const id = fid();
-		s.findings.set(id, {
-			...f,
-			tooth_universal: f.tooth_universal ?? null,
-			id,
-			analysis_id: a.id,
-			image_id: img.id,
-			patient_id: img.patient_id,
-			index,
-			state: "draft",
-			decided_by: null,
-			decided_at: null,
-			reject_reason: null,
-			seeded: false
-		});
-		a.finding_ids.push(id);
-	});
-	s.analyses.set(a.id, a);
-	return a;
-}
-var S = { cur: null };
-var st = () => S.cur ??= seed();
-var err = (status, code, error, details) => new ApiError(status, error, code, details);
-var need = (v, kind) => {
-	if (v === void 0) throw err(404, "not_found", `We could not find that ${kind}.`, { kind });
-	return v;
-};
-var people = () => [...st().fx.providers, ...st().fx.staff];
-var role = (uid) => {
-	const p = people().find((x) => x.id === uid);
-	if (!p) throw err(400, "unknown_user", "Pick who you are first.");
-	return p.role;
-};
-var must = (uid, roles) => {
-	if (!roles.includes(role(uid))) throw err(403, "role_not_allowed", "Your role cannot do this in the demo.");
-};
-var pname = (id) => {
-	const p = st().patients.get(id);
-	return p ? `${p.first_name} ${p.last_name}` : id;
-};
-var analysesOf = (imgId) => [...st().analyses.values()].filter((a) => a.image_id === imgId).sort((a, b) => b.created_at.localeCompare(a.created_at));
-var fOf = (a) => a.finding_ids.map((id) => st().findings.get(id));
-var review = (a) => ({
-	...a,
-	review: fOf(a).some((f) => f.state === "draft") ? "pending" : "done"
-});
-var claimFindings = (c) => {
-	const s = st();
-	return (c.analysis_id ? [s.analyses.get(c.analysis_id)].filter((a) => !!a) : [...s.images.values()].filter((i) => i.patient_id === c.patient_id).map((i) => analysesOf(i.id)[0]).filter((a) => !!a)).flatMap(fOf);
-};
-var pollFailed = false;
-var mockUnset = flag("unset") === "1";
-var UNSET_ERR = () => err(409, "test_data_root_unset", "The test-data folder is not set. Set it in About, under Settings, then try again.");
-var draftsFor = (pid) => [...st().findings.values()].filter((f) => f.patient_id === pid && f.state === "draft").length;
-var dayOf = (iso) => iso.slice(0, 10);
-function huddle(date) {
-	const s = st();
-	const d = /* @__PURE__ */ new Date(`${date}T12:00:00`);
-	const closed = s.fx.practice.closed_dates.includes(date) || d.getDay() === 0 || d.getDay() === 6;
-	const appts = [...s.appointments.values()].filter((a) => dayOf(a.start) === date && a.status !== "cancelled").sort((a, b) => a.start.localeCompare(b.start) || a.chair_id.localeCompare(b.chair_id));
-	const rows = appts.map((a) => {
-		const p = s.patients.get(a.patient_id);
-		const flags = [];
-		if (a.status === "unconfirmed" || a.status === "scheduled") flags.push("unconfirmed");
-		if (p.images.some((i) => i.taken_on === date)) flags.push("new_image");
-		if (draftsFor(p.id) > 0) flags.push("ai_draft");
-		if (s.fx.treatment_plans.some((tp) => tp.patient_id === p.id && tp.phases.some((ph) => ph.items.some((i) => i.status === "planned" || i.status === "scheduled")))) flags.push("plan_today");
-		if (p.recall_due && p.recall_due <= date) flags.push("recall_due");
-		return {
-			appointment: a,
-			patient: {
-				id: p.id,
-				name: pname(p.id),
-				age: p.age
-			},
-			alerts: p.medical_alerts,
-			flags
-		};
-	});
-	const seen = [...new Set(appts.map((a) => a.patient_id))];
-	const needs = [];
-	for (const pid of seen) {
-		const byImg = /* @__PURE__ */ new Map();
-		for (const f of s.findings.values()) if (f.patient_id === pid && f.state === "draft") byImg.set(f.image_id, (byImg.get(f.image_id) ?? 0) + 1);
-		for (const [image_id, count] of byImg) {
-			const im = s.images.get(image_id);
-			needs.push({
-				kind: "ai_draft",
-				patient_id: pid,
-				image_id,
-				count,
-				patient_name: pname(pid),
-				image_type: im?.type ?? null,
-				taken_on: im?.taken_on ?? null
-			});
-		}
-	}
-	for (const c of s.claims.values()) if (c.packet?.state === "draft") needs.push({
-		kind: "claim_draft",
-		claim_id: c.id,
-		patient_id: c.patient_id
-	});
-	for (const m of s.messages.values()) if (m.status === "draft") needs.push({
-		kind: "message_draft",
-		message_id: m.id,
-		patient_id: m.patient_id
-	});
-	return {
-		date,
-		closed,
-		stats: {
-			appointments: rows.length,
-			unconfirmed: rows.filter((r) => r.flags.includes("unconfirmed")).length,
-			alerts: rows.reduce((n, r) => n + r.alerts.length, 0),
-			ai_drafts: seen.reduce((n, pid) => n + draftsFor(pid), 0),
-			claims_to_review: [...s.claims.values()].filter((c) => c.packet?.state === "draft").length,
-			recalls_due: [...s.messages.values()].filter((m) => m.kind === "recall" && m.status === "to_send" && m.due <= date).length
-		},
-		appointments: closed ? [] : rows,
-		needs_you: needs
-	};
-}
-var RUN_OUT = {
-	analyze_image: "analysis",
-	draft_claim_packet: "claim_packet",
-	draft_note: "note",
-	draft_post_op: "message",
-	halloween: "halloween"
-};
-function tick(r) {
-	if ([
-		"succeeded",
-		"failed",
-		"cancelled"
-	].includes(r.state)) return r;
-	const ms = Date.now() - r.t0;
-	if (ms < 1e3) r.state = "queued";
-	else if (ms < 3e3) r.state = "running";
-	else {
-		const fail = flag("runfail");
-		if (fail) Object.assign(r, {
-			state: "failed",
-			error: {
-				code: fail,
-				message: {
-					turn_refused: "Kiro Crew did not allow this agent turn.",
-					agent_refused: "The dental agent could not start for this app.",
-					timeout: "The agent took too long."
-				}[fail] ?? "The run did not finish."
-			}
-		});
-		else Object.assign(r, {
-			state: "succeeded",
-			output: {
-				kind: RUN_OUT[r.action],
-				id: finish(r)
-			}
-		});
-	}
-	return r;
-}
-function finish(r) {
-	const s = st();
-	if (r.action === "analyze_image") {
-		const img = s.images.get(r.image_id);
-		const prev = analysesOf(img.id)[0];
-		return addAnalysis(s, img, structuredClone(prev?.result ?? {
-			image_path: img.path,
-			image_type: img.type,
-			findings: [],
-			notes_considered: [],
-			follow_ups: [],
-			disclaimer: "For dentist review only. Not a diagnosis. Not medical advice."
-		}), "run", r.id, () => `F-${hex(8)}`).id;
-	}
-	if (r.action === "draft_note") {
-		const p = s.patients.get(r.patient_id);
-		const a = analysesOf(r.image_id)[0];
-		const lines = fOf(a).filter((f) => f.state !== "rejected").map((f) => `- ${f.tooth ? `#${f.tooth_universal} (FDI ${f.tooth})` : "General"}: ${f.finding} (${f.confidence} confidence)`);
-		const note = {
-			id: `N-${hex(8)}`,
-			date: s.fx.today,
-			author_id: null,
-			kind: "clinical",
-			title: "Chart note from the AI read",
-			text: `${lines.join("\n")}\n\nFor dentist review only. Not a diagnosis. Not medical advice.`,
-			state: "draft",
-			source: "agent"
-		};
-		p.notes.unshift(note);
-		return note.id;
-	}
-	if (r.action === "draft_claim_packet") {
-		const c = s.claims.get(r.target.claim_id);
-		c.packet = {
-			state: "draft",
-			markdown: Object.values(claimMd)[0] ?? "",
-			run_id: r.id,
-			created_at: now(),
-			accepted_by: null,
-			accepted_at: null
-		};
-		return c.id;
-	}
-	if (r.action === "draft_post_op") {
-		const m = s.messages.get(r.target.message_id);
-		Object.assign(m, {
-			body: "Hi! Thanks for coming in today. Some soreness for a day or two is normal. Soft foods help. Call us at 555-0100 if anything worries you. Pumpkin Patch Family Dental (SYNTHETIC)",
-			draft_from: "agent",
-			state: "draft"
-		});
-		return m.id;
-	}
-	const h = {
-		...[...s.halloween.values()][0],
-		id: `H-${hex(8)}`,
-		patient_id: r.patient_id,
-		status: "draft",
-		content_path: null,
-		svg_path: null
-	};
-	s.halloween.set(h.id, h);
-	return h.id;
-}
-var routes = [
-	[
-		"GET",
-		/^\/health$/,
-		() => ({
-			ok: flag("degraded") !== "1",
-			degraded: flag("degraded") === "1" ? "The data folder is not the app's own data folder (mock)." : null,
-			store_version: 1,
-			mock: true,
-			test_data_root_set: !mockUnset,
-			test_data_root_ok: !mockUnset,
-			runs_active: 0,
-			mcp_inbox_ok: true
-		})
-	],
-	[
-		"GET",
-		/^\/practice$/,
-		() => {
-			const f = st().fx;
-			return {
-				synthetic: true,
-				notice: f.notice,
-				practice: f.practice,
-				today: f.today,
-				week: f.week,
-				providers: f.providers,
-				staff: f.staff,
-				chairs: f.chairs
-			};
-		}
-	],
-	[
-		"GET",
-		/^\/settings$/,
-		() => st().settings
-	],
-	[
-		"PUT",
-		/^\/settings$/,
-		(_m, b) => {
-			must(b.user_id, ["office_manager", "dentist"]);
-			if (typeof b.test_data_root === "string" && b.test_data_root && !b.test_data_root.startsWith("/")) throw err(400, "not_absolute", "Use a full path that starts with /.");
-			if (typeof b.test_data_root === "string" && b.test_data_root && !/\/test-data\/?$/.test(b.test_data_root)) throw err(400, "not_test_data", "Pick the folder named test-data from this repo. Other folders are not allowed.");
-			if (b.test_data_root) mockUnset = false;
-			Object.assign(st().settings, b.test_data_root !== void 0 ? { test_data_root: String(b.test_data_root).replace(/\/$/, "") } : {});
-			return st().settings;
-		}
-	],
-	[
-		"GET",
-		/^\/context$/,
-		() => st().context
-	],
-	[
-		"PUT",
-		/^\/context$/,
-		(_m, b) => Object.assign(st().context, {
-			patient_id: b.patient_id ?? null,
-			image_id: b.image_id ?? null,
-			screen: b.screen ?? null,
-			updated_at: now()
-		})
-	],
-	[
-		"GET",
-		/^\/huddle$/,
-		(_m, _b, q) => ({
-			synthetic: true,
-			...huddle(q.get("date") || st().fx.today)
-		})
-	],
-	[
-		"GET",
-		/^\/counts$/,
-		() => ({
-			findings_draft: [...st().findings.values()].filter((f) => f.state === "draft").length,
-			claims_draft: [...st().claims.values()].filter((c) => c.packet?.state === "draft").length,
-			messages_draft: [...st().messages.values()].filter((m) => m.status === "draft").length,
-			runs_active: 0
-		})
-	],
-	[
-		"GET",
-		/^\/patients$/,
-		(_m, _b, q) => {
-			const s = st(), qq = (q.get("q") ?? "").toLowerCase();
-			return {
-				synthetic: true,
-				patients: [...s.patients.values()].filter((p) => !qq || [
-					p.first_name,
-					p.last_name,
-					p.preferred_name ?? "",
-					p.id
-				].some((x) => x.toLowerCase().includes(qq))).filter((p) => !q.get("provider_id") || p.primary_provider_id === q.get("provider_id")).filter((p) => q.get("has_alert") !== "true" || p.medical_alerts.length > 0).sort((a, b) => a.last_name.localeCompare(b.last_name)).map((p) => {
-					const next = [...s.appointments.values()].filter((a) => a.patient_id === p.id && a.start >= `${s.fx.today}` && ![
-						"cancelled",
-						"done",
-						"no_show"
-					].includes(a.status)).sort((a, b) => a.start.localeCompare(b.start))[0];
-					return {
-						id: p.id,
-						name: pname(p.id),
-						preferred_name: p.preferred_name,
-						age: p.age,
-						primary_provider_id: p.primary_provider_id,
-						alerts: p.medical_alerts.length,
-						next_appointment: next ? {
-							id: next.id,
-							start: next.start
-						} : null,
-						recall_due: p.recall_due,
-						images: p.images.length,
-						findings_draft: draftsFor(p.id),
-						synthetic: true
-					};
-				})
-			};
-		}
-	],
-	[
-		"GET",
-		/^\/patients\/([^/]+)$/,
-		(m) => {
-			const s = st(), p = need(s.patients.get(m[1]), "patient");
-			return {
-				synthetic: true,
-				patient: p,
-				treatment_plans: s.fx.treatment_plans.filter((t) => t.patient_id === p.id),
-				appointments: [...s.appointments.values()].filter((a) => a.patient_id === p.id),
-				claims: [...s.claims.values()].filter((c) => c.patient_id === p.id).map((c) => ({
-					id: c.id,
-					status: c.status,
-					carrier: c.carrier,
-					updated_on: c.updated_on
-				})),
-				images: p.images.map((i) => ({
-					image: i,
-					current_analysis_id: analysesOf(i.id)[0]?.id ?? null,
-					findings_draft: [...s.findings.values()].filter((f) => f.image_id === i.id && f.state === "draft").length
-				}))
-			};
-		}
-	],
-	[
-		"POST",
-		/^\/patients\/([^/]+)\/notes$/,
-		(m, b) => {
-			const p = need(st().patients.get(m[1]), "patient"), r = role(b.user_id);
-			if (!b.title) throw err(400, "missing_field", "Add a title.", { field: "title" });
-			if (!b.text) throw err(400, "missing_field", "Add some text.", { field: "text" });
-			if ((r === "front_desk" || r === "office_manager") && b.kind !== "admin") throw err(403, "role_not_allowed", "Front office notes must be admin notes.");
-			const note = {
-				id: `N-${hex(8)}`,
-				date: st().fx.today,
-				author_id: String(b.user_id),
-				kind: String(b.kind ?? "clinical"),
-				title: String(b.title),
-				text: String(b.text),
-				state: "final",
-				source: "human"
-			};
-			p.notes.unshift(note);
-			return { note };
-		}
-	],
-	[
-		"GET",
-		/^\/appointments$/,
-		(_m, _b, q) => {
-			const s = st(), from = q.get("from") || s.fx.week.start, to = q.get("to") || s.fx.week.end;
-			return {
-				synthetic: true,
-				appointments: [...s.appointments.values()].filter((a) => dayOf(a.start) >= from && dayOf(a.start) <= to).sort((a, b) => a.start.localeCompare(b.start)).map((a) => ({
-					...a,
-					patient_name: pname(a.patient_id),
-					alerts: s.patients.get(a.patient_id)?.medical_alerts.length ?? 0
-				}))
-			};
-		}
-	],
-	[
-		"PATCH",
-		/^\/appointments\/([^/]+)$/,
-		(m, b) => {
-			role(b.user_id);
-			const a = need(st().appointments.get(m[1]), "appointment");
-			if (!({
-				scheduled: ["confirmed", "cancelled"],
-				unconfirmed: ["confirmed", "cancelled"],
-				confirmed: [
-					"checked_in",
-					"cancelled",
-					"no_show"
-				],
-				checked_in: ["in_chair"],
-				in_chair: ["done"]
-			}[a.status] ?? []).includes(String(b.status))) throw err(409, "conflict", "That change is not allowed from this status.", { state: a.status });
-			a.status = String(b.status);
-			return { appointment: a };
-		}
-	],
-	[
-		"GET",
-		/^\/treatment-plans$/,
-		(_m, _b, q) => {
-			if (!q.get("patient_id")) throw err(400, "missing_field", "Pick a patient.", { field: "patient_id" });
-			return {
-				synthetic: true,
-				treatment_plans: st().fx.treatment_plans.filter((t) => t.patient_id === q.get("patient_id")),
-				estimate_note: "Synthetic numbers. Not a fee schedule. Not billing advice."
-			};
-		}
-	],
-	[
-		"GET",
-		/^\/images\/([^/]+)$/,
-		(m) => {
-			const s = st(), img = need(s.images.get(m[1]), "image");
-			const man = manifest_default.find((e) => `test-data/${e.path}` === img.path);
-			const a = analysesOf(img.id)[0];
-			const pair = s.fx.pairs.find((p) => p.image_path === img.path);
-			return {
-				image: img,
-				patient_id: img.patient_id,
-				license: man?.license ?? null,
-				author: man?.author ?? null,
-				source_url: man?.source_url ?? null,
-				current_analysis: a ? review(a) : null,
-				findings: a ? fOf(a) : [],
-				pair_note_paths: pair?.note_paths ?? []
-			};
-		}
-	],
-	[
-		"GET",
-		/^\/images\/([^/]+)\/file$/,
-		(m) => {
-			if (mockUnset) throw UNSET_ERR();
-			const url = byBase(imgUrls, need(st().images.get(m[1]), "image").path);
-			if (!url) throw err(404, "file_missing", "We could not find this image file.");
-			return {
-				mime: "image/jpeg",
-				bytes: null,
-				data_url: url
-			};
-		}
-	],
-	[
-		"GET",
-		/^\/images\/([^/]+)\/analyses$/,
-		(m) => ({ analyses: analysesOf(need(st().images.get(m[1]), "image").id).map((a) => ({
-			analysis: review(a),
-			findings: fOf(a)
-		})) })
-	],
-	[
-		"POST",
-		/^\/findings\/([^/]+)\/(accept|reject)$/,
-		(m, b) => {
-			must(b.user_id, ["dentist"]);
-			const f = need(st().findings.get(m[1]), "finding");
-			const prev = f.state !== "draft" ? {
-				state: f.state,
-				by: f.decided_by,
-				at: f.decided_at,
-				reason: f.reject_reason
-			} : null;
-			Object.assign(f, {
-				state: m[2] === "accept" ? "accepted" : "rejected",
-				seeded: false,
-				decided_by: b.user_id,
-				decided_at: now(),
-				reject_reason: m[2] === "reject" ? b.reason ?? null : null
-			});
-			if (prev) f.history = [...f.history ?? [], prev];
-			return { finding: f };
-		}
-	],
-	[
-		"POST",
-		/^\/runs$/,
-		(_m, b) => {
-			if (b.provider_notice_ack !== true) throw err(400, "notice_not_acknowledged", "Please read and accept the provider notice first.");
-			if (mockUnset) throw UNSET_ERR();
-			const action = b.action, r = role(b.user_id);
-			if ([
-				"analyze_image",
-				"draft_note",
-				"halloween"
-			].includes(action) && !["dentist", "hygienist"].includes(r)) throw err(403, "role_not_allowed", "Only the dentist or hygienist can start this.");
-			const s = st();
-			if (action === "halloween" && !s.patients.get(String(b.patient_id))?.consent.halloween) throw err(403, "consent_required", "Only with the patient's OK.");
-			if (action === "draft_claim_packet") {
-				const n = claimFindings(need(s.claims.get(String(b.claim_id)), "claim")).filter((f) => f.state === "draft").length;
-				if (n) throw err(409, "findings_pending", `The dentist must accept or reject ${n} findings first.`, { count: n });
-			}
-			const run = {
-				id: `R-${hex(12)}`,
-				action,
-				state: "queued",
-				patient_id: String(b.patient_id),
-				image_id: b.image_id ?? null,
-				created_at: now(),
-				output: null,
-				error: null,
-				t0: Date.now(),
-				target: {
-					claim_id: b.claim_id ?? null,
-					message_id: b.message_id ?? null,
-					compare_image_id: b.compare_image_id ?? null
-				}
-			};
-			s.runs.set(run.id, run);
-			return { run };
-		}
-	],
-	[
-		"GET",
-		/^\/runs\/([^/]+)$/,
-		(m) => {
-			if (flag("pollfail") === "1" && !pollFailed) {
-				pollFailed = true;
-				throw err(503, "mock_poll_failure", "Could not reach the backend.");
-			}
-			return { run: tick(need(st().runs.get(m[1]), "run")) };
-		}
-	],
-	[
-		"POST",
-		/^\/runs\/([^/]+)\/cancel$/,
-		(m) => {
-			const r = tick(need(st().runs.get(m[1]), "run"));
-			if ([
-				"succeeded",
-				"failed",
-				"cancelled"
-			].includes(r.state)) throw err(409, "conflict", "This run already finished.", { state: r.state });
-			r.state = "cancelled";
-			return { run: r };
-		}
-	],
-	[
-		"POST",
-		/^\/notes\/([^/]+)\/(accept|reject)$/,
-		(m, b) => {
-			must(b.user_id, ["dentist", "hygienist"]);
-			const note = [...st().patients.values()].flatMap((p) => p.notes).find((n) => n.id === m[1]);
-			if (!note) throw err(404, "not_found", "We could not find that note.");
-			if (note.state !== "draft") throw err(409, "conflict", "This note is not a draft.");
-			Object.assign(note, m[2] === "accept" ? {
-				state: "final",
-				accepted_by: b.user_id,
-				accepted_at: now(),
-				...b.text ? {
-					text: b.text,
-					edited: true
-				} : {}
-			} : { state: "rejected" });
-			return { note };
-		}
-	],
-	[
-		"GET",
-		/^\/claims$/,
-		() => ({
-			synthetic: true,
-			claims: [...st().claims.values()].map(({ packet, ...c }) => ({
-				...c,
-				patient_name: pname(c.patient_id),
-				packet_state: packet?.state ?? null
-			}))
-		})
-	],
-	[
-		"GET",
-		/^\/claims\/([^/]+)$/,
-		(m) => {
-			const s = st(), c = need(s.claims.get(m[1]), "claim");
-			const items = s.fx.treatment_plans.flatMap((t) => t.phases.flatMap((p) => p.items)).filter((i) => c.plan_item_ids.includes(i.id));
-			const fs = claimFindings(c);
-			const { packet, ...claim } = c;
-			return {
-				claim,
-				packet,
-				plan_items: items,
-				accepted_findings: fs.filter((f) => f.state === "accepted"),
-				drafts_pending: fs.filter((f) => f.state === "draft").length,
-				fact_label: FACT$1
-			};
-		}
-	],
-	[
-		"POST",
-		/^\/claims$/,
-		(_m, b) => {
-			role(b.user_id);
-			const items = st().fx.treatment_plans.filter((t) => t.patient_id === b.patient_id).flatMap((t) => t.phases.flatMap((p) => p.items));
-			for (const id of b.plan_item_ids ?? []) {
-				const it = items.find((i) => i.id === id);
-				if (!it) throw err(400, "item_not_patient", "That plan item is not this patient's.");
-				if (!["planned", "scheduled"].includes(it.status)) throw err(400, "item_not_planned", "Only planned work can go on a claim.");
-			}
-			const c = {
-				id: `CL-${hex(8)}`,
-				patient_id: String(b.patient_id),
-				plan_item_ids: b.plan_item_ids ?? [],
-				carrier: st().patients.get(String(b.patient_id))?.insurance?.carrier ?? "Unknown (SYNTHETIC)",
-				status: "draft",
-				updated_on: st().fx.today,
-				packet: null
-			};
-			st().claims.set(c.id, c);
-			return { claim: c };
-		}
-	],
-	[
-		"POST",
-		/^\/claims\/([^/]+)\/(accept|reject)$/,
-		(m, b) => {
-			must(b.user_id, ["dentist"]);
-			const c = need(st().claims.get(m[1]), "claim");
-			if (c.packet?.state !== "draft") throw err(409, "conflict", "There is no draft packet to decide.");
-			if (m[2] === "accept") {
-				Object.assign(c.packet, {
-					state: "accepted",
-					accepted_by: b.user_id,
-					accepted_at: now()
-				});
-				c.status = "ready";
-			} else c.packet.state = "rejected";
-			return { claim: c };
-		}
-	],
-	[
-		"PATCH",
-		/^\/claims\/([^/]+)$/,
-		(m, b) => {
-			role(b.user_id);
-			const c = need(st().claims.get(m[1]), "claim");
-			const moves = {
-				ready: ["sent"],
-				sent: [
-					"paid",
-					"denied",
-					"needs_info"
-				],
-				needs_info: ["sent"]
-			};
-			if (c.status === "draft") throw err(409, "not_accepted", "The dentist must accept the packet first.");
-			if (!(moves[c.status] ?? []).includes(String(b.status))) throw err(409, "conflict", "That change is not allowed.", { state: c.status });
-			c.status = String(b.status);
-			return { claim: c };
-		}
-	],
-	[
-		"GET",
-		/^\/messages$/,
-		() => ({
-			synthetic: true,
-			messages: [...st().messages.values()].sort((a, b) => a.due.localeCompare(b.due)).map((m) => ({
-				...m,
-				patient_name: pname(m.patient_id)
-			}))
-		})
-	],
-	[
-		"PATCH",
-		/^\/messages\/([^/]+)$/,
-		(m, b) => {
-			role(b.user_id);
-			const msg = need(st().messages.get(m[1]), "message");
-			if (typeof b.body === "string") {
-				if (b.body.length > 1e3) throw err(400, "too_long", "Keep it under 1,000 characters.");
-				msg.body = b.body;
-			}
-			if (b.status) {
-				if (!(msg.status === "to_send" && b.status === "sent")) throw err(409, "conflict", "That change is not allowed.", { state: msg.status });
-				msg.status = "sent";
-			}
-			return { message: msg };
-		}
-	],
-	[
-		"POST",
-		/^\/messages\/([^/]+)\/(accept|reject)$/,
-		(m, b) => {
-			const msg = need(st().messages.get(m[1]), "message");
-			if (m[2] === "accept") {
-				must(b.user_id, ["dentist", "hygienist"]);
-				Object.assign(msg, {
-					status: "to_send",
-					body: b.body || msg.body,
-					state: void 0
-				});
-			} else Object.assign(msg, {
-				body: "",
-				status: "draft",
-				draft_from: null,
-				state: void 0
-			});
-			return { message: msg };
-		}
-	],
-	[
-		"GET",
-		/^\/halloween$/,
-		() => ({
-			items: [...st().halloween.values()],
-			consent_patients: [...st().patients.values()].filter((p) => p.consent.halloween).map((p) => p.id)
-		})
-	],
-	[
-		"POST",
-		/^\/halloween\/([^/]+)\/(accept|reject)$/,
-		(m, b) => {
-			must(b.user_id, ["dentist", "hygienist"]);
-			const h = need(st().halloween.get(m[1]), "card");
-			h.status = m[2] === "accept" ? "kept" : "discarded";
-			return { item: h };
-		}
-	],
-	[
-		"POST",
-		/^\/admin\/reseed$/,
-		(_m, b) => {
-			must(b.user_id, ["office_manager"]);
-			if (b.confirm !== "RESEED") throw err(400, "confirm_required", "Type RESEED to confirm.");
-			const keep = st().settings;
-			S.cur = seed();
-			S.cur.settings = keep;
-			return {
-				ok: true,
-				backup: "memory (mock)"
-			};
-		}
-	]
-];
-var mockTransport = async (method, path, body) => {
-	const [p, qs] = path.split("?");
-	if (flag("slow") === "1") await new Promise((r) => setTimeout(r, 2e3));
-	else await new Promise((r) => setTimeout(r, 60));
-	const fail = flag("fail");
-	if (fail && (fail === p || fail === path)) throw err(500, "mock_forced_failure", "Forced failure for review.");
-	for (const [m, re, h] of routes) {
-		const mm = p.match(re);
-		if (m === method && mm) return structuredClone(h(mm, body ?? {}, new URLSearchParams(qs ?? "")));
-	}
-	throw err(404, "not_found", "This page does not exist in the mock.");
-};
-// src/shared.tsx
-var FACT = "Demo only. Not FDA-cleared. Not for clinical decisions.";
-var NOTICE = "Images and notes you send go to the model provider your Crew agent uses. They leave this machine.";
 var DEMO_ROLES = "Demo roles, not access control";
 var AGENT = "dental-crew--dental-analyst";
 var AppCtx = createContext(null);
@@ -3176,7 +3165,7 @@ function FactLine({ compact }) {
 				children: "FACT LABEL"
 			}),
 			" ",
-			/* @__PURE__ */ jsx("span", { children: FACT }),
+			/* @__PURE__ */ jsx("span", { children: FACT$1 }),
 			/* @__PURE__ */ jsx(InfoTip, { text: "AI reads are drafts for the dentist. See About for the full fact label." })
 		]
 	});
@@ -3230,6 +3219,38 @@ var UnsetNote = ({ small }) => /* @__PURE__ */ jsxs("div", {
 		})
 	]
 });
+function viewLabel(img) {
+	if (img.type === "photo") return "Intraoral photo";
+	if (img.path.includes("/panoramic/")) return "Panoramic X-ray";
+	if (img.path.includes("/periapical/")) return "Periapical X-ray";
+	return "Intraoral X-ray (view not given)";
+}
+var LIC = {
+	"CC0-1.0": "https://creativecommons.org/publicdomain/zero/1.0/",
+	"CC-BY-2.0": "https://creativecommons.org/licenses/by/2.0/",
+	"CC-BY-3.0": "https://creativecommons.org/licenses/by/3.0/",
+	"CC-BY-4.0": "https://creativecommons.org/licenses/by/4.0/"
+};
+var authorOf = (a) => (typeof a === "string" ? a : "").split(/\. License:/)[0].trim();
+function Credit({ d, small }) {
+	if (!d.license) return null;
+	const href = Object.hasOwn(LIC, d.license) ? LIC[d.license] : null;
+	return /* @__PURE__ */ jsxs("div", {
+		className: `dc-credit${small ? " dc-credit-sm" : ""}`,
+		children: [
+			authorOf(d.author) || "Author not given",
+			" · ",
+			href ? /* @__PURE__ */ jsx("a", {
+				href,
+				target: "_blank",
+				rel: "noreferrer",
+				children: d.license
+			}) : d.license,
+			" · resized, metadata removed"
+		]
+	});
+}
+var safeHref = (u) => u && /^https:\/\/[A-Za-z0-9.-]+(\/[^\s"'<>\\]*)?$/.test(u) ? u : null;
 function ErrText({ e }) {
 	if (e.code === "test_data_root_unset") return /* @__PURE__ */ jsxs("div", {
 		className: "dc-inline-err dc-unset",
@@ -3582,10 +3603,983 @@ function Decide({ onAccept, onReject, who = ["dentist"], wait = "Waiting for the
 		] }), /* @__PURE__ */ jsx(DemoRoles, {})]
 	});
 }
+// src/mock.ts
+var MAN = manifest_default;
+var imgUrls = /* #__PURE__ */ Object.assign({
+	"./mock-images/age_12_1.jpg": age_12_1_default$1,
+	"./mock-images/age_15_1.jpg": age_15_1_default$1,
+	"./mock-images/age_18_1.jpg": age_18_1_default$1,
+	"./mock-images/age_9_5.jpg": age_9_5_default$1,
+	"./mock-images/commons_basic_panoramic_radiograph.jpg": commons_basic_panoramic_radiograph_default$1,
+	"./mock-images/commons_gingivitis.jpg": commons_gingivitis_default$1,
+	"./mock-images/commons_gingivitis_after.jpg": commons_gingivitis_after_default$1,
+	"./mock-images/commons_gingivitis_before.jpg": commons_gingivitis_before_default$1,
+	"./mock-images/commons_intraoral_mesiodens.jpg": commons_intraoral_mesiodens_default$1,
+	"./mock-images/commons_periapical_hyperdense_lesions_1.jpg": commons_periapical_hyperdense_lesions_1_default$1,
+	"./mock-images/commons_xray_dental_calculus.jpg": commons_xray_dental_calculus_default$1,
+	"./mock-images/denpar_test_1000.jpg": denpar_test_1000_default$1,
+	"./mock-images/denpar_test_1007.jpg": denpar_test_1007_default$1,
+	"./mock-images/denpar_test_1027.jpg": denpar_test_1027_default$1,
+	"./mock-images/denpar_test_1036.jpg": denpar_test_1036_default$1
+});
+var batch = /* #__PURE__ */ Object.assign({
+	"../../reports/batch/age_12_1.json": age_12_1_default,
+	"../../reports/batch/age_15_1.json": age_15_1_default,
+	"../../reports/batch/age_18_1.json": age_18_1_default,
+	"../../reports/batch/age_9_5.json": age_9_5_default,
+	"../../reports/batch/commons_basic_panoramic_radiograph.json": commons_basic_panoramic_radiograph_default,
+	"../../reports/batch/commons_gingivitis.json": commons_gingivitis_default,
+	"../../reports/batch/commons_gingivitis_after.json": commons_gingivitis_after_default,
+	"../../reports/batch/commons_gingivitis_before.json": commons_gingivitis_before_default,
+	"../../reports/batch/commons_intraoral_mesiodens.json": commons_intraoral_mesiodens_default,
+	"../../reports/batch/commons_periapical_hyperdense_lesions_1.json": commons_periapical_hyperdense_lesions_1_default,
+	"../../reports/batch/commons_xray_dental_calculus.json": commons_xray_dental_calculus_default,
+	"../../reports/batch/denpar_test_1000.json": denpar_test_1000_default,
+	"../../reports/batch/denpar_test_1007.json": denpar_test_1007_default,
+	"../../reports/batch/denpar_test_1027.json": denpar_test_1027_default,
+	"../../reports/batch/denpar_test_1036.json": denpar_test_1036_default
+});
+var hwMd = /* #__PURE__ */ Object.assign({
+	"../../reports/halloween/SAMPLES.md": SAMPLES_default,
+	"../../reports/halloween/candy-corn-grin.md": candy_corn_grin_default$1,
+	"../../reports/halloween/skeleton-smile.md": skeleton_smile_default$1,
+	"../../reports/halloween/tiny-monster-mix.md": tiny_monster_mix_default$1
+});
+var hwSvg = /* #__PURE__ */ Object.assign({
+	"../../reports/halloween/candy-corn-grin.svg": candy_corn_grin_default,
+	"../../reports/halloween/skeleton-smile.svg": skeleton_smile_default,
+	"../../reports/halloween/tiny-monster-mix.svg": tiny_monster_mix_default
+});
+var claimMd = /* #__PURE__ */ Object.assign({ "../../reports/claims/sample-001.md": sample_001_default });
+var FACT = "Demo only. Not FDA-cleared. Not for clinical decisions.";
+var NOTICE = "Images and notes you send go to the model provider your Crew agent uses. They leave this machine.";
+var base = (p) => p.split("/").pop() ?? p;
+var byBase = (glob, p) => Object.entries(glob).find(([k]) => base(k) === base(p))?.[1] ?? null;
+var hex = (n) => Array.from({ length: n }, () => Math.floor(Math.random() * 16).toString(16)).join("");
+var now = () => (/* @__PURE__ */ new Date()).toISOString();
+function parseHw(md) {
+	const field = (label) => md.match(new RegExp(`\\*\\*${label}:\\*\\*\\s*([\\s\\S]*?)(?=\\n\\*\\*[^*]+?:\\*\\*|\\nJust for fun|$)`))?.[1].replace(/"/g, "").trim() ?? null;
+	return {
+		title: md.match(/^#\s+(.+)$/m)?.[1].trim() ?? null,
+		caption: field("Caption"),
+		poem: field("Poem"),
+		costume: field("Costume idea")
+	};
+}
+function seed() {
+	const fx = structuredClone(practice_default);
+	const s = {
+		fx,
+		patients: /* @__PURE__ */ new Map(),
+		images: /* @__PURE__ */ new Map(),
+		analyses: /* @__PURE__ */ new Map(),
+		findings: /* @__PURE__ */ new Map(),
+		appointments: /* @__PURE__ */ new Map(),
+		claims: /* @__PURE__ */ new Map(),
+		messages: /* @__PURE__ */ new Map(),
+		halloween: /* @__PURE__ */ new Map(),
+		runs: /* @__PURE__ */ new Map(),
+		context: {
+			patient_id: null,
+			image_id: null,
+			screen: null,
+			updated_at: now()
+		},
+		settings: {
+			test_data_root: "",
+			provider_notice_text: NOTICE
+		}
+	};
+	for (const p of fx.patients) {
+		p.notes = p.notes.map((n) => ({
+			...n,
+			state: n.state ?? "final",
+			source: n.source ?? "human"
+		}));
+		s.patients.set(p.id, p);
+		for (const i of p.images) s.images.set(i.id, {
+			...i,
+			patient_id: p.id
+		});
+	}
+	for (const i of fx.unassigned_images) s.images.set(i.id, {
+		...i,
+		patient_id: null
+	});
+	let n = 1;
+	for (const img of s.images.values()) {
+		const r = img.result_path ? byBase(batch, img.result_path) : null;
+		if (r) addAnalysis(s, img, r, "batch_seed", null, () => `F-${String(n++).padStart(8, "0")}`);
+	}
+	for (const p of s.patients.values()) for (const c of p.conditions) if (c.source === "ai_accepted") {
+		for (const f of s.findings.values()) if (f.patient_id === p.id && f.tooth === c.tooth && f.state === "draft") Object.assign(f, {
+			state: "accepted",
+			decided_by: p.primary_provider_id,
+			decided_at: "2026-11-22T12:00:00-08:00",
+			seeded: true
+		});
+	}
+	const rv = fx.seed_review;
+	if (rv) {
+		for (const f of s.findings.values()) if (f.state === "draft" && !rv.keep_draft_image_ids.includes(f.image_id)) Object.assign(f, {
+			state: "accepted",
+			decided_by: rv.decided_by,
+			decided_at: rv.decided_at,
+			seeded: true
+		});
+	}
+	for (const a of fx.appointments) s.appointments.set(a.id, a);
+	for (const c of fx.claims) {
+		const md = c.packet_path ? byBase(claimMd, c.packet_path) : null;
+		s.claims.set(c.id, {
+			...c,
+			packet: md ? {
+				state: "draft",
+				markdown: md,
+				run_id: null,
+				created_at: "2026-11-20T12:00:00-08:00",
+				accepted_by: null,
+				accepted_at: null
+			} : null
+		});
+	}
+	for (const m of fx.messages) s.messages.set(m.id, m);
+	for (const h of fx.halloween) {
+		const md = h.content_path ? byBase(hwMd, h.content_path) : null;
+		s.halloween.set(h.id, {
+			...h,
+			...md ? parseHw(md) : {
+				title: null,
+				caption: null,
+				poem: null,
+				costume: null
+			},
+			svg: h.svg_path ? byBase(hwSvg, h.svg_path) : null
+		});
+	}
+	return s;
+}
+function addAnalysis(s, img, r, source, run_id, fid) {
+	const a = {
+		id: `AN-${hex(8)}`,
+		image_id: img.id,
+		patient_id: img.patient_id,
+		source,
+		run_id,
+		created_at: source === "batch_seed" ? "2026-11-22T12:00:00-08:00" : now(),
+		result: r,
+		finding_ids: [],
+		review: "pending"
+	};
+	r.findings.forEach((f, index) => {
+		const id = fid();
+		s.findings.set(id, {
+			...f,
+			tooth_universal: f.tooth_universal ?? null,
+			id,
+			analysis_id: a.id,
+			image_id: img.id,
+			patient_id: img.patient_id,
+			index,
+			state: "draft",
+			decided_by: null,
+			decided_at: null,
+			reject_reason: null,
+			seeded: false
+		});
+		a.finding_ids.push(id);
+	});
+	s.analyses.set(a.id, a);
+	return a;
+}
+var S = { cur: null };
+var st = () => S.cur ??= seed();
+var err = (status, code, error, details) => new ApiError(status, error, code, details);
+var need = (v, kind) => {
+	if (v === void 0) throw err(404, "not_found", `We could not find that ${kind}.`, { kind });
+	return v;
+};
+var people = () => [...st().fx.providers, ...st().fx.staff];
+var role = (uid) => {
+	const p = people().find((x) => x.id === uid);
+	if (!p) throw err(400, "unknown_user", "Pick who you are first.");
+	return p.role;
+};
+var must = (uid, roles) => {
+	if (!roles.includes(role(uid))) throw err(403, "role_not_allowed", "Your role cannot do this in the demo.");
+};
+var pname = (id) => {
+	const p = st().patients.get(id);
+	return p ? `${p.first_name} ${p.last_name}` : id;
+};
+var analysesOf = (imgId) => [...st().analyses.values()].filter((a) => a.image_id === imgId).sort((a, b) => b.created_at.localeCompare(a.created_at));
+var fOf = (a) => a.finding_ids.map((id) => st().findings.get(id));
+var review = (a) => ({
+	...a,
+	review: fOf(a).some((f) => f.state === "draft") ? "pending" : "done"
+});
+var claimFindings = (c) => {
+	const s = st();
+	return (c.analysis_id ? [s.analyses.get(c.analysis_id)].filter((a) => !!a) : [...s.images.values()].filter((i) => i.patient_id === c.patient_id).map((i) => analysesOf(i.id)[0]).filter((a) => !!a)).flatMap(fOf);
+};
+var pollFailed = false;
+var mockUnset = flag("unset") === "1";
+var UNSET_ERR = () => err(409, "test_data_root_unset", "The test-data folder is not set. Set it in About, under Settings, then try again.");
+var draftsFor = (pid) => [...st().findings.values()].filter((f) => f.patient_id === pid && f.state === "draft").length;
+var dayOf = (iso) => iso.slice(0, 10);
+function huddle(date) {
+	const s = st();
+	const d = /* @__PURE__ */ new Date(`${date}T12:00:00`);
+	const closed = s.fx.practice.closed_dates.includes(date) || d.getDay() === 0 || d.getDay() === 6;
+	const appts = [...s.appointments.values()].filter((a) => dayOf(a.start) === date && a.status !== "cancelled").sort((a, b) => a.start.localeCompare(b.start) || a.chair_id.localeCompare(b.chair_id));
+	const rows = appts.map((a) => {
+		const p = s.patients.get(a.patient_id);
+		const flags = [];
+		if (a.status === "unconfirmed" || a.status === "scheduled") flags.push("unconfirmed");
+		if (p.images.some((i) => i.taken_on === date)) flags.push("new_image");
+		if (draftsFor(p.id) > 0) flags.push("ai_draft");
+		if (s.fx.treatment_plans.some((tp) => tp.patient_id === p.id && tp.phases.some((ph) => ph.items.some((i) => i.status === "planned" || i.status === "scheduled")))) flags.push("plan_today");
+		if (p.recall_due && p.recall_due <= date) flags.push("recall_due");
+		return {
+			appointment: a,
+			patient: {
+				id: p.id,
+				name: pname(p.id),
+				age: p.age
+			},
+			alerts: p.medical_alerts,
+			flags
+		};
+	});
+	const seen = [...new Set(appts.map((a) => a.patient_id))];
+	const needs = [];
+	for (const pid of seen) {
+		const byImg = /* @__PURE__ */ new Map();
+		for (const f of s.findings.values()) if (f.patient_id === pid && f.state === "draft") byImg.set(f.image_id, (byImg.get(f.image_id) ?? 0) + 1);
+		for (const [image_id, count] of byImg) {
+			const im = s.images.get(image_id);
+			needs.push({
+				kind: "ai_draft",
+				patient_id: pid,
+				image_id,
+				count,
+				patient_name: pname(pid),
+				image_type: im?.type ?? null,
+				taken_on: im?.taken_on ?? null
+			});
+		}
+	}
+	for (const c of s.claims.values()) if (c.packet?.state === "draft") needs.push({
+		kind: "claim_draft",
+		claim_id: c.id,
+		patient_id: c.patient_id
+	});
+	for (const m of s.messages.values()) if (m.status === "draft") needs.push({
+		kind: "message_draft",
+		message_id: m.id,
+		patient_id: m.patient_id
+	});
+	return {
+		date,
+		closed,
+		stats: {
+			appointments: rows.length,
+			unconfirmed: rows.filter((r) => r.flags.includes("unconfirmed")).length,
+			alerts: rows.reduce((n, r) => n + r.alerts.length, 0),
+			ai_drafts: seen.reduce((n, pid) => n + draftsFor(pid), 0),
+			claims_to_review: [...s.claims.values()].filter((c) => c.packet?.state === "draft").length,
+			recalls_due: [...s.messages.values()].filter((m) => m.kind === "recall" && m.status === "to_send" && m.due <= date).length
+		},
+		appointments: closed ? [] : rows,
+		needs_you: needs
+	};
+}
+var RUN_OUT = {
+	analyze_image: "analysis",
+	draft_claim_packet: "claim_packet",
+	draft_note: "note",
+	draft_post_op: "message",
+	halloween: "halloween"
+};
+function tick(r) {
+	if ([
+		"succeeded",
+		"failed",
+		"cancelled"
+	].includes(r.state)) return r;
+	const ms = Date.now() - r.t0;
+	if (ms < 1e3) r.state = "queued";
+	else if (ms < 3e3) r.state = "running";
+	else {
+		const fail = flag("runfail");
+		if (fail) Object.assign(r, {
+			state: "failed",
+			error: {
+				code: fail,
+				message: {
+					turn_refused: "Kiro Crew did not allow this agent turn.",
+					agent_refused: "The dental agent could not start for this app.",
+					timeout: "The agent took too long."
+				}[fail] ?? "The run did not finish."
+			}
+		});
+		else Object.assign(r, {
+			state: "succeeded",
+			output: {
+				kind: RUN_OUT[r.action],
+				id: finish(r)
+			}
+		});
+	}
+	return r;
+}
+function finish(r) {
+	const s = st();
+	if (r.action === "analyze_image") {
+		const img = s.images.get(r.image_id);
+		const prev = analysesOf(img.id)[0];
+		return addAnalysis(s, img, structuredClone(prev?.result ?? {
+			image_path: img.path,
+			image_type: img.type,
+			findings: [],
+			notes_considered: [],
+			follow_ups: [],
+			disclaimer: "For dentist review only. Not a diagnosis. Not medical advice."
+		}), "run", r.id, () => `F-${hex(8)}`).id;
+	}
+	if (r.action === "draft_note") {
+		const p = s.patients.get(r.patient_id);
+		const a = analysesOf(r.image_id)[0];
+		const lines = fOf(a).filter((f) => f.state !== "rejected").map((f) => `- ${f.tooth ? `#${f.tooth_universal} (FDI ${f.tooth})` : "General"}: ${f.finding} (${f.confidence} confidence)`);
+		const note = {
+			id: `N-${hex(8)}`,
+			date: s.fx.today,
+			author_id: null,
+			kind: "clinical",
+			title: "Chart note from the AI read",
+			text: `${lines.join("\n")}\n\nFor dentist review only. Not a diagnosis. Not medical advice.`,
+			state: "draft",
+			source: "agent"
+		};
+		p.notes.unshift(note);
+		return note.id;
+	}
+	if (r.action === "draft_claim_packet") {
+		const c = s.claims.get(r.target.claim_id);
+		c.packet = {
+			state: "draft",
+			markdown: Object.values(claimMd)[0] ?? "",
+			run_id: r.id,
+			created_at: now(),
+			accepted_by: null,
+			accepted_at: null
+		};
+		return c.id;
+	}
+	if (r.action === "draft_post_op") {
+		const m = s.messages.get(r.target.message_id);
+		Object.assign(m, {
+			body: "Hi! Thanks for coming in today. Some soreness for a day or two is normal. Soft foods help. Call us at 555-0100 if anything worries you. Pumpkin Patch Family Dental (SYNTHETIC)",
+			draft_from: "agent",
+			state: "draft"
+		});
+		return m.id;
+	}
+	const h = {
+		...[...s.halloween.values()][0],
+		id: `H-${hex(8)}`,
+		patient_id: r.patient_id,
+		status: "draft",
+		content_path: null,
+		svg_path: null
+	};
+	s.halloween.set(h.id, h);
+	return h.id;
+}
+var routes = [
+	[
+		"GET",
+		/^\/health$/,
+		() => ({
+			ok: flag("degraded") !== "1",
+			degraded: flag("degraded") === "1" ? "The data folder is not the app's own data folder (mock)." : null,
+			store_version: 1,
+			mock: true,
+			test_data_root_set: !mockUnset,
+			test_data_root_ok: !mockUnset,
+			runs_active: 0,
+			mcp_inbox_ok: true
+		})
+	],
+	[
+		"GET",
+		/^\/credits$/,
+		() => {
+			if (mockUnset) throw UNSET_ERR();
+			const g = /* @__PURE__ */ new Map();
+			for (const e of MAN) if (e.type === "xray" || e.type === "photo") {
+				const k = `${e.author}|${e.license}`;
+				const x = g.get(k) ?? {
+					author: e.author ?? null,
+					license: e.license,
+					license_url: null,
+					source_url: e.source_url,
+					images: 0
+				};
+				x.images++;
+				g.set(k, x);
+			}
+			return {
+				credits: [...g.values()].sort((a, b) => b.images - a.images),
+				note: "Images resized, metadata removed."
+			};
+		}
+	],
+	[
+		"GET",
+		/^\/practice$/,
+		() => {
+			const f = st().fx;
+			return {
+				synthetic: true,
+				notice: f.notice,
+				practice: f.practice,
+				today: f.today,
+				week: f.week,
+				providers: f.providers,
+				staff: f.staff,
+				chairs: f.chairs
+			};
+		}
+	],
+	[
+		"GET",
+		/^\/settings$/,
+		() => st().settings
+	],
+	[
+		"PUT",
+		/^\/settings$/,
+		(_m, b) => {
+			must(b.user_id, ["office_manager", "dentist"]);
+			if (typeof b.test_data_root === "string" && b.test_data_root && !b.test_data_root.startsWith("/")) throw err(400, "not_absolute", "Use a full path that starts with /.");
+			if (typeof b.test_data_root === "string" && b.test_data_root && !/\/test-data\/?$/.test(b.test_data_root)) throw err(400, "not_test_data", "Pick the folder named test-data from this repo. Other folders are not allowed.");
+			if (b.test_data_root) mockUnset = false;
+			Object.assign(st().settings, b.test_data_root !== void 0 ? { test_data_root: String(b.test_data_root).replace(/\/$/, "") } : {});
+			return st().settings;
+		}
+	],
+	[
+		"GET",
+		/^\/context$/,
+		() => st().context
+	],
+	[
+		"PUT",
+		/^\/context$/,
+		(_m, b) => Object.assign(st().context, {
+			patient_id: b.patient_id ?? null,
+			image_id: b.image_id ?? null,
+			screen: b.screen ?? null,
+			updated_at: now()
+		})
+	],
+	[
+		"GET",
+		/^\/huddle$/,
+		(_m, _b, q) => ({
+			synthetic: true,
+			...huddle(q.get("date") || st().fx.today)
+		})
+	],
+	[
+		"GET",
+		/^\/counts$/,
+		() => ({
+			findings_draft: [...st().findings.values()].filter((f) => f.state === "draft").length,
+			claims_draft: [...st().claims.values()].filter((c) => c.packet?.state === "draft").length,
+			messages_draft: [...st().messages.values()].filter((m) => m.status === "draft").length,
+			runs_active: 0
+		})
+	],
+	[
+		"GET",
+		/^\/patients$/,
+		(_m, _b, q) => {
+			const s = st(), qq = (q.get("q") ?? "").toLowerCase();
+			return {
+				synthetic: true,
+				patients: [...s.patients.values()].filter((p) => !qq || [
+					p.first_name,
+					p.last_name,
+					p.preferred_name ?? "",
+					p.id
+				].some((x) => x.toLowerCase().includes(qq))).filter((p) => !q.get("provider_id") || p.primary_provider_id === q.get("provider_id")).filter((p) => q.get("has_alert") !== "true" || p.medical_alerts.length > 0).sort((a, b) => a.last_name.localeCompare(b.last_name)).map((p) => {
+					const next = [...s.appointments.values()].filter((a) => a.patient_id === p.id && a.start >= `${s.fx.today}` && ![
+						"cancelled",
+						"done",
+						"no_show"
+					].includes(a.status)).sort((a, b) => a.start.localeCompare(b.start))[0];
+					return {
+						id: p.id,
+						name: pname(p.id),
+						preferred_name: p.preferred_name,
+						age: p.age,
+						primary_provider_id: p.primary_provider_id,
+						alerts: p.medical_alerts.length,
+						next_appointment: next ? {
+							id: next.id,
+							start: next.start
+						} : null,
+						recall_due: p.recall_due,
+						images: p.images.length,
+						findings_draft: draftsFor(p.id),
+						synthetic: true
+					};
+				})
+			};
+		}
+	],
+	[
+		"GET",
+		/^\/patients\/([^/]+)$/,
+		(m) => {
+			const s = st(), p = need(s.patients.get(m[1]), "patient");
+			return {
+				synthetic: true,
+				patient: p,
+				treatment_plans: s.fx.treatment_plans.filter((t) => t.patient_id === p.id),
+				appointments: [...s.appointments.values()].filter((a) => a.patient_id === p.id),
+				claims: [...s.claims.values()].filter((c) => c.patient_id === p.id).map((c) => ({
+					id: c.id,
+					status: c.status,
+					carrier: c.carrier,
+					updated_on: c.updated_on
+				})),
+				files: MAN.filter((e) => (e.type === "note" || e.type === "result") && new RegExp(`(?:^|; )patient: ${p.id}(?![\\s\\S])`).test(e.labels)).map((e) => ({
+					path: `test-data/${e.path}`,
+					type: e.type,
+					labels: e.labels
+				})),
+				images: p.images.map((i) => ({
+					image: i,
+					current_analysis_id: analysesOf(i.id)[0]?.id ?? null,
+					findings_draft: [...s.findings.values()].filter((f) => f.image_id === i.id && f.state === "draft").length
+				}))
+			};
+		}
+	],
+	[
+		"POST",
+		/^\/patients\/([^/]+)\/notes$/,
+		(m, b) => {
+			const p = need(st().patients.get(m[1]), "patient"), r = role(b.user_id);
+			if (!b.title) throw err(400, "missing_field", "Add a title.", { field: "title" });
+			if (!b.text) throw err(400, "missing_field", "Add some text.", { field: "text" });
+			if ((r === "front_desk" || r === "office_manager") && b.kind !== "admin") throw err(403, "role_not_allowed", "Front office notes must be admin notes.");
+			const note = {
+				id: `N-${hex(8)}`,
+				date: st().fx.today,
+				author_id: String(b.user_id),
+				kind: String(b.kind ?? "clinical"),
+				title: String(b.title),
+				text: String(b.text),
+				state: "final",
+				source: "human"
+			};
+			p.notes.unshift(note);
+			return { note };
+		}
+	],
+	[
+		"GET",
+		/^\/appointments$/,
+		(_m, _b, q) => {
+			const s = st(), from = q.get("from") || s.fx.week.start, to = q.get("to") || s.fx.week.end;
+			return {
+				synthetic: true,
+				appointments: [...s.appointments.values()].filter((a) => dayOf(a.start) >= from && dayOf(a.start) <= to).sort((a, b) => a.start.localeCompare(b.start)).map((a) => ({
+					...a,
+					patient_name: pname(a.patient_id),
+					alerts: s.patients.get(a.patient_id)?.medical_alerts.length ?? 0
+				}))
+			};
+		}
+	],
+	[
+		"PATCH",
+		/^\/appointments\/([^/]+)$/,
+		(m, b) => {
+			role(b.user_id);
+			const a = need(st().appointments.get(m[1]), "appointment");
+			if (!({
+				scheduled: ["confirmed", "cancelled"],
+				unconfirmed: ["confirmed", "cancelled"],
+				confirmed: [
+					"checked_in",
+					"cancelled",
+					"no_show"
+				],
+				checked_in: ["in_chair"],
+				in_chair: ["done"]
+			}[a.status] ?? []).includes(String(b.status))) throw err(409, "conflict", "That change is not allowed from this status.", { state: a.status });
+			a.status = String(b.status);
+			return { appointment: a };
+		}
+	],
+	[
+		"GET",
+		/^\/treatment-plans$/,
+		(_m, _b, q) => {
+			if (!q.get("patient_id")) throw err(400, "missing_field", "Pick a patient.", { field: "patient_id" });
+			return {
+				synthetic: true,
+				treatment_plans: st().fx.treatment_plans.filter((t) => t.patient_id === q.get("patient_id")),
+				estimate_note: "Synthetic numbers. Not a fee schedule. Not billing advice."
+			};
+		}
+	],
+	[
+		"GET",
+		/^\/images\/([^/]+)$/,
+		(m) => {
+			const s = st(), img = need(s.images.get(m[1]), "image");
+			const man = manifest_default.find((e) => `test-data/${e.path}` === img.path);
+			const a = analysesOf(img.id)[0];
+			const pair = s.fx.pairs.find((p) => p.image_path === img.path);
+			return {
+				image: img,
+				patient_id: img.patient_id,
+				license: man?.license ?? null,
+				author: man?.author ?? null,
+				source_url: man?.source_url ?? null,
+				view_label: viewLabel(img),
+				current_analysis: a ? review(a) : null,
+				findings: a ? fOf(a) : [],
+				pair_note_paths: pair?.note_paths ?? []
+			};
+		}
+	],
+	[
+		"GET",
+		/^\/images\/([^/]+)\/file$/,
+		(m) => {
+			if (mockUnset) throw UNSET_ERR();
+			const url = byBase(imgUrls, need(st().images.get(m[1]), "image").path);
+			if (!url) throw err(404, "file_missing", "We could not find this image file.");
+			return {
+				mime: "image/jpeg",
+				bytes: null,
+				data_url: url
+			};
+		}
+	],
+	[
+		"GET",
+		/^\/images\/([^/]+)\/analyses$/,
+		(m) => ({ analyses: analysesOf(need(st().images.get(m[1]), "image").id).map((a) => ({
+			analysis: review(a),
+			findings: fOf(a)
+		})) })
+	],
+	[
+		"POST",
+		/^\/findings\/([^/]+)\/(accept|reject)$/,
+		(m, b) => {
+			must(b.user_id, ["dentist"]);
+			const f = need(st().findings.get(m[1]), "finding");
+			const prev = f.state !== "draft" ? {
+				state: f.state,
+				by: f.decided_by,
+				at: f.decided_at,
+				reason: f.reject_reason
+			} : null;
+			Object.assign(f, {
+				state: m[2] === "accept" ? "accepted" : "rejected",
+				seeded: false,
+				decided_by: b.user_id,
+				decided_at: now(),
+				reject_reason: m[2] === "reject" ? b.reason ?? null : null
+			});
+			if (prev) f.history = [...f.history ?? [], prev];
+			return { finding: f };
+		}
+	],
+	[
+		"POST",
+		/^\/runs$/,
+		(_m, b) => {
+			if (b.provider_notice_ack !== true) throw err(400, "notice_not_acknowledged", "Please read and accept the provider notice first.");
+			if (mockUnset) throw UNSET_ERR();
+			const action = b.action, r = role(b.user_id);
+			if ([
+				"analyze_image",
+				"draft_note",
+				"halloween"
+			].includes(action) && !["dentist", "hygienist"].includes(r)) throw err(403, "role_not_allowed", "Only the dentist or hygienist can start this.");
+			const s = st();
+			if (action === "halloween" && !s.patients.get(String(b.patient_id))?.consent.halloween) throw err(403, "consent_required", "Only with the patient's OK.");
+			if (action === "draft_claim_packet") {
+				const n = claimFindings(need(s.claims.get(String(b.claim_id)), "claim")).filter((f) => f.state === "draft").length;
+				if (n) throw err(409, "findings_pending", `The dentist must accept or reject ${n} findings first.`, { count: n });
+			}
+			const run = {
+				id: `R-${hex(12)}`,
+				action,
+				state: "queued",
+				patient_id: String(b.patient_id),
+				image_id: b.image_id ?? null,
+				created_at: now(),
+				output: null,
+				error: null,
+				t0: Date.now(),
+				target: {
+					claim_id: b.claim_id ?? null,
+					message_id: b.message_id ?? null,
+					compare_image_id: b.compare_image_id ?? null
+				}
+			};
+			s.runs.set(run.id, run);
+			return { run };
+		}
+	],
+	[
+		"GET",
+		/^\/runs\/([^/]+)$/,
+		(m) => {
+			if (flag("pollfail") === "1" && !pollFailed) {
+				pollFailed = true;
+				throw err(503, "mock_poll_failure", "Could not reach the backend.");
+			}
+			return { run: tick(need(st().runs.get(m[1]), "run")) };
+		}
+	],
+	[
+		"POST",
+		/^\/runs\/([^/]+)\/cancel$/,
+		(m) => {
+			const r = tick(need(st().runs.get(m[1]), "run"));
+			if ([
+				"succeeded",
+				"failed",
+				"cancelled"
+			].includes(r.state)) throw err(409, "conflict", "This run already finished.", { state: r.state });
+			r.state = "cancelled";
+			return { run: r };
+		}
+	],
+	[
+		"POST",
+		/^\/notes\/([^/]+)\/(accept|reject)$/,
+		(m, b) => {
+			must(b.user_id, ["dentist", "hygienist"]);
+			const note = [...st().patients.values()].flatMap((p) => p.notes).find((n) => n.id === m[1]);
+			if (!note) throw err(404, "not_found", "We could not find that note.");
+			if (note.state !== "draft") throw err(409, "conflict", "This note is not a draft.");
+			Object.assign(note, m[2] === "accept" ? {
+				state: "final",
+				accepted_by: b.user_id,
+				accepted_at: now(),
+				...b.text ? {
+					text: b.text,
+					edited: true
+				} : {}
+			} : { state: "rejected" });
+			return { note };
+		}
+	],
+	[
+		"GET",
+		/^\/claims$/,
+		() => ({
+			synthetic: true,
+			claims: [...st().claims.values()].map(({ packet, ...c }) => ({
+				...c,
+				patient_name: pname(c.patient_id),
+				packet_state: packet?.state ?? null
+			}))
+		})
+	],
+	[
+		"GET",
+		/^\/claims\/([^/]+)$/,
+		(m) => {
+			const s = st(), c = need(s.claims.get(m[1]), "claim");
+			const items = s.fx.treatment_plans.flatMap((t) => t.phases.flatMap((p) => p.items)).filter((i) => c.plan_item_ids.includes(i.id));
+			const fs = claimFindings(c);
+			const { packet, ...claim } = c;
+			return {
+				claim,
+				packet,
+				plan_items: items,
+				accepted_findings: fs.filter((f) => f.state === "accepted"),
+				drafts_pending: fs.filter((f) => f.state === "draft").length,
+				fact_label: FACT
+			};
+		}
+	],
+	[
+		"POST",
+		/^\/claims$/,
+		(_m, b) => {
+			role(b.user_id);
+			const items = st().fx.treatment_plans.filter((t) => t.patient_id === b.patient_id).flatMap((t) => t.phases.flatMap((p) => p.items));
+			for (const id of b.plan_item_ids ?? []) {
+				const it = items.find((i) => i.id === id);
+				if (!it) throw err(400, "item_not_patient", "That plan item is not this patient's.");
+				if (!["planned", "scheduled"].includes(it.status)) throw err(400, "item_not_planned", "Only planned work can go on a claim.");
+			}
+			const c = {
+				id: `CL-${hex(8)}`,
+				patient_id: String(b.patient_id),
+				plan_item_ids: b.plan_item_ids ?? [],
+				carrier: st().patients.get(String(b.patient_id))?.insurance?.carrier ?? "Unknown (SYNTHETIC)",
+				status: "draft",
+				updated_on: st().fx.today,
+				packet: null
+			};
+			st().claims.set(c.id, c);
+			return { claim: c };
+		}
+	],
+	[
+		"POST",
+		/^\/claims\/([^/]+)\/(accept|reject)$/,
+		(m, b) => {
+			must(b.user_id, ["dentist"]);
+			const c = need(st().claims.get(m[1]), "claim");
+			if (c.packet?.state !== "draft") throw err(409, "conflict", "There is no draft packet to decide.");
+			if (m[2] === "accept") {
+				Object.assign(c.packet, {
+					state: "accepted",
+					accepted_by: b.user_id,
+					accepted_at: now()
+				});
+				c.status = "ready";
+			} else c.packet.state = "rejected";
+			return { claim: c };
+		}
+	],
+	[
+		"PATCH",
+		/^\/claims\/([^/]+)$/,
+		(m, b) => {
+			role(b.user_id);
+			const c = need(st().claims.get(m[1]), "claim");
+			const moves = {
+				ready: ["sent"],
+				sent: [
+					"paid",
+					"denied",
+					"needs_info"
+				],
+				needs_info: ["sent"]
+			};
+			if (c.status === "draft") throw err(409, "not_accepted", "The dentist must accept the packet first.");
+			if (!(moves[c.status] ?? []).includes(String(b.status))) throw err(409, "conflict", "That change is not allowed.", { state: c.status });
+			c.status = String(b.status);
+			return { claim: c };
+		}
+	],
+	[
+		"GET",
+		/^\/messages$/,
+		() => ({
+			synthetic: true,
+			messages: [...st().messages.values()].sort((a, b) => a.due.localeCompare(b.due)).map((m) => ({
+				...m,
+				patient_name: pname(m.patient_id)
+			}))
+		})
+	],
+	[
+		"PATCH",
+		/^\/messages\/([^/]+)$/,
+		(m, b) => {
+			role(b.user_id);
+			const msg = need(st().messages.get(m[1]), "message");
+			if (typeof b.body === "string") {
+				if (b.body.length > 1e3) throw err(400, "too_long", "Keep it under 1,000 characters.");
+				msg.body = b.body;
+			}
+			if (b.status) {
+				if (!(msg.status === "to_send" && b.status === "sent")) throw err(409, "conflict", "That change is not allowed.", { state: msg.status });
+				msg.status = "sent";
+			}
+			return { message: msg };
+		}
+	],
+	[
+		"POST",
+		/^\/messages\/([^/]+)\/(accept|reject)$/,
+		(m, b) => {
+			const msg = need(st().messages.get(m[1]), "message");
+			if (m[2] === "accept") {
+				must(b.user_id, ["dentist", "hygienist"]);
+				Object.assign(msg, {
+					status: "to_send",
+					body: b.body || msg.body,
+					state: void 0
+				});
+			} else Object.assign(msg, {
+				body: "",
+				status: "draft",
+				draft_from: null,
+				state: void 0
+			});
+			return { message: msg };
+		}
+	],
+	[
+		"GET",
+		/^\/halloween$/,
+		() => ({
+			items: [...st().halloween.values()],
+			consent_patients: [...st().patients.values()].filter((p) => p.consent.halloween).map((p) => p.id)
+		})
+	],
+	[
+		"POST",
+		/^\/halloween\/([^/]+)\/(accept|reject)$/,
+		(m, b) => {
+			must(b.user_id, ["dentist", "hygienist"]);
+			const h = need(st().halloween.get(m[1]), "card");
+			h.status = m[2] === "accept" ? "kept" : "discarded";
+			return { item: h };
+		}
+	],
+	[
+		"POST",
+		/^\/admin\/reseed$/,
+		(_m, b) => {
+			must(b.user_id, ["office_manager"]);
+			if (b.confirm !== "RESEED") throw err(400, "confirm_required", "Type RESEED to confirm.");
+			const keep = st().settings;
+			S.cur = seed();
+			S.cur.settings = keep;
+			return {
+				ok: true,
+				backup: "memory (mock)"
+			};
+		}
+	]
+];
+var mockTransport = async (method, path, body) => {
+	const [p, qs] = path.split("?");
+	if (flag("slow") === "1") await new Promise((r) => setTimeout(r, 2e3));
+	else await new Promise((r) => setTimeout(r, 60));
+	const fail = flag("fail");
+	if (fail && (fail === p || fail === path)) throw err(500, "mock_forced_failure", "Forced failure for review.");
+	for (const [m, re, h] of routes) {
+		const mm = p.match(re);
+		if (m === method && mm) return structuredClone(h(mm, body ?? {}, new URLSearchParams(qs ?? "")));
+	}
+	throw err(404, "not_found", "This page does not exist in the mock.");
+};
 // ../../docs/FACT-LABEL.md?raw
-var FACT_LABEL_default = "# dental-crew fact label\n\nDemo only. Not FDA-cleared. Not for clinical decisions.\n\n## Intended use\n\n- It gives findings for a dentist to review.\n- It is a demo. It is not a diagnosis tool.\n- It is not FDA-cleared. No one has asked the FDA to clear it.\n- The user is a dentist. It is not for patients to use alone.\n- Every result ends with: \"For dentist review only. Not a diagnosis. Not medical advice.\"\n\nThe FDA has a test for clinical decision support (CDS) software.\nCDS software that passes all four of its criteria is not a device.\nThe first criterion is that the software does not analyze a medical image.\nThis app analyzes X-rays and dental photos, so it fails that criterion.\nSo the CDS exclusion does not apply, and the FDA says it may be a device.\nSource: [FDA Digital Health Policy Navigator, Step 6](https://www.fda.gov/medical-devices/digital-health-center-excellence/step-6-software-function-intended-provide-clinical-decision-support).\n\n## How it works\n\n- There is no model of its own. There is no trained dental model.\n- The Crew agent `dental-analyst` opens the image with its `read` tool.\n- The agent's own vision model looks at the image.\n- The skill `dental-image-analysis` tells the model what to write.\n- The output is one JSON result (see `docs/CONTRACT.md`) and a short summary.\n- Images go to the model provider your Crew agent uses. They leave this machine.\n- Check which provider that is before you use any real image.\n\n## Test data\n\nFrom `test-data/MANIFEST.md`:\n\n| kind | count | source | license |\n|---|---|---|---|\n| Panoramic X-rays (age-labeled, 400 px wide) | 4 | Zenodo 16745408 | CC-BY-4.0 |\n| Periapical X-rays with bone-level ground truth | 4 | Zenodo 16645076 (DenPAR) | CC-BY-4.0 |\n| Other X-rays (1 panoramic, 2 periapical) | 3 | Wikimedia Commons | CC0 / CC-BY |\n| Photos (3 gingivitis, 1 mesiodens) | 4 | Wikimedia Commons | CC0 / CC-BY |\n| Synthetic perio chart, lab panel, SOAP note, treatment plan | 4 | made up here | CC0 |\n\n- All real images are public and de-identified at the source.\n- Photo metadata (EXIF) was stripped.\n- Text burned into pixels was not checked.\n- For most images the only \"truth\" is a caption or a filename label.\n- No real lab results or real clinical notes are included.\n\n## Results\n\nFrom `dental-crew/reports/batch/SUMMARY.md` (one run, 15 images):\n\n| check | result | how strong |\n|---|---|---|\n| JSON passes the contract schema | 15 of 15 | strong |\n| Age range holds the age label | 4 of 4 | weak: ranges are 2-3 years wide |\n| Bone-loss level agrees with DenPAR | 4 of 4 | rough: 3 levels, no tooth match |\n| Photo findings agree with caption | 4 of 4 | weak: caption is the only truth |\n| Findings at `high` confidence | 6 of about 60 | n/a |\n\n- The same model read the ground truth before the final wording was set.\n- So treat these numbers as a smoke test, not an accuracy score.\n\n## Failure modes\n\n1. Small images (under 800 px wide) give only a rough look. All findings are capped at `low`.\n2. Periapical films have no side marker, so teeth often cannot be numbered (`tooth: null`).\n3. A multi-panel figure was first read as one film. The skill now has a rule for this.\n4. A dentist's note can list things the image does not show. The skill must not copy them as findings.\n5. Calculus is hard to tell apart from a filling edge or a bone line. It stays at `low`.\n\n## Not tested\n\n- Healthy controls. Every test image had something to find, so false positives were not measured.\n- Repeatability. Each image was run once.\n- Real patients.\n- Windows.\n";
+var FACT_LABEL_default = "# dental-crew fact label\n\nDemo only. Not FDA-cleared. Not for clinical decisions.\n\n## Intended use\n\n- It gives findings for a dentist to review.\n- It is a demo. It is not a diagnosis tool.\n- It is not FDA-cleared. No one has asked the FDA to clear it.\n- The user is a dentist. It is not for patients to use alone.\n- Every result ends with: \"For dentist review only. Not a diagnosis. Not medical advice.\"\n\nThe FDA has a test for clinical decision support (CDS) software.\nCDS software that passes all four of its criteria is not a device.\nThe first criterion is that the software does not analyze a medical image.\nThis app analyzes X-rays and dental photos, so it fails that criterion.\nSo the CDS exclusion does not apply, and the FDA says it may be a device.\nSource: [FDA Digital Health Policy Navigator, Step 6](https://www.fda.gov/medical-devices/digital-health-center-excellence/step-6-software-function-intended-provide-clinical-decision-support).\n\n## How it works\n\n- There is no model of its own. There is no trained dental model.\n- The Crew agent `dental-analyst` opens the image with its `read` tool.\n- The agent's own vision model looks at the image.\n- The skill `dental-image-analysis` tells the model what to write.\n- The output is one JSON result (see `docs/CONTRACT.md`) and a short summary.\n- Images go to the model provider your Crew agent uses. They leave this machine.\n- Check which provider that is before you use any real image.\n\n## Test data\n\nFrom `test-data/manifest.json` (216 entries: 146 images, 52 annotation files, 18 synthetic files):\n\n| kind | count | source | license |\n|---|---|---|---|\n| Panoramic X-rays (age-labeled, 187-400 px tall) | 17 | Zenodo 16745408 | CC-BY-4.0 |\n| Panoramic X-rays (adult, no labels) | 30 | Zenodo 7812323 (DENTEX validation) | CC-BY-4.0 |\n| Periapical X-rays with bone-level ground truth | 26 | Zenodo 16645076 (DenPAR) | CC-BY-4.0 |\n| Intraoral X-rays (view not given), source boxes (who drew them unknown) | 26 | Zenodo 4907880 | CC-BY-4.0 |\n| Photos, 224 px, source boxes (who drew them unknown) | 32 | Zenodo 4907880 | CC-BY-4.0 |\n| Other X-rays (9 panoramic, 2 periapical) | 11 | Wikimedia Commons | CC0 / CC-BY |\n| Photos (3 gingivitis, 1 mesiodens) | 4 | Wikimedia Commons | CC0 / CC-BY |\n| Bone-level and keypoint annotation files | 52 | Zenodo 16645076 (DenPAR) | CC-BY-4.0 |\n| Synthetic notes and results (perio charts, labs, histories, SOAP notes, biopsies, caries risk, treatment plan) | 18 | made up here | CC0 |\n\nImage licenses: CC-BY-4.0 135, CC0-1.0 7, CC-BY-3.0 2, CC-BY-2.0 2. Source boxes are not expert labels and are not used in any accuracy count.\n\n- All real images are public and de-identified at the source.\n- Photo metadata (EXIF) was stripped.\n- Data v2 images were viewed for burned-in names or dates; files with them were dropped.\n- For most images the only \"truth\" is a caption or a filename label.\n- No real lab results or real clinical notes are included.\n\n## Results\n\nFrom `dental-crew/reports/batch/SUMMARY.md` (one run, 15 images):\n\n| check | result | how strong |\n|---|---|---|\n| JSON passes the contract schema | 15 of 15 | strong |\n| Age range holds the age label | 4 of 4 | weak: ranges are 2-3 years wide |\n| Bone-loss level agrees with DenPAR | 4 of 4 | rough: 3 levels, no tooth match |\n| Photo findings agree with caption | 4 of 4 | weak: caption is the only truth |\n| Findings at `high` confidence | 6 of about 60 | n/a |\n\n- The same model read the ground truth before the final wording was set.\n- So treat these numbers as a smoke test, not an accuracy score.\n\n## Failure modes\n\n1. Small images (under 800 px wide) give only a rough look. All findings are capped at `low`.\n2. Periapical films have no side marker, so teeth often cannot be numbered (`tooth: null`).\n3. A multi-panel figure was first read as one film. The skill now has a rule for this.\n4. A dentist's note can list things the image does not show. The skill must not copy them as findings.\n5. Calculus is hard to tell apart from a filling edge or a bone line. It stays at `low`.\n\n## Not tested\n\n- Healthy controls. Every test image had something to find, so false positives were not measured.\n- Repeatability. Each image was run once.\n- Real patients.\n- Windows.\n";
 // ../../test-data/MANIFEST.md?raw
-var MANIFEST_default = "# Dental test data manifest\n\nMachine-readable twin: `manifest.json` (same entries). Only CC0 or CC-BY items were copied. All real files are public and de-identified at source. Photos had EXIF/XMP/comments stripped (APP1-15 and COM JPEG segments). All JPEGs were scanned (round-1 review) and contain no metadata segments (APP1/APP2/APP13/COM). Not checked: text burned into pixels, PNG/TIFF. In `manifest.json`, `license` is an SPDX id and `author` holds the credit; in the table below the license column shows `license, author`. Paths are relative to `test-data/`.\n\n## Files\n\n| path | type | source | license | real/synthetic | labels |\n|---|---|---|---|---|---|\n| `xray/panoramic/age_9_5.jpg` | xray | https://zenodo.org/records/16745408 | CC-BY-4.0 | real | chronological age 9 y (inferred from filename prefix in source zip); low-res 400px |\n| `xray/panoramic/age_12_1.jpg` | xray | https://zenodo.org/records/16745408 | CC-BY-4.0 | real | chronological age 12 y (inferred from filename prefix in source zip); low-res 400px |\n| `xray/panoramic/age_15_1.jpg` | xray | https://zenodo.org/records/16745408 | CC-BY-4.0 | real | chronological age 15 y (inferred from filename prefix in source zip); low-res 400px |\n| `xray/panoramic/age_18_1.jpg` | xray | https://zenodo.org/records/16745408 | CC-BY-4.0 | real | chronological age 18 y (inferred from filename prefix in source zip); low-res 400px |\n| `xray/panoramic/commons_basic_panoramic_radiograph.jpg` | xray | https://commons.wikimedia.org/wiki/File:Basic_panoramic_radiograph.jpg | CC-BY-3.0, Coronation Dental Specialty Group | real | none (normal adult panoramic, 2843x1384) |\n| `xray/periapical/commons_xray_dental_calculus.jpg` | xray | https://commons.wikimedia.org/wiki/File:X-ray_of_dental_calculus.jpg | CC0-1.0, Jmarchn | real | none (caption: dental calculus) |\n| `xray/periapical/commons_periapical_hyperdense_lesions_1.jpg` | xray | https://commons.wikimedia.org/wiki/File:Periapical_radiopaque-hyperdense_jaw_lesions_1.jpg | CC-BY-4.0, Silva B.S.F. 2017 | real | none (caption: periapical radiopaque-hyperdense jaw lesion) |\n| `xray/periapical/denpar_test_1000.jpg` | xray | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_1000_*.json |\n| `xray/periapical/denpar_annotations/denpar_test_1000_bone_level.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: Bone_Lines polylines (pixel xy) |\n| `xray/periapical/denpar_annotations/denpar_test_1000_keypoints.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: tooth bboxes, CEJ points, apex points |\n| `xray/periapical/denpar_test_1007.jpg` | xray | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_1007_*.json |\n| `xray/periapical/denpar_annotations/denpar_test_1007_bone_level.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: Bone_Lines polylines (pixel xy) |\n| `xray/periapical/denpar_annotations/denpar_test_1007_keypoints.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: tooth bboxes, CEJ points, apex points |\n| `xray/periapical/denpar_test_1027.jpg` | xray | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_1027_*.json |\n| `xray/periapical/denpar_annotations/denpar_test_1027_bone_level.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: Bone_Lines polylines (pixel xy) |\n| `xray/periapical/denpar_annotations/denpar_test_1027_keypoints.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: tooth bboxes, CEJ points, apex points |\n| `xray/periapical/denpar_test_1036.jpg` | xray | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_1036_*.json |\n| `xray/periapical/denpar_annotations/denpar_test_1036_bone_level.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: Bone_Lines polylines (pixel xy) |\n| `xray/periapical/denpar_annotations/denpar_test_1036_keypoints.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: tooth bboxes, CEJ points, apex points |\n| `photo/commons_gingivitis.jpg` | photo | https://commons.wikimedia.org/wiki/File:Gingivitis.jpg | CC0-1.0 | real | gingivitis (by caption); EXIF stripped |\n| `photo/commons_gingivitis_before.jpg` | photo | https://commons.wikimedia.org/wiki/File:Gingivitis-before.JPG | CC0-1.0 | real | gingivitis, before treatment (by caption); EXIF stripped |\n| `photo/commons_gingivitis_after.jpg` | photo | https://commons.wikimedia.org/wiki/File:Gingivitis-after.JPG | CC0-1.0 | real | gingivitis, after treatment (by caption); EXIF stripped |\n| `photo/commons_intraoral_mesiodens.jpg` | photo | https://commons.wikimedia.org/wiki/File:Intraoral-photograph-showing-conical-mesiodens.jpg | CC-BY-4.0, Singh, Sharma, Sharma | real | conical mesiodens (by caption); EXIF stripped |\n| `result/synthetic_perio_chart_001.json` | result | none (generated in this folder) | CC0-1.0 | synthetic | self-contained values; sites >=5mm = 6, BOP 33.3% |\n| `result/synthetic_lab_panel_001.json` | result | none (generated in this folder) | CC0-1.0 | synthetic | HbA1c flagged H |\n| `note/synthetic_soap_note_001.md` | note | none (generated in this folder) | CC0-1.0 | synthetic | dx: deep caries tooth 36, reversible pulpitis |\n| `note/synthetic_treatment_plan_001.md` | note | none (generated in this folder) | CC0-1.0 | synthetic | 4 chart rows (FDI) |\n\nAttribution (CC-BY):\n- Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\n- saher, duaa; Saadoon, Bashar. \"Panoramic Dental X-rays for Age Estimation\". Zenodo, 2025. https://zenodo.org/records/16745408 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\n- Coronation Dental Specialty Group. \"Basic panoramic radiograph\", [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Basic_panoramic_radiograph.jpg). CC BY 3.0 https://creativecommons.org/licenses/by/3.0/\n- Silva B.S.F. 2017. \"Periapical radiopaque-hyperdense jaw lesions 1\", [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Periapical_radiopaque-hyperdense_jaw_lesions_1.jpg). CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\n- Singh, Sharma, Sharma. \"Intraoral photograph showing conical mesiodens\", [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Intraoral-photograph-showing-conical-mesiodens.jpg). CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\n\nChanges: subset only; photos metadata-stripped.\n\nVerified pixel sizes: age_* 400x187 (low res); commons_basic_panoramic 2843x1384; periapical commons 1463x980 and 1500x1803; denpar 749x1167, 885x1167, 1171x886 x2; photos 4000x3000, 4608x2016, 4608x1800, 600x322.\n\n## Not downloaded / Linked, not copied\n\n| item | link | why |\n|---|---|---|\n| Commons CC BY-SA files (e.g. \"Orthopantomogram of moderate crowding\", \"Abscessed tooth periapical radiograph\", \"Dental Caries Cavity 1/2\", \"Gummy Smile Woman\") | https://commons.wikimedia.org/wiki/Category:Dental_radiographs | BY-SA is not CC0/CC-BY per plan rule 2 |\n| DENTEX 2023 (panoramic, caries/lesion boxes) | https://zenodo.org/records/7812323 | CC-BY-4.0, but 11 GB; only a few files wanted, no cheap subset path found. Candidate to add later |\n| STS-Tooth | https://zenodo.org/records/10597292 | CC-BY-4.0, 32 GB, too big |\n| Zenodo Dental Caries Dataset | https://zenodo.org/records/4907880 | CC-BY-4.0, 106 MB single zip, no label format checked; not needed for the size goal |\n| Zenodo \"Dataset of dental radiographs for periapical lesions\" | https://zenodo.org/records/13772918 | CC-BY-4.0, 918 MB zip |\n| Zenodo 15487430 panoramic condition detection | https://zenodo.org/records/15487430 | CC-BY-4.0, 1.4 GB |\n| BoneLoss-PAN769 | https://zenodo.org/records/21939261 | restricted access (needs request) |\n| Tufts Dental Database | https://tdd.ece.tufts.edu/ | not retrieved; terms not verified as CC0/CC-BY, site may need a form. Not checked in detail |\n| Kaggle/Mendeley/Figshare/PhysioNet dental sets | n/a | Kaggle needs login; the others were not searched in the time. Not checked |\n| Real dental lab results / clinical notes | n/a | No open de-identified set found. Synthetic samples written instead |\n\n## Synthetic data\n\n`result/*` and `note/*` are SYNTHETIC, invented here, marked inside each file. No real person. Formats: FDI tooth numbers, 6-site perio probing, LOINC-coded lab rows, SOAP note, chart/treatment-plan table.\n\n## Open Dental notes\n\n- Source: https://github.com/OpenDental/opendental (GPL-2.0, per GitHub license metadata). Not copied here: GPL fails the CC0/CC-BY rule.\n- Open Dental stores data in MySQL/MariaDB. Core tables from memory (not verified here): `patient`, `procedurelog` (tooth number, surface, status), `toothinitial` (chart state), `perioexam`/`periomeasure` (probing depths), `appointment`, `commlog` and `procnote` (free-text notes), `document` (image files).\n- It ships a demo/sample database with fake patients (documented on opendental.com). I did not download it and did not verify its contents or license. Use it, if wanted, as a local format reference, not as redistributed test data.\n- Tooth numbering: US 1-32 by default, FDI optional. Our synthetic files use FDI.\n- The synthetic note/chart/perio files above mirror those table shapes (tooth, surface, procedure, status; per-site probing depth; note text).\n";
+var MANIFEST_default = "# Dental test data manifest\n\nMachine-readable twin: `manifest.json` (same entries). Only CC0 or CC-BY items were copied. All real files are public and de-identified at source. Photos had EXIF/XMP/comments stripped (APP1-15 and COM JPEG segments). All JPEGs were scanned (round-1 review) and contain no metadata segments (APP1/APP2/APP13/COM). Not checked: text burned into pixels, PNG/TIFF. In `manifest.json`, `license` is an SPDX id and `author` holds the credit; in the table below the license column shows `license, author`. Paths are relative to `test-data/`.\n\n## Files\n\n| path | type | source | license | real/synthetic | labels |\n|---|---|---|---|---|---|\n| `xray/panoramic/age_9_5.jpg` | xray | https://zenodo.org/records/16745408 | CC-BY-4.0 | real | chronological age 9 y (inferred from filename prefix in source zip); low-res 400px |\n| `xray/panoramic/age_12_1.jpg` | xray | https://zenodo.org/records/16745408 | CC-BY-4.0 | real | chronological age 12 y (inferred from filename prefix in source zip); low-res 400px |\n| `xray/panoramic/age_15_1.jpg` | xray | https://zenodo.org/records/16745408 | CC-BY-4.0 | real | chronological age 15 y (inferred from filename prefix in source zip); low-res 400px |\n| `xray/panoramic/age_18_1.jpg` | xray | https://zenodo.org/records/16745408 | CC-BY-4.0 | real | chronological age 18 y (inferred from filename prefix in source zip); low-res 400px |\n| `xray/panoramic/commons_basic_panoramic_radiograph.jpg` | xray | https://commons.wikimedia.org/wiki/File:Basic_panoramic_radiograph.jpg | CC-BY-3.0, Coronation Dental Specialty Group | real | none (normal adult panoramic, 2843x1384) |\n| `xray/periapical/commons_xray_dental_calculus.jpg` | xray | https://commons.wikimedia.org/wiki/File:X-ray_of_dental_calculus.jpg | CC0-1.0, Jmarchn | real | none (caption: dental calculus) |\n| `xray/periapical/commons_periapical_hyperdense_lesions_1.jpg` | xray | https://commons.wikimedia.org/wiki/File:Periapical_radiopaque-hyperdense_jaw_lesions_1.jpg | CC-BY-4.0, Silva B.S.F. 2017 | real | none (caption: periapical radiopaque-hyperdense jaw lesion) |\n| `xray/periapical/denpar_test_1000.jpg` | xray | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_1000_*.json |\n| `xray/periapical/denpar_annotations/denpar_test_1000_bone_level.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: Bone_Lines polylines (pixel xy) |\n| `xray/periapical/denpar_annotations/denpar_test_1000_keypoints.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: tooth bboxes, CEJ points, apex points |\n| `xray/periapical/denpar_test_1007.jpg` | xray | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_1007_*.json |\n| `xray/periapical/denpar_annotations/denpar_test_1007_bone_level.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: Bone_Lines polylines (pixel xy) |\n| `xray/periapical/denpar_annotations/denpar_test_1007_keypoints.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: tooth bboxes, CEJ points, apex points |\n| `xray/periapical/denpar_test_1027.jpg` | xray | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_1027_*.json |\n| `xray/periapical/denpar_annotations/denpar_test_1027_bone_level.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: Bone_Lines polylines (pixel xy) |\n| `xray/periapical/denpar_annotations/denpar_test_1027_keypoints.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: tooth bboxes, CEJ points, apex points |\n| `xray/periapical/denpar_test_1036.jpg` | xray | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_1036_*.json |\n| `xray/periapical/denpar_annotations/denpar_test_1036_bone_level.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: Bone_Lines polylines (pixel xy) |\n| `xray/periapical/denpar_annotations/denpar_test_1036_keypoints.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: tooth bboxes, CEJ points, apex points |\n| `photo/commons_gingivitis.jpg` | photo | https://commons.wikimedia.org/wiki/File:Gingivitis.jpg | CC0-1.0 | real | gingivitis (by caption); EXIF stripped |\n| `photo/commons_gingivitis_before.jpg` | photo | https://commons.wikimedia.org/wiki/File:Gingivitis-before.JPG | CC0-1.0 | real | gingivitis, before treatment (by caption); EXIF stripped |\n| `photo/commons_gingivitis_after.jpg` | photo | https://commons.wikimedia.org/wiki/File:Gingivitis-after.JPG | CC0-1.0 | real | gingivitis, after treatment (by caption); EXIF stripped |\n| `photo/commons_intraoral_mesiodens.jpg` | photo | https://commons.wikimedia.org/wiki/File:Intraoral-photograph-showing-conical-mesiodens.jpg | CC-BY-4.0, Singh, Sharma, Sharma | real | conical mesiodens (by caption); EXIF stripped |\n| `result/synthetic_perio_chart_001.json` | result | none (generated in this folder) | CC0-1.0 | synthetic | self-contained values; sites >=5mm = 6, BOP 33.3% |\n| `result/synthetic_lab_panel_001.json` | result | none (generated in this folder) | CC0-1.0 | synthetic | HbA1c flagged H |\n| `note/synthetic_soap_note_001.md` | note | none (generated in this folder) | CC0-1.0 | synthetic | dx: deep caries tooth 36, reversible pulpitis |\n| `note/synthetic_treatment_plan_001.md` | note | none (generated in this folder) | CC0-1.0 | synthetic | 4 chart rows (FDI) |\n\nAttribution (CC-BY):\n- Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\n- saher, duaa; Saadoon, Bashar. \"Panoramic Dental X-rays for Age Estimation\". Zenodo, 2025. https://zenodo.org/records/16745408 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\n- Coronation Dental Specialty Group. \"Basic panoramic radiograph\", [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Basic_panoramic_radiograph.jpg). CC BY 3.0 https://creativecommons.org/licenses/by/3.0/\n- Silva B.S.F. 2017. \"Periapical radiopaque-hyperdense jaw lesions 1\", [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Periapical_radiopaque-hyperdense_jaw_lesions_1.jpg). CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\n- Singh, Sharma, Sharma. \"Intraoral photograph showing conical mesiodens\", [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Intraoral-photograph-showing-conical-mesiodens.jpg). CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\n\nChanges: subset only; photos metadata-stripped.\n\nVerified pixel sizes: age_* 400x187 (low res); commons_basic_panoramic 2843x1384; periapical commons 1463x980 and 1500x1803; denpar 749x1167, 885x1167, 1171x886 x2; photos 4000x3000, 4608x2016, 4608x1800, 600x322.\n\n## Not downloaded / Linked, not copied\n\n| item | link | why |\n|---|---|---|\n| Commons CC BY-SA files (e.g. \"Orthopantomogram of moderate crowding\", \"Abscessed tooth periapical radiograph\", \"Dental Caries Cavity 1/2\", \"Gummy Smile Woman\") | https://commons.wikimedia.org/wiki/Category:Dental_radiographs | BY-SA is not CC0/CC-BY per plan rule 2 |\n| DENTEX 2023 (panoramic, caries/lesion boxes) | https://zenodo.org/records/7812323 | CC-BY-4.0, but 11 GB; only a few files wanted, no cheap subset path found. Candidate to add later |\n| STS-Tooth | https://zenodo.org/records/10597292 | CC-BY-4.0, 32 GB, too big |\n| Zenodo Dental Caries Dataset | https://zenodo.org/records/4907880 | CC-BY-4.0, 106 MB single zip, no label format checked; not needed for the size goal |\n| Zenodo \"Dataset of dental radiographs for periapical lesions\" | https://zenodo.org/records/13772918 | CC-BY-4.0, 918 MB zip |\n| Zenodo 15487430 panoramic condition detection | https://zenodo.org/records/15487430 | CC-BY-4.0, 1.4 GB |\n| BoneLoss-PAN769 | https://zenodo.org/records/21939261 | restricted access (needs request) |\n| Tufts Dental Database | https://tdd.ece.tufts.edu/ | not retrieved; terms not verified as CC0/CC-BY, site may need a form. Not checked in detail |\n| Kaggle/Mendeley/Figshare/PhysioNet dental sets | n/a | Kaggle needs login; the others were not searched in the time. Not checked |\n| Real dental lab results / clinical notes | n/a | No open de-identified set found. Synthetic samples written instead |\n\n## Synthetic data\n\n`result/*` and `note/*` are SYNTHETIC, invented here, marked inside each file. No real person. Formats: FDI tooth numbers, 6-site perio probing, LOINC-coded lab rows, SOAP note, chart/treatment-plan table.\n\n## Open Dental notes\n\n- Source: https://github.com/OpenDental/opendental (GPL-2.0, per GitHub license metadata). Not copied here: GPL fails the CC0/CC-BY rule.\n- Open Dental stores data in MySQL/MariaDB. Core tables from memory (not verified here): `patient`, `procedurelog` (tooth number, surface, status), `toothinitial` (chart state), `perioexam`/`periomeasure` (probing depths), `appointment`, `commlog` and `procnote` (free-text notes), `document` (image files).\n- It ships a demo/sample database with fake patients (documented on opendental.com). I did not download it and did not verify its contents or license. Use it, if wanted, as a local format reference, not as redistributed test data.\n- Tooth numbering: US 1-32 by default, FDI optional. Our synthetic files use FDI.\n- The synthetic note/chart/perio files above mirror those table shapes (tooth, surface, procedure, status; per-site probing depth; note text).\n\n## Data v2 additions (branch data-v2)\n\nAll v2 images were viewed by eye on contact sheets. Dropped: 7 high-res panoramics from Zenodo 16745408 (patient name and date burned into the pixels), 1 DENTEX image (scan artifact), 1 Commons panoramic (small burned-in text). Every v2 image was decoded, copied to a fresh image (no EXIF, XMP, ICC, comments or PNG text chunks) and re-encoded as JPEG quality 88; images over 2048 px were resized. No DICOM. DenPAR annotation JSON files are copied unchanged (keys: Image_id, bboxes, CEJ_Points, Apex_Points, Bone_Lines).\n\n\n### v2 files\n\n| path | type | source | license | real/synthetic | labels |\n|---|---|---|---|---|---|\n| `xray/panoramic/age_9_2.jpg` | xray | https://zenodo.org/records/16745408 | CC-BY-4.0 | real | chronological age 9 y (inferred from filename prefix in source zip); view: panoramic |\n| `xray/panoramic/age_10_2.jpg` | xray | https://zenodo.org/records/16745408 | CC-BY-4.0 | real | chronological age 10 y (inferred from filename prefix in source zip); view: panoramic |\n| `xray/panoramic/age_11_2.jpg` | xray | https://zenodo.org/records/16745408 | CC-BY-4.0 | real | chronological age 11 y (inferred from filename prefix in source zip); view: panoramic |\n| `xray/panoramic/age_12_2.jpg` | xray | https://zenodo.org/records/16745408 | CC-BY-4.0 | real | chronological age 12 y (inferred from filename prefix in source zip); view: panoramic |\n| `xray/panoramic/age_13_2.jpg` | xray | https://zenodo.org/records/16745408 | CC-BY-4.0 | real | chronological age 13 y (inferred from filename prefix in source zip); view: panoramic |\n| `xray/panoramic/age_14_2.jpg` | xray | https://zenodo.org/records/16745408 | CC-BY-4.0 | real | chronological age 14 y (inferred from filename prefix in source zip); view: panoramic |\n| `xray/panoramic/age_15_2.jpg` | xray | https://zenodo.org/records/16745408 | CC-BY-4.0 | real | chronological age 15 y (inferred from filename prefix in source zip); view: panoramic |\n| `xray/panoramic/age_16_2.jpg` | xray | https://zenodo.org/records/16745408 | CC-BY-4.0 | real | chronological age 16 y (inferred from filename prefix in source zip); view: panoramic |\n| `xray/panoramic/age_17_2.jpg` | xray | https://zenodo.org/records/16745408 | CC-BY-4.0 | real | chronological age 17 y (inferred from filename prefix in source zip); view: panoramic |\n| `xray/panoramic/age_19_2.jpg` | xray | https://zenodo.org/records/16745408 | CC-BY-4.0 | real | chronological age 19 y (inferred from filename prefix in source zip); view: panoramic |\n| `xray/panoramic/age_13_18.jpg` | xray | https://zenodo.org/records/16745408 | CC-BY-4.0 | real | chronological age 13 y (inferred from filename prefix in source zip); view: panoramic |\n| `xray/panoramic/age_10_0.jpg` | xray | https://zenodo.org/records/16745408 | CC-BY-4.0 | real | chronological age 10 y (inferred from filename prefix in source zip); view: panoramic |\n| `xray/panoramic/age_18_22.jpg` | xray | https://zenodo.org/records/16745408 | CC-BY-4.0 | real | chronological age 18 y (inferred from filename prefix in source zip); view: panoramic |\n| `xray/panoramic/dentex_val_0.jpg` | xray | https://zenodo.org/records/7812323 | CC-BY-4.0 | real | view: panoramic (adult); DENTEX 2023 validation image val_0; no labels in this zip |\n| `xray/panoramic/dentex_val_1.jpg` | xray | https://zenodo.org/records/7812323 | CC-BY-4.0 | real | view: panoramic (adult); DENTEX 2023 validation image val_1; no labels in this zip |\n| `xray/panoramic/dentex_val_10.jpg` | xray | https://zenodo.org/records/7812323 | CC-BY-4.0 | real | view: panoramic (adult); DENTEX 2023 validation image val_10; no labels in this zip |\n| `xray/panoramic/dentex_val_11.jpg` | xray | https://zenodo.org/records/7812323 | CC-BY-4.0 | real | view: panoramic (adult); DENTEX 2023 validation image val_11; no labels in this zip |\n| `xray/panoramic/dentex_val_12.jpg` | xray | https://zenodo.org/records/7812323 | CC-BY-4.0 | real | view: panoramic (adult); DENTEX 2023 validation image val_12; no labels in this zip |\n| `xray/panoramic/dentex_val_13.jpg` | xray | https://zenodo.org/records/7812323 | CC-BY-4.0 | real | view: panoramic (adult); DENTEX 2023 validation image val_13; no labels in this zip |\n| `xray/panoramic/dentex_val_14.jpg` | xray | https://zenodo.org/records/7812323 | CC-BY-4.0 | real | view: panoramic (adult); DENTEX 2023 validation image val_14; no labels in this zip |\n| `xray/panoramic/dentex_val_15.jpg` | xray | https://zenodo.org/records/7812323 | CC-BY-4.0 | real | view: panoramic (adult); DENTEX 2023 validation image val_15; no labels in this zip |\n| `xray/panoramic/dentex_val_16.jpg` | xray | https://zenodo.org/records/7812323 | CC-BY-4.0 | real | view: panoramic (adult); DENTEX 2023 validation image val_16; no labels in this zip |\n| `xray/panoramic/dentex_val_17.jpg` | xray | https://zenodo.org/records/7812323 | CC-BY-4.0 | real | view: panoramic (adult); DENTEX 2023 validation image val_17; no labels in this zip |\n| `xray/panoramic/dentex_val_18.jpg` | xray | https://zenodo.org/records/7812323 | CC-BY-4.0 | real | view: panoramic (adult); DENTEX 2023 validation image val_18; no labels in this zip |\n| `xray/panoramic/dentex_val_19.jpg` | xray | https://zenodo.org/records/7812323 | CC-BY-4.0 | real | view: panoramic (adult); DENTEX 2023 validation image val_19; no labels in this zip |\n| `xray/panoramic/dentex_val_2.jpg` | xray | https://zenodo.org/records/7812323 | CC-BY-4.0 | real | view: panoramic (adult); DENTEX 2023 validation image val_2; no labels in this zip |\n| `xray/panoramic/dentex_val_20.jpg` | xray | https://zenodo.org/records/7812323 | CC-BY-4.0 | real | view: panoramic (adult); DENTEX 2023 validation image val_20; no labels in this zip |\n| `xray/panoramic/dentex_val_21.jpg` | xray | https://zenodo.org/records/7812323 | CC-BY-4.0 | real | view: panoramic (adult); DENTEX 2023 validation image val_21; no labels in this zip |\n| `xray/panoramic/dentex_val_22.jpg` | xray | https://zenodo.org/records/7812323 | CC-BY-4.0 | real | view: panoramic (adult); DENTEX 2023 validation image val_22; no labels in this zip |\n| `xray/panoramic/dentex_val_23.jpg` | xray | https://zenodo.org/records/7812323 | CC-BY-4.0 | real | view: panoramic (adult); DENTEX 2023 validation image val_23; no labels in this zip |\n| `xray/panoramic/dentex_val_24.jpg` | xray | https://zenodo.org/records/7812323 | CC-BY-4.0 | real | view: panoramic (adult); DENTEX 2023 validation image val_24; no labels in this zip |\n| `xray/panoramic/dentex_val_25.jpg` | xray | https://zenodo.org/records/7812323 | CC-BY-4.0 | real | view: panoramic (adult); DENTEX 2023 validation image val_25; no labels in this zip |\n| `xray/panoramic/dentex_val_26.jpg` | xray | https://zenodo.org/records/7812323 | CC-BY-4.0 | real | view: panoramic (adult); DENTEX 2023 validation image val_26; no labels in this zip |\n| `xray/panoramic/dentex_val_27.jpg` | xray | https://zenodo.org/records/7812323 | CC-BY-4.0 | real | view: panoramic (adult); DENTEX 2023 validation image val_27; no labels in this zip |\n| `xray/panoramic/dentex_val_28.jpg` | xray | https://zenodo.org/records/7812323 | CC-BY-4.0 | real | view: panoramic (adult); DENTEX 2023 validation image val_28; no labels in this zip |\n| `xray/panoramic/dentex_val_29.jpg` | xray | https://zenodo.org/records/7812323 | CC-BY-4.0 | real | view: panoramic (adult); DENTEX 2023 validation image val_29; no labels in this zip |\n| `xray/panoramic/dentex_val_30.jpg` | xray | https://zenodo.org/records/7812323 | CC-BY-4.0 | real | view: panoramic (adult); DENTEX 2023 validation image val_30; no labels in this zip |\n| `xray/panoramic/dentex_val_31.jpg` | xray | https://zenodo.org/records/7812323 | CC-BY-4.0 | real | view: panoramic (adult); DENTEX 2023 validation image val_31; no labels in this zip |\n| `xray/panoramic/dentex_val_32.jpg` | xray | https://zenodo.org/records/7812323 | CC-BY-4.0 | real | view: panoramic (adult); DENTEX 2023 validation image val_32; no labels in this zip |\n| `xray/panoramic/dentex_val_33.jpg` | xray | https://zenodo.org/records/7812323 | CC-BY-4.0 | real | view: panoramic (adult); DENTEX 2023 validation image val_33; no labels in this zip |\n| `xray/panoramic/dentex_val_34.jpg` | xray | https://zenodo.org/records/7812323 | CC-BY-4.0 | real | view: panoramic (adult); DENTEX 2023 validation image val_34; no labels in this zip |\n| `xray/panoramic/dentex_val_35.jpg` | xray | https://zenodo.org/records/7812323 | CC-BY-4.0 | real | view: panoramic (adult); DENTEX 2023 validation image val_35; no labels in this zip |\n| `xray/panoramic/dentex_val_36.jpg` | xray | https://zenodo.org/records/7812323 | CC-BY-4.0 | real | view: panoramic (adult); DENTEX 2023 validation image val_36; no labels in this zip |\n| `xray/periapical/denpar_annotations/denpar_test_301_bone_level.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: Bone_Lines polylines (pixel xy) |\n| `xray/periapical/denpar_annotations/denpar_test_301_keypoints.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: tooth bboxes, CEJ points, apex points |\n| `xray/periapical/denpar_test_301.jpg` | xray | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_301_*.json |\n| `xray/periapical/denpar_annotations/denpar_test_1242_bone_level.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: Bone_Lines polylines (pixel xy) |\n| `xray/periapical/denpar_annotations/denpar_test_1242_keypoints.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: tooth bboxes, CEJ points, apex points |\n| `xray/periapical/denpar_test_1242.jpg` | xray | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_1242_*.json |\n| `xray/periapical/denpar_annotations/denpar_test_458_bone_level.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: Bone_Lines polylines (pixel xy) |\n| `xray/periapical/denpar_annotations/denpar_test_458_keypoints.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: tooth bboxes, CEJ points, apex points |\n| `xray/periapical/denpar_test_458.jpg` | xray | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_458_*.json |\n| `xray/periapical/denpar_annotations/denpar_test_851_bone_level.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: Bone_Lines polylines (pixel xy) |\n| `xray/periapical/denpar_annotations/denpar_test_851_keypoints.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: tooth bboxes, CEJ points, apex points |\n| `xray/periapical/denpar_test_851.jpg` | xray | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_851_*.json |\n| `xray/periapical/denpar_annotations/denpar_test_1079_bone_level.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: Bone_Lines polylines (pixel xy) |\n| `xray/periapical/denpar_annotations/denpar_test_1079_keypoints.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: tooth bboxes, CEJ points, apex points |\n| `xray/periapical/denpar_test_1079.jpg` | xray | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_1079_*.json |\n| `xray/periapical/denpar_annotations/denpar_test_109_bone_level.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: Bone_Lines polylines (pixel xy) |\n| `xray/periapical/denpar_annotations/denpar_test_109_keypoints.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: tooth bboxes, CEJ points, apex points |\n| `xray/periapical/denpar_test_109.jpg` | xray | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_109_*.json |\n| `xray/periapical/denpar_annotations/denpar_test_641_bone_level.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: Bone_Lines polylines (pixel xy) |\n| `xray/periapical/denpar_annotations/denpar_test_641_keypoints.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: tooth bboxes, CEJ points, apex points |\n| `xray/periapical/denpar_test_641.jpg` | xray | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_641_*.json |\n| `xray/periapical/denpar_annotations/denpar_test_1140_bone_level.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: Bone_Lines polylines (pixel xy) |\n| `xray/periapical/denpar_annotations/denpar_test_1140_keypoints.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: tooth bboxes, CEJ points, apex points |\n| `xray/periapical/denpar_test_1140.jpg` | xray | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_1140_*.json |\n| `xray/periapical/denpar_annotations/denpar_test_394_bone_level.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: Bone_Lines polylines (pixel xy) |\n| `xray/periapical/denpar_annotations/denpar_test_394_keypoints.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: tooth bboxes, CEJ points, apex points |\n| `xray/periapical/denpar_test_394.jpg` | xray | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_394_*.json |\n| `xray/periapical/denpar_annotations/denpar_test_716_bone_level.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: Bone_Lines polylines (pixel xy) |\n| `xray/periapical/denpar_annotations/denpar_test_716_keypoints.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: tooth bboxes, CEJ points, apex points |\n| `xray/periapical/denpar_test_716.jpg` | xray | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_716_*.json |\n| `xray/periapical/denpar_annotations/denpar_test_1082_bone_level.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: Bone_Lines polylines (pixel xy) |\n| `xray/periapical/denpar_annotations/denpar_test_1082_keypoints.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: tooth bboxes, CEJ points, apex points |\n| `xray/periapical/denpar_test_1082.jpg` | xray | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_1082_*.json |\n| `xray/periapical/denpar_annotations/denpar_test_583_bone_level.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: Bone_Lines polylines (pixel xy) |\n| `xray/periapical/denpar_annotations/denpar_test_583_keypoints.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: tooth bboxes, CEJ points, apex points |\n| `xray/periapical/denpar_test_583.jpg` | xray | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_583_*.json |\n| `xray/periapical/denpar_annotations/denpar_test_152_bone_level.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: Bone_Lines polylines (pixel xy) |\n| `xray/periapical/denpar_annotations/denpar_test_152_keypoints.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: tooth bboxes, CEJ points, apex points |\n| `xray/periapical/denpar_test_152.jpg` | xray | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_152_*.json |\n| `xray/periapical/denpar_annotations/denpar_test_107_bone_level.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: Bone_Lines polylines (pixel xy) |\n| `xray/periapical/denpar_annotations/denpar_test_107_keypoints.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: tooth bboxes, CEJ points, apex points |\n| `xray/periapical/denpar_test_107.jpg` | xray | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_107_*.json |\n| `xray/periapical/denpar_annotations/denpar_test_1121_bone_level.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: Bone_Lines polylines (pixel xy) |\n| `xray/periapical/denpar_annotations/denpar_test_1121_keypoints.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: tooth bboxes, CEJ points, apex points |\n| `xray/periapical/denpar_test_1121.jpg` | xray | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_1121_*.json |\n| `xray/periapical/denpar_annotations/denpar_test_5_bone_level.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: Bone_Lines polylines (pixel xy) |\n| `xray/periapical/denpar_annotations/denpar_test_5_keypoints.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: tooth bboxes, CEJ points, apex points |\n| `xray/periapical/denpar_test_5.jpg` | xray | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_5_*.json |\n| `xray/periapical/denpar_annotations/denpar_test_474_bone_level.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: Bone_Lines polylines (pixel xy) |\n| `xray/periapical/denpar_annotations/denpar_test_474_keypoints.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: tooth bboxes, CEJ points, apex points |\n| `xray/periapical/denpar_test_474.jpg` | xray | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_474_*.json |\n| `xray/periapical/denpar_annotations/denpar_test_1088_bone_level.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: Bone_Lines polylines (pixel xy) |\n| `xray/periapical/denpar_annotations/denpar_test_1088_keypoints.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: tooth bboxes, CEJ points, apex points |\n| `xray/periapical/denpar_test_1088.jpg` | xray | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_1088_*.json |\n| `xray/periapical/denpar_annotations/denpar_test_178_bone_level.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: Bone_Lines polylines (pixel xy) |\n| `xray/periapical/denpar_annotations/denpar_test_178_keypoints.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: tooth bboxes, CEJ points, apex points |\n| `xray/periapical/denpar_test_178.jpg` | xray | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_178_*.json |\n| `xray/periapical/denpar_annotations/denpar_test_1137_bone_level.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: Bone_Lines polylines (pixel xy) |\n| `xray/periapical/denpar_annotations/denpar_test_1137_keypoints.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: tooth bboxes, CEJ points, apex points |\n| `xray/periapical/denpar_test_1137.jpg` | xray | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_1137_*.json |\n| `xray/periapical/denpar_annotations/denpar_test_666_bone_level.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: Bone_Lines polylines (pixel xy) |\n| `xray/periapical/denpar_annotations/denpar_test_666_keypoints.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: tooth bboxes, CEJ points, apex points |\n| `xray/periapical/denpar_test_666.jpg` | xray | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_666_*.json |\n| `xray/periapical/denpar_annotations/denpar_test_483_bone_level.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: Bone_Lines polylines (pixel xy) |\n| `xray/periapical/denpar_annotations/denpar_test_483_keypoints.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: tooth bboxes, CEJ points, apex points |\n| `xray/periapical/denpar_test_483.jpg` | xray | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_483_*.json |\n| `xray/intraoral/caries_xray_133.jpg` | xray | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | view: Intraoral X-ray (view not given); Source boxes (who drew them unknown), Pascal VOC: 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es) |\n| `xray/intraoral/caries_xray_927.jpg` | xray | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | view: Intraoral X-ray (view not given); Source boxes (who drew them unknown), Pascal VOC: 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es) |\n| `xray/intraoral/caries_xray_652.jpg` | xray | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | view: Intraoral X-ray (view not given); Source boxes (who drew them unknown), Pascal VOC: 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es) |\n| `xray/intraoral/caries_xray_199.jpg` | xray | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | view: Intraoral X-ray (view not given); Source boxes (who drew them unknown), Pascal VOC: 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es) |\n| `xray/intraoral/caries_xray_301.jpg` | xray | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | view: Intraoral X-ray (view not given); Source boxes (who drew them unknown), Pascal VOC: 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es) |\n| `xray/intraoral/caries_xray_718.jpg` | xray | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | view: Intraoral X-ray (view not given); Source boxes (who drew them unknown), Pascal VOC: 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es) |\n| `xray/intraoral/caries_xray_715.jpg` | xray | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | view: Intraoral X-ray (view not given); Source boxes (who drew them unknown), Pascal VOC: 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es) |\n| `xray/intraoral/caries_xray_669.jpg` | xray | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | view: Intraoral X-ray (view not given); Source boxes (who drew them unknown), Pascal VOC: 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es) |\n| `xray/intraoral/caries_xray_136.jpg` | xray | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | view: Intraoral X-ray (view not given); Source boxes (who drew them unknown), Pascal VOC: 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es) |\n| `xray/intraoral/caries_xray_663.jpg` | xray | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | view: Intraoral X-ray (view not given); Source boxes (who drew them unknown), Pascal VOC: 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es) |\n| `xray/intraoral/caries_xray_672.jpg` | xray | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | view: Intraoral X-ray (view not given); Source boxes (who drew them unknown), Pascal VOC: 1 cavity box(es) xmin,ymin,xmax,ymax px: (693,147,738,233); 0 tooth box(es) |\n| `xray/intraoral/caries_xray_479.jpg` | xray | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | view: Intraoral X-ray (view not given); Source boxes (who drew them unknown), Pascal VOC: 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es) |\n| `xray/intraoral/caries_xray_123.jpg` | xray | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | view: Intraoral X-ray (view not given); Source boxes (who drew them unknown), Pascal VOC: 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es) |\n| `xray/intraoral/caries_xray_299.jpg` | xray | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | view: Intraoral X-ray (view not given); Source boxes (who drew them unknown), Pascal VOC: 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es) |\n| `xray/intraoral/caries_xray_120.jpg` | xray | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | view: Intraoral X-ray (view not given); Source boxes (who drew them unknown), Pascal VOC: 1 cavity box(es) xmin,ymin,xmax,ymax px: (234,55,343,190); 0 tooth box(es) |\n| `xray/intraoral/caries_xray_643.jpg` | xray | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | view: Intraoral X-ray (view not given); Source boxes (who drew them unknown), Pascal VOC: 1 cavity box(es) xmin,ymin,xmax,ymax px: (269,86,362,236); 0 tooth box(es) |\n| `xray/intraoral/caries_xray_957.jpg` | xray | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | view: Intraoral X-ray (view not given); Source boxes (who drew them unknown), Pascal VOC: 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es) |\n| `xray/intraoral/caries_xray_209.jpg` | xray | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | view: Intraoral X-ray (view not given); Source boxes (who drew them unknown), Pascal VOC: 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es) |\n| `xray/intraoral/caries_xray_369.jpg` | xray | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | view: Intraoral X-ray (view not given); Source boxes (who drew them unknown), Pascal VOC: 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es) |\n| `xray/intraoral/caries_xray_502.jpg` | xray | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | view: Intraoral X-ray (view not given); Source boxes (who drew them unknown), Pascal VOC: 1 cavity box(es) xmin,ymin,xmax,ymax px: (279,225,375,330); 0 tooth box(es) |\n| `xray/intraoral/caries_xray_220.jpg` | xray | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | view: Intraoral X-ray (view not given); Source boxes (who drew them unknown), Pascal VOC: 1 cavity box(es) xmin,ymin,xmax,ymax px: (132,14,219,52); 0 tooth box(es) |\n| `xray/intraoral/caries_xray_626.jpg` | xray | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | view: Intraoral X-ray (view not given); Source boxes (who drew them unknown), Pascal VOC: 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es) |\n| `xray/intraoral/caries_xray_193.jpg` | xray | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | view: Intraoral X-ray (view not given); Source boxes (who drew them unknown), Pascal VOC: 1 cavity box(es) xmin,ymin,xmax,ymax px: (344,102,446,209); 0 tooth box(es) |\n| `xray/intraoral/caries_xray_657.jpg` | xray | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | view: Intraoral X-ray (view not given); Source boxes (who drew them unknown), Pascal VOC: 1 cavity box(es) xmin,ymin,xmax,ymax px: (351,83,425,152); 0 tooth box(es) |\n| `xray/intraoral/caries_xray_388.jpg` | xray | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | view: Intraoral X-ray (view not given); Source boxes (who drew them unknown), Pascal VOC: 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es) |\n| `xray/intraoral/caries_xray_646.jpg` | xray | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | view: Intraoral X-ray (view not given); Source boxes (who drew them unknown), Pascal VOC: 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es) |\n| `photo/caries_photo_9.jpg` | photo | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown), Pascal VOC: 9 cavity box(es) xmin,ymin,xmax,ymax px: (34,147,58,163) (23,123,33,137) (68,125,82,140) (77,135,96,159) (98,124,116,142) (119,154,135,170) (144,131,153,144) (112,73,118,83) (14,134,24,144); 10 tooth box(es) |\n| `photo/caries_photo_30.jpg` | photo | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown), Pascal VOC: 4 cavity box(es) xmin,ymin,xmax,ymax px: (72,113,84,143) (118,122,127,147) (170,69,177,79) (103,71,114,92); 10 tooth box(es) |\n| `photo/caries_photo_21.jpg` | photo | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown), Pascal VOC: 4 cavity box(es) xmin,ymin,xmax,ymax px: (100,78,112,102) (166,80,177,98) (190,142,206,164) (184,116,189,131); 10 tooth box(es) |\n| `photo/caries_photo_77.jpg` | photo | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown), Pascal VOC: 4 cavity box(es) xmin,ymin,xmax,ymax px: (122,120,135,142) (97,157,128,174) (160,119,171,146) (108,60,121,82); 0 tooth box(es) |\n| `photo/caries_photo_76.jpg` | photo | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown), Pascal VOC: 5 cavity box(es) xmin,ymin,xmax,ymax px: (80,113,94,145) (120,113,129,135) (39,123,53,145) (164,113,173,139) (156,50,173,77); 0 tooth box(es) |\n| `photo/caries_photo_83.jpg` | photo | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown), Pascal VOC: 1 cavity box(es) xmin,ymin,xmax,ymax px: (71,135,82,156); 0 tooth box(es) |\n| `photo/caries_photo_31.jpg` | photo | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown), Pascal VOC: 7 cavity box(es) xmin,ymin,xmax,ymax px: (1,71,11,98) (42,122,51,144) (82,122,92,139) (122,113,131,135) (166,113,172,138) (159,61,169,79) (94,69,106,97); 10 tooth box(es) |\n| `photo/caries_photo_52.jpg` | photo | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown), Pascal VOC: 3 cavity box(es) xmin,ymin,xmax,ymax px: (167,78,177,98) (117,133,124,156) (73,131,86,152); 0 tooth box(es) |\n| `photo/caries_photo_20.jpg` | photo | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown), Pascal VOC: 6 cavity box(es) xmin,ymin,xmax,ymax px: (48,64,55,90) (37,116,41,135) (76,119,83,138) (112,114,119,141) (147,121,152,141) (184,128,194,148); 10 tooth box(es) |\n| `photo/caries_photo_73.jpg` | photo | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown), Pascal VOC: 1 cavity box(es) xmin,ymin,xmax,ymax px: (119,118,130,148); 0 tooth box(es) |\n| `photo/caries_photo_17.jpg` | photo | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown), Pascal VOC: 6 cavity box(es) xmin,ymin,xmax,ymax px: (109,62,116,71) (168,71,176,89) (22,122,33,137) (32,147,52,164) (69,121,99,157) (112,149,133,171); 10 tooth box(es) |\n| `photo/caries_photo_75.jpg` | photo | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown), Pascal VOC: 4 cavity box(es) xmin,ymin,xmax,ymax px: (115,122,131,145) (101,69,113,90) (168,67,182,82) (72,117,83,133); 0 tooth box(es) |\n| `photo/caries_photo_16.jpg` | photo | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown), Pascal VOC: 5 cavity box(es) xmin,ymin,xmax,ymax px: (34,125,44,138) (78,123,84,141) (105,124,112,141) (145,131,155,143) (185,133,195,148); 10 tooth box(es) |\n| `photo/caries_photo_33.jpg` | photo | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown), Pascal VOC: 4 cavity box(es) xmin,ymin,xmax,ymax px: (173,131,187,149) (130,128,140,143) (84,134,98,145) (39,135,50,144); 9 tooth box(es) |\n| `photo/caries_photo_67.jpg` | photo | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown), Pascal VOC: 2 cavity box(es) xmin,ymin,xmax,ymax px: (84,117,93,144) (69,40,96,53); 0 tooth box(es) |\n| `photo/caries_photo_71.jpg` | photo | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown), Pascal VOC: 5 cavity box(es) xmin,ymin,xmax,ymax px: (63,128,74,146) (101,122,110,141) (102,75,114,100) (170,72,179,93) (120,55,162,73); 0 tooth box(es) |\n| `photo/caries_photo_59.jpg` | photo | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown), Pascal VOC: 8 cavity box(es) xmin,ymin,xmax,ymax px: (42,70,60,106) (54,121,62,155) (125,71,150,84) (80,135,94,162) (191,71,207,88) (120,142,130,167) (152,143,160,166) (188,144,196,168); 0 tooth box(es) |\n| `photo/caries_photo_46.jpg` | photo | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown), Pascal VOC: 4 cavity box(es) xmin,ymin,xmax,ymax px: (108,83,117,106) (127,57,160,76) (171,79,184,100) (61,120,75,138); 0 tooth box(es) |\n| `photo/caries_photo_63.jpg` | photo | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown), Pascal VOC: 1 cavity box(es) xmin,ymin,xmax,ymax px: (51,124,67,147); 0 tooth box(es) |\n| `photo/caries_photo_62.jpg` | photo | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown), Pascal VOC: 6 cavity box(es) xmin,ymin,xmax,ymax px: (14,124,33,143) (31,138,52,164) (63,118,104,155) (111,147,132,172) (107,60,118,82) (46,62,56,82); 0 tooth box(es) |\n| `photo/caries_photo_51.jpg` | photo | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown), Pascal VOC: 3 cavity box(es) xmin,ymin,xmax,ymax px: (127,129,138,154) (161,72,171,89) (169,137,177,160); 0 tooth box(es) |\n| `photo/caries_photo_44.jpg` | photo | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown), Pascal VOC: 6 cavity box(es) xmin,ymin,xmax,ymax px: (43,51,51,74) (105,61,111,89) (165,55,173,66) (46,111,51,135) (83,111,92,134) (118,121,128,142); 9 tooth box(es) |\n| `photo/caries_photo_38.jpg` | photo | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown), Pascal VOC: 4 cavity box(es) xmin,ymin,xmax,ymax px: (30,132,43,155) (71,133,83,156) (107,130,117,157) (181,147,193,166); 10 tooth box(es) |\n| `photo/caries_photo_90.jpg` | photo | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown), Pascal VOC: 3 cavity box(es) xmin,ymin,xmax,ymax px: (93,127,103,143) (129,127,143,147) (165,136,176,158); 0 tooth box(es) |\n| `photo/caries_photo_7.jpg` | photo | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown), Pascal VOC: 6 cavity box(es) xmin,ymin,xmax,ymax px: (72,126,85,148) (116,129,128,157) (167,78,178,97) (105,79,113,101) (162,125,168,148) (46,67,58,85); 10 tooth box(es) |\n| `photo/caries_photo_19.jpg` | photo | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown), Pascal VOC: 4 cavity box(es) xmin,ymin,xmax,ymax px: (38,60,46,89) (56,124,65,147) (136,120,142,148) (95,128,102,142); 10 tooth box(es) |\n| `photo/caries_photo_42.jpg` | photo | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown), Pascal VOC: 4 cavity box(es) xmin,ymin,xmax,ymax px: (75,128,87,148) (105,88,112,103) (117,130,127,147) (162,133,170,151); 10 tooth box(es) |\n| `photo/caries_photo_27.jpg` | photo | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown), Pascal VOC: 6 cavity box(es) xmin,ymin,xmax,ymax px: (47,79,56,95) (110,87,119,107) (49,122,56,140) (84,124,93,148) (123,130,130,156) (164,131,172,152); 9 tooth box(es) |\n| `photo/caries_photo_4.jpg` | photo | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown), Pascal VOC: 7 cavity box(es) xmin,ymin,xmax,ymax px: (44,69,53,95) (108,78,117,96) (171,71,183,94) (78,126,84,149) (40,133,47,150) (114,136,122,155) (191,145,201,157); 10 tooth box(es) |\n| `photo/caries_photo_68.jpg` | photo | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown), Pascal VOC: 7 cavity box(es) xmin,ymin,xmax,ymax px: (14,131,25,151) (42,130,59,157) (76,131,97,158) (122,127,139,151) (157,125,173,149) (106,83,118,105) (35,84,54,107); 0 tooth box(es) |\n| `photo/caries_photo_60.jpg` | photo | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown), Pascal VOC: 11 cavity box(es) xmin,ymin,xmax,ymax px: (27,139,61,176) (61,126,78,157) (79,164,113,195) (101,128,119,157) (119,163,147,185) (144,132,154,158) (24,20,107,45) (7,177,63,213) (171,185,198,205) (118,203,160,219) (127,17,177,32); 0 tooth box(es) |\n| `photo/caries_photo_29.jpg` | photo | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown), Pascal VOC: 8 cavity box(es) xmin,ymin,xmax,ymax px: (32,126,43,145) (70,132,80,147) (179,137,185,152) (108,127,118,152) (144,135,153,157) (6,153,18,168) (45,161,62,170) (87,163,104,171); 10 tooth box(es) |\n| `xray/panoramic/commons_cleidocranial_dysplasia_teeth.jpg` | xray | https://commons.wikimedia.org/wiki/File:Cleidocranial_dysplasia_teeth.jpg | CC-BY-2.0 | real | view: panoramic; caption: Panoramic view of the jaws showing multiple unerupted supernumerary teeth mimicking premolar, missing gonial angles and underdeveloped maxillary sinuses. |\n| `xray/panoramic/commons_dental_panorama_x_ray.jpg` | xray | https://commons.wikimedia.org/wiki/File:Dental_Panorama_X-ray.jpg | CC-BY-4.0 | real | view: panoramic; caption: Dental panoramic x-ray of an adult man (21 years of age). All four (4) third molars (also known as wisdom teeth) have been removed |\n| `xray/panoramic/commons_idealpano.jpg` | xray | https://commons.wikimedia.org/wiki/File:Idealpano.png | CC0-1.0 | real | view: panoramic; caption: Panoramic x-ray of the full permanent dentition, in very good condition. 19-year-old European male. He wears orthodontic retainers. |\n| `xray/panoramic/commons_opg_bild.jpg` | xray | https://commons.wikimedia.org/wiki/File:OPG-Bild.jpg | CC0-1.0 | real | view: panoramic; caption: OPG-Bild (Orthopantomogramm; siehe Orthopantomographie) |\n| `xray/panoramic/commons_opg_2015_02_04.jpg` | xray | https://commons.wikimedia.org/wiki/File:Opg-2015-02-04.jpg | CC0-1.0 | real | view: panoramic; caption: An Orthopantomogram of an 24-year old patient. |\n| `xray/panoramic/commons_panoramic_radiograph_depicting_transmigrant_maxill.jpg` | xray | https://commons.wikimedia.org/wiki/File:Panoramic-radiograph-depicting-transmigrant-maxillary-right-canine-case-20-with-overretained-deciduous-right-maxillary-c.jpg | CC-BY-4.0 | real | view: panoramic; caption: Panoramic radiograph depicting transmigrant maxillary right canine (case 20) with overretained deciduous right maxillary canine. |\n| `xray/panoramic/commons_panoramicrxhoriz.jpg` | xray | https://commons.wikimedia.org/wiki/File:PanoramicRXhoriz.jpg | CC-BY-3.0 | real | view: panoramic; caption: Radiografía Panorámica, observe la pieza 48 (abajo la última de la izquierda) invertida retenida. Se realizó la cirugía y se extrajo exitosamente. |\n| `xray/panoramic/commons_panorex_radiograph_from_a_patient_with_dentinogene.jpg` | xray | https://commons.wikimedia.org/wiki/File:Panorex_radiograph_from_a_patient_with_dentinogenesis_imperfecta.jpg | CC-BY-2.0 | real | view: panoramic; caption: Panorex radiograph from a patient with dentinogenesis imperfecta |\n| `note/synthetic_medical_history_002.md` | note | none (generated in this folder) | CC0-1.0 | synthetic | diabetes type 2, HbA1c 8.1, penicillin allergy; pairs with synthetic_perio_chart_002 and synthetic_hba1c_002 |\n| `note/synthetic_medication_list_003.md` | note | none (generated in this folder) | CC0-1.0 | synthetic | anticoagulated (warfarin), INR 2.6; pairs with synthetic_inr_003 |\n| `note/synthetic_medical_history_004.md` | note | none (generated in this folder) | CC0-1.0 | synthetic | oral bisphosphonate 6 y (MRONJ risk) |\n| `note/synthetic_medical_history_005.md` | note | none (generated in this folder) | CC0-1.0 | synthetic | child 9 y, mild asthma; mixed dentition age; pairs with synthetic_caries_risk_005 |\n| `note/synthetic_soap_note_006.md` | note | none (generated in this folder) | CC0-1.0 | synthetic | perio re-eval: stage III grade B periodontitis, improving |\n| `result/synthetic_hba1c_002.json` | result | none (generated in this folder) | CC0-1.0 | synthetic | HbA1c 8.1 % flagged H, fasting glucose 162 H |\n| `result/synthetic_inr_003.json` | result | none (generated in this folder) | CC0-1.0 | synthetic | INR 2.6 on warfarin (in target range), PT 29.8 H |\n| `result/synthetic_cbc_007.json` | result | none (generated in this folder) | CC0-1.0 | synthetic | CBC all within range (pre-implant) |\n| `result/synthetic_inr_008.json` | result | none (generated in this folder) | CC0-1.0 | synthetic | INR 1.0 normal, not anticoagulated |\n| `result/synthetic_biopsy_009.md` | result | none (generated in this folder) | CC0-1.0 | synthetic | biopsy: leukoplakia lateral tongue, mild epithelial dysplasia, no carcinoma |\n| `result/synthetic_biopsy_010.md` | result | none (generated in this folder) | CC0-1.0 | synthetic | biopsy: irritation fibroma buccal mucosa, benign |\n| `result/synthetic_perio_chart_002.json` | result | none (generated in this folder) | CC0-1.0 | synthetic | periodontitis pattern; sites >=5mm = 67, BOP 47.6% |\n| `result/synthetic_caries_risk_005.json` | result | none (generated in this folder) | CC0-1.0 | synthetic | caries risk moderate (child 9 y) |\n| `result/synthetic_caries_risk_011.json` | result | none (generated in this folder) | CC0-1.0 | synthetic | caries risk high (teen 16 y, braces) |\n\n### v2 credits (CC-BY and CC0)\n\nChanges for every image below: resized to at most 2048 px long side where larger, metadata removed, re-encoded as JPEG. Annotation JSON: unchanged copy.\n\n| files | author / credit | license | changes |\n|---|---|---|---|\n| 13 files, e.g. `xray/panoramic/age_9_2.jpg` | saher, duaa; Saadoon, Bashar. \"Panoramic Dental X-rays for Age Estimation\". Zenodo, 2025. https://zenodo.org/records/16745408 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ | CC-BY-4.0 | resized, metadata removed, re-encoded JPEG |\n| 30 files, e.g. `xray/panoramic/dentex_val_0.jpg` | Er, Sezgin et al. \"DENTEX CHALLENGE 2023\". Zenodo, 2023. https://zenodo.org/records/7812323 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ | CC-BY-4.0 | resized, metadata removed, re-encoded JPEG |\n| 66 files, e.g. `xray/periapical/denpar_annotations/denpar_test_301_bone_level.json` | Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ | CC-BY-4.0 | resized, metadata removed, re-encoded JPEG |\n| 58 files, e.g. `xray/intraoral/caries_xray_133.jpg` | Rashid, Umer. \"Dental Caries Dataset\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ | CC-BY-4.0 | resized, metadata removed, re-encoded JPEG |\n| `xray/panoramic/commons_cleidocranial_dysplasia_teeth.jpg` | Garg RK, Agrawal P. Clinical spectrum of cleidocranial dysplasia: a case report. Cases Journal 2008;1:377. doi:10.1186/1757-1626-1-377. \"Cleidocranial dysplasia teeth.jpg\" (Wikimedia Commons). License: CC BY 2.0 https://creativecommons.org/licenses/by/2.0/ | CC-BY-2.0 | resized, metadata removed, re-encoded JPEG |\n| `xray/panoramic/commons_dental_panorama_x_ray.jpg` | Farhang Amini. \"Dental Panorama X-ray.jpg\" (Wikimedia Commons). License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ | CC-BY-4.0 | resized, metadata removed, re-encoded JPEG |\n| `xray/panoramic/commons_idealpano.jpg` | Roquex. \"Idealpano.png\" (Wikimedia Commons). License: CC0 | CC0-1.0 | resized, metadata removed, re-encoded JPEG |\n| `xray/panoramic/commons_opg_bild.jpg` | Vater von Benutzer:Sloyment. \"OPG-Bild.jpg\" (Wikimedia Commons). License: CC0 | CC0-1.0 | resized, metadata removed, re-encoded JPEG |\n| `xray/panoramic/commons_opg_2015_02_04.jpg` | MartinThoma. \"Opg-2015-02-04.jpg\" (Wikimedia Commons). License: CC0 | CC0-1.0 | resized, metadata removed, re-encoded JPEG |\n| `xray/panoramic/commons_panoramic_radiograph_depicting_transmigrant_maxill.jpg` | Gaurav Sharma, Archna Nagpal. \"Panoramic-radiograph-depicting-transmigrant-maxillary-right-canine-case-20-with-overretained-deciduous-right-maxillary-c.jpg\" (Wikimedia Commons). License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ | CC-BY-4.0 | resized, metadata removed, re-encoded JPEG |\n| `xray/panoramic/commons_panoramicrxhoriz.jpg` | DrShay. \"PanoramicRXhoriz.jpg\" (Wikimedia Commons). License: CC BY 3.0 https://creativecommons.org/licenses/by/3.0/ | CC-BY-3.0 | resized, metadata removed, re-encoded JPEG |\n| `xray/panoramic/commons_panorex_radiograph_from_a_patient_with_dentinogene.jpg` | Zhang X, Chen L, Liu J, Zhao Z, Qu E, Wang X, Chang W, Xu C, Wang QK, Liu M. \"A novel DSPP mutation is associated with type II dentinogenesis imperfecta in a Chinese family.\" BMC Medical Genetics 2007, 8:52 (https://doi.org/10.1186/1471-2350-8-52). \"Panorex radiograph from a patient with dentinogenesis imperfecta.jpg\" (Wikimedia Commons). License: CC BY 2.0 https://creativecommons.org/licenses/by/2.0/ | CC-BY-2.0 | resized, metadata removed, re-encoded JPEG |\n\n### Linked only in v2 (nothing copied)\n\n| set | link | why |\n|---|---|---|\n| Commons BY-SA dental files (67 found in search) | https://commons.wikimedia.org/wiki/Category:Dental_radiographs | CC BY-SA: share-alike, fails the CC0/CC-BY rule |\n| Commons \"Public domain\" tagged dental files (127 found) | https://commons.wikimedia.org/wiki/Category:Dental_radiographs | PD tags are not CC0; rule allows only CC0 or CC-BY |\n| Commons \"Ortopantomografía.jpg\" | https://commons.wikimedia.org/wiki/File:Ortopantomograf%C3%ADa.jpg | CC BY 2.5 es (ported licence), skipped for a clean SPDX id |\n| Zenodo 15487430 panoramic YOLO set | https://zenodo.org/records/15487430 | CC-BY-4.0 but one 1.4 GB zip; not needed |\n| Zenodo 13772918 periapical lesions | https://zenodo.org/records/13772918 | CC-BY-4.0 but one 918 MB zip; not needed |\n| DENTEX training data (labeled) | https://zenodo.org/records/7812323 | CC-BY-4.0 but 10.9 GB; only the 150 MB unlabeled validation zip was used |\n| Tufts Dental Database | https://tdd.ece.tufts.edu/ | custom use terms and a request form, not CC |\n| Kaggle dental sets | https://www.kaggle.com/ | need a login |\n| Mendeley / Figshare dental sets | n/a | not checked in the time box |\n\nBitewing: no CC0/CC-BY file that is clearly a bitewing was found. `xray/intraoral/caries_xray_*` are intraoral crops; the source does not say bitewing or periapical.\n\n### v2 synthetic files\n\nEach file's first line says SYNTHETIC. Names follow `dental-crew/fixtures/practice.json` (made-up, marked SYNTHETIC). IDs are SYN-01xx. No date of birth, MRN, SSN, CDT or billing codes. Values are in normal ranges except where the case needs them (HbA1c 8.1, INR 2.6 on warfarin, dysplasia biopsy, high caries risk).\n\n";
 // src/screens-front.tsx
 var addDays = (d, n) => {
 	const x = /* @__PURE__ */ new Date(`${d}T12:00:00`);
@@ -4206,6 +5200,7 @@ var credits = MANIFEST_default.slice(MANIFEST_default.indexOf("Attribution (CC-B
 function About() {
 	const { api, user, notify, mock, rootOk, recheckRoot } = useApp();
 	const s = useLoad(() => api.settings(), []);
+	const cr = useLoad(() => rootOk ? api.credits() : Promise.resolve(null), [rootOk]);
 	const [root, setRoot] = useState(null);
 	const [msg, setMsg] = useState(null);
 	const [confirm, setConfirm] = useState("");
@@ -4261,7 +5256,7 @@ function About() {
 						className: "dc-h3",
 						children: "Data notice"
 					}),
-					/* @__PURE__ */ jsx("p", { children: NOTICE }),
+					/* @__PURE__ */ jsx("p", { children: NOTICE$1 }),
 					/* @__PURE__ */ jsx("p", { children: "Every patient here is SYNTHETIC. Images are public test images. No message is ever really sent." })
 				]
 			}),
@@ -4333,6 +5328,36 @@ function About() {
 								})]
 							})
 						] })
+					})
+				]
+			}),
+			cr.data && /* @__PURE__ */ jsxs(Card, {
+				className: "dc-card dc-credits",
+				children: [
+					/* @__PURE__ */ jsx("h3", {
+						className: "dc-h3",
+						children: "Credits"
+					}),
+					/* @__PURE__ */ jsxs("p", {
+						className: "dc-meta",
+						children: ["From manifest.json in your test-data folder. ", cr.data.note]
+					}),
+					/* @__PURE__ */ jsx("ul", {
+						className: "dc-plain",
+						children: cr.data.credits.map((c) => /* @__PURE__ */ jsxs("li", { children: [
+							authorOf(c.author) || "Author not given",
+							" · ",
+							c.license_url ? /* @__PURE__ */ jsx("a", {
+								href: c.license_url,
+								target: "_blank",
+								rel: "noreferrer",
+								children: c.license
+							}) : c.license,
+							" · ",
+							c.images,
+							" ",
+							c.images === 1 ? "image" : "images"
+						] }, `${c.author}|${c.license}`))
 					})
 				]
 			}),
@@ -4807,6 +5832,27 @@ function Chart({ pid, tab = "chart" }) {
 						pt.notes.length === 0 && /* @__PURE__ */ jsx(Empty, {
 							icon: "📝",
 							title: "No notes yet."
+						}),
+						(d.files ?? []).length > 0 && /* @__PURE__ */ jsxs(Card, {
+							className: "dc-card",
+							children: [/* @__PURE__ */ jsx("h3", {
+								className: "dc-h3",
+								children: "Synthetic files on record"
+							}), /* @__PURE__ */ jsx("ul", {
+								className: "dc-plain",
+								children: d.files.map((f) => /* @__PURE__ */ jsxs("li", { children: [
+									/* @__PURE__ */ jsx("code", { children: f.path.split("/").pop() }),
+									" ",
+									/* @__PURE__ */ jsxs("span", {
+										className: "dc-meta",
+										children: [
+											f.type,
+											" · ",
+											f.labels.replace(/; patient: P-\d{3}$/, "")
+										]
+									})
+								] }, f.path))
+							})]
 						})
 					]
 				}),
@@ -4911,9 +5957,11 @@ function useImageUrl(id) {
 	const { api } = useApp();
 	return useLoad(() => id ? api.imageFile(id) : Promise.resolve(null), [id]);
 }
-var altOf = (img, pid) => `${img.type === "xray" ? img.path.includes("panoramic") ? "Panoramic X-ray" : "Periapical X-ray" : "Intraoral photo"}, ${fmtDate(img.taken_on)}, ${pid ?? "unassigned"}`;
+var altOf = (img, pid) => `${viewLabel(img)}, ${fmtDate(img.taken_on)}, ${pid ?? "unassigned"}`;
 function Thumb({ img, drafts, onOpen }) {
+	const { api } = useApp();
 	const f = useImageUrl(img.id);
+	const info = useLoad(() => api.image(img.id), [img.id]);
 	return /* @__PURE__ */ jsxs("button", {
 		className: "dc-thumb",
 		onClick: onOpen,
@@ -4928,10 +5976,14 @@ function Thumb({ img, drafts, onOpen }) {
 			/* @__PURE__ */ jsxs("span", { children: [
 				/* @__PURE__ */ jsx("strong", { children: img.id }),
 				" · ",
-				img.type,
+				viewLabel(img),
 				" · ",
 				fmtDate(img.taken_on)
 			] }),
+			f.data && info.data && /* @__PURE__ */ jsx(Credit, {
+				d: info.data,
+				small: true
+			}),
 			drafts > 0 ? /* @__PURE__ */ jsx(Status, {
 				s: "draft",
 				label: `${drafts} drafts`
@@ -4999,6 +6051,7 @@ function Imaging({ imageId }) {
 	const [histIdx, setHistIdx] = useState("0");
 	const pat = useLoad(() => s.data?.patient_id ? api.patient(s.data.patient_id) : Promise.resolve(null), [s.data?.patient_id]);
 	const cmpFile = useImageUrl(compare);
+	const cmpInfo = useLoad(() => compare ? api.image(compare) : Promise.resolve(null), [compare]);
 	const reloadAll = useCallback(() => {
 		s.reload();
 		hist.reload();
@@ -5101,7 +6154,7 @@ function Imaging({ imageId }) {
 						children: [
 							img.id,
 							" · ",
-							img.type === "xray" ? img.path.includes("panoramic") ? "panoramic" : "periapical" : "photo",
+							viewLabel(img),
 							" · ",
 							fmtDate(img.taken_on)
 						]
@@ -5115,9 +6168,8 @@ function Imaging({ imageId }) {
 							}) : "Not linked to a patient",
 							" · ",
 							d.license ?? "license unknown",
-							d.author ? ` · ${d.author.split(". License")[0]}` : "",
-							d.source_url && /* @__PURE__ */ jsxs(Fragment, { children: [" · ", /* @__PURE__ */ jsx("a", {
-								href: d.source_url,
+							safeHref(d.source_url) && /* @__PURE__ */ jsxs(Fragment, { children: [" · ", /* @__PURE__ */ jsx("a", {
+								href: safeHref(d.source_url),
 								target: "_blank",
 								rel: "noreferrer",
 								children: "source"
@@ -5234,13 +6286,13 @@ function Imaging({ imageId }) {
 											children: "Try again"
 										})
 									]
-								}) : /* @__PURE__ */ jsx(Viewer, {
+								}) : /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx(Viewer, {
 									url: file.data?.data_url ?? null,
 									alt: altOf(img, d.patient_id),
 									view,
 									setView,
 									onKey
-								}),
+								}), file.data && /* @__PURE__ */ jsx(Credit, { d })] }),
 								compare && cmpFile.error && /* @__PURE__ */ jsx(Card, {
 									className: "dc-card dc-viewer-unset",
 									children: cmpFile.error.code === "test_data_root_unset" ? /* @__PURE__ */ jsx(UnsetNote, {}) : /* @__PURE__ */ jsxs("div", { children: [
@@ -5253,16 +6305,20 @@ function Imaging({ imageId }) {
 										})
 									] })
 								}),
-								compare && !cmpFile.error && /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx(Viewer, {
-									url: cmpFile.data?.data_url ?? null,
-									alt: `Compare: ${compare}`,
-									view,
-									setView,
-									onKey
-								}), /* @__PURE__ */ jsxs("div", {
-									className: "dc-meta",
-									children: [compare, " · linked zoom and pan"]
-								})] })
+								compare && !cmpFile.error && /* @__PURE__ */ jsxs("div", { children: [
+									/* @__PURE__ */ jsx(Viewer, {
+										url: cmpFile.data?.data_url ?? null,
+										alt: `Compare: ${compare}`,
+										view,
+										setView,
+										onKey
+									}),
+									/* @__PURE__ */ jsxs("div", {
+										className: "dc-meta",
+										children: [compare, " · linked zoom and pan"]
+									}),
+									cmpFile.data && cmpInfo.data && /* @__PURE__ */ jsx(Credit, { d: cmpInfo.data })
+								] })
 							]
 						}),
 						/* @__PURE__ */ jsxs("div", {
@@ -6035,6 +7091,7 @@ var CSS = `
 .dc-unset-note{font-size:13px;border:1px dashed var(--dc-watch);border-left:3px solid var(--dc-watch);border-radius:6px;padding:8px 10px;background:color-mix(in srgb,var(--dc-watch) 10%,transparent);color:var(--dc-text)}.dc-unset-sm{font-size:12px;padding:4px 8px}
 .dc-thumb-ph{display:flex;align-items:center;justify-content:center;padding:6px}.dc-thumb-ph .dc-unset-note{background:var(--dc-surface)}
 .dc-viewer-unset{aspect-ratio:16/9;justify-content:center}
+.dc-credit{font-size:12px;color:var(--dc-muted);margin-top:4px;overflow-wrap:anywhere}.dc-credit-sm{font-size:11px}
 .dc-row-scroll{overflow-x:auto;max-width:100%}.dc-row-scroll>*{flex-wrap:nowrap!important;max-width:none!important;width:max-content}.dc-row-scroll button{white-space:nowrap;flex:none}
 .dc-need-main{display:flex;flex-direction:column;gap:2px}.dc-need-ids{font-size:11px}
 .dc-seed{font-style:italic;border-style:dotted}
@@ -6150,9 +7207,10 @@ var CSS = `
 .dc-slider{display:flex;gap:4px;align-items:center;font-size:13px}
 .dc-slider input{width:90px}
 /* R3h: a real film (1463-2843 px) was cropped at fit, since max-height:100% has no definite height here.
-   The img now fills the 16:9 box and object-fit keeps the whole film in view. */
+   The img fills the 16:9 box; object-fit scale-down keeps the whole film in view and never
+   upscales, so a small image shows at native size, centered (review r5 #9). */
 .dc-viewer{background:var(--dc-viewer);border-radius:8px;aspect-ratio:16/9;overflow:hidden;position:relative;cursor:grab;touch-action:none;width:100%}
-.dc-viewer img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:transform .12s ease-out;user-select:none}
+.dc-viewer img{position:absolute;inset:0;width:100%;height:100%;object-fit:scale-down;transition:transform .12s ease-out;user-select:none}
 .dc-compare{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .dc-strip{display:flex;flex-direction:column;gap:4px;background:var(--dc-soft);border-radius:8px;padding:8px;overflow-x:auto}
 .dc-strip-row{display:flex;gap:2px;align-items:flex-start;min-width:min-content;font-size:12px;flex-wrap:nowrap}
@@ -6806,7 +7864,7 @@ function Assistant({ screen, focus, ask }) {
 						children: "ⓘ"
 					}),
 					" ",
-					NOTICE
+					NOTICE$1
 				]
 			}),
 			/* @__PURE__ */ jsx(Input, {

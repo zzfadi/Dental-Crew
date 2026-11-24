@@ -282,7 +282,7 @@ class Engine:
         cutoff = datetime.now().astimezone() - timedelta(days=KEEP_DAYS)
         async with self.store.lock:
             runs = self.store.get("runs")
-            flipped = 0
+            flipped = dropped = 0
             for run in list(runs.values()):
                 if run["state"] in LIVE:
                     run.update(state="failed", finished_at=now_iso(),
@@ -290,7 +290,9 @@ class Engine:
                     flipped += 1
                 elif datetime.fromisoformat(run["created_at"]) < cutoff:
                     del runs[run["id"]]
-            self.store.put("runs", runs)
+                    dropped += 1
+            if flipped or dropped:  # d-wire: a start with nothing to sweep leaves runs.json byte-identical
+                self.store.put("runs", runs)
         return flipped
 
     async def shutdown(self) -> None:

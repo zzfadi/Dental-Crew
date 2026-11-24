@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { useAppApi, useNavigate, useTheme } from '@kirocrew/app-sdk'
 import { Btn, Skeleton } from '@kirocrew/app-sdk/ui'
 import { ApiError, flag, makeClient, realTransport, toApiError } from './api'
-import { fmtDate, fmtTime } from './shared'
+import { Credit, fmtDate, fmtTime } from './shared'
 import { CSS } from './styles'
 import type * as T from './types'
 
@@ -51,7 +51,7 @@ export default function PatientPanel() {
             <div><strong>{p.first_name} {p.last_name}</strong> <span className="dc-meta">· {p.age} · {p.id} (synthetic)</span></div>
             {p.medical_alerts.length > 0 && <div className="dc-alerts">{p.medical_alerts.map(a => <span key={a.text}>⚠ {a.text}</span>)}</div>}
             <div className="dc-meta">{v.next ? `Next visit: ${fmtDate(v.next.start)} ${fmtTime(v.next.start)}` : 'No visit booked'}</div>
-            {v.img && <div className="dc-panel-img">{v.url && <img src={v.url} alt={`${v.img.image.type} ${v.img.image.id}`} />}{!v.url && v.unset && <div className="dc-unset-note dc-unset-sm" role="note">The test-data folder is not set. Set it in Dental → About → Settings.</div>}<div className="dc-meta">{v.img.image.id} · AI findings: {counts}</div></div>}
+            {v.img && <div className="dc-panel-img">{v.url && <img src={v.url} alt={`${v.img.image.type} ${v.img.image.id}`} />}{v.url && <Credit d={v.img} small />}{!v.url && v.unset && <div className="dc-unset-note dc-unset-sm" role="note">The test-data folder is not set. Set it in Dental → About → Settings.</div>}<div className="dc-meta">{v.img.image.id} · AI findings: {counts}</div></div>}
             <Btn primary onClick={() => nav(`/apps/dental-crew#/patients/${p.id}`)}>Open in Dental</Btn>
           </>}
       </div>

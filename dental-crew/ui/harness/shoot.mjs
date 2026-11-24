@@ -169,7 +169,7 @@ rec('synthetic_banner_every_screen', noBanner.length === 0, noBanner.join(' '))
   const spot = !!(await p.$('.dc-viewer-unset .dc-unset-note')); const t = await text(p)
   await p.screenshot({ path: OUT + 'v2-run-unset-1280.png' }); results.shots.push('v2-run-unset-1280.png'); await p.close()
   const p2 = await open('mock=1&unset=1', 'patients/P-002/images'); const thumbs = (await p2.$$('.dc-thumb .dc-unset-note')).length; await p2.close()
-  rec('run_409_test_data_root_unset_points_to_about_settings', run && !!link && spot && thumbs === 2 && t.includes('The test-data folder is not set.'), `run_disabled=${run} viewer_note=${spot} thumb_notes=${thumbs}`) }
+  rec('run_409_test_data_root_unset_points_to_about_settings', run && !!link && spot && thumbs === 4 && t.includes('The test-data folder is not set.'), `run_disabled=${run} viewer_note=${spot} thumb_notes=${thumbs}`) }
 { const p = await open('mock=1&as=prov-1', 'halloween'); await p.click('button:has-text("Make a card with Kiro")'); await p.click('button:has-text("Send to agent")'); await p.waitForTimeout(5500)
   const keep = (await p.$$('button:has-text("Keep")')).length; await p.close()
   rec('halloween_keep_for_dentist_or_hygienist', keep > 0, `keep buttons for dentist=${keep}; front desk gets 403 in the backend test`) }
@@ -238,8 +238,10 @@ const contrast = (fg, bg) => { const L = c => { const v = c.match(/\d+(\.\d+)?/g
   await p.close()
   const p2 = await open('mock=1', 'today', 1280); const wide = await p2.$eval('.dc-you-head', e => getComputedStyle(e).display); await p2.close()
   rec('ux12_role_picker_in_more_sheet_on_phones', head === 'none' && sheet === true && wide !== 'none', `header=${head} sheet=${sheet} wide=${wide}`) }
-{ const p = await open('mock=1', 'imaging/IMG-001'); const t = await text(p); const title = await p.$eval('button:has-text("Compare")', e => e.getAttribute('title')); await p.close()
-  rec('ux13_compare_disabled_says_why', t.includes('This patient has one image.') && title === 'This patient has one image.', '') }
+{ const p = await open('mock=1', 'imaging/IMG-001'); const t = await text(p); const on = await p.$eval('button:has-text("Compare")', e => !e.disabled); await p.close()
+  const p2 = await open('mock=1', 'imaging/IMG-015'); const title = await p2.$eval('button:has-text("Compare")', e => [e.disabled, e.getAttribute('title')]); await p2.close()
+  // d-wire: every patient now has several images, so Compare is on; the reason shows where there is no other image (IMG-015, unassigned).
+  rec('ux13_compare_disabled_says_why', on && !t.includes('This patient has one image.') && title[0] === true && title[1] === 'This patient has one image.', `IMG-001 compare on=${on}; IMG-015 ${title}`) }
 { const p = await open('mock=1', 'today'); const t = await p.$eval('.dc-asst', e => e.innerText); await p.close()
   rec('ux14_ask_in_chat_disabled_hint', t.includes('Type a question first.'), '') }
 

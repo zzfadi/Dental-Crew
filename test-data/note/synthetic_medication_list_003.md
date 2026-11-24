@@ -1,6 +1,6 @@
 # SYNTHETIC medication list (not a real patient)
 
-Patient: Wanda Warfarin-Wells (SYNTHETIC), ID SYN-0103, 71 y, F. Reconciled 2026-11-02.
+Patient: Wanda Warfarin-Wells (SYNTHETIC), ID P-012, 71 y, F. Reconciled 2026-11-02.
 
 | drug | dose | why | dental note |
 |---|---|---|---|

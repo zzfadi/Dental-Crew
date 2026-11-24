@@ -1,6 +1,7 @@
-{"_notice": "SYNTHETIC SAMPLE. Invented values, not a real patient. For dental-crew demo only.",
+{
+ "_notice": "SYNTHETIC SAMPLE. Invented values, not a real patient. For dental-crew demo only.",
  "patient": {
-  "id": "SYN-0103",
+  "id": "P-012",
   "name": "Wanda Warfarin-Wells (SYNTHETIC)",
   "age": 71,
   "sex": "F"

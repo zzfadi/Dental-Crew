@@ -17,9 +17,9 @@ from typing import Any, Callable
 
 from aiohttp import web
 
-from .core import ApiError, check_root, get_app
+from .core import LICENSE_URLS, PATIENT_TAG, ApiError, check_root, get_app, safe_url, view_label
 from .engine import LIVE
-from .store import PROVIDER_NOTICE, TZ, build_seed, now_iso, review_of
+from .store import PROVIDER_NOTICE, norm_test_path, TZ, build_seed, now_iso, review_of
 
 MAX_IMAGE_BYTES = 15 * 1024 * 1024
 FACT_LABEL = "Demo only. Not FDA-cleared. Not for clinical decisions."
@@ -312,7 +312,28 @@ async def get_patient(app, request, body):
                                key=lambda a: a["start"]),
         "claims": [{"id": c["id"], "status": c["status"], "carrier": c["carrier"], "updated_on": c["updated_on"]}
                    for c in app.store.get("claims").values() if c["patient_id"] == p["id"]],
-        "images": images}
+        "images": images,
+        # d-wire (review r5 #7): synthetic files whose manifest label ends "patient: <this id>".
+        "files": [{"path": "test-data/" + e["path"], "type": e["type"], "labels": e["labels"]}
+                  for e in app.manifest_entries()
+                  if e["type"] in ("note", "result") and (t := PATIENT_TAG.search(e["labels"])) and t.group(1) == p["id"]]}
+
+
+@route("GET", "/credits")
+async def credits(app, request, body):
+    """About -> Credits, from manifest.json at runtime (review r5 #14). 409 while the folder is unset."""
+    app.test_root()
+    groups: dict = {}
+    for e in app.manifest_entries():
+        if e["type"] not in ("xray", "photo"):
+            continue
+        key = (e.get("author") or "", e["license"])
+        g = groups.setdefault(key, {"author": key[0] or None, "license": e["license"],
+                                    "license_url": LICENSE_URLS.get(e["license"]),
+                                    "source_url": safe_url(e.get("source_url")), "images": 0})
+        g["images"] += 1
+    return 200, {"credits": sorted(groups.values(), key=lambda g: -g["images"]),
+                 "note": "Images resized, metadata removed."}
 
 
 @route("POST", "/patients/{patient_id}/notes")
@@ -346,10 +367,10 @@ async def attach_image(app, request, body):
     taken_on = parse_date(opt(body, "taken_on"), app.store.get("practice")["today"])
     if kind not in ("xray", "photo") or Path(path).suffix.lower() not in (".jpg", ".jpeg", ".png"):
         raise ApiError(400, "bad_type", "Only an X-ray or photo in .jpg, .jpeg or .png.")
-    app.resolve_test_file(path)
+    path = app.canonical_test_path(path)  # one spelling per file: no ./, .. or missing prefix copies
     async with app.store.lock:
         patients = app.store.get("patients")
-        if any(i["path"] == path for i in patients[pid]["images"]):
+        if any(norm_test_path(i["path"]) == path for i in patients[pid]["images"]):
             raise ApiError(409, "already_attached", "That image is already in this chart.")
         img = {"id": "IMG-" + secrets.token_hex(4), "path": path, "type": kind, "taken_on": taken_on,
                "result_path": None, "demo_link": True}
@@ -426,8 +447,10 @@ async def get_image(app, request, body):
     m = app.manifest_entry(img["path"]) or {}
     cur = app.current_analysis(img["id"])
     pairs = app.store.get("practice").get("pairs", [])
-    return 200, {"image": img, "patient_id": pid, "license": m.get("license"), "author": m.get("author"),
-                 "source_url": m.get("source_url"), "current_analysis": cur, "findings": findings_of(app, cur),
+    lic = m.get("license")
+    return 200, {"image": img, "patient_id": pid, "license": lic, "author": m.get("author"),
+                 "license_url": LICENSE_URLS.get(lic), "view_label": view_label(img),
+                 "source_url": safe_url(m.get("source_url")), "current_analysis": cur, "findings": findings_of(app, cur),
                  "pair_note_paths": [n for p in pairs if p["image_path"] == img["path"] for n in p["note_paths"]]}
 
 

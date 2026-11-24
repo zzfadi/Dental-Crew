@@ -1,7 +1,7 @@
 {
  "unset_every_image_spot_and_ai_button_says_so": {
   "ok": true,
-  "info": "viewer_note=true run_disabled=true run_note=true broken_imgs=0 thumb_notes=2 halloween_notes=2"
+  "info": "viewer_note=true run_disabled=true run_note=true broken_imgs=0 thumb_notes=4 halloween_notes=2"
  },
  "about_settings_saves_test_data_root": {
   "ok": true,
@@ -22,5 +22,25 @@
  "live_compare_two_drawn_linked_zoom": {
   "ok": true,
   "info": "naturalWidth=400,600 transforms equal=true"
+ },
+ "dwire_patient_files_named_on_chart": {
+  "ok": true,
+  "info": "P-006 images=13"
+ },
+ "dwire_intraoral_label_and_credit": {
+  "ok": true,
+  "info": "Rashid, Umer. \"Dental Caries Dataset\". Zenodo, 2021. https://zenodo.org/records/4907880 · CC-BY-4.0 · resized, metadata removed | https://creativecommons.org/licenses/by/4.0/"
+ },
+ "dwire_small_image_native_not_upscaled": {
+  "ok": true,
+  "info": "{\"nw\":224,\"nh\":224,\"bw\":696,\"bh\":392,\"fit\":\"scale-down\"}"
+ },
+ "dwire_child_gets_age_films_thumbs_credited": {
+  "ok": true,
+  "info": "P-002 thumbs=4; P-006 thumbs with credit 13/13"
+ },
+ "dwire_about_credits_from_manifest": {
+  "ok": true,
+  "info": "21 lines"
  }
 }

@@ -1,8 +1,9 @@
-{"_notice": "SYNTHETIC SAMPLE. Invented values, not a real patient. For dental-crew demo only.",
+{
+ "_notice": "SYNTHETIC SAMPLE. Invented values, not a real patient. For dental-crew demo only.",
  "patient": {
-  "id": "SYN-0111",
-  "name": "Tyler Taffy (SYNTHETIC)",
-  "age": 16,
+  "id": "P-004",
+  "name": "Theo Tartar (SYNTHETIC)",
+  "age": 15,
   "sex": "M"
  },
  "date": "2026-11-09",

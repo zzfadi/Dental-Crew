@@ -1,6 +1,6 @@
 # SYNTHETIC clinical note, perio re-evaluation (not a real patient)
 
-Patient: Gary Gumline (SYNTHETIC), ID SYN-0102, 54 y, M. Visit 2026-11-18.
+Patient: Gus Gumline (SYNTHETIC), ID P-006, 62 y, M. Visit 2026-11-18.
 
 **S:** Gums bleed less since deep cleaning 6 weeks ago. Still some sensitivity to cold lower front. Taking diabetes meds daily.
 

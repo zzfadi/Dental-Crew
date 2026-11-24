@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 import logging
 from pathlib import Path
 
@@ -112,6 +113,10 @@ class App:
 
     resolve_image_file = resolve_test_file
 
+    def canonical_test_path(self, repo_path: str) -> str:
+        """test-data/ plus the real path inside the root, so one file has one spelling (break try d-wire)."""
+        return "test-data/" + self.resolve_test_file(repo_path).relative_to(self.test_root()).as_posix()
+
     def abs_test_path(self, repo_path: str) -> str:
         return str(self.resolve_test_file(repo_path))
 
@@ -122,6 +127,12 @@ class App:
             return None
         rel = repo_path[len("test-data/"):] if repo_path.startswith("test-data/") else repo_path
         return next((e for e in entries if e.get("path") == rel), None)
+
+    def manifest_entries(self) -> list:
+        try:
+            return check_root(str(self.test_root()))[1]
+        except ApiError:
+            return []
 
     def current_analysis(self, image_id: str) -> dict | None:
         mine = [a for a in self.store.get("analyses").values() if a["image_id"] == image_id]
@@ -140,6 +151,33 @@ class App:
 
 MANIFEST_TYPES = {"xray", "photo", "result", "note", "annotation"}
 MANIFEST_MAX_BYTES = 1024 * 1024
+
+
+# d-wire credits (review r5 #14): license links come from this fixed map, never from manifest text.
+LICENSE_URLS = {
+    "CC0-1.0": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "CC-BY-2.0": "https://creativecommons.org/licenses/by/2.0/",
+    "CC-BY-3.0": "https://creativecommons.org/licenses/by/3.0/",
+    "CC-BY-4.0": "https://creativecommons.org/licenses/by/4.0/",
+}
+PATIENT_TAG = re.compile(r"(?:^|; )patient: (P-\d{3})\Z")  # \Z: a trailing newline does not count
+
+
+def safe_url(u) -> str | None:
+    """Only a plain https URL from the manifest becomes a link (no javascript:, data: or spaces)."""
+    return u if isinstance(u, str) and re.fullmatch(r"https://[A-Za-z0-9.-]+(/[A-Za-z0-9._~%/:@!$&'()*+,;=?#-]*)?", u) else None
+
+
+def view_label(img: dict) -> str:
+    """How an image is named on screen (review r5 #13). Never 'bitewing' or 'periapical' for xray/intraoral/."""
+    p = img.get("path", "")
+    if img.get("type") == "photo":
+        return "Intraoral photo"
+    if "/panoramic/" in p:
+        return "Panoramic X-ray"
+    if "/periapical/" in p:
+        return "Periapical X-ray"
+    return "Intraoral X-ray (view not given)"
 
 
 def check_root(root: str) -> tuple[Path, list]:
@@ -173,6 +211,7 @@ def check_root(root: str) -> tuple[Path, list]:
         and e.get("type") in MANIFEST_TYPES
         and isinstance(e.get("source_url"), str) and isinstance(e.get("license"), str)
         and isinstance(e.get("synthetic"), bool) and isinstance(e.get("labels"), str)
+        and isinstance(e.get("author", ""), str)
         for e in entries)
     if not ok:
         no("bad_manifest", "That manifest.json is not this app's test-data list.")

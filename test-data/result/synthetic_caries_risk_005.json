@@ -1,9 +1,10 @@
-{"_notice": "SYNTHETIC SAMPLE. Invented values, not a real patient. For dental-crew demo only.",
+{
+ "_notice": "SYNTHETIC SAMPLE. Invented values, not a real patient. For dental-crew demo only.",
  "patient": {
-  "id": "SYN-0105",
-  "name": "Penny Pumpkin (SYNTHETIC)",
+  "id": "P-002",
+  "name": "Pip Pumpkinseed (SYNTHETIC)",
   "age": 9,
-  "sex": "F"
+  "sex": "M"
  },
  "date": "2026-10-21",
  "tool": "CAMBRA-style form (SYNTHETIC)",

@@ -1,6 +1,6 @@
 # SYNTHETIC oral pathology report (not a real patient)
 
-Patient: Sam Smokestack (SYNTHETIC), ID SYN-0109, 63 y, M. Case SYN-PATH-0009. Received 2026-11-12. Reported 2026-11-16.
+Patient: Felix Flossworth (SYNTHETIC), ID P-010, 55 y, M. Case SYN-PATH-0009. Received 2026-11-12. Reported 2026-11-16.
 
 Submitting dentist: Dr. Ben Bicuspid (SYNTHETIC). Pathologist: Dr. Iris Incisor (SYNTHETIC).
 

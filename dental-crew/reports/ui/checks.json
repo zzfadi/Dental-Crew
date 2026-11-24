@@ -175,7 +175,7 @@
   },
   "run_409_test_data_root_unset_points_to_about_settings": {
    "ok": true,
-   "info": "run_disabled=true viewer_note=true thumb_notes=2"
+   "info": "run_disabled=true viewer_note=true thumb_notes=4"
   },
   "halloween_keep_for_dentist_or_hygienist": {
    "ok": true,
@@ -207,7 +207,7 @@
   },
   "ux3_imaging_two_columns_from_1100_assistant_collapsed": {
    "ok": true,
-   "info": "[{\"w\":1280,\"two\":true,\"fw\":320,\"runTop\":351,\"asst\":\"none\"},{\"w\":1100,\"two\":true,\"fw\":320,\"runTop\":351,\"asst\":\"none\"},{\"w\":1099,\"two\":false,\"fw\":987,\"runTop\":955,\"asst\":\"none\"}]"
+   "info": "[{\"w\":1280,\"two\":true,\"fw\":320,\"runTop\":351,\"asst\":\"none\"},{\"w\":1100,\"two\":true,\"fw\":320,\"runTop\":351,\"asst\":\"none\"},{\"w\":1099,\"two\":false,\"fw\":987,\"runTop\":976,\"asst\":\"none\"}]"
   },
   "ux3_assistant_still_open_on_other_screens_at_1280": {
    "ok": true,
@@ -239,7 +239,7 @@
   },
   "ux13_compare_disabled_says_why": {
    "ok": true,
-   "info": ""
+   "info": "IMG-001 compare on=true; IMG-015 true,This patient has one image."
   },
   "ux14_ask_in_chat_disabled_hint": {
    "ok": true,

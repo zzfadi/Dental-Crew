@@ -1,8 +1,9 @@
-{"_notice": "SYNTHETIC SAMPLE. Invented values, not a real patient. For dental-crew demo only.",
+{
+ "_notice": "SYNTHETIC SAMPLE. Invented values, not a real patient. For dental-crew demo only.",
  "patient": {
-  "id": "SYN-0107",
-  "name": "Carl Crown (SYNTHETIC)",
-  "age": 45,
+  "id": "P-008",
+  "name": "Bram Bitewing (SYNTHETIC)",
+  "age": 41,
   "sex": "M"
  },
  "collected": "2026-11-05",

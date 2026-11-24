@@ -1,6 +1,6 @@
 # SYNTHETIC oral pathology report (not a real patient)
 
-Patient: Fiona Fibroma (SYNTHETIC), ID SYN-0110, 38 y, F. Case SYN-PATH-0010. Received 2026-10-28. Reported 2026-10-31.
+Patient: Luna Lingual (SYNTHETIC), ID P-009, 30 y, F. Case SYN-PATH-0010. Received 2026-10-28. Reported 2026-10-31.
 
 Submitting dentist: Dr. Ada Molar (SYNTHETIC). Pathologist: Dr. Iris Incisor (SYNTHETIC).
 

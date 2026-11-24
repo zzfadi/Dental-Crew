@@ -211,3 +211,64 @@ class Store:
         tmp.write_bytes(buf.getvalue())
         tmp.replace(target)
         return f"data/backups/{target.name}"
+
+
+def norm_test_path(p: str) -> str:
+    """One spelling for a stored test-data path, without touching the disk."""
+    import posixpath
+
+    rel = p[len("test-data/"):] if p.startswith("test-data/") else p
+    return "test-data/" + posixpath.normpath(rel).lstrip("/")
+
+
+def migrate_additive(store: "Store", seed: dict, at: str) -> dict:
+    """Bring an already-seeded store up to a newer fixture by adding only (review r5 #10).
+
+    Adds patients whose id is not in the store, and, on stored patients, images whose id
+    and path are both new. Nothing else is written: runs, analyses, findings, claims,
+    settings, practice, meta and every existing patient field stay as they are. The
+    applied fixture hash is recorded in a new key, "migrations". Before the first write
+    data/kv is copied once to data/backups/pre-migrate-<hash>/. Running it again, or on a
+    partly migrated store, adds only what is still missing. Call it under store.lock.
+    """
+    sha = seed["meta"]["fixture_sha256"]
+    done = store.get("migrations")
+    if not isinstance(done, dict):  # break try: a corrupt value must not stop every start
+        done = {}
+    if store.get("meta").get("fixture_sha256") == sha or sha in done:
+        return {"applied": False, "reason": "up to date", "patients": [], "images": []}
+    patients = store.get("patients")
+    seen_ids = {i["id"] for p in patients.values() for i in p["images"]}
+    seen_ids |= {i["id"] for i in store.get("practice").get("unassigned_images", [])}
+    add_patients, add_images = [], []
+    for pid, sp in seed["patients"].items():
+        if pid not in patients:
+            if any(i["id"] in seen_ids for i in sp["images"]):
+                continue  # an id clash: leave it for a person to look at
+            add_patients.append(pid)
+            continue
+        paths = {norm_test_path(i["path"]) for i in patients[pid]["images"]}
+        add_images += [(pid, i) for i in sp["images"] if i["id"] not in seen_ids and norm_test_path(i["path"]) not in paths]
+    if add_patients or add_images:
+        _backup_once(store.data_dir, sha)
+        for pid in add_patients:
+            patients[pid] = copy.deepcopy(seed["patients"][pid])
+        for pid, img in add_images:
+            patients[pid]["images"].append(copy.deepcopy(img))
+        store.put("patients", patients)
+    done[sha] = {"applied_at": at, "patients": add_patients, "images": [i["id"] for _, i in add_images]}
+    store.put("migrations", done)
+    return {"applied": True, "patients": add_patients, "images": [i["id"] for _, i in add_images]}
+
+
+def _backup_once(data_dir: Path, sha: str) -> Path:
+    """Copy data/kv to data/backups/pre-migrate-<sha12>/ unless that copy already exists."""
+    import shutil
+
+    target = Path(data_dir) / "backups" / f"pre-migrate-{sha[:12]}"
+    if not target.exists():
+        tmp = target.with_name(target.name + ".tmp")
+        shutil.rmtree(tmp, ignore_errors=True)
+        shutil.copytree(Path(data_dir) / "kv", tmp)
+        tmp.rename(target)
+    return target
