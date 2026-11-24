@@ -3251,8 +3251,9 @@ function Credit({ d, small }) {
 	});
 }
 var safeHref = (u) => u && /^https:\/\/[A-Za-z0-9.-]+(\/[^\s"'<>\\]*)?$/.test(u) ? u : null;
+var base$1 = (p) => p.split(/[\\/]/).pop() || p;
 function plainPaths(md) {
-	return md.replace(/`?((?:docs|test-data|dental-crew|reports|skills|backend|fixtures)\/[^\s`)\]]+)`?/g, (_m, p) => p.split("/").pop() ?? p);
+	return md.replace(/`([^`\s]*[\\/][^`\s]*)`/g, (m, p) => /^[a-z][a-z0-9+.-]*:\/\//i.test(p) ? m : base$1(p)).replace(/(^|[\s(\[])((?:docs|test-data|dental-crew|reports|skills|backend|fixtures)\/[^\s`)\]]+)/g, (_m, pre, p) => pre + base$1(p));
 }
 function ErrText({ e }) {
 	if (e.code === "test_data_root_unset") return /* @__PURE__ */ jsxs("div", {

@@ -225,7 +225,7 @@ def check_payload(tool, action, payload, expect, app_root=APP_ROOT):
             e = _str(payload, key, 80 if key == "title" else 1000)
             if e:
                 return e
-        if re.search(r"[\r\n\u2028\u2029\x85]", payload["title"]):  # FIX-0.3.4 (live check #2)
+        if re.search(r"[\x00-\x1f\x7f\x85\u2028\u2029]", payload["title"]):  # FIX-0.3.4 (live check #2)
             return ("schema_invalid", "title must be one line")
         e = _str(payload, "svg", 60000)
         if e:

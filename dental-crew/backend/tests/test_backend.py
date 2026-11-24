@@ -1257,7 +1257,8 @@ class TestFix034(Base):
         ok = good_halloween()
         self.assertIsNone(checks.check_payload("save_halloween", "halloween", ok, {}))
         for t, code in [("The Moonlit Piano-Key Grin\n\nMade with the patient's OK.", "schema_invalid"),
-                        ("A\rB", "schema_invalid"), ("A\u2028B", "schema_invalid"), ("x" * 81, "too_long")]:
+                        ("A\rB", "schema_invalid"), ("A\u2028B", "schema_invalid"), ("A\x0bB", "schema_invalid"),
+                        ("A\x1cB", "schema_invalid"), ("A\tB", "schema_invalid"), ("x" * 81, "too_long")]:
             self.assertEqual(checks.check_payload("save_halloween", "halloween", dict(ok, title=t), {})[0], code, t)
         self.assertIsNone(checks.check_payload("save_halloween", "halloween", dict(ok, title="x" * 80), {}))
 

@@ -96,8 +96,13 @@ export function Credit({ d, small }: { d: { author: string | null; license: stri
 export const safeHref = (u: string | null | undefined) => (u && /^https:\/\/[A-Za-z0-9.-]+(\/[^\s"'<>\\]*)?$/.test(u) ? u : null)
 // FIX-0.3.4 (live check #3): the host's markdown turns a backticked repo path into a file
 // chip and reads it against the app bundle (not_found). Show such paths as plain file names.
+const base = (p: string) => p.split(/[\\/]/).pop() || p
 export function plainPaths(md: string): string {
-  return md.replace(/`?((?:docs|test-data|dental-crew|reports|skills|backend|fixtures)\/[^\s`)\]]+)`?/g, (_m, p: string) => p.split('/').pop() ?? p)
+  return md
+    // a whole code span that is a path (has / or \, no spaces): its file name, no backticks
+    .replace(/`([^`\s]*[\\/][^`\s]*)`/g, (m, p: string) => (/^[a-z][a-z0-9+.-]*:\/\//i.test(p) ? m : base(p)))
+    // a bare repo path that starts a word (not inside a URL or a longer word)
+    .replace(/(^|[\s(\[])((?:docs|test-data|dental-crew|reports|skills|backend|fixtures)\/[^\s`)\]]+)/g, (_m, pre: string, p: string) => pre + base(p))
 }
 export function ErrText({ e }: { e: ApiError }) {
   if (e.code === 'test_data_root_unset') return <div className="dc-inline-err dc-unset" role="alert">{UNSET} <a href="#/about">Open About</a> <code className="dc-code">{e.code}</code></div>
