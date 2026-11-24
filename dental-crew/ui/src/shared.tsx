@@ -7,7 +7,10 @@ export const FACT = 'Demo only. Not FDA-cleared. Not for clinical decisions.'
 export const DISCLAIMER = 'For dentist review only. Not a diagnosis. Not medical advice.'
 export const NOTICE = 'Images and notes you send go to the model provider your Crew agent uses. They leave this machine.'
 export const DEMO_ROLES = 'Demo roles, not access control'
-export const AGENT = 'dental-crew--dental-analyst'
+// FIX-0.3.4: a dashboard chat resolves an agent by the name its file DECLARES
+// (kiro_crew/config/loader_snapshots.py _materialized_kiro_agent), which is "dental-analyst".
+// The file name "dental-crew--dental-analyst" is only for ctx.turns.run (backend/engine.py).
+export const AGENT = 'dental-analyst'
 // Integration review r3 #2: saves are not auto-approved. App-turn approvals go to the owner's tool-approval
 // prompt in the Kiro Crew dashboard, and to a Slack DM when Slack is set up (kiro_crew/slack/gateway_runtime/
 // turn_approvals.py); an unanswered background prompt is refused after 180 s (dashboard_state.py:1056).
@@ -91,6 +94,11 @@ export function Credit({ d, small }: { d: { author: string | null; license: stri
   return <div className={`dc-credit${small ? ' dc-credit-sm' : ''}`}>{authorOf(d.author) || 'Author not given'} · {href ? <a href={href} target="_blank" rel="noreferrer">{d.license}</a> : d.license} · resized, metadata removed</div>
 }
 export const safeHref = (u: string | null | undefined) => (u && /^https:\/\/[A-Za-z0-9.-]+(\/[^\s"'<>\\]*)?$/.test(u) ? u : null)
+// FIX-0.3.4 (live check #3): the host's markdown turns a backticked repo path into a file
+// chip and reads it against the app bundle (not_found). Show such paths as plain file names.
+export function plainPaths(md: string): string {
+  return md.replace(/`?((?:docs|test-data|dental-crew|reports|skills|backend|fixtures)\/[^\s`)\]]+)`?/g, (_m, p: string) => p.split('/').pop() ?? p)
+}
 export function ErrText({ e }: { e: ApiError }) {
   if (e.code === 'test_data_root_unset') return <div className="dc-inline-err dc-unset" role="alert">{UNSET} <a href="#/about">Open About</a> <code className="dc-code">{e.code}</code></div>
   return <div className="dc-inline-err" role="alert">{e.message} <code className="dc-code">{e.code}</code></div>

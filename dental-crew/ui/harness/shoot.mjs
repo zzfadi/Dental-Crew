@@ -113,7 +113,7 @@ rec('synthetic_banner_every_screen', noBanner.length === 0, noBanner.join(' '))
   await p.screenshot({ path: OUT + 'v2-run-refused-1280.png' }); results.shots.push('v2-run-refused-1280.png')
   await p.click('button:has-text("Ask in chat instead")')
   const chat = await p.evaluate(() => window.__chat)
-  rec('refused_run_plain_sentence_and_ask_in_chat', t.includes('Kiro Crew did not let this app start an agent turn') && chat.length === 1 && chat[0].autoSend === false && chat[0].agent === 'dental-crew--dental-analyst', JSON.stringify(chat[0]).slice(0, 200))
+  rec('refused_run_plain_sentence_and_ask_in_chat', t.includes('Kiro Crew did not let this app start an agent turn') && chat.length === 1 && chat[0].autoSend === false && chat[0].agent === 'dental-analyst', JSON.stringify(chat[0]).slice(0, 200))
   await p.close()
   const p2 = await open('mock=1&runfail=agent_refused', 'imaging/IMG-001')
   await p2.click('button:has-text("Run AI read")'); await p2.click('button:has-text("Send to agent")'); await p2.waitForTimeout(5500)
@@ -244,6 +244,19 @@ const contrast = (fg, bg) => { const L = c => { const v = c.match(/\d+(\.\d+)?/g
   rec('ux13_compare_disabled_says_why', on && !t.includes('This patient has one image.') && title[0] === true && title[1] === 'This patient has one image.', `IMG-001 compare on=${on}; IMG-015 ${title}`) }
 { const p = await open('mock=1', 'today'); const t = await p.$eval('.dc-asst', e => e.innerText); await p.close()
   rec('ux14_ask_in_chat_disabled_hint', t.includes('Type a question first.'), '') }
+
+// FIX-0.3.4: Ask Kiro from Imaging, Claims and Messages opens a chat on the declared agent.
+{ const got = []
+  for (const hash of ['imaging/IMG-014', 'claims/CL-001', 'messages/M-006']) {
+    const p = await open('mock=1', hash)
+    if (!(await p.isVisible('.dc-asst input'))) await p.click('.dc-fab')
+    await p.fill('.dc-asst input', 'What should I look at next?'); await p.click('.dc-asst button:has-text("Ask in chat")')
+    const chat = await p.evaluate(() => window.__chat); got.push(`${hash}=${chat.map(c => c.agent).join(',')}/${chat.every(c => c.autoSend === false)}`)
+    await p.close()
+  }
+  rec('fix034_ask_kiro_uses_declared_agent', got.every(g => g.endsWith('=dental-analyst/true')), got.join(' ')) }
+{ const p = await open('mock=1', 'about'); const t = await p.evaluate(() => document.body.innerText); await p.close()
+  rec('fix034_about_shows_paths_as_plain_text', !/docs\/CONTRACT|test-data\/manifest|dental-crew\/reports\/batch/.test(t) && t.includes('CONTRACT.md') && t.includes('SUMMARY.md'), '') }
 
 writeFileSync(OUT + 'checks.json', JSON.stringify(results, null, 1))
 await browser.close()

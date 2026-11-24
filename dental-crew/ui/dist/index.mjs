@@ -3109,7 +3109,7 @@ var manifest_default = /*#__PURE__*/ JSON.parse("[{\"path\":\"xray/panoramic/age
 var FACT$1 = "Demo only. Not FDA-cleared. Not for clinical decisions.";
 var NOTICE$1 = "Images and notes you send go to the model provider your Crew agent uses. They leave this machine.";
 var DEMO_ROLES = "Demo roles, not access control";
-var AGENT = "dental-crew--dental-analyst";
+var AGENT = "dental-analyst";
 var AppCtx = createContext(null);
 var useApp = () => useContext(AppCtx);
 function toothLabel(t) {
@@ -3251,6 +3251,9 @@ function Credit({ d, small }) {
 	});
 }
 var safeHref = (u) => u && /^https:\/\/[A-Za-z0-9.-]+(\/[^\s"'<>\\]*)?$/.test(u) ? u : null;
+function plainPaths(md) {
+	return md.replace(/`?((?:docs|test-data|dental-crew|reports|skills|backend|fixtures)\/[^\s`)\]]+)`?/g, (_m, p) => p.split("/").pop() ?? p);
+}
 function ErrText({ e }) {
 	if (e.code === "test_data_root_unset") return /* @__PURE__ */ jsxs("div", {
 		className: "dc-inline-err dc-unset",
@@ -5247,7 +5250,7 @@ function About() {
 				children: [/* @__PURE__ */ jsx("h3", {
 					className: "dc-h3",
 					children: "Fact label"
-				}), /* @__PURE__ */ jsx(MarkdownRenderer, { content: FACT_LABEL_default })]
+				}), /* @__PURE__ */ jsx(MarkdownRenderer, { content: plainPaths(FACT_LABEL_default) })]
 			}),
 			/* @__PURE__ */ jsxs(Card, {
 				className: "dc-card",
@@ -5368,7 +5371,7 @@ function About() {
 						className: "dc-h3",
 						children: "Test image credits"
 					}),
-					/* @__PURE__ */ jsx(MarkdownRenderer, { content: credits }),
+					/* @__PURE__ */ jsx(MarkdownRenderer, { content: plainPaths(credits) }),
 					/* @__PURE__ */ jsx("p", {
 						className: "dc-meta",
 						children: "Mock mode shows 480 px copies of these images."
@@ -5802,7 +5805,7 @@ function Chart({ pid, tab = "chart" }) {
 									]
 								}),
 								n.state === "draft" && /* @__PURE__ */ jsx(FactLine, { compact: true }),
-								n.text ? /* @__PURE__ */ jsx(MarkdownRenderer, { content: n.text }) : /* @__PURE__ */ jsxs("div", {
+								n.text ? /* @__PURE__ */ jsx(MarkdownRenderer, { content: plainPaths(n.text) }) : /* @__PURE__ */ jsxs("div", {
 									className: "dc-meta",
 									children: ["File: ", /* @__PURE__ */ jsx("code", { children: n.path })]
 								}),
@@ -6463,7 +6466,7 @@ function Imaging({ imageId }) {
 						shown && shown.analysis.result.follow_ups.length > 0 && /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsx("div", {
 							className: "dc-label",
 							children: "Follow-ups"
-						}), /* @__PURE__ */ jsx(MarkdownRenderer, { content: shown.analysis.result.follow_ups.map((x) => `- ${x}`).join("\n") })] }),
+						}), /* @__PURE__ */ jsx(MarkdownRenderer, { content: plainPaths(shown.analysis.result.follow_ups.map((x) => `- ${x}`).join("\n")) })] }),
 						findings.length > 0 && /* @__PURE__ */ jsx("p", {
 							className: "dc-disclaimer",
 							children: "For dentist review only. Not a diagnosis. Not medical advice."
@@ -6678,7 +6681,7 @@ function ClaimDetail({ cid, onChange }) {
 								})]
 							}),
 							/* @__PURE__ */ jsx(FactLine, { compact: true }),
-							/* @__PURE__ */ jsx(MarkdownRenderer, { content: cleanPacket(d.packet.markdown) })
+							/* @__PURE__ */ jsx(MarkdownRenderer, { content: plainPaths(cleanPacket(d.packet.markdown)) })
 						]
 					}),
 					d.packet?.state === "draft" && pending > 0 && /* @__PURE__ */ jsxs("div", {

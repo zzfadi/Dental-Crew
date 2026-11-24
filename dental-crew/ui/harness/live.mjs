@@ -7,7 +7,7 @@ import { writeFileSync } from 'node:fs'
 const require = createRequire(import.meta.url)
 const { chromium } = require(process.env.PW ?? '/tmp/pw/node_modules/playwright-core')
 const OUT = new URL('../../reports/ui/', import.meta.url).pathname
-const BASE = 'http://127.0.0.1:8766/index.html?live=1'
+const BASE = `http://127.0.0.1:${process.env.LIVE_PORT ?? 8766}/index.html?live=1`
 const ROOT = process.env.ROOT ?? new URL('../../../test-data', import.meta.url).pathname.replace(/\/$/, '') // this tree's test-data
 const res = {}
 const rec = (k, ok, info = '') => { res[k] = { ok, info }; console.log(ok ? 'PASS' : 'FAIL', k, info) }

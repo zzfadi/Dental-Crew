@@ -1218,6 +1218,55 @@ class TestFilesToOpen(Base):
         self.check(self.prompt("draft_post_op", target={"message_id": "M-006"}), [])
 
 
+class TestFix034(Base):
+    """FIX-0.3.4: chat agent name, post-op without medical history, Halloween title, plain paths."""
+
+    def test_chat_and_commands_name_the_declared_agent(self):
+        from kiro_crew.apps.manifest import AppManifest
+        from kiro_crew.apps.manifest_containment import _declared_agent_names
+        declared = json.loads((APP_ROOT / "agents" / "dental-analyst.json").read_text())["name"]
+        own = _declared_agent_names(["agents/dental-analyst.json"], APP_ROOT)
+        ui = (APP_ROOT / "ui" / "src" / "shared.tsx").read_text()
+        self.assertIn(f"export const AGENT = '{declared}'", ui)  # Ask Kiro and "Ask in chat instead"
+        cmds = AppManifest.from_json_file(APP_ROOT / "app.json").contributes.commands
+        self.assertEqual(len(cmds), 4)
+        for c in cmds:
+            self.assertEqual(c.agent, declared, c.id)
+            self.assertIn(c.agent, own, c.id)
+        from backend import engine
+        self.assertEqual(engine.AGENT, "dental-crew--dental-analyst")  # app turns keep the file name
+
+    async def test_post_op_prompt_has_no_medical_history(self):
+        target = {"claim_id": None, "message_id": "M-006", "compare_image_id": None}
+        run = self.app.engine.new_run("draft_post_op", FRONT, "P-001", None, target, True, None)
+        text = self.app.engine.prepare(run)
+        self.assertIn("after: surgery visit (Surgical extraction (impacted)).", text)
+        for bad in ("Penicillin", "allergy.", "Remove #1"):
+            self.assertNotIn(bad, text)
+        self.assertIn("Leave out all medical history", text)
+        async with self.app.store.lock:  # a note with no medical text
+            ap = self.app.store.get("appointments")
+            ap["A-019"]["note"] = "Post-op check"
+            self.app.store.put("appointments", ap)
+        run = self.app.engine.new_run("draft_post_op", FRONT, "P-001", None, target, True, None)
+        self.assertIn("after: surgery visit.", self.app.engine.prepare(run))
+        from backend.prompts import post_op_visit
+        self.assertEqual(post_op_visit(self.app, {"patient_id": "P-001"}, None), "a dental visit")
+
+    def test_halloween_title_one_line_max_80(self):
+        ok = good_halloween()
+        self.assertIsNone(checks.check_payload("save_halloween", "halloween", ok, {}))
+        for t, code in [("The Moonlit Piano-Key Grin\n\nMade with the patient's OK.", "schema_invalid"),
+                        ("A\rB", "schema_invalid"), ("A\u2028B", "schema_invalid"), ("x" * 81, "too_long")]:
+            self.assertEqual(checks.check_payload("save_halloween", "halloween", dict(ok, title=t), {})[0], code, t)
+        self.assertIsNone(checks.check_payload("save_halloween", "halloween", dict(ok, title="x" * 80), {}))
+
+    def test_ui_shows_repo_paths_as_plain_text(self):
+        for f in (APP_ROOT / "ui" / "src").glob("*.tsx"):
+            for m in re.finditer(r"<MarkdownRenderer content=\{([^}]*)\}", f.read_text()):
+                self.assertTrue(m.group(1).startswith("plainPaths("), (f.name, m.group(0)))
+
+
 class TestSaveCaps(unittest.TestCase):
     """Integration review r3 #7: caps and CDT check over every string of a saved result."""
 

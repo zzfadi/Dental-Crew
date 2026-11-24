@@ -119,7 +119,7 @@
   },
   "refused_run_plain_sentence_and_ask_in_chat": {
    "ok": true,
-   "info": "{\"agent\":\"dental-crew--dental-analyst\",\"message\":\"[Dental Crew context, SYNTHETIC demo]\\nPatient: P-001 (synthetic), age 36\\nImage: test-data/xray/panoramic/commons_basic_panoramic_radiograph.jpg\\nFin"
+   "info": "{\"agent\":\"dental-analyst\",\"message\":\"[Dental Crew context, SYNTHETIC demo]\\nPatient: P-001 (synthetic), age 36\\nImage: test-data/xray/panoramic/commons_basic_panoramic_radiograph.jpg\\nFindings:\\n1. #1"
   },
   "agent_refused_shows_ask_in_chat": {
    "ok": true,
@@ -242,6 +242,14 @@
    "info": "IMG-001 compare on=true; IMG-015 true,This patient has one image."
   },
   "ux14_ask_in_chat_disabled_hint": {
+   "ok": true,
+   "info": ""
+  },
+  "fix034_ask_kiro_uses_declared_agent": {
+   "ok": true,
+   "info": "imaging/IMG-014=dental-analyst/true claims/CL-001=dental-analyst/true messages/M-006=dental-analyst/true"
+  },
+  "fix034_about_shows_paths_as_plain_text": {
    "ok": true,
    "info": ""
   }

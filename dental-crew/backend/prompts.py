@@ -1,6 +1,7 @@
 """Prompt templates of API section 7. The patient is named only by id."""
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 from .engine import write_json_atomic
@@ -49,6 +50,19 @@ SEE_RULE = ("Look at each file marked (open) above, by its full path: an image m
 
 def opened(label: str, path) -> str:
     return f"{label} (open): {path}"
+
+
+def post_op_visit(app, msg: dict, appt: dict | None) -> str:
+    """FIX-0.3.4 (live check #1): only the visit kind and the planned procedure, never the
+    free appointment note, which can hold medical history ("Penicillin allergy.")."""
+    if not appt:
+        return "a dental visit"
+    kind = str(appt.get("kind") or "dental").replace("_", " ") + " visit"
+    teeth = set(re.findall(r"#(\d{1,2})\b", appt.get("note") or ""))
+    procs = [i["plan_wording"] for t in app.store.get("plans").values() if t["patient_id"] == msg["patient_id"]
+             for ph in t["phases"] for i in ph["items"]
+             if i.get("tooth_universal") in teeth and i.get("status") in ("planned", "scheduled")]
+    return kind + (f" ({'; '.join(procs)})" if procs else "")
 
 
 def build_prompt(app, run: dict, run_dir: Path) -> str:
@@ -125,13 +139,12 @@ def _build(app, run: dict, run_dir: Path) -> str:
     if a == "draft_post_op":
         msg = app.store.get("messages")[run["target"]["message_id"]]
         appt = app.store.get("appointments").get(msg.get("for_appointment_id") or "")
-        after = appt["kind"] if appt else "a dental visit"
-        if appt and appt.get("note"):
-            after += f", {appt['note']}"
+        after = post_op_visit(app, msg, appt)
         name = app.store.get("practice")["practice"]["name"]
         return "\n".join([
             f"Run id: {rid}. Write a kind, plain post-visit text message (under 600 characters) for a patient after: {after}.",
             f"No names. No diagnosis. Say to call the office if worried. Sign as \"{name}\".",
+            "Leave out all medical history: no allergies, medicines, conditions or test results.",
             f"Call save_note_draft with run_id \"{rid}\", title \"Post-op message\" and the text. Then reply: saved."])
     patient = app.patient(run["patient_id"])
     consent = patient["consent"]
