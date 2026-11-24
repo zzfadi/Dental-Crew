@@ -1,6 +1,6 @@
 # Dental Crew vs the Kiro Crew apps docs
 
-Date: 2026-11-24. App: `dental-crew/` at version 0.3.4 (main 9675d22).
+Date: 2026-11-24. App: `dental-crew/` at version 0.3.4 (main 9675d22). Fix 1 applies `docs/reviews/docs-vs-app-check.md`.
 
 Docs read with web_fetch in full mode on 2026-11-24:
 
@@ -20,7 +20,7 @@ Groups:
 3. Under-used: we use it but leave documented parts unused that would help this app.
 4. Not used: documented, and we skip it. Each row says "need: yes/no".
 
-"unchecked" marks a guess that no page confirms.
+"unchecked" marks a guess that no page confirms. Things our code uses that the 4 pages never name are in their own table, "Not on the 4 pages". They have no group.
 
 ## Group 1: used directly
 
@@ -28,32 +28,30 @@ Groups:
 |---|---|---|---|---|
 | Identity fields (name, version, displayName, description) | M: Required fields | 1 | `app.json:2-5` | All four set; kebab-case name, semver version. |
 | Recommended fields (author, license, minKiroCrewVersion, tags) | M: Recommended fields; O: Version compatibility | 1 | `app.json:6-12` | All set but jobFamilies, which this app does not need. |
-| agents | M: Resources; F: 4. Write the agent | 1 | `app.json:20-22`, `agents/dental-analyst.json:1-18` | One agent with read-only tools plus the store MCP. |
-| skills (SKILL.md with triggers) | M: Resources; F: 5. Write the skill | 1 | `app.json:23-27`, `skills/dental-image-analysis/SKILL.md:1-6` | Three skills. Our triggers are one comma string; F shows a YAML list (unchecked whether both load). |
+| agents | M: Resources; F: 4. Write the agent | 1 | `app.json:20-22`, `agents/dental-analyst.json:1-18` | One agent with read-only tools plus the store MCP. Its `resources` and `welcomeMessage` keys are not on the 4 pages (see that table). |
+| skills (SKILL.md with triggers) | M: Resources; F: 5. Write the skill | 1 | `app.json:23-27`, `skills/dental-image-analysis/SKILL.md:1-6` | Three skills. F's `always` is unset, so the false default holds. Our one-string triggers and `app:` key are not on the 4 pages. |
 | mcpServers | M: Resources | 1 | `app.json:45-50`, `backend/mcp_server.py:104` | One stdio server; writes only `data/inbox/{run_id}.json`. |
-| ui (entry, pages) | M: Frontend UI / ui; F: 6. Build the UI | 1 | `app.json:28-37`, `ui/vite.config.ts:5-20` | One page; host modules kept external as F says. sidebar and iconUrl left at defaults. |
+| ui (entry, pages) | M: Frontend UI / ui; F: 6. Build the UI | 1 | `app.json:28-37`, `ui/vite.config.ts:5-20` | One page. F's externals list lucide-react; ours leaves it out, which is harmless because no source imports it. |
 | backend.hooks (routes, on_startup, on_shutdown) | M: backend.hooks | 1 | `app.json:38-44`, `backend/routes.py:67`, `backend/hooks.py:17`, `backend/hooks.py:47` | In-gateway routes, seed on startup, cancel runs on shutdown. |
 | contributes.panelTabs | M: contributes.panelTabs; S: App UI contributions | 1 | `app.json:89-98`, `ui/src/panel.tsx:13-15` | One "Patient" tab, own bundle `dist/panel.mjs`. |
-| Lifecycle and resources modes | M: Lifecycle & resource management; O: Two lifecycle modes | 1 | `app.json` (fields absent, so "gateway" default) | The simplest mode; Crew registers agents, skills and MCP. |
-| Validation rules | M: Validation rules | 1 | `app.json:2-3`, `backend/tests/test_backend.py:1231` | Name and version pass; a test parses app.json with AppManifest. |
-| Forward compatibility | M: Forward compatibility | 1 | `app.json:13`, `app.json:17`, `app.json:58` | We rely on fields these pages do not name: defaultEnabled, permissions.agentTurns, commands[].agent (unchecked). |
+| Lifecycle and resources modes | M: Lifecycle & resource management; O: Two lifecycle modes | 1 | `app.json` (fields absent, so "gateway" default) | O's heading says two modes but its table lists three; we use the gateway default. |
+| Validation rules | M: Validation rules | 1 | `app.json:2-3` | Name and version pass the M patterns. |
+| Forward compatibility | M: Forward compatibility | 1 | `app.json:13`, `app.json:17`, `app.json:58` | M says unknown fields are kept. We rely on that for defaultEnabled, agentTurns and commands[].agent (see "Not on the 4 pages"). |
 | App type: full-stack | O: App types / Full-stack app | 1 | `app.json:20-50` | Agent, skills, UI page, backend hooks and MCP, as in the full-stack example. |
-| Apps that act on sessions | O: Apps that act on sessions | 1 | `app.json:17`, `backend/engine.py:156-158` | Our runs start agent turns; that agentTurns is this trust grant is unchecked. |
-| useAppApi | S: Hooks; F: 3. Write the UI page | 1 | `ui/src/index.tsx:48`, `ui/src/api.ts:74`, `ui/src/panel.tsx:13` | All UI calls go through it, scoped by permissions.api. |
 | useTheme | S: Hooks | 1 | `ui/src/index.tsx:49`, `ui/src/panel.tsx:15` | Light and dark follow the host. |
 | useNotify | S: Hooks | 1 | `ui/src/index.tsx:50`, `ui/src/index.tsx:89` | Toasts, plus our own live region for screen readers. |
 | useNavBadge | S: Hooks | 1 | `ui/src/index.tsx:51`, `ui/src/index.tsx:90-91` | Badge = draft count, refreshed every 30 s. |
 | useNavigate | S: Hooks | 1 | `ui/src/panel.tsx:14`, `ui/src/panel.tsx:55` | Panel tab opens the patient page. |
-| useChatLauncher | S: Hooks | 1 | `ui/src/index.tsx:52`, `ui/src/index.tsx:110-115` | "Ask Kiro" opens a chat with the dental agent, autoSend false. |
+| useChatLauncher | S: Hooks | 1 | `ui/src/index.tsx:52`, `ui/src/index.tsx:110-115` | Opens a chat with agent and message, as S says. The `{ openChat }` shape and `autoSend` are not on the 4 pages. |
 | Shared UI components | S: Shared UI components; F: Shared UI Components | 1 | `ui/src/screens-clinical.tsx:3`, `ui/src/screens-front.tsx:3`, `ui/src/halloween.tsx:3` | Card, Btn, Input, StatCard, Toggle, MarkdownRenderer and more. |
 | App security helpers (ctx.scrub.outbound, ctx.audit.record) | S: App security helpers | 1 | `backend/engine.py:166`, `backend/core.py:64-66` | Reply excerpt scrubbed; every write and denial audited. |
-| App storage | S: App storage; M: Permissions (permissions.storage) | 1 | `app.json:16`, `backend/store.py:163-171`, `backend/hooks.py:20` | JSON store over ctx.storage in the app data folder. |
+| permissions.storage | M: Permissions | 1 | `app.json:16` | Storage granted. How we store (`ctx.storage`) is not on the 4 pages. |
 
 ## Group 2: built ourselves
 
 | Feature | Docs page + section | Group | How we do it | Fit |
 |---|---|---|---|---|
-| Agent runtime (dispatchAgentAsync, getTaskResult) | S: Agent runtime | 2 | `backend/engine.py:95-170`, `backend/engine.py:283-306` | Own run records, timeouts, cancel and restart sweep around ctx.turns.run, which these pages do not name (unchecked). |
+| Agent runtime (dispatchAgentAsync, getTaskResult) | S: Agent runtime | 2 | `backend/engine.py:95-170`, `backend/engine.py:283-306` | Own run records, timeouts, cancel and restart sweep around `ctx.turns.run` (not on the 4 pages, unchecked). |
 | Config (setup.configSchema, getAppConfig / setAppConfig, GET/PUT /api/apps/{name}/config) | M: setup; S: Config, App storage, Gateway REST endpoints — apps | 2 | `backend/routes.py:152-175` | Our one setting (test-data folder) lives in our own store and routes. |
 | Context injection (injectContext) | S: Context injection | 2 | `backend/routes.py:178-197`, `ui/src/panel.tsx:36`, `ui/src/index.tsx:110-115` | Own /context route polled by the panel; chat gets a text header in the first message instead. |
 
@@ -63,6 +61,7 @@ Groups:
 |---|---|---|---|---|
 | permissions (api, storage, network set; events, mcpTools, memory, jobs not set) | M: Permissions; O: Permissions (advisory today) | 3 | `app.json:14-19` | events is unset, so useAppEvents could not replace our run polling. |
 | contributes.commands (autoSend unused) | M: contributes.commands | 3 | `app.json:52-88` | Two commands interpolate {argument}, the case where M allows autoSend; users must press send. |
+| useAppApi (get, post, put, patch, del unused) | S: Hooks; F: 3. Write the UI page | 3 | `ui/src/index.tsx:48`, `ui/src/api.ts:75-78` | We call `request`, which S does not name (unchecked). The documented methods would make every call as documented. |
 
 ## Group 4: not used
 
@@ -70,7 +69,7 @@ Groups:
 |---|---|---|---|---|
 | agentReadOnlyDirs | M: Keep agents from writing an app's folders | 4 | none (`backend/mcp_server.py:4-6` says MCP never writes `data/kv/`) | need: yes. Sealing `kv` keeps agents from editing patient records by mistake. |
 | contributes.fileMenuItems | M: contributes.fileMenuItems | 4 | none | need: yes. A "Read X-ray" row on .jpg/.png files fits; needs a new endpoint. |
-| dependencies (commands) | M: Dependencies | 4 | none (`app.json:47` runs python3) | need: yes. Declaring python3 blocks install early instead of a silent MCP failure. |
+| dependencies (commands) | M: Dependencies | 4 | none (`app.json:47` runs python3) | need: yes. Declaring python3 blocks install early instead of a silent MCP failure. managedBy, capabilities and optionalCommands also unset; no need. |
 | useAppEvents and event types (task_update, task_complete, approval, ...) | S: Hooks, WebSocket events; F: 3. Write the UI page | 4 | none (`ui/src/shared.tsx:151-162` polls every 2-5 s) | need: yes. Could replace polling; which events our runs emit is unchecked. |
 | sops | M: Resources | 4 | none | need: no. Skills cover the procedures. |
 | Store listing (repo, iconPath, screenshots, highlights) | M: Store listing | 4 | none | need: no. Local install, not published. |
@@ -93,25 +92,50 @@ Groups:
 | MCP servers client | S: MCP servers | 4 | none | need: no. mcpServers in app.json does it. |
 | Agent and skill install (Node.js) | S: Agent & skill install | 4 | none | need: no. The manifest does it. |
 | Gateway config | S: Config | 4 | none | need: no. App touches no gateway settings. |
+| App storage helpers (getAppDataDir) | S: App storage | 4 | none (`backend/core.py:40` reads `ctx.data_dir`) | need: no. Hooks already get a data folder. |
 | Memory search | S: Memory | 4 | none | need: no. Patient data stays out of shared memory. |
 | Proxy authentication (verify_proxy_request) | S: Proxy authentication; O: Reverse-proxy for app backends | 4 | none | need: no. No standalone backend. |
 | Gateway REST app endpoints | S: Gateway REST endpoints — apps | 4 | none | need: no. Owner installs from the Library. |
+| AppManifest (kirocrew_client) | S: Manifest and lifecycle helpers / AppManifest | 4 | none (`backend/tests/test_backend.py:1225-1231` uses `kiro_crew.apps.manifest.AppManifest.from_json_file` instead) | need: no. The test already parses app.json; its class is not on the 4 pages. |
 | AppLifecycle, GatewayManager | S: AppLifecycle, GatewayManager | 4 | none | need: no. Install is by hand. |
 | Error handling (CrewError) | S: Error handling | 4 | none | need: no. No kirocrew-client calls. |
 | Apps sending text into chat | O: Apps sending text into chat | 4 | none | need: no. No MCP App UI. |
+| Library Launchpad (open, pin, update, disable, uninstall, Create Folders From Project) | O: Use the Library Launchpad | 4 | none (the app adds nothing to it) | need: no. The owner uses the tiles by hand. |
 | Dev mode | O: Dev mode; F: 8. Iterate | 4 | none (`ui/harness` is our own mock test page) | need: no. The harness covers UI checks. |
 | Import a plugin package | O: Import a plugin package | 4 | none | need: no. Built as a Crew app. |
 | Federated and registry install | O: Federated app model, Discover apps by source | 4 | none | need: no. Private repo, local install. |
 | Agent-only and self-managed app types | O: App types | 4 | none | need: no. We are full-stack. |
 
+## Not on the 4 pages (unchecked, no group)
+
+Our code uses these. None of the 4 pages names them, so whether they work as we think is unchecked here.
+
+| What we use | Nearest docs section | Repo cite |
+|---|---|---|
+| `useAppApi().request(path, init)` | S Hooks (names get, post, put, patch, del) | `ui/src/api.ts:75-78` |
+| `ctx.storage` | S App storage (names getAppDataDir, getAppConfig, setAppConfig) | `backend/core.py:41`, `backend/store.py:163-171` |
+| `ctx.data_dir` | S App storage | `backend/core.py:40`, `backend/hooks.py:20` |
+| `ctx.logger` | S App security helpers (names only ctx.scrub, ctx.audit) | `backend/hooks.py:37`, `backend/engine.py:163` |
+| `ctx.turns.run` | S Agent runtime, App security helpers | `backend/engine.py:156-158` |
+| `permissions.agentTurns` | M Permissions; O Apps that act on sessions (a grant exists, no field named) | `app.json:17` |
+| `defaultEnabled` | M Forward compatibility | `app.json:13` |
+| `contributes.commands[].agent` | M contributes.commands (only crons[] has agent) | `app.json:58` |
+| `useChatLauncher()` as `{ openChat }` with `autoSend` | S Hooks | `ui/src/index.tsx:52`, `ui/src/index.tsx:115` |
+| Agent JSON `resources` | F 4. Write the agent | `agents/dental-analyst.json:13-17` |
+| Agent JSON `welcomeMessage` | F 4. Write the agent | `agents/dental-analyst.json:11` |
+| Skill frontmatter `app:` | F 5. Write the skill | `skills/dental-image-analysis/SKILL.md:3` |
+| Skill `triggers` as one string | F 5. Write the skill (shows a YAML list) | `skills/dental-image-analysis/SKILL.md:5` |
+| `kiro_crew.apps.manifest.AppManifest.from_json_file` | S AppManifest (shows kirocrew_client from_dict) | `backend/tests/test_backend.py:1225-1231` |
+
 ## Row count
 
 | Group | Rows |
 |---|---|
-| 1 Used directly | 22 |
+| 1 Used directly | 20 |
 | 2 Built ourselves | 3 |
-| 3 Under-used | 2 |
-| 4 Not used | 35 (need yes: 4) |
-| Total | 62 |
+| 3 Under-used | 3 |
+| 4 Not used | 38 (need yes: 4) |
+| Total grouped | 64 |
+| Not on the 4 pages | 14 |
 
 Demo notes: all patient data is SYNTHETIC. Findings are for dentist review only. Demo only, not FDA-cleared.

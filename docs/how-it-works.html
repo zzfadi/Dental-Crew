@@ -10,59 +10,65 @@
   (overview, Build your first app, Manifest reference, SDK reference).
   Full rows and full cites: docs/reviews/docs-vs-app.md. Edit that file first, then these slides.
   Docs keys: O overview, F build-first-app, M manifest, S sdk.
+  Prose is marked class "p"; everything else on a slide is a label. Keep prose at 25 words or fewer per slide.
 -->
 <style>
 :root{
   --bg:#f7f8fa;--card:#fff;--ink:#17202a;--muted:#5b6673;--line:#d9dee5;
   --g1:#1f8a4c;--g1b:#e3f5ea;--g2:#b5530f;--g2b:#fdeedf;--g3:#8a6d00;--g3b:#fbf3d0;--g4:#5b6673;--g4b:#eceff3;
-  --warn:#9b1c1c;--warnb:#fde8e8;
+  --u:#6a3fb5;--ub:#efe8fb;--warn:#9b1c1c;--warnb:#fde8e8;
 }
 @media (prefers-color-scheme:dark){:root{
   --bg:#11151a;--card:#1a2028;--ink:#e8edf2;--muted:#9aa6b2;--line:#2c3541;
   --g1:#5fd38f;--g1b:#173226;--g2:#f3a46b;--g2b:#3a2617;--g3:#e8cc5a;--g3b:#352f14;--g4:#a9b3bd;--g4b:#252c35;
-  --warn:#f5a3a3;--warnb:#3b1d1d;
+  --u:#c4a8f5;--ub:#2a2140;--warn:#f5a3a3;--warnb:#3b1d1d;
 }}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
 body{background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column}
 .demo{background:var(--warnb);color:var(--warn);font-size:13px;font-weight:600;text-align:center;padding:6px 10px}
 main{flex:1;min-height:0;position:relative}
-.slide{display:none;height:100%;overflow:auto;padding:28px 40px 20px;max-width:1100px;margin:0 auto}
+.slide{display:none;height:100%;overflow:auto;padding:24px 40px 16px;max-width:1100px;margin:0 auto}
+.slide:focus{outline:none}
+.slide:focus-visible{outline:3px solid var(--g1);outline-offset:-3px}
 .slide.on{display:block;animation:in .25s ease-out}
 @keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.slide.on{animation:none}*{transition:none!important}}
 h1{font-size:34px;margin:8px 0 16px}
-h2{font-size:26px;margin:0 0 16px}
+h2{font-size:26px;margin:0 0 14px}
+h3{font-size:15px;margin:14px 0 6px;color:var(--muted)}
 .sub{color:var(--muted);margin:0 0 18px}
 .tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap}
 .t1{background:var(--g1b);color:var(--g1)}.t2{background:var(--g2b);color:var(--g2)}
-.t3{background:var(--g3b);color:var(--g3)}.t4{background:var(--g4b);color:var(--g4)}
-.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:18px 0}
+.t3{background:var(--g3b);color:var(--g3)}.t4{background:var(--g4b);color:var(--g4)}.tu{background:var(--ub);color:var(--u)}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:18px 0}
 .legend div{background:var(--card);border:1px solid var(--line);border-left:6px solid;border-radius:10px;padding:12px 14px}
-.legend b{display:block;font-size:18px}.legend span{color:var(--muted);font-size:14px}
+.legend b{display:block;font-size:17px}.legend span{color:var(--muted);font-size:14px}
 .l1{border-left-color:var(--g1)!important}.l2{border-left-color:var(--g2)!important}
-.l3{border-left-color:var(--g3)!important}.l4{border-left-color:var(--g4)!important}
-.src{font-size:14px;color:var(--muted)}
-.map{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
-.box h3{margin:0 0 10px;font-size:16px}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{font-size:13px;padding:4px 9px;border-radius:8px;border:1px solid transparent}
+.l3{border-left-color:var(--g3)!important}.l4{border-left-color:var(--g4)!important}.lu{border-left-color:var(--u)!important}
+.src{font-size:14px;color:var(--muted);margin:10px 0 0}
+.map{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.box h3{margin:0 0 8px;font-size:15px;color:var(--ink)}
+.box.wide{grid-column:1/-1}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{font-size:12.5px;padding:3px 8px;border-radius:8px;border:1px solid transparent}
 .c1{background:var(--g1b);color:var(--g1);border-color:var(--g1)}
 .c2{background:var(--g2b);color:var(--g2);border-color:var(--g2);font-weight:700}
 .c3{background:var(--g3b);color:var(--g3);border-color:var(--g3);border-style:dashed}
 .c4{background:var(--g4b);color:var(--g4)}
+.cu{background:var(--ub);color:var(--u);border-color:var(--u);border-style:dotted}
 table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:14px}
-th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
 td code,.cite{font:12px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted)}
+table.tight td{padding:4px 10px;font-size:13px}
 tr:last-child td{border-bottom:0}
 .yes{color:var(--g1);font-weight:700}
-.grid4{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;margin-top:14px}
-.mini{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:14px}
-.mini .cite{display:block}
-h3.small{font-size:15px;margin:18px 0 0;color:var(--muted)}
-ol.mean{font-size:20px;line-height:1.7;padding-left:28px}
+.grid4{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px}
+.mini{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:13.5px}
+.mini .cite{display:block;font-size:11px}
+ol.mean{font-size:21px;line-height:1.8;padding-left:28px}
 nav{display:flex;align-items:center;justify-content:center;gap:12px;padding:10px;border-top:1px solid var(--line);background:var(--card)}
 nav button{font:inherit;font-size:15px;padding:6px 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
 nav button:disabled{opacity:.4;cursor:default}
@@ -76,7 +82,7 @@ nav button:focus-visible{outline:3px solid var(--g1);outline-offset:2px}
   thead{display:none}
   table{border:0;background:none}
   tr{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:8px;padding:4px 0}
-  td{border:0;padding:3px 12px}
+  td,table.tight td{border:0;padding:3px 12px}
   td::before{content:attr(data-l);display:block;font-size:11px;text-transform:uppercase;color:var(--muted)}
   ol.mean{font-size:17px}
 }
@@ -84,113 +90,122 @@ nav button:focus-visible{outline:3px solid var(--g1);outline-offset:2px}
 </head>
 <body>
 <div class="demo" role="note">SYNTHETIC data · For dentist review only · Demo only. Not FDA-cleared.</div>
-<main id="deck" aria-live="polite">
+<main id="deck">
 
-<section class="slide on" aria-label="Slide 1: title and legend">
+<section class="slide on" tabindex="0" aria-label="Slide 1: title and legend">
   <h1>Dental Crew vs Crew apps docs</h1>
-  <p class="sub">Each documented feature, and how dental-crew uses it.</p>
+  <p class="sub p">Each documented feature, and how dental-crew uses it.</p>
   <div class="legend">
     <div class="l1"><b>1 Used directly</b><span>As the docs show</span></div>
-    <div class="l2"><b>2 Built ourselves</b><span>Own version of docs feature</span></div>
-    <div class="l3"><b>3 Under-used</b><span>Helpful parts left off</span></div>
-    <div class="l4"><b>4 Not used</b><span>Skipped, with need</span></div>
+    <div class="l2"><b>2 Built ourselves</b><span>Own version instead</span></div>
+    <div class="l3"><b>3 Under-used</b><span>Helpful parts unused</span></div>
+    <div class="l4"><b>4 Not used</b><span>Skipped, need marked</span></div>
+    <div class="lu"><b>U Not on pages</b><span>Unchecked, no group</span></div>
   </div>
-  <p class="src">Docs: O overview · F first app · M manifest · S SDK. App 0.3.4. Full cites: <code>docs/reviews/docs-vs-app.md</code></p>
+  <p class="src p">Docs: O overview, F first app, M manifest, S SDK. App 0.3.4. Full cites: notes file.</p>
+  <p class="src"><code>docs/reviews/docs-vs-app.md</code></p>
 </section>
 
-<section class="slide" aria-label="Slide 2: map">
+<section class="slide" tabindex="0" aria-label="Slide 2: map">
   <h2>Map: manifest and SDK parts</h2>
   <div class="map">
     <div class="box"><h3>Manifest (M, O, F)</h3><div class="chips">
       <span class="chip c1">Identity</span><span class="chip c1">Recommended</span><span class="chip c1">agents</span><span class="chip c1">skills</span>
       <span class="chip c1">mcpServers</span><span class="chip c1">ui</span><span class="chip c1">backend.hooks</span><span class="chip c1">panelTabs</span>
       <span class="chip c1">Lifecycle modes</span><span class="chip c1">Validation</span><span class="chip c1">Forward compat</span><span class="chip c1">Full-stack type</span>
-      <span class="chip c1">Session grant</span>
+      <span class="chip c1">permissions.storage</span>
       <span class="chip c2">setup.configSchema</span>
       <span class="chip c3">permissions</span><span class="chip c3">commands</span>
       <span class="chip c4">agentReadOnlyDirs</span><span class="chip c4">fileMenuItems</span><span class="chip c4">dependencies</span>
       <span class="chip c4">sops</span><span class="chip c4">Store listing</span><span class="chip c4">Hero images</span><span class="chip c4">crons</span>
       <span class="chip c4">Backend process</span><span class="chip c4">sessionControls</span><span class="chip c4">setup scripts</span>
-      <span class="chip c4">platform</span><span class="chip c4">openCommand</span><span class="chip c4">Dev mode</span><span class="chip c4">Import plugin</span>
-      <span class="chip c4">Registry install</span><span class="chip c4">Chat text</span><span class="chip c4">Other app types</span>
+      <span class="chip c4">platform</span><span class="chip c4">openCommand</span><span class="chip c4">Library Launchpad</span><span class="chip c4">Dev mode</span>
+      <span class="chip c4">Import plugin</span><span class="chip c4">Registry install</span><span class="chip c4">Chat text</span><span class="chip c4">Other app types</span>
     </div></div>
     <div class="box"><h3>SDK (S)</h3><div class="chips">
-      <span class="chip c1">useAppApi</span><span class="chip c1">useTheme</span><span class="chip c1">useNotify</span><span class="chip c1">useNavBadge</span>
+      <span class="chip c1">useTheme</span><span class="chip c1">useNotify</span><span class="chip c1">useNavBadge</span>
       <span class="chip c1">useNavigate</span><span class="chip c1">useChatLauncher</span><span class="chip c1">UI components</span>
-      <span class="chip c1">Security helpers</span><span class="chip c1">App storage</span>
+      <span class="chip c1">Security helpers</span>
       <span class="chip c2">Agent runtime</span><span class="chip c2">App config</span><span class="chip c2">Context injection</span>
+      <span class="chip c3">useAppApi</span>
       <span class="chip c4">useAppEvents</span><span class="chip c4">useAppInfo</span><span class="chip c4">Python client</span><span class="chip c4">Chat slots</span>
       <span class="chip c4">Subagents</span><span class="chip c4">Cron client</span><span class="chip c4">Lessons</span><span class="chip c4">Notifications</span>
       <span class="chip c4">Approvals</span><span class="chip c4">Models</span><span class="chip c4">MCP client</span><span class="chip c4">Agent install</span>
-      <span class="chip c4">Gateway config</span><span class="chip c4">Memory</span><span class="chip c4">Proxy auth</span><span class="chip c4">REST endpoints</span>
-      <span class="chip c4">Lifecycle helpers</span><span class="chip c4">Errors</span>
+      <span class="chip c4">Gateway config</span><span class="chip c4">getAppDataDir</span><span class="chip c4">Memory</span><span class="chip c4">Proxy auth</span>
+      <span class="chip c4">REST endpoints</span><span class="chip c4">AppManifest</span><span class="chip c4">Lifecycle helpers</span><span class="chip c4">Errors</span>
+    </div></div>
+    <div class="box wide"><h3>Not on the 4 pages (U)</h3><div class="chips">
+      <span class="chip cu">api.request</span><span class="chip cu">ctx.storage</span><span class="chip cu">ctx.data_dir</span><span class="chip cu">ctx.logger</span>
+      <span class="chip cu">ctx.turns.run</span><span class="chip cu">agentTurns</span><span class="chip cu">defaultEnabled</span><span class="chip cu">commands[].agent</span>
+      <span class="chip cu">openChat autoSend</span><span class="chip cu">agent resources</span><span class="chip cu">welcomeMessage</span><span class="chip cu">skill app:</span>
+      <span class="chip cu">string triggers</span><span class="chip cu">from_json_file</span>
     </div></div>
   </div>
-  <p class="src"><span class="tag t1">1</span> solid · <span class="tag t2">2</span> bold · <span class="tag t3">3</span> dashed · <span class="tag t4">4</span> gray</p>
+  <p class="src"><span class="tag t1">1</span> solid · <span class="tag t2">2</span> bold · <span class="tag t3">3</span> dashed · <span class="tag t4">4</span> gray · <span class="tag tu">U</span> dotted</p>
 </section>
 
-<section class="slide" aria-label="Slide 3: used directly, manifest">
+<section class="slide" tabindex="0" aria-label="Slide 3: used directly, manifest">
   <h2><span class="tag t1">1</span> Used directly: manifest</h2>
   <table><thead><tr><th>Feature</th><th>Docs</th><th>Ours</th><th>Fit</th></tr></thead><tbody>
-    <tr><td data-l="Feature">Identity fields</td><td data-l="Docs" class="cite">M Required fields</td><td data-l="Ours"><code>app.json:2</code></td><td data-l="Fit">All set</td></tr>
-    <tr><td data-l="Feature">Recommended fields</td><td data-l="Docs" class="cite">M Recommended fields</td><td data-l="Ours"><code>app.json:6</code></td><td data-l="Fit">No jobFamilies</td></tr>
-    <tr><td data-l="Feature">agents</td><td data-l="Docs" class="cite">M Resources</td><td data-l="Ours"><code>agents/dental-analyst.json</code></td><td data-l="Fit">Read-only tools</td></tr>
-    <tr><td data-l="Feature">skills</td><td data-l="Docs" class="cite">F Write the skill</td><td data-l="Ours"><code>skills/*/SKILL.md</code></td><td data-l="Fit">Triggers format unchecked</td></tr>
-    <tr><td data-l="Feature">mcpServers</td><td data-l="Docs" class="cite">M Resources</td><td data-l="Ours"><code>backend/mcp_server.py</code></td><td data-l="Fit">Inbox writes only</td></tr>
-    <tr><td data-l="Feature">ui page</td><td data-l="Docs" class="cite">M ui</td><td data-l="Ours"><code>app.json:28</code></td><td data-l="Fit">One page</td></tr>
-    <tr><td data-l="Feature">backend.hooks</td><td data-l="Docs" class="cite">M backend.hooks</td><td data-l="Ours"><code>backend/hooks.py</code></td><td data-l="Fit">In-gateway routes</td></tr>
-    <tr><td data-l="Feature">panelTabs</td><td data-l="Docs" class="cite">M panelTabs</td><td data-l="Ours"><code>ui/src/panel.tsx</code></td><td data-l="Fit">Patient tab</td></tr>
-    <tr><td data-l="Feature">Lifecycle modes</td><td data-l="Docs" class="cite">O Two lifecycle modes</td><td data-l="Ours"><code>app.json</code> default</td><td data-l="Fit">Simplest mode</td></tr>
-    <tr><td data-l="Feature">Validation rules</td><td data-l="Docs" class="cite">M Validation rules</td><td data-l="Ours"><code>backend/tests</code></td><td data-l="Fit">Passes</td></tr>
-    <tr><td data-l="Feature">Forward compat</td><td data-l="Docs" class="cite">M Forward compatibility</td><td data-l="Ours"><code>app.json:13</code></td><td data-l="Fit">Unnamed fields, unchecked</td></tr>
-    <tr><td data-l="Feature">Full-stack type</td><td data-l="Docs" class="cite">O App types</td><td data-l="Ours"><code>app.json:20</code></td><td data-l="Fit">Matches example</td></tr>
-    <tr><td data-l="Feature">Session grant</td><td data-l="Docs" class="cite">O Apps that act</td><td data-l="Ours"><code>backend/engine.py:156</code></td><td data-l="Fit">agentTurns, unchecked</td></tr>
+    <tr><td>Identity fields</td><td class="cite">M Required fields</td><td><code>app.json:2</code></td><td>All set</td></tr>
+    <tr><td>Recommended fields</td><td class="cite">M Recommended fields</td><td><code>app.json:6</code></td><td>No jobFamilies</td></tr>
+    <tr><td>agents</td><td class="cite">M Resources</td><td><code>agents/dental-analyst.json</code></td><td>Read-only tools</td></tr>
+    <tr><td>skills</td><td class="cite">F Write the skill</td><td><code>skills/*/SKILL.md</code></td><td>always unset</td></tr>
+    <tr><td>mcpServers</td><td class="cite">M Resources</td><td><code>backend/mcp_server.py</code></td><td>Inbox writes only</td></tr>
+    <tr><td>ui page</td><td class="cite">M ui; F Build the UI</td><td><code>ui/vite.config.ts:5</code></td><td>No lucide external</td></tr>
+    <tr><td>backend.hooks</td><td class="cite">M backend.hooks</td><td><code>backend/hooks.py</code></td><td>In-gateway routes</td></tr>
+    <tr><td>panelTabs</td><td class="cite">M panelTabs</td><td><code>ui/src/panel.tsx</code></td><td>Patient tab</td></tr>
+    <tr><td>Lifecycle modes</td><td class="cite">O Two lifecycle modes</td><td><code>app.json</code> default</td><td>Gateway, of 3</td></tr>
+    <tr><td>Validation rules</td><td class="cite">M Validation rules</td><td><code>app.json:2</code></td><td>Passes</td></tr>
+    <tr><td>Forward compat</td><td class="cite">M Forward compatibility</td><td><code>app.json:13</code></td><td>Keeps U fields</td></tr>
+    <tr><td>Full-stack type</td><td class="cite">O App types</td><td><code>app.json:20</code></td><td>Matches example</td></tr>
   </tbody></table>
 </section>
 
-<section class="slide" aria-label="Slide 4: used directly, SDK">
+<section class="slide" tabindex="0" aria-label="Slide 4: used directly, SDK">
   <h2><span class="tag t1">1</span> Used directly: SDK</h2>
   <table><thead><tr><th>Feature</th><th>Docs</th><th>Ours</th><th>Fit</th></tr></thead><tbody>
-    <tr><td data-l="Feature">useAppApi</td><td data-l="Docs" class="cite">S Hooks</td><td data-l="Ours"><code>ui/src/api.ts:74</code></td><td data-l="Fit">All calls</td></tr>
-    <tr><td data-l="Feature">useTheme</td><td data-l="Docs" class="cite">S Hooks</td><td data-l="Ours"><code>ui/src/index.tsx:49</code></td><td data-l="Fit">Host light/dark</td></tr>
-    <tr><td data-l="Feature">useNotify</td><td data-l="Docs" class="cite">S Hooks</td><td data-l="Ours"><code>ui/src/index.tsx:50</code></td><td data-l="Fit">Toasts</td></tr>
-    <tr><td data-l="Feature">useNavBadge</td><td data-l="Docs" class="cite">S Hooks</td><td data-l="Ours"><code>ui/src/index.tsx:51</code></td><td data-l="Fit">Draft count</td></tr>
-    <tr><td data-l="Feature">useNavigate</td><td data-l="Docs" class="cite">S Hooks</td><td data-l="Ours"><code>ui/src/panel.tsx:14</code></td><td data-l="Fit">Tab to page</td></tr>
-    <tr><td data-l="Feature">useChatLauncher</td><td data-l="Docs" class="cite">S Hooks</td><td data-l="Ours"><code>ui/src/index.tsx:115</code></td><td data-l="Fit">Ask Kiro chat</td></tr>
-    <tr><td data-l="Feature">UI components</td><td data-l="Docs" class="cite">S Shared UI components</td><td data-l="Ours"><code>ui/src/screens-*.tsx:3</code></td><td data-l="Fit">Host look</td></tr>
-    <tr><td data-l="Feature">Security helpers</td><td data-l="Docs" class="cite">S App security helpers</td><td data-l="Ours"><code>backend/core.py:64</code></td><td data-l="Fit">Scrub and audit</td></tr>
-    <tr><td data-l="Feature">App storage</td><td data-l="Docs" class="cite">S App storage</td><td data-l="Ours"><code>backend/store.py:163</code></td><td data-l="Fit">JSON store</td></tr>
+    <tr><td>useTheme</td><td class="cite">S Hooks</td><td><code>ui/src/index.tsx:49</code></td><td>Host light/dark</td></tr>
+    <tr><td>useNotify</td><td class="cite">S Hooks</td><td><code>ui/src/index.tsx:50</code></td><td>Toasts</td></tr>
+    <tr><td>useNavBadge</td><td class="cite">S Hooks</td><td><code>ui/src/index.tsx:51</code></td><td>Draft count</td></tr>
+    <tr><td>useNavigate</td><td class="cite">S Hooks</td><td><code>ui/src/panel.tsx:14</code></td><td>Tab to page</td></tr>
+    <tr><td>useChatLauncher</td><td class="cite">S Hooks</td><td><code>ui/src/index.tsx:115</code></td><td>Agent + message</td></tr>
+    <tr><td>UI components</td><td class="cite">S Shared UI components</td><td><code>ui/src/screens-*.tsx:3</code></td><td>Host look</td></tr>
+    <tr><td>Security helpers</td><td class="cite">S App security helpers</td><td><code>backend/core.py:64</code></td><td>Scrub and audit</td></tr>
+    <tr><td>permissions.storage</td><td class="cite">M Permissions</td><td><code>app.json:16</code></td><td>Granted</td></tr>
   </tbody></table>
 </section>
 
-<section class="slide" aria-label="Slide 5: built ourselves">
-  <h2><span class="tag t2">2</span> Built ourselves</h2>
+<section class="slide" tabindex="0" aria-label="Slide 5: built ourselves and under-used">
+  <h2>Built ourselves, and under-used</h2>
+  <h3><span class="tag t2">2</span> Built ourselves</h3>
   <table><thead><tr><th>Docs feature</th><th>Docs</th><th>Our version</th><th>Ours</th></tr></thead><tbody>
-    <tr><td data-l="Docs feature">Agent runtime</td><td data-l="Docs" class="cite">S Agent runtime</td><td data-l="Our version">Own run engine</td><td data-l="Ours"><code>backend/engine.py:95</code></td></tr>
-    <tr><td data-l="Docs feature">App config</td><td data-l="Docs" class="cite">S Config; M setup</td><td data-l="Our version">Own settings route</td><td data-l="Ours"><code>backend/routes.py:152</code></td></tr>
-    <tr><td data-l="Docs feature">Context injection</td><td data-l="Docs" class="cite">S Context injection</td><td data-l="Our version">Polled /context, chat header</td><td data-l="Ours"><code>backend/routes.py:178</code></td></tr>
+    <tr><td>Agent runtime</td><td class="cite">S Agent runtime</td><td>Own run engine</td><td><code>backend/engine.py:95</code></td></tr>
+    <tr><td>App config</td><td class="cite">S Config; M setup</td><td>Own settings route</td><td><code>backend/routes.py:152</code></td></tr>
+    <tr><td>Context injection</td><td class="cite">S Context injection</td><td>Polled /context</td><td><code>backend/routes.py:178</code></td></tr>
   </tbody></table>
-  <p class="src">Engine wraps ctx.turns.run, which these pages never name (unchecked).</p>
-</section>
-
-<section class="slide" aria-label="Slide 6: under-used">
-  <h2><span class="tag t3">3</span> Under-used</h2>
+  <h3><span class="tag t3">3</span> Under-used</h3>
   <table><thead><tr><th>Feature</th><th>Docs</th><th>Ours</th><th>Left off</th></tr></thead><tbody>
-    <tr><td data-l="Feature">permissions</td><td data-l="Docs" class="cite">M Permissions</td><td data-l="Ours"><code>app.json:14</code></td><td data-l="Left off">events, jobs, memory</td></tr>
-    <tr><td data-l="Feature">commands</td><td data-l="Docs" class="cite">M contributes.commands</td><td data-l="Ours"><code>app.json:52</code></td><td data-l="Left off">autoSend</td></tr>
+    <tr><td>permissions</td><td class="cite">M Permissions</td><td><code>app.json:14</code></td><td>events, mcpTools, jobs, memory</td></tr>
+    <tr><td>commands</td><td class="cite">M contributes.commands</td><td><code>app.json:52</code></td><td>autoSend</td></tr>
+    <tr><td>useAppApi</td><td class="cite">S Hooks</td><td><code>ui/src/api.ts:78</code></td><td>get, post, put, del</td></tr>
   </tbody></table>
-  <p class="src">Without permissions.events, live events cannot replace our polling.</p>
+  <p class="src p">No events permission, so polling stays.</p>
 </section>
 
-<section class="slide" aria-label="Slide 7: not used">
-  <h2><span class="tag t4">4</span> Not used</h2>
-  <table><thead><tr><th>Need: yes</th><th>Docs</th><th>Ours</th><th>Why</th></tr></thead><tbody>
-    <tr><td data-l="Need: yes"><span class="yes">agentReadOnlyDirs</span></td><td data-l="Docs" class="cite">M Keep agents from writing</td><td data-l="Ours">none</td><td data-l="Why">Seal patient store</td></tr>
-    <tr><td data-l="Need: yes"><span class="yes">fileMenuItems</span></td><td data-l="Docs" class="cite">M fileMenuItems</td><td data-l="Ours">none</td><td data-l="Why">Read X-ray row</td></tr>
-    <tr><td data-l="Need: yes"><span class="yes">dependencies</span></td><td data-l="Docs" class="cite">M Dependencies</td><td data-l="Ours">none</td><td data-l="Why">Require python3</td></tr>
-    <tr><td data-l="Need: yes"><span class="yes">useAppEvents</span></td><td data-l="Docs" class="cite">S WebSocket events</td><td data-l="Ours"><code>ui/src/shared.tsx:151</code> polls</td><td data-l="Why">Stop polling, unchecked</td></tr>
+<section class="slide" tabindex="0" aria-label="Slide 6: not used, needed">
+  <h2><span class="tag t4">4</span> Not used: need yes</h2>
+  <table><thead><tr><th>Feature</th><th>Docs</th><th>Ours</th><th>Why</th></tr></thead><tbody>
+    <tr><td><span class="yes">agentReadOnlyDirs</span></td><td class="cite">M Keep agents from writing</td><td>none</td><td>Seal patient store</td></tr>
+    <tr><td><span class="yes">fileMenuItems</span></td><td class="cite">M fileMenuItems</td><td>none</td><td>Read X-ray row</td></tr>
+    <tr><td><span class="yes">dependencies</span></td><td class="cite">M Dependencies</td><td>none</td><td>Require python3</td></tr>
+    <tr><td><span class="yes">useAppEvents</span></td><td class="cite">S WebSocket events</td><td><code>ui/src/shared.tsx:151</code> polls</td><td>Stop polling</td></tr>
   </tbody></table>
-  <h3 class="small">Need: no (31)</h3>
+  <p class="src p">Which events our runs send is unchecked.</p>
+</section>
+
+<section class="slide" tabindex="0" aria-label="Slide 7: not used, skipped">
+  <h2><span class="tag t4">4</span> Not used: skip (34)</h2>
   <div class="grid4">
     <div class="mini">sops<span class="cite">M Resources</span></div>
     <div class="mini">Store listing<span class="cite">M Store listing</span></div>
@@ -213,55 +228,88 @@ nav button:focus-visible{outline:3px solid var(--g1);outline-offset:2px}
     <div class="mini">MCP client<span class="cite">S MCP servers</span></div>
     <div class="mini">Agent install<span class="cite">S Agent &amp; skill install</span></div>
     <div class="mini">Gateway config<span class="cite">S Config</span></div>
+    <div class="mini">getAppDataDir<span class="cite">S App storage</span></div>
     <div class="mini">Memory search<span class="cite">S Memory</span></div>
     <div class="mini">Proxy auth<span class="cite">S Proxy authentication</span></div>
     <div class="mini">REST endpoints<span class="cite">S Gateway REST</span></div>
+    <div class="mini">AppManifest<span class="cite">S AppManifest</span></div>
     <div class="mini">Lifecycle helpers<span class="cite">S AppLifecycle</span></div>
     <div class="mini">Error handling<span class="cite">S Error handling</span></div>
     <div class="mini">Chat text<span class="cite">O Apps sending text</span></div>
+    <div class="mini">Library Launchpad<span class="cite">O Library Launchpad</span></div>
     <div class="mini">Dev mode<span class="cite">O Dev mode</span></div>
     <div class="mini">Import plugin<span class="cite">O Import a plugin</span></div>
     <div class="mini">Registry install<span class="cite">O Federated app model</span></div>
     <div class="mini">Other app types<span class="cite">O App types</span></div>
   </div>
-  <p class="src">Ours for every need-no row: none. Reasons per row in the .md file.</p>
+  <p class="src p">Ours for each: none. Reasons are in the notes file.</p>
 </section>
 
-<section class="slide" aria-label="Slide 8: what it means">
+<section class="slide" tabindex="0" aria-label="Slide 8: not on the 4 pages">
+  <h2><span class="tag tu">U</span> Not on the 4 pages</h2>
+  <table class="tight"><thead><tr><th>We use</th><th>Nearest docs</th><th>Ours</th></tr></thead><tbody>
+    <tr><td>api.request</td><td class="cite">S Hooks</td><td><code>ui/src/api.ts:78</code></td></tr>
+    <tr><td>ctx.storage</td><td class="cite">S App storage</td><td><code>backend/core.py:41</code></td></tr>
+    <tr><td>ctx.data_dir</td><td class="cite">S App storage</td><td><code>backend/core.py:40</code></td></tr>
+    <tr><td>ctx.logger</td><td class="cite">S Security helpers</td><td><code>backend/hooks.py:37</code></td></tr>
+    <tr><td>ctx.turns.run</td><td class="cite">S Agent runtime</td><td><code>backend/engine.py:156</code></td></tr>
+    <tr><td>agentTurns</td><td class="cite">M Permissions</td><td><code>app.json:17</code></td></tr>
+    <tr><td>defaultEnabled</td><td class="cite">M Forward compatibility</td><td><code>app.json:13</code></td></tr>
+    <tr><td>commands[].agent</td><td class="cite">M contributes.commands</td><td><code>app.json:58</code></td></tr>
+    <tr><td>openChat autoSend</td><td class="cite">S Hooks</td><td><code>ui/src/index.tsx:115</code></td></tr>
+    <tr><td>agent resources</td><td class="cite">F Write the agent</td><td><code>agents/dental-analyst.json:13</code></td></tr>
+    <tr><td>welcomeMessage</td><td class="cite">F Write the agent</td><td><code>agents/dental-analyst.json:11</code></td></tr>
+    <tr><td>skill app:</td><td class="cite">F Write the skill</td><td><code>skills/*/SKILL.md:3</code></td></tr>
+    <tr><td>string triggers</td><td class="cite">F Write the skill</td><td><code>skills/*/SKILL.md:5</code></td></tr>
+    <tr><td>from_json_file</td><td class="cite">S AppManifest</td><td><code>backend/tests/test_backend.py:1231</code></td></tr>
+  </tbody></table>
+  <p class="src p">All unchecked. No group.</p>
+</section>
+
+<section class="slide" tabindex="0" aria-label="Slide 9: what it means">
   <h2>What it means</h2>
-  <ol class="mean">
-    <li>Manifest and UI hooks fit the docs.</li>
+  <ol class="mean p">
+    <li>Manifest and hooks fit.</li>
     <li>Three home-made parts have docs versions.</li>
-    <li>Polling could become live events.</li>
-    <li>Seal the patient store from agents.</li>
-    <li>Add a file-menu X-ray row.</li>
+    <li>Live events could replace polling.</li>
+    <li>Add agentReadOnlyDirs, fileMenuItems, dependencies.</li>
+    <li>Fourteen used parts are undocumented.</li>
   </ol>
 </section>
 
 </main>
 <nav aria-label="Slides">
   <button id="prev" type="button" aria-label="Previous slide">◀ Prev</button>
-  <span id="num" aria-live="polite">1 / 8</span>
+  <span id="num" aria-live="polite">1 / 9</span>
   <button id="next" type="button" aria-label="Next slide">Next ▶</button>
 </nav>
 <script>
 (function(){
+  // Stacked rows at 360 px show their column name from the table head.
+  [].forEach.call(document.querySelectorAll('table'),function(t){
+    var h=[].map.call(t.querySelectorAll('thead th'),function(th){return th.textContent});
+    [].forEach.call(t.querySelectorAll('tbody tr'),function(tr){
+      [].forEach.call(tr.children,function(td,k){td.setAttribute('data-l',h[k]||'')});
+    });
+  });
   var s=[].slice.call(document.querySelectorAll('.slide')),i=0,
       prev=document.getElementById('prev'),next=document.getElementById('next'),num=document.getElementById('num');
-  function show(n){
+  function show(n,focus){
     i=Math.max(0,Math.min(s.length-1,n));
     s.forEach(function(el,k){el.classList.toggle('on',k===i);el.setAttribute('aria-hidden',k===i?'false':'true')});
     num.textContent=(i+1)+' / '+s.length;
     prev.disabled=i===0;next.disabled=i===s.length-1;
+    // Focus the slide so Up/Down/Space scroll its rows on small screens.
+    if(focus)s[i].focus({preventScroll:true});
   }
   prev.onclick=function(){show(i-1)};next.onclick=function(){show(i+1)};
   document.addEventListener('keydown',function(e){
     if(e.altKey||e.ctrlKey||e.metaKey)return;
     var k=e.key;
-    if(k==='ArrowRight'||k==='PageDown'){show(i+1);e.preventDefault()}
-    else if(k==='ArrowLeft'||k==='PageUp'){show(i-1);e.preventDefault()}
-    else if(k==='Home'){show(0);e.preventDefault()}
-    else if(k==='End'){show(s.length-1);e.preventDefault()}
+    if(k==='ArrowRight'||k==='PageDown'){show(i+1,true);e.preventDefault()}
+    else if(k==='ArrowLeft'||k==='PageUp'){show(i-1,true);e.preventDefault()}
+    else if(k==='Home'){show(0,true);e.preventDefault()}
+    else if(k==='End'){show(s.length-1,true);e.preventDefault()}
   });
   show(0);
 })();
