@@ -25,8 +25,11 @@ def skill_lines(app, action: str) -> list[str]:
     contract = root / "skills" / "dental-image-analysis" / "references" / "contract.md"
     lines = []
     skill = SKILL_FOR[action]
+    refs = {"dental-image-analysis": [("FDI table", root / "skills" / "dental-image-analysis" / "references" / "fdi.md")],
+            "halloween-content": [("Style file", root / "skills" / "halloween-content" / "references" / "style.md")]}
     if skill:
         lines.append(opened("Skill file, read it first and follow it", root / "skills" / skill / "SKILL.md"))
+        lines += [opened(label, path) for label, path in refs.get(skill, [])]
         # R-0a3fa8d2ec48: load_resource on the skill asked the owner for an extra approval
         # ("Load skill: claim-packet") that sat 180 s and was refused; a read needs none.
         lines.append("Open that file with the read tool. Do not load the skill with load_resource: "

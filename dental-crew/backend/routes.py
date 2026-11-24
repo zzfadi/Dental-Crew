@@ -540,6 +540,8 @@ def clean_question(q: str) -> str:
 def question_ok(q: str) -> bool:
     if not QUESTION_OK.fullmatch(q):
         return False
+    if re.search(r"\(\s*open\s*\)", q, re.I):  # IMAGE-READ-FIX break try: the "(open)" file marker
+        return False
     # "/" only inside one pair of whole numbers (18/19). Break-try fix: "usr1/2bin" glued digits on.
     if "/" in re.sub(r"(?<![A-Za-z0-9/])\d+/\d+(?![A-Za-z0-9/])", "", q):
         return False

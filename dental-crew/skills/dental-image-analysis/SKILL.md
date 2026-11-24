@@ -12,10 +12,10 @@ A skill calls no model. YOU look at the image with your own vision-capable model
 ## Steps
 1. Look at the image: it may be attached to the message; otherwise open it with the `read` tool by the full path the message marks (open). Never open a relative path such as an `image_path` value. Do not guess from the filename. If you cannot see image content, stop, save nothing, and say so. Do not invent findings. Note the pixel size you see.
 2. Read any notes or test results the user names (paths or pasted text). List their paths in `notes_considered`.
-3. Look for visible features: caries-like dark areas, restorations, root canal fillings, implants, missing or impacted teeth, bone loss, periapical dark areas, crowding. Number teeth with FDI notation in `tooth`, and fill `tooth_universal` with the US Universal number from the table in `references/fdi.md`. Use `null` for both if not tooth-specific, or if the side of the mouth is not marked and you cannot be sure.
+3. Look for visible features: caries-like dark areas, restorations, root canal fillings, implants, missing or impacted teeth, bone loss, periapical dark areas, crowding. Number teeth with FDI notation in `tooth`, and fill `tooth_universal` with the US Universal number from the FDI table file the message marks (open). Use `null` for both if not tooth-specific, or if the side of the mouth is not marked and you cannot be sure.
 4. Set confidence `low`, `medium` or `high`. Prefer `low` when the image is blurry or unclear. If the image is under 800 px wide, every finding is `low`, and add a follow-up saying the image is too small.
 5. If the image is a multi-panel figure (labelled A, B, C ...) or mixes X-ray and scan views, say so in a finding and refer to panels by letter. Do not treat it as one patient film.
-6. Output one JSON object that follows `references/contract.md` in a ```json block, then a summary of at most 5 lines.
+6. Output one JSON object that follows the result contract the message marks (open) in a ```json block, then a summary of at most 5 lines.
 7. The last line of every reply is exactly:
 
 `For dentist review only. Not a diagnosis. Not medical advice.`

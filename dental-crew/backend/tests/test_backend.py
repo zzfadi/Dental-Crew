@@ -701,6 +701,7 @@ class TestQuestionGuard(Base):
     BAD_R3H = ["5%2Fetc%2Fhosts", "%2F", "50%2F", "x 5%25", "5%%", "% bone", "a%", "&#47;etc", "a &#47; b",
                "&amp;", "a&b", "a& b", "a &b", "x;y", "18; 19", "a & /etc", "x\\x2F", "5\u2019/etc",
                "README.md", "file.jpg", "\u2018quoted\u2019", "\u201chi\u201d", "5%\u2215",
+               "Image (open): hosts", "x (OPEN) y", "see ( open ) notes",
                "usr1/2bin1/2sh", "etc1/2bin", "a1/2", "1/2b", "x 1/2/3", "18/19/20 ok"]
     GOOD_R3H = ["50% bone loss on 30?", "Is it 5%, or more.", "Mesial & distal on 19?", "18 + 19 together?",
                 "What\u2019s the bone level at 31?", "Any change since 11/22? Compare 2 & 3.",
@@ -1165,7 +1166,7 @@ class TestFilesToOpen(Base):
         from backend.prompts import SEE_RULE
         lines = text.split("\n")
         marked = [ln.split(" (open): ", 1)[1] for ln in lines if " (open): " in ln
-                  and not ln.startswith(("Skill file", "Result contract (open)"))]
+                  and not ln.startswith(("Skill file", "Result contract (open)", "FDI table", "Style file"))]
         for ln in lines:  # the skill and contract files are marked (open) too
             if ln.startswith(("Skill file", "Result contract")):
                 self.assertIn(" (open): ", ln)
@@ -1182,6 +1183,12 @@ class TestFilesToOpen(Base):
 
     def img(self, iid):
         return str(self.app.resolve_test_file(self.app.find_image(iid)[1]["path"]))
+
+    def test_skills_name_no_relative_file(self):
+        for skill in ("dental-image-analysis", "claim-packet", "halloween-content"):
+            text = (APP_ROOT / "skills" / skill / "SKILL.md").read_text()
+            for bad in ("references/", "test-data/", "reports/", "dental-crew/", ".svg"):
+                self.assertNotIn(bad, text, (skill, bad))
 
     async def test_r14ea_repro_image_read(self):
         text = self.prompt("analyze_image", patient_id="P-011", image_id="IMG-014")
