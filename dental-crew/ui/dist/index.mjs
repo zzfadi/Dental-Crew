@@ -3505,7 +3505,7 @@ function RunFlow({ action, body, label, sends, disabled, disabledReason, onDone,
 			}),
 			["running", "saving"].includes(run.state) && /* @__PURE__ */ jsx("div", {
 				className: "dc-notice dc-save-wait",
-				children: "Kiro may ask the owner to approve the save. Look for a tool approval prompt in the Kiro Crew dashboard (or a Slack message, if Slack is connected). The run finishes once they approve. With no answer in 3 minutes, the save is refused and the run fails."
+				children: "Kiro may ask the owner to approve the save. The prompt has no chat tab: look in the Kiro Crew notification bell, under tool approvals (or a Slack message, if Slack is connected). The run finishes once they approve. With no answer in 3 minutes, the save is refused and the run fails."
 			}),
 			run.state === "failed" && /* @__PURE__ */ jsxs("div", {
 				className: "dc-inline-err",

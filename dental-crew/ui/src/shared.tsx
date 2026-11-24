@@ -11,7 +11,7 @@ export const AGENT = 'dental-crew--dental-analyst'
 // Integration review r3 #2: saves are not auto-approved. App-turn approvals go to the owner's tool-approval
 // prompt in the Kiro Crew dashboard, and to a Slack DM when Slack is set up (kiro_crew/slack/gateway_runtime/
 // turn_approvals.py); an unanswered background prompt is refused after 180 s (dashboard_state.py:1056).
-export const SAVE_WAIT = 'Kiro may ask the owner to approve the save. Look for a tool approval prompt in the Kiro Crew dashboard (or a Slack message, if Slack is connected). The run finishes once they approve. With no answer in 3 minutes, the save is refused and the run fails.'
+export const SAVE_WAIT = 'Kiro may ask the owner to approve the save. The prompt has no chat tab: look in the Kiro Crew notification bell, under tool approvals (or a Slack message, if Slack is connected). The run finishes once they approve. With no answer in 3 minutes, the save is refused and the run fails.'
 
 export interface Ctx {
   api: Client; mock: boolean; practice: T.Practice; user: T.Person; people: T.Person[]

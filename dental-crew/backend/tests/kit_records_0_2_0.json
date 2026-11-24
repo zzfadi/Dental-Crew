@@ -1,0 +1,170 @@
+{
+ "source": "dental-crew/fixtures/practice.json at 232dbdd (0.2.0)",
+ "images": {
+  "IMG-001": [
+   "P-001",
+   {
+    "id": "IMG-001",
+    "path": "test-data/xray/panoramic/commons_basic_panoramic_radiograph.jpg",
+    "type": "xray",
+    "taken_on": "2026-11-09",
+    "result_path": "dental-crew/reports/batch/commons_basic_panoramic_radiograph.json",
+    "demo_link": true
+   }
+  ],
+  "IMG-002": [
+   "P-002",
+   {
+    "id": "IMG-002",
+    "path": "test-data/xray/panoramic/age_9_5.jpg",
+    "type": "xray",
+    "taken_on": "2026-11-02",
+    "result_path": "dental-crew/reports/batch/age_9_5.json",
+    "demo_link": true
+   }
+  ],
+  "IMG-003": [
+   "P-002",
+   {
+    "id": "IMG-003",
+    "path": "test-data/photo/commons_intraoral_mesiodens.jpg",
+    "type": "photo",
+    "taken_on": "2026-11-02",
+    "result_path": "dental-crew/reports/batch/commons_intraoral_mesiodens.json",
+    "demo_link": true
+   }
+  ],
+  "IMG-004": [
+   "P-003",
+   {
+    "id": "IMG-004",
+    "path": "test-data/xray/panoramic/age_12_1.jpg",
+    "type": "xray",
+    "taken_on": "2026-10-26",
+    "result_path": "dental-crew/reports/batch/age_12_1.json",
+    "demo_link": true
+   }
+  ],
+  "IMG-005": [
+   "P-004",
+   {
+    "id": "IMG-005",
+    "path": "test-data/xray/panoramic/age_15_1.jpg",
+    "type": "xray",
+    "taken_on": "2026-10-19",
+    "result_path": "dental-crew/reports/batch/age_15_1.json",
+    "demo_link": true
+   }
+  ],
+  "IMG-006": [
+   "P-005",
+   {
+    "id": "IMG-006",
+    "path": "test-data/xray/panoramic/age_18_1.jpg",
+    "type": "xray",
+    "taken_on": "2026-11-16",
+    "result_path": "dental-crew/reports/batch/age_18_1.json",
+    "demo_link": true
+   }
+  ],
+  "IMG-007": [
+   "P-006",
+   {
+    "id": "IMG-007",
+    "path": "test-data/xray/periapical/denpar_test_1007.jpg",
+    "type": "xray",
+    "taken_on": "2026-11-16",
+    "result_path": "dental-crew/reports/batch/denpar_test_1007.json",
+    "demo_link": true
+   }
+  ],
+  "IMG-008": [
+   "P-007",
+   {
+    "id": "IMG-008",
+    "path": "test-data/xray/periapical/denpar_test_1027.jpg",
+    "type": "xray",
+    "taken_on": "2026-11-09",
+    "result_path": "dental-crew/reports/batch/denpar_test_1027.json",
+    "demo_link": true
+   }
+  ],
+  "IMG-009": [
+   "P-008",
+   {
+    "id": "IMG-009",
+    "path": "test-data/xray/periapical/denpar_test_1036.jpg",
+    "type": "xray",
+    "taken_on": "2026-11-23",
+    "result_path": "dental-crew/reports/batch/denpar_test_1036.json",
+    "demo_link": true
+   }
+  ],
+  "IMG-010": [
+   "P-009",
+   {
+    "id": "IMG-010",
+    "path": "test-data/xray/periapical/denpar_test_1000.jpg",
+    "type": "xray",
+    "taken_on": "2026-11-02",
+    "result_path": "dental-crew/reports/batch/denpar_test_1000.json",
+    "demo_link": true
+   }
+  ],
+  "IMG-011": [
+   "P-009",
+   {
+    "id": "IMG-011",
+    "path": "test-data/photo/commons_gingivitis.jpg",
+    "type": "photo",
+    "taken_on": "2026-11-02",
+    "result_path": "dental-crew/reports/batch/commons_gingivitis.json",
+    "demo_link": true
+   }
+  ],
+  "IMG-012": [
+   "P-010",
+   {
+    "id": "IMG-012",
+    "path": "test-data/photo/commons_gingivitis_before.jpg",
+    "type": "photo",
+    "taken_on": "2026-09-14",
+    "result_path": "dental-crew/reports/batch/commons_gingivitis_before.json",
+    "demo_link": true
+   }
+  ],
+  "IMG-013": [
+   "P-010",
+   {
+    "id": "IMG-013",
+    "path": "test-data/photo/commons_gingivitis_after.jpg",
+    "type": "photo",
+    "taken_on": "2026-11-16",
+    "result_path": "dental-crew/reports/batch/commons_gingivitis_after.json",
+    "demo_link": true
+   }
+  ],
+  "IMG-014": [
+   "P-011",
+   {
+    "id": "IMG-014",
+    "path": "test-data/xray/periapical/commons_xray_dental_calculus.jpg",
+    "type": "xray",
+    "taken_on": "2026-11-23",
+    "result_path": "dental-crew/reports/batch/commons_xray_dental_calculus.json",
+    "demo_link": true
+   }
+  ]
+ },
+ "unassigned_images": [
+  {
+   "id": "IMG-015",
+   "path": "test-data/xray/periapical/commons_periapical_hyperdense_lesions_1.jpg",
+   "type": "xray",
+   "taken_on": "2026-10-01",
+   "result_path": "dental-crew/reports/batch/commons_periapical_hyperdense_lesions_1.json",
+   "demo_link": false,
+   "why_unassigned": "A 9-panel teaching figure, not one patient's film."
+  }
+ ]
+}

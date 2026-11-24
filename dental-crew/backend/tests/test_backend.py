@@ -220,7 +220,7 @@ class TestRoutes(Base):
         draft_f = next(f for f, v in self.app.store.get("findings").items() if v["state"] == "draft")
         big_root = self.tmp / "big" / "test-data"
         (big_root / "xray").mkdir(parents=True)
-        (big_root / "manifest.json").write_text(json.dumps([GOOD_ENTRY]))
+        (big_root / "manifest.json").write_text(json.dumps([GOOD_ENTRY, dict(GOOD_ENTRY, path="xray/big.jpg")]))
         (self.tmp / "empty" / "test-data").mkdir(parents=True)
         (big_root / "xray" / "big.jpg").write_bytes(b"\0" * (15 * 1024 * 1024 + 1))
         (big_root / "xray" / "ok.jpg").write_bytes(b"\xff\xd8\xff")
@@ -854,16 +854,14 @@ class TestDWire(Base):
         self.assertEqual((await self.migrate())["applied"], False)
 
     async def test_kit_records_unchanged_from_0_2_0(self):
-        import subprocess
-        old = json.loads(subprocess.run(["git", "show", "232dbdd:dental-crew/fixtures/practice.json"], cwd=APP_ROOT,
-                                        capture_output=True, text=True, check=True).stdout)
+        # pre-check 0.3.0 #1: frozen records, so the test needs no git (passes from a git archive).
+        frozen = json.loads((Path(__file__).parent / "kit_records_0_2_0.json").read_text())
         new = json.loads((APP_ROOT / "fixtures" / "practice.json").read_text())
-        def imgs(fx):
-            return {i["id"]: (p["id"], i) for p in fx["patients"] for i in p["images"]}
-        o, n = imgs(old), imgs(new)
+        n = {i["id"]: [p["id"], i] for p in new["patients"] for i in p["images"]}
+        self.assertEqual(sorted(frozen["images"]), self.KIT)
         for iid in self.KIT:
-            self.assertEqual(n[iid], o[iid], iid)
-        self.assertEqual(new["unassigned_images"], old["unassigned_images"])
+            self.assertEqual(n[iid], frozen["images"][iid], iid)
+        self.assertEqual(new["unassigned_images"], frozen["unassigned_images"])
 
     async def test_credits_files_and_view_labels(self):
         s, c = await self.get("/credits")
@@ -936,6 +934,86 @@ class TestDWire(Base):
         self.assertEqual(safe_url("https://zenodo.org/records/4907880"), "https://zenodo.org/records/4907880")
         self.assertIsNone(PATIENT_TAG.search("x; patient: P-006 extra"))
         self.assertEqual(PATIENT_TAG.search("a; patient: P-006").group(1), "P-006")
+
+
+class TestAgentReach(Base):
+    """0.3.1: on this app folder (repo or built copy), every action's agent reaches its skill and the contract.
+
+    Uses the gateway's own code on plain data: placeholder values, skill:// expansion, KAS skill names
+    and the skill-view projection that a Kiro launch runs (apps/agent_launch.py _skill_view). Nothing
+    is written outside the temp data folder.
+    """
+
+    def rendered_spec(self):
+        from kiro_crew.apps.bridges_agents import _TEMPLATE_PLACEHOLDER_RE, _placeholder_values
+
+        src = APP_ROOT / "agents" / "dental-analyst.json"
+        text = src.read_text()
+        values = _placeholder_values("dental-crew", APP_ROOT, named=frozenset(_TEMPLATE_PLACEHOLDER_RE.findall(text)))
+        for k, v in values.items():
+            text = text.replace(k, json.dumps(v)[1:-1])
+        self.assertIsNone(_TEMPLATE_PLACEHOLDER_RE.search(text))
+        return json.loads(text), src
+
+    def test_agent_maps_all_three_installed_skills(self):
+        from kiro_crew.acp.kas_skill_scope import skill_names
+        from kiro_crew.acp.skill_projection_parts.preparation import project_agent_view
+        from kiro_crew.agent_discovery_parts.spec_fields import expand_skill_uri, skill_resource_uris
+
+        spec, src = self.rendered_spec()
+        globs = [expand_skill_uri(u, src) for u in skill_resource_uris(spec)]
+        for g in globs:
+            self.assertTrue(Path(g).is_file(), g)
+            self.assertTrue(Path(g).resolve().is_relative_to(APP_ROOT.resolve()), g)
+        self.assertEqual(skill_names(globs), {"dental-image-analysis", "claim-packet", "halloween-content"})
+        view, search, refusal = project_agent_view(spec, src, "dental-crew--dental-analyst", crew_home_id="/tmp/x",
+                                                   inherits_skills=True, per_session_element=True)
+        self.assertIsNone(refusal)
+        self.assertTrue(search)  # a mapped agent: skill_search is scoped to these three skills
+        self.assertIn("@kirocrew-core/skill_search", view["tools"])
+        self.assertIn("@dental-crew:store", view["tools"])
+
+    async def test_every_action_prompt_names_installed_skill_and_contract(self):
+        from backend.prompts import SKILL_FOR
+
+        bodies = {"analyze_image": dict(image_id="IMG-001"), "draft_note": dict(image_id="IMG-001"),
+                  "draft_post_op": dict(target={"message_id": "M-006"}),
+                  "draft_claim_packet": dict(target={"claim_id": "CL-001"}),
+                  "halloween": dict(patient_id="P-002", image_id="IMG-003", target={"compare_image_id": "IMG-002"})}
+        self.assertEqual(set(bodies), set(SKILL_FOR))
+        allowed = [APP_ROOT.resolve(), TEST_DATA.resolve(), self.ctx.data_dir.resolve()]
+        for action, b in bodies.items():
+            target = {"claim_id": None, "message_id": None, "compare_image_id": None, **b.get("target", {})}
+            run = self.app.engine.new_run(action, DENTIST, b.get("patient_id", "P-001"), b.get("image_id"), target, True, None)
+            text = self.app.engine.prepare(run)
+            self.assertTrue(text.startswith(f"Run id: {run['id']}."), action)
+            self.assertNotIn("docs/", text, action)
+            skill = SKILL_FOR[action]
+            if skill:
+                skill_md = APP_ROOT.resolve() / "skills" / skill / "SKILL.md"
+                self.assertIn(f"Skill file (read it first and follow it): {skill_md}", text, action)
+                self.assertIn(f"name: {skill}", skill_md.read_text())
+            if action in ("analyze_image", "draft_claim_packet", "draft_note"):
+                contract = APP_ROOT.resolve() / "skills" / "dental-image-analysis" / "references" / "contract.md"
+                self.assertIn(f"Result contract: {contract}", text, action)
+                self.assertTrue(contract.is_file())
+            for p in re.findall(r"(?:(?<=\s)|^)(/[^\s,\"]+\.(?:md|json|jpg|jpeg|png))", text, re.M):
+                real = Path(p).resolve()
+                self.assertTrue(real.is_file(), (action, p))
+                self.assertTrue(any(real.is_relative_to(a) for a in allowed), (action, p))
+
+    async def test_attach_refuses_file_not_in_manifest(self):
+        root = self.tmp / "nm" / "test-data"
+        (root / "xray").mkdir(parents=True)
+        (root / "xray" / "ok.jpg").write_bytes(b"\xff\xd8\xff")
+        (root / "xray" / "extra.jpg").write_bytes(b"\xff\xd8\xff")
+        (root / "manifest.json").write_text(json.dumps([GOOD_ENTRY]))
+        s, b = await self.put("/settings", {"user_id": OFFICE, "test_data_root": str(root)})
+        self.assertEqual(s, 200, b)
+        s, b = await self.post("/patients/P-004/images", {"user_id": DENTIST, "path": "test-data/xray/extra.jpg", "type": "xray"})
+        self.assertEqual((s, b["code"]), (400, "not_in_manifest"))
+        s, b = await self.post("/patients/P-004/images", {"user_id": DENTIST, "path": "test-data/xray/ok.jpg", "type": "xray"})
+        self.assertEqual(s, 201, b)
 
 
 class TestSaveCaps(unittest.TestCase):

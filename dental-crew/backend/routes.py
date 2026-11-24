@@ -368,6 +368,9 @@ async def attach_image(app, request, body):
     if kind not in ("xray", "photo") or Path(path).suffix.lower() not in (".jpg", ".jpeg", ".png"):
         raise ApiError(400, "bad_type", "Only an X-ray or photo in .jpg, .jpeg or .png.")
     path = app.canonical_test_path(path)  # one spelling per file: no ./, .. or missing prefix copies
+    listed = {e["path"] for e in app.manifest_entries() if e["type"] in ("xray", "photo")}
+    if path[len("test-data/"):] not in listed:  # pre-check 0.3.0 #8: no manifest entry, no credit
+        raise ApiError(400, "not_in_manifest", "That file is not listed in test-data/manifest.json.")
     async with app.store.lock:
         patients = app.store.get("patients")
         if any(norm_test_path(i["path"]) == path for i in patients[pid]["images"]):

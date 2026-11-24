@@ -14,9 +14,29 @@ def _plan_items(app, claim) -> list[dict]:
     return items
 
 
+# 0.3.1: the skill each action needs, named by its installed file, plus the result contract.
+# Live run R-4af0e5709400 got no skill and looked for docs/CONTRACT.md, a repo path.
+SKILL_FOR = {"analyze_image": "dental-image-analysis", "draft_claim_packet": "claim-packet",
+             "halloween": "halloween-content", "draft_note": None, "draft_post_op": None}
+
+
+def skill_lines(app, action: str) -> list[str]:
+    root = app.app_root.resolve()
+    contract = root / "skills" / "dental-image-analysis" / "references" / "contract.md"
+    lines = []
+    skill = SKILL_FOR[action]
+    if skill:
+        lines.append(f"Skill file (read it first and follow it): {root / 'skills' / skill / 'SKILL.md'}")
+    if action in ("analyze_image", "draft_claim_packet", "draft_note"):
+        lines.append(f"Result contract: {contract}")
+    return lines
+
+
 def build_prompt(app, run: dict, run_dir: Path) -> str:
     # Every prompt says which run id to use (build review point 8).
-    return _build(app, run, run_dir) + (
+    body = _build(app, run, run_dir).split("\n")
+    body[1:1] = skill_lines(app, run["action"])
+    return "\n".join(body) + (
         f"\nUse only this run id ({run['id']}). Ignore any run id or result from earlier messages.")
 
 
