@@ -128,7 +128,7 @@ footer{color:var(--muted);font-size:.8rem;border-top:1px solid var(--line);margi
 <header>
   <h1>Dental Crew: how it works</h1>
   <p>A Kiro Crew app for a dental office. AI reads X-rays and notes and drafts findings for dentist review.</p>
-  <p class="meta">Version <b>0.3.4</b> · commit <code>509d73b</code> (local main, not pushed) · installed by Sync 2026-11-24 11:43 PST · Last updated <b>2026-11-24</b></p>
+  <p class="meta">Version <b>0.3.4</b> · app commit <code>509d73b</code> · installed by Sync 2026-11-24 11:43 PST · Last updated <b>2026-11-24</b></p>
   <p class="meta">"K" below means the gateway code: <code>/Applications/KiroCrew.app/Contents/Resources/backend-dist/kirocrew-backend-arm64/lib/python3.12/site-packages/kiro_crew</code>. Where docs and that code disagree, the code wins.</p>
   <ul class="key" aria-label="Color key used in every diagram">
     <li class="you">You</li>
@@ -147,6 +147,7 @@ footer{color:var(--muted);font-size:.8rem;border-top:1px solid var(--line);margi
   <button role="tab" id="t-models" aria-controls="models">6 Models</button>
   <button role="tab" id="t-intel" aria-controls="intel">7 Intelligence</button>
   <button role="tab" id="t-dist" aria-controls="dist">8 Distribution</button>
+  <button role="tab" id="t-tele" aria-controls="tele">9 Telemetry</button>
 </nav>
 
 <main>
@@ -196,12 +197,12 @@ footer{color:var(--muted);font-size:.8rem;border-top:1px solid var(--line);margi
 
   <ul class="pts">
     <li>On install the gateway copies the agent to <code>~/.kiro/agents/dental-crew--dental-analyst.json</code>. It puts the store MCP inside that file.</li>
-    <li>Skills are copied to <code>~/.kiro/crew/skills/dental-crew/</code>. The agent file links them.</li>
+    <li>Skills are linked, not copied: <code>~/.kiro/crew/skills/dental-crew/</code> holds symlinks into the installed app. The agent file names them.</li>
     <li>The backend runs inside the gateway process. These are "in-gateway hooks": Python the gateway loads.</li>
     <li>At most 2 AI runs go at once. More wait in a queue.</li>
     <li>Drafts never become final by themselves. A person accepts or rejects each one.</li>
   </ul>
-  <p class="src">Sources: <code>dental-crew/app.json:14-50</code> · <code>backend/engine.py:15,23,155-158</code> · <code>backend/mcp_server.py:1-8</code> · installed <code>~/.kiro/agents/dental-crew--dental-analyst.json</code> (keys <code>mcpServers</code>, <code>resources</code>) · <a href="https://kiro.dev/docs/crew/apps/">kiro.dev/docs/crew/apps</a> · <a href="https://kiro.dev/docs/crew/apps/sdk/">SDK reference</a> (in-gateway hooks).</p>
+  <p class="src">Sources: <code>dental-crew/app.json:14-50</code> · <code>backend/engine.py:15,23,155-158</code> · <code>backend/mcp_server.py:1-8</code> · <code>K/apps/bridges_skills.py:52,144-146</code> · installed <code>~/.kiro/agents/dental-crew--dental-analyst.json</code> (keys <code>mcpServers</code>, <code>resources</code>) · <a href="https://kiro.dev/docs/crew/apps/">kiro.dev/docs/crew/apps</a> · <a href="https://kiro.dev/docs/crew/apps/sdk/">SDK reference</a> (in-gateway hooks).</p>
 </section>
 
 <!-- ============ TAB 2: FEATURES ============ -->
@@ -317,14 +318,14 @@ footer{color:var(--muted);font-size:.8rem;border-top:1px solid var(--line);margi
       <li><span class="n mac">Session trusted / YOLO?<small>yes → runs</small></span></li>
       <li><span class="n you">Card in chat<small>you answer</small></span></li>
     </ol>
-    <figcaption>Whether "auto" mode also skips the card in a dashboard chat: <span class="nc">not checked</span>.</figcaption>
+    <figcaption><code>agent.approval_mode</code> does not reach dashboard chats. Only channel turns (Slack and others) and app turns read it. A chat uses its own trust and YOLO.</figcaption>
   </figure>
 
   <ul class="pts">
     <li>The agent's tools: <code>read</code>, <code>glob</code>, <code>grep</code>, and the store MCP.</li>
     <li>The prompt says: open skills with <code>read</code>, not <code>load_resource</code>. That one asks for an extra OK.</li>
   </ul>
-  <p class="src">Sources: <code>agents/dental-analyst.json:5-10</code> · <code>backend/engine.py:61-63,155-158</code> · <code>ui/src/index.tsx:107-116</code> (<code>autoSend: false</code>) · <code>backend/prompts.py:33-36</code> · <code>K/config/sections_agent.py:96-106</code> · <code>K/apps/agent_turn_sdk.py:12-21,326-336</code> · <code>K/slack/gateway_runtime/service_boot.py:696-707</code> · <code>K/slack/gateway_runtime/turn_approvals.py:129-169,264-296</code> · <code>K/dashboard/state_parts/dashboard_state.py:1056</code> (180 s) · <code>K/dashboard/chat_turn/tool_approval.py:232-256</code> · <code>K/dashboard/always_allow_tool.py:1-24</code>.</p>
+  <p class="src">Sources: <code>agents/dental-analyst.json:5-10</code> · <code>backend/engine.py:61-63,155-158</code> · <code>ui/src/index.tsx:107-116</code> (<code>autoSend: false</code>) · <code>backend/prompts.py:33-36</code> · <code>K/config/sections_agent.py:96-106</code> · <code>K/apps/agent_turn_sdk.py:12-21,326-336</code> · <code>K/slack/gateway_runtime/service_boot.py:696-707</code> · <code>K/slack/gateway_runtime/turn_approvals.py:129-169,264-296</code> · <code>K/dashboard/state_parts/dashboard_state.py:1056</code> (180 s) · <code>K/dashboard/chat_turn/tool_approval.py:232-256</code> · <code>K/dashboard/always_allow_tool.py:1-24</code> · <code>K/slack/events_queue.py:550-558</code> (<code>_configured_approval_mode</code>; its callers are under <code>K/slack/</code>, none under <code>K/dashboard/</code>).</p>
 </section>
 
 <!-- ============ TAB 4: THE AGENT ============ -->
@@ -359,7 +360,7 @@ footer{color:var(--muted);font-size:.8rem;border-top:1px solid var(--line);margi
     <tr><th>Option</th><th>Approvals</th><th>Moving the app</th><th>Risk</th></tr>
     <tr><td><b>A. Keep in app, as today</b></td><td>Every save asks (bell, 180 s)</td><td>Comes along by itself</td><td>A missed prompt fails the run</td></tr>
     <tr><td><b>B. Keep in app, engine uses the short name</b></td><td>Follows your mode. Under auto: no save prompt. Under interactive: asks.</td><td>Comes along by itself</td><td>Fewer OKs: a save runs with only the checks guarding it. Your call.</td></tr>
-    <tr><td><b>C. Move it out</b> (hand-made agent)</td><td>Never "own": always asks</td><td>Hand copy on each Mac. Sync stops updating it. Cmd+K rows get dropped.</td><td>Files drift apart. More prompts.</td></tr>
+    <tr><td><b>C. Move it out</b> (hand-made agent)</td><td>Never "own": always asks</td><td>Hand copy on each Mac. Sync stops updating it. Cmd+K rows that still name it make Install and Sync fail; they must drop their agent.</td><td>Files drift apart. More prompts.</td></tr>
     <tr><td><b>D. App agent + chat agent</b> (both in app)</td><td>Same as A or B for turns</td><td>Comes along by itself</td><td>Two files to keep in step</td></tr>
   </table></div>
   <p class="ours">The table is our comparison, built from the facts above.</p>
@@ -369,7 +370,7 @@ footer{color:var(--muted);font-size:.8rem;border-top:1px solid var(--line);margi
     <li>You can drop Ask Kiro and Cmd+K without moving the agent out.</li>
     <li>B lowers the number of OKs. It is yours to decide. This page recommends no change.</li>
   </ul>
-  <p class="src">Sources: <code>K/apps/agent_turn_sdk.py:114-139</code> (<code>_is_own_agent</code>), <code>:158-175</code> (<code>_spawn_denial</code>), <code>:326-336</code> · <code>K/apps/bridges_sources.py:89-101</code> · <code>K/config/loader_snapshots.py:1019-1050</code> · <code>K/apps/manifest_containment.py:276-282</code> · <code>backend/engine.py:15</code> · <code>ui/src/shared.tsx:10-13</code> · <code>dental-crew/reports/integration/FIX-0.3.4.md:32</code> · <code>docs/reviews/pre-check-0.3.4.md:11</code> · run with gateway Python, <code>PYTHONDONTWRITEBYTECODE=1</code>, scripts in <code>/tmp/hiw-check/</code>.</p>
+  <p class="src">Sources: <code>K/apps/agent_turn_sdk.py:114-139</code> (<code>_is_own_agent</code>), <code>:158-175</code> (<code>_spawn_denial</code>), <code>:326-336</code> · <code>K/apps/bridges_sources.py:89-101</code> · <code>K/apps/manifest.py:840-859</code> · <code>K/config/loader_snapshots.py:1019-1050</code> · <code>K/apps/manifest_containment.py:276-282</code> · <code>backend/engine.py:15</code> · <code>ui/src/shared.tsx:10-13</code> · <code>dental-crew/reports/integration/FIX-0.3.4.md:32</code> · <code>docs/reviews/pre-check-0.3.4.md:11</code> · run with gateway Python, <code>PYTHONDONTWRITEBYTECODE=1</code>, scripts in <code>/tmp/hiw-check/</code>.</p>
 </section>
 
 <!-- ============ TAB 5: MCP ============ -->
@@ -444,9 +445,9 @@ footer{color:var(--muted);font-size:.8rem;border-top:1px solid var(--line);margi
   <ul class="pts">
     <li>Checked with the gateway's own <code>_session_model</code>: both paths get a pinned model today. The value is not shown here.</li>
     <li>Docs gap: the field help says "'auto' resolves from agent config". The code ladder lets a global pin win first.</li>
-    <li>Whether <code>agent.role_models</code> touches app turns: <span class="nc">not checked</span>.</li>
+    <li><code>agent.role_models</code> has no effect on app runs. Its keys are background, subagent and subagent_light. The app ladder has no role step.</li>
   </ul>
-  <p class="src">Sources: <code>agents/dental-analyst.json:12</code> · <code>K/session_parts/policy.py:345-418</code> · <code>K/config/loader.py:547-575</code> · <code>K/config/sections_agent.py:111-114,1775-1785</code> · <code>K/apps/agent_turn_sdk.py:280-288</code> · <code>K/dashboard/chat_turn/turn_admission.py:1588</code> · <a href="https://kiro.dev/docs/crew/apps/sdk/">SDK reference</a> (<code>setSlotModel</code>).</p>
+  <p class="src">Sources: <code>agents/dental-analyst.json:12</code> · <code>K/session_parts/policy.py:345-418</code> · <code>K/config/loader.py:547-575</code> · <code>K/config/sections_agent.py:111-130,1775-1785</code> · <code>K/agent_parts/spec_build.py:125</code> · <code>K/apps/agent_turn_sdk.py:280-288</code> · <code>K/dashboard/chat_turn/turn_admission.py:1588</code> · <a href="https://kiro.dev/docs/crew/apps/sdk/">SDK reference</a> (<code>setSlotModel</code>).</p>
 </section>
 
 <!-- ============ TAB 7: INTELLIGENCE ============ -->
@@ -495,11 +496,11 @@ footer{color:var(--muted);font-size:.8rem;border-top:1px solid var(--line);margi
 <!-- ============ TAB 8: DISTRIBUTION ============ -->
 <section id="dist" role="tabpanel" aria-labelledby="t-dist" tabindex="0">
   <h2>8. Distribution</h2>
-  <p class="answer">Push the repo, clone it on the other Mac, install the dental-crew folder, enable it, then pick test-data. GitHub still has only the first app.</p>
+  <p class="answer">Clone the repo on the other Mac, install the dental-crew folder, enable it, then pick test-data.</p>
 
   <figure class="dia" aria-label="Steps to run the app on another Mac">
     <ol class="flow v">
-      <li><span class="n you"><span class="no">1</span>Push main<small>GitHub: 2710dac, app 0.1.0</small></span></li>
+      <li><span class="n you"><span class="no">1</span>Push main<small>after each change</small></span></li>
       <li><span class="n mac"><span class="no">2</span>Kiro Crew 0.13.0+<small>signed in to Kiro</small></span></li>
       <li><span class="n you"><span class="no">3</span>Get the code<small>git clone</small></span></li>
       <li><span class="n mac"><span class="no">4</span>Install<small>Apps, or CLI</small></span></li>
@@ -513,7 +514,7 @@ footer{color:var(--muted);font-size:.8rem;border-top:1px solid var(--line);margi
   <ul class="pts">
     <li><code>git clone https://github.com/zzfadi/kiroween2026.git</code></li>
     <li>Install the folder: <code>kirocrew app install ./kiroween2026/dental-crew</code> (or from Apps, by local path).</li>
-    <li>Or skip the clone: <code>kirocrew app install https://github.com/zzfadi/kiroween2026.git --ref main --subdirectory dental-crew</code></li>
+    <li>Clone anyway. The git-URL install copies only <code>dental-crew/</code>, so there is no test-data: <code>kirocrew app install https://github.com/zzfadi/kiroween2026.git --ref main --subdirectory dental-crew</code></li>
     <li>The test-data folder must be named <code>test-data</code> and hold <code>manifest.json</code>.</li>
   </ul>
 
@@ -537,9 +538,79 @@ footer{color:var(--muted);font-size:.8rem;border-top:1px solid var(--line);margi
     <tr><td><code>kirocrew app import</code></td><td>Turns a plugin into a Crew app</td><td>What it can map</td></tr>
   </table></div>
   <ul class="pts">
-    <li>GitHub <code>main</code> = <code>2710dac</code> (read live today). Local main is 31 commits ahead.</li>
+    <li>GitHub <code>main</code> is pushed after each finished change. Check it with <code>git log origin/main -1</code> after <code>git fetch</code>.</li>
   </ul>
-  <p class="src">Sources: <code>git ls-remote origin</code> and <code>git rev-list --count origin/main..main</code> (2026-11-24) · <code>dental-crew/app.json:11-13</code> · <code>backend/core.py:89-98,184-217</code> · <code>backend/hooks.py:17-29</code> · <code>.gitignore</code> (<code>dental-crew/data/</code>) · <code>K/cli_parser_agent.py:1119-1125</code> · <a href="https://kiro.dev/docs/crew/apps/">Apps overview</a> (install, enable, trust dialog, registries, import) · <a href="https://kiro.dev/docs/crew/apps/publishing/">Publishing</a> (git install, starts disabled) · <a href="https://kiro.dev/docs/powers/">Powers</a> · <a href="https://agent-plugins.org/specification">Agent Plugins spec</a>.</p>
+  <p class="src">Sources: <code>dental-crew/app.json:11-13</code> · <code>backend/core.py:89-98,184-217</code> · <code>backend/hooks.py:17-29</code> · <code>.gitignore</code> (<code>dental-crew/data/</code>) · <code>K/cli_parser_agent.py:1119-1125</code> · <a href="https://kiro.dev/docs/crew/apps/">Apps overview</a> (install, enable, trust dialog, registries, import) · <a href="https://kiro.dev/docs/crew/apps/publishing/">Publishing</a> (git install, starts disabled) · <a href="https://kiro.dev/docs/powers/">Powers</a> · <a href="https://agent-plugins.org/specification">Agent Plugins spec</a>.</p>
+</section>
+
+<!-- ============ TAB 9: TELEMETRY ============ -->
+<section id="tele" role="tabpanel" aria-labelledby="t-tele" tabindex="0">
+  <h2>9. Telemetry</h2>
+  <p class="answer">Today you debug from the app's run records, the run transcript, the gateway log and security events. Kiro has token and time rows per turn, but none are written for AI-button runs yet.</p>
+  <p class="meta">Telemetry = records of what ran, how long, and what it cost.</p>
+
+  <figure class="dia" aria-label="Where telemetry lives for one AI run">
+    <div class="zones">
+      <div class="zone you"><b>You</b>
+        <span class="n you">Run card<small>state, error</small></span>
+        <span class="n you">Telemetry page<small>dashboard</small></span>
+      </div>
+      <div class="zone app"><b>The app</b>
+        <span class="n app">Run record<small>GET /runs</small></span>
+        <span class="n app">Run folder<small>prompt, expect</small></span>
+        <span class="n app">Audit rows<small>ctx.audit</small></span>
+      </div>
+      <div class="zone mac"><b>Kiro Crew on the Mac</b>
+        <span class="n mac">Transcript<small>~/.kiro/sessions</small></span>
+        <span class="n mac">Gateway log<small>gateway.log</small></span>
+        <span class="n mac">Security events<small>approvals</small></span>
+        <span class="n mac">Usage rows<small>chats only</small></span>
+        <span class="n mac">Metrics<small>local JSONL</small></span>
+      </div>
+      <div class="zone cloud"><b>The cloud</b>
+        <span class="n cloud">Kiro product metrics<small>reviewed set</small></span>
+        <span class="n cloud">Your collector<small>OTLP, opt-in</small></span>
+      </div>
+    </div>
+    <figcaption>Each box is colored by who owns it.</figcaption>
+  </figure>
+
+  <h3>Q1. What you can see today</h3>
+  <div class="tw"><table>
+    <tr><th>Source</th><th>Shows</th><th>Where</th><th>App uses?</th><th>Cost</th></tr>
+    <tr><td>Run record</td><td>state, start, finish, error code, reply start, agent, session key</td><td><code>GET /api/apps/dental-crew/runs</code>, <code>/runs/{id}</code></td><td class="y">yes</td><td>none</td></tr>
+    <tr><td>Run folder</td><td>exact prompt, expected ids, done mark, saved draft</td><td><code>~/.kiro/crew/apps/dental-crew/data/runs/R-…/</code>, <code>data/inbox/</code></td><td class="y">yes</td><td>none</td></tr>
+    <tr><td>App audit rows</td><td>run_start, note_add, decisions, refusals</td><td><code>ctx.audit.record</code> → security events</td><td class="y">yes</td><td>none</td></tr>
+    <tr><td>Run transcript</td><td>every message, tool call and image of a run</td><td><code>~/.kiro/sessions/&lt;id&gt;/sess_…/messages.jsonl</code>; the gateway log ties <code>dental-crew-R-…</code> to <code>sess_…</code></td><td class="x">no</td><td>owner reads files</td></tr>
+    <tr><td>Gateway log</td><td>warnings: idle expiry, cut turns, errors</td><td><code>~/.kiro/crew/gateway.log</code>, <code>kirocrew logs -f</code></td><td>writes via <code>ctx.logger</code></td><td>none</td></tr>
+    <tr><td>Security events</td><td>each tool OK: auto, asked, refused, timed out</td><td><code>~/.kiro/crew/security_events.jsonl</code> + <code>security_events.d/</code></td><td class="x">no</td><td>owner reads files</td></tr>
+    <tr><td>kiro-cli log</td><td>agent process log</td><td><code>$TMPDIR/kiro-log/kiro-chat.log</code></td><td class="x">no</td><td>only on kiro-cli</td></tr>
+    <tr><td>Health</td><td>version, uptime, CPU, memory</td><td><code>GET /api/status</code>, <code>/api/system</code></td><td class="x">no</td><td>adds to <code>permissions.api</code></td></tr>
+  </table></div>
+
+  <h3>Q2. What Kiro offers to plug in</h3>
+  <div class="tw"><table>
+    <tr><th>Hook</th><th>Gives</th><th>Where</th><th>App uses?</th><th>Cost</th></tr>
+    <tr><td>Per-turn usage</td><td>tokens, credits, cost, duration, model, stop reason</td><td><code>GET /api/usage/turns?slot=…</code></td><td class="x">no</td><td>adds to <code>permissions.api</code>; rows are app-stamped</td></tr>
+    <tr><td>App events</td><td>live slot, notification, session events</td><td><code>useAppEvents</code> + <code>permissions.events</code></td><td class="x">no</td><td>new events grant; app-turn slots <span class="nc">not checked</span></td></tr>
+    <tr><td><code>ctx.turns.run</code> reply</td><td>the reply text only</td><td>backend</td><td class="y">yes</td><td>none</td></tr>
+    <tr><td>Local metrics</td><td>turn time, tokens, faults, by trigger (app is one)</td><td><code>~/.kiro/crew/metrics/*.jsonl</code>, Telemetry page</td><td>-</td><td>on here</td></tr>
+    <tr><td>Traces</td><td>one trace per turn, a span per tool call</td><td>setting <code>telemetry.traces_enabled</code> → <code>~/.kiro/crew/traces</code></td><td>-</td><td>off here; no prompt text kept</td></tr>
+    <tr><td>OTLP export</td><td>metrics or traces to your collector</td><td>settings <code>telemetry.otlp_endpoints</code>, <code>traces_otlp_endpoint</code></td><td>-</td><td>not set here; data leaves the Mac</td></tr>
+    <tr><td>Audit and scrub</td><td>app rows in security events</td><td><code>ctx.audit.record</code>, <code>ctx.scrub.outbound</code></td><td class="y">yes</td><td>none</td></tr>
+  </table></div>
+
+  <h3>What is missing</h3>
+  <ul class="pts">
+    <li>No usage row for AI-button runs. 0 rows for <code>dental-crew-R-…</code>; chat turns on dental-analyst have them.</li>
+    <li>Why: <code>ctx.turns.run</code> returns text only, and its path never writes the usage row.</li>
+    <li>So <code>/api/usage/turns</code> for a run would come back empty today.</li>
+    <li>The run record has no tokens, model, approval wait or retry count.</li>
+    <li>The app audits run start, not run end.</li>
+    <li>No in-app view of the transcript or the approvals for one run.</li>
+  </ul>
+  <p class="ours">"What is missing" is our reading of the code and files above.</p>
+  <p class="src">Sources: <code>backend/engine.py:95-105,136-169,181</code> · <code>backend/routes.py:631,635-652</code> · <code>backend/core.py:64-66</code> · <code>backend/hooks.py:37,43</code> · <code>K/apps/context.py:83,103,110</code> · <code>K/sel.py:12-17,93</code> · <code>K/agent_scratch.py:181,808</code> · <code>K/dashboard/routes/realtime.py:45-46</code> · <code>K/dashboard/routes/system.py:130</code> · <code>K/dashboard/handlers/telemetry.py:1646-1670</code> · <code>K/dashboard/handlers/usage_store.py:95-99</code> · <code>K/apps/agent_turn_sdk.py:280-288</code> · <code>K/llm_helpers_parts/turn_stream.py:662-675</code> (usage kept on the provider, not stored) · <code>K/metrics/turns.py:1-33</code> · <code>K/metrics/usage_attrs.py:42</code> · <code>K/metrics/local_exporter.py:1-10</code> · <code>K/config/sections_telemetry.py:28-60,102-160</code> · <code>K/dashboard/ws_event_scope.py:1-60</code> · settings read with the gateway loader (values not shown) · row counts from <code>~/.kiro/crew/usage/tokens/*.jsonl</code> (keys only) · <a href="https://kiro.dev/docs/crew/apps/sdk/">SDK reference</a> (<code>useAppEvents</code>, <code>ctx.audit</code>, <code>ctx.scrub</code>).</p>
 </section>
 
 </main>
@@ -548,6 +619,7 @@ footer{color:var(--muted);font-size:.8rem;border-top:1px solid var(--line);margi
 <section id="changes" aria-labelledby="h-changes">
   <h2 id="h-changes">Changes</h2>
   <ul class="changes">
+    <li><b>0.3.4 page fix 1</b>: skills are links; Option C blocks Install; git-URL has no test-data; settled chat mode and role_models; tab 9 Telemetry added.</li>
     <li><b>0.3.4</b> (509d73b): Ask Kiro and Cmd+K use the name <code>dental-analyst</code>. Post-op prompts leave out medical history. One-line Halloween title. Repo paths shown as plain text. This page added.</li>
   </ul>
 </section>
