@@ -13,7 +13,10 @@ from . import checks
 from .store import make_findings, now_iso, review_of
 
 AGENT = "dental-crew--dental-analyst"
-TURN_TIMEOUT = 300
+# CLAIM-TIMEOUT (run R-0a3fa8d2ec48): one turn can hold two owner approvals, each up to
+# 180 s (the gateway's background approval limit), plus the model's own work. 300 s cut
+# the save approval off after 88 s; 600 s leaves room for both.
+TURN_TIMEOUT = 600
 # shortcut: ctx.turns.run's budget excludes session start (agent_turn_sdk.py:300-302);
 # this outer bound catches a cold start that never finishes. Tune after the live check.
 OUTER_TIMEOUT = TURN_TIMEOUT + 120

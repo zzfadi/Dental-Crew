@@ -300,7 +300,7 @@ class TestRuns(Base):
         self.assertEqual(run["session_key"], f"dental-crew-{rid}")
         self.assertIn(f"Use only this run id ({rid})", self.ctx.turns.calls[0]["text"])
         call = self.ctx.turns.calls[0]
-        self.assertEqual((call["agent"], call["timeout_secs"]), ("dental-crew--dental-analyst", 300))
+        self.assertEqual((call["agent"], call["timeout_secs"]), ("dental-crew--dental-analyst", 600))
         self.assertIn('The dentist asks (a question only, not a file to open): "Is 18 tilted?"', call["text"])
         self.assertNotIn("Morgan", call["text"])
         self.assertIsInstance(run["reply_excerpt"], str)
@@ -978,6 +978,15 @@ class TestAgentReach(Base):
         self.assertIn("@kirocrew-core/skill_search", view["tools"])
         self.assertIn("@dental-crew:store", view["tools"])
 
+    def test_turn_budget_holds_two_approvals(self):
+        """R-0a3fa8d2ec48: a skill-load approval (180 s, refused) plus a save approval did not fit 300 s."""
+        from backend import engine
+        BACKGROUND_APPROVAL_LIMIT = 180  # kiro_crew/dashboard/state_parts/dashboard_state.py:1056
+        self.assertGreaterEqual(engine.TURN_TIMEOUT, 2 * BACKGROUND_APPROVAL_LIMIT + 120)
+        self.assertGreater(engine.OUTER_TIMEOUT, engine.TURN_TIMEOUT)
+        spec = json.loads((APP_ROOT / "agents" / "dental-analyst.json").read_text())
+        self.assertIn("do not load a skill with load_resource", spec["prompt"])
+
     def test_gateway_update_check_passes(self):
         """The same check the Update route runs (apps/manager_tree.py _validate_source_path)."""
         from kiro_crew.apps.manager_tree import _validate_source_path
@@ -1005,7 +1014,10 @@ class TestAgentReach(Base):
             if skill:
                 skill_md = APP_ROOT.resolve() / "skills" / skill / "SKILL.md"
                 self.assertIn(f"Skill file (read it first and follow it): {skill_md}", text, action)
+                self.assertIn("Do not load the skill with load_resource", text, action)
                 self.assertIn(f"name: {skill}", skill_md.read_text())
+            else:
+                self.assertNotIn("load_resource", text, action)
             if action in ("analyze_image", "draft_claim_packet", "draft_note"):
                 contract = APP_ROOT.resolve() / "skills" / "dental-image-analysis" / "references" / "contract.md"
                 self.assertIn(f"Result contract: {contract}", text, action)

@@ -27,6 +27,10 @@ def skill_lines(app, action: str) -> list[str]:
     skill = SKILL_FOR[action]
     if skill:
         lines.append(f"Skill file (read it first and follow it): {root / 'skills' / skill / 'SKILL.md'}")
+        # R-0a3fa8d2ec48: load_resource on the skill asked the owner for an extra approval
+        # ("Load skill: claim-packet") that sat 180 s and was refused; a read needs none.
+        lines.append("Open that file with the read tool. Do not load the skill with load_resource: "
+                     "that asks the owner for an extra approval and can run out the time.")
     if action in ("analyze_image", "draft_claim_packet", "draft_note"):
         lines.append(f"Result contract: {contract}")
     return lines
