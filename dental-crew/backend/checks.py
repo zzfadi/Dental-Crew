@@ -65,7 +65,8 @@ def schema_errors(value, schema, path="$"):
         return "%s: must be exactly %r" % (path, schema["const"])
     if "enum" in schema and value not in schema["enum"]:
         return "%s: must be one of %s" % (path, ", ".join(map(str, schema["enum"])))
-    if "pattern" in schema and isinstance(value, str) and not re.search(schema["pattern"], value):
+    # fullmatch: "$" in re.search also matches before a trailing newline ("11\n"; 0.3.3 break try)
+    if "pattern" in schema and isinstance(value, str) and not re.fullmatch(schema["pattern"], value):
         return "%s: %r does not match %s" % (path, value, schema["pattern"])
     if isinstance(value, dict):
         for key in schema.get("required", []):

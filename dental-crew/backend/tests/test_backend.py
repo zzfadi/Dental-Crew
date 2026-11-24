@@ -1123,6 +1123,8 @@ class TestDroppedEmptyFields(unittest.TestCase):
             "findings null": (dict(self.result, findings=None), "schema_invalid"),
             "follow_ups item not a string": (dict(self.result, follow_ups=[3]), "schema_invalid"),
             "bad tooth pattern": (f0(tooth="99"), "schema_invalid"),
+            "tooth with trailing newline": (f0(tooth="11\n"), "schema_invalid"),
+            "tooth_universal with trailing newline": (f0(tooth_universal="T\n"), "schema_invalid"),
             "bad tooth_universal pattern": (f0(tooth_universal="33"), "schema_invalid"),
             "tooth wrong type": (f0(tooth=18), "schema_invalid"),
             "unknown field": (dict(self.result, extra=1), "schema_invalid"),
