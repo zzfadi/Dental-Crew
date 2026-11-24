@@ -961,17 +961,30 @@ class TestAgentReach(Base):
         from kiro_crew.agent_discovery_parts.spec_fields import expand_skill_uri, skill_resource_uris
 
         spec, src = self.rendered_spec()
+        # 0.3.2: the gateway-made namespaced skill links (apps/bridges_skills.py _register_skills),
+        # not {APP_ROOT}: a templated agent vouches for no name in the Update check.
+        want = {"dental-image-analysis", "claim-packet", "halloween-content"}
+        self.assertEqual(skill_resource_uris(spec), [f"skill://~/.kiro/crew/skills/dental-crew/{n}/SKILL.md"
+                                                    for n in ("dental-image-analysis", "claim-packet", "halloween-content")])
+        for n in want:  # each link names a skill this app ships
+            self.assertIn(f"name: {n}", (APP_ROOT / "skills" / n / "SKILL.md").read_text())
         globs = [expand_skill_uri(u, src) for u in skill_resource_uris(spec)]
-        for g in globs:
-            self.assertTrue(Path(g).is_file(), g)
-            self.assertTrue(Path(g).resolve().is_relative_to(APP_ROOT.resolve()), g)
-        self.assertEqual(skill_names(globs), {"dental-image-analysis", "claim-packet", "halloween-content"})
+        if all(Path(g).is_file() for g in globs):  # links exist once the app is installed on this host
+            self.assertEqual(skill_names(globs), want)
         view, search, refusal = project_agent_view(spec, src, "dental-crew--dental-analyst", crew_home_id="/tmp/x",
                                                    inherits_skills=True, per_session_element=True)
         self.assertIsNone(refusal)
         self.assertTrue(search)  # a mapped agent: skill_search is scoped to these three skills
         self.assertIn("@kirocrew-core/skill_search", view["tools"])
         self.assertIn("@dental-crew:store", view["tools"])
+
+    def test_gateway_update_check_passes(self):
+        """The same check the Update route runs (apps/manager_tree.py _validate_source_path)."""
+        from kiro_crew.apps.manager_tree import _validate_source_path
+        from kiro_crew.apps.manifest_containment import _declared_agent_names
+
+        self.assertEqual(_validate_source_path(APP_ROOT), [])
+        self.assertIn("dental-analyst", _declared_agent_names(["agents/dental-analyst.json"], APP_ROOT))
 
     async def test_every_action_prompt_names_installed_skill_and_contract(self):
         from backend.prompts import SKILL_FOR

@@ -11,8 +11,8 @@
   "welcomeMessage": "Give me a dental image path, and any notes or test results.",
   "model": "auto",
   "resources": [
-    "skill://{APP_ROOT}/skills/dental-image-analysis/SKILL.md",
-    "skill://{APP_ROOT}/skills/claim-packet/SKILL.md",
-    "skill://{APP_ROOT}/skills/halloween-content/SKILL.md"
+    "skill://~/.kiro/crew/skills/dental-crew/dental-image-analysis/SKILL.md",
+    "skill://~/.kiro/crew/skills/dental-crew/claim-packet/SKILL.md",
+    "skill://~/.kiro/crew/skills/dental-crew/halloween-content/SKILL.md"
   ]
 }
