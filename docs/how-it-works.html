@@ -106,7 +106,9 @@ footer{color:var(--muted);font-size:.8rem;border-top:1px solid var(--line);margi
   .zones{grid-template-columns:1fr}
   .two{grid-template-columns:1fr}
   ol.links{columns:1}
-  table{font-size:.8rem}
+  table{font-size:.8rem;table-layout:fixed}
+  th,td{overflow-wrap:anywhere;word-break:break-word}
+  td .nc{white-space:normal}
   th,td{padding:4px 5px}
   ol.flow:not(.v){flex-direction:column;align-items:stretch}
   ol.flow:not(.v)>li{flex-direction:column;align-items:stretch}
@@ -500,7 +502,7 @@ footer{color:var(--muted);font-size:.8rem;border-top:1px solid var(--line);margi
 
   <figure class="dia" aria-label="Steps to run the app on another Mac">
     <ol class="flow v">
-      <li><span class="n you"><span class="no">1</span>Push main<small>after each change</small></span></li>
+      <li><span class="n you"><span class="no">1</span>Move main<small>push or merge PR</small></span></li>
       <li><span class="n mac"><span class="no">2</span>Kiro Crew 0.13.0+<small>signed in to Kiro</small></span></li>
       <li><span class="n you"><span class="no">3</span>Get the code<small>git clone</small></span></li>
       <li><span class="n mac"><span class="no">4</span>Install<small>Apps, or CLI</small></span></li>
@@ -538,9 +540,10 @@ footer{color:var(--muted);font-size:.8rem;border-top:1px solid var(--line);margi
     <tr><td><code>kirocrew app import</code></td><td>Turns a plugin into a Crew app</td><td>What it can map</td></tr>
   </table></div>
   <ul class="pts">
-    <li>GitHub <code>main</code> is pushed after each finished change. Check it with <code>git log origin/main -1</code> after <code>git fetch</code>.</li>
+    <li>Each change goes to a GitHub branch and pull request. Agent chats cannot push main: the Kiro Crew safety rule <code>git-publish-push-protected-branch-name</code> blocks it.</li>
+    <li>You move main: push it from your own terminal, or merge the PR. Check GitHub with <code>git fetch</code>, then <code>git log origin/main -1</code>.</li>
   </ul>
-  <p class="src">Sources: <code>dental-crew/app.json:11-13</code> · <code>backend/core.py:89-98,184-217</code> · <code>backend/hooks.py:17-29</code> · <code>.gitignore</code> (<code>dental-crew/data/</code>) · <code>K/cli_parser_agent.py:1119-1125</code> · <a href="https://kiro.dev/docs/crew/apps/">Apps overview</a> (install, enable, trust dialog, registries, import) · <a href="https://kiro.dev/docs/crew/apps/publishing/">Publishing</a> (git install, starts disabled) · <a href="https://kiro.dev/docs/powers/">Powers</a> · <a href="https://agent-plugins.org/specification">Agent Plugins spec</a>.</p>
+  <p class="src">Sources: <code>dental-crew/app.json:11-13</code> · <code>backend/core.py:89-98,184-217</code> · <code>backend/hooks.py:17-29</code> · <code>.gitignore</code> (<code>dental-crew/data/</code>) · <code>K/cli_parser_agent.py:1119-1125</code> · <a href="https://kiro.dev/docs/crew/apps/">Apps overview</a> (install, enable, trust dialog, registries, import) · <a href="https://kiro.dev/docs/crew/apps/publishing/">Publishing</a> (git install, starts disabled) · <code>K/security/denied_rules_catalog.py:1235</code> (push rule) · <a href="https://kiro.dev/docs/powers/">Powers</a> · <a href="https://agent-plugins.org/specification">Agent Plugins spec</a>.</p>
 </section>
 
 <!-- ============ TAB 9: TELEMETRY ============ -->
@@ -581,7 +584,7 @@ footer{color:var(--muted);font-size:.8rem;border-top:1px solid var(--line);margi
     <tr><td>Run record</td><td>state, start, finish, error code, reply start, agent, session key</td><td><code>GET /api/apps/dental-crew/runs</code>, <code>/runs/{id}</code></td><td class="y">yes</td><td>none</td></tr>
     <tr><td>Run folder</td><td>exact prompt, expected ids, done mark, saved draft</td><td><code>~/.kiro/crew/apps/dental-crew/data/runs/R-…/</code>, <code>data/inbox/</code></td><td class="y">yes</td><td>none</td></tr>
     <tr><td>App audit rows</td><td>run_start, note_add, decisions, refusals</td><td><code>ctx.audit.record</code> → security events</td><td class="y">yes</td><td>none</td></tr>
-    <tr><td>Run transcript</td><td>every message, tool call and image of a run</td><td><code>~/.kiro/sessions/&lt;id&gt;/sess_…/messages.jsonl</code>; the gateway log ties <code>dental-crew-R-…</code> to <code>sess_…</code></td><td class="x">no</td><td>owner reads files</td></tr>
+    <tr><td>Run transcript</td><td>every message, tool call and image of a run</td><td><code>~/.kiro/sessions/&lt;id&gt;/sess_…/messages.jsonl</code>. Find it by searching for the Run id (<code>R-…</code>). The gateway log names both only when a turn is cut.</td><td class="x">no</td><td>owner reads files</td></tr>
     <tr><td>Gateway log</td><td>warnings: idle expiry, cut turns, errors</td><td><code>~/.kiro/crew/gateway.log</code>, <code>kirocrew logs -f</code></td><td>writes via <code>ctx.logger</code></td><td>none</td></tr>
     <tr><td>Security events</td><td>each tool OK: auto, asked, refused, timed out</td><td><code>~/.kiro/crew/security_events.jsonl</code> + <code>security_events.d/</code></td><td class="x">no</td><td>owner reads files</td></tr>
     <tr><td>kiro-cli log</td><td>agent process log</td><td><code>$TMPDIR/kiro-log/kiro-chat.log</code></td><td class="x">no</td><td>only on kiro-cli</td></tr>
@@ -594,7 +597,7 @@ footer{color:var(--muted);font-size:.8rem;border-top:1px solid var(--line);margi
     <tr><td>Per-turn usage</td><td>tokens, credits, cost, duration, model, stop reason</td><td><code>GET /api/usage/turns?slot=…</code></td><td class="x">no</td><td>adds to <code>permissions.api</code>; rows are app-stamped</td></tr>
     <tr><td>App events</td><td>live slot, notification, session events</td><td><code>useAppEvents</code> + <code>permissions.events</code></td><td class="x">no</td><td>new events grant; app-turn slots <span class="nc">not checked</span></td></tr>
     <tr><td><code>ctx.turns.run</code> reply</td><td>the reply text only</td><td>backend</td><td class="y">yes</td><td>none</td></tr>
-    <tr><td>Local metrics</td><td>turn time, tokens, faults, by trigger (app is one)</td><td><code>~/.kiro/crew/metrics/*.jsonl</code>, Telemetry page</td><td>-</td><td>on here</td></tr>
+    <tr><td>Local metrics</td><td>turn time, tokens, faults, by trigger (app is one)</td><td><code>~/.kiro/crew/metrics/*.jsonl</code>, Telemetry page</td><td>-</td><td>on by default. The public build also sends a reviewed product-metrics list to Kiro, tagged with a hashed install id. No prompts, files or sign-in token. Off: Settings → Privacy, or <code>kirocrew telemetry disable</code>.</td></tr>
     <tr><td>Traces</td><td>one trace per turn, a span per tool call</td><td>setting <code>telemetry.traces_enabled</code> → <code>~/.kiro/crew/traces</code></td><td>-</td><td>off here; no prompt text kept</td></tr>
     <tr><td>OTLP export</td><td>metrics or traces to your collector</td><td>settings <code>telemetry.otlp_endpoints</code>, <code>traces_otlp_endpoint</code></td><td>-</td><td>not set here; data leaves the Mac</td></tr>
     <tr><td>Audit and scrub</td><td>app rows in security events</td><td><code>ctx.audit.record</code>, <code>ctx.scrub.outbound</code></td><td class="y">yes</td><td>none</td></tr>
@@ -610,7 +613,7 @@ footer{color:var(--muted);font-size:.8rem;border-top:1px solid var(--line);margi
     <li>No in-app view of the transcript or the approvals for one run.</li>
   </ul>
   <p class="ours">"What is missing" is our reading of the code and files above.</p>
-  <p class="src">Sources: <code>backend/engine.py:95-105,136-169,181</code> · <code>backend/routes.py:631,635-652</code> · <code>backend/core.py:64-66</code> · <code>backend/hooks.py:37,43</code> · <code>K/apps/context.py:83,103,110</code> · <code>K/sel.py:12-17,93</code> · <code>K/agent_scratch.py:181,808</code> · <code>K/dashboard/routes/realtime.py:45-46</code> · <code>K/dashboard/routes/system.py:130</code> · <code>K/dashboard/handlers/telemetry.py:1646-1670</code> · <code>K/dashboard/handlers/usage_store.py:95-99</code> · <code>K/apps/agent_turn_sdk.py:280-288</code> · <code>K/llm_helpers_parts/turn_stream.py:662-675</code> (usage kept on the provider, not stored) · <code>K/metrics/turns.py:1-33</code> · <code>K/metrics/usage_attrs.py:42</code> · <code>K/metrics/local_exporter.py:1-10</code> · <code>K/config/sections_telemetry.py:28-60,102-160</code> · <code>K/dashboard/ws_event_scope.py:1-60</code> · settings read with the gateway loader (values not shown) · row counts from <code>~/.kiro/crew/usage/tokens/*.jsonl</code> (keys only) · <a href="https://kiro.dev/docs/crew/apps/sdk/">SDK reference</a> (<code>useAppEvents</code>, <code>ctx.audit</code>, <code>ctx.scrub</code>).</p>
+  <p class="src">Sources: <code>backend/engine.py:95-105,136-169,181</code> · <code>backend/routes.py:631,635-652</code> · <code>backend/core.py:64-66</code> · <code>backend/hooks.py:37,43</code> · <code>K/apps/context.py:83,103,110</code> · <code>K/sel.py:12-17,93</code> · <code>K/agent_scratch.py:181,808</code> · <code>K/dashboard/routes/realtime.py:45-46</code> · <code>K/dashboard/routes/system.py:130</code> · <code>K/dashboard/handlers/telemetry.py:1646-1670</code> · <code>K/dashboard/handlers/usage_store.py:95-99</code> · <code>K/apps/agent_turn_sdk.py:280-288</code> · <code>K/llm_helpers_parts/turn_stream.py:662-675</code> (usage kept on the provider, not stored) · <code>K/metrics/turns.py:1-33</code> · <code>K/metrics/usage_attrs.py:42</code> · <code>K/metrics/local_exporter.py:1-10</code> · <code>K/config/sections_telemetry.py:28-60,102-160</code> · <code>K/metrics/kiro_export.py:1-51</code> · <code>K/dashboard/ws_event_scope.py:1-60</code> · settings read with the gateway loader (values not shown) · row counts from <code>~/.kiro/crew/usage/tokens/*.jsonl</code> (keys only) · <a href="https://kiro.dev/docs/crew/apps/sdk/">SDK reference</a> (<code>useAppEvents</code>, <code>ctx.audit</code>, <code>ctx.scrub</code>).</p>
 </section>
 
 </main>
@@ -619,6 +622,7 @@ footer{color:var(--muted);font-size:.8rem;border-top:1px solid var(--line);margi
 <section id="changes" aria-labelledby="h-changes">
   <h2 id="h-changes">Changes</h2>
   <ul class="changes">
+    <li><b>0.3.4 page fix 2</b>: main moves by your push or a merged PR; product metrics cost named; transcript found by Run id; tab 9 tables wrap.</li>
     <li><b>0.3.4 page fix 1</b>: skills are links; Option C blocks Install; git-URL has no test-data; settled chat mode and role_models; tab 9 Telemetry added.</li>
     <li><b>0.3.4</b> (509d73b): Ask Kiro and Cmd+K use the name <code>dental-analyst</code>. Post-op prompts leave out medical history. One-line Halloween title. Repo paths shown as plain text. This page added.</li>
   </ul>
