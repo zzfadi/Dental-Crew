@@ -1013,14 +1013,14 @@ class TestAgentReach(Base):
             skill = SKILL_FOR[action]
             if skill:
                 skill_md = APP_ROOT.resolve() / "skills" / skill / "SKILL.md"
-                self.assertIn(f"Skill file (read it first and follow it): {skill_md}", text, action)
+                self.assertIn(f"Skill file, read it first and follow it (open): {skill_md}", text, action)
                 self.assertIn("Do not load the skill with load_resource", text, action)
                 self.assertIn(f"name: {skill}", skill_md.read_text())
             else:
                 self.assertNotIn("load_resource", text, action)
             if action in ("analyze_image", "draft_claim_packet", "draft_note"):
                 contract = APP_ROOT.resolve() / "skills" / "dental-image-analysis" / "references" / "contract.md"
-                self.assertIn(f"Result contract: {contract}", text, action)
+                self.assertIn(f"Result contract (open): {contract}", text, action)
                 self.assertTrue(contract.is_file())
             for p in re.findall(r"(?:(?<=\s)|^)(/[^\s,\"]+\.(?:md|json|jpg|jpeg|png))", text, re.M):
                 real = Path(p).resolve()
@@ -1150,6 +1150,65 @@ class TestDroppedEmptyFields(unittest.TestCase):
         for i, (label, (r, code)) in enumerate(cases.items(), 1):
             err, body, saved = self.stdio(r, 0x10 + i)
             self.assertEqual((err, body["code"], saved), (True, code, None), label)
+
+
+class TestFilesToOpen(Base):
+    """IMAGE-READ-FIX: in every action each file to look at is named once, by full path, marked
+    (open); any other path is a value to write; the no-see rule is in every prompt with a file."""
+
+    def prompt(self, action, **b):
+        target = {"claim_id": None, "message_id": None, "compare_image_id": None, **b.pop("target", {})}
+        run = self.app.engine.new_run(action, DENTIST, b.get("patient_id", "P-001"), b.get("image_id"), target, True, None)
+        return self.app.engine.prepare(run)
+
+    def check(self, text, opens):
+        from backend.prompts import SEE_RULE
+        lines = text.split("\n")
+        marked = [ln.split(" (open): ", 1)[1] for ln in lines if " (open): " in ln
+                  and not ln.startswith(("Skill file", "Result contract (open)"))]
+        for ln in lines:  # the skill and contract files are marked (open) too
+            if ln.startswith(("Skill file", "Result contract")):
+                self.assertIn(" (open): ", ln)
+        self.assertEqual(marked, opens)
+        for path in opens:
+            self.assertTrue(Path(path).is_absolute() and Path(path).is_file(), path)
+            self.assertEqual(text.count(path), 1, path)  # named once
+        if opens:
+            self.assertIn(SEE_RULE, lines)
+        # any test-data/ path left is only a value to copy
+        for ln in lines:
+            if '"test-data/' in ln:
+                self.assertIn("a value to copy, not a file to open", ln)
+
+    def img(self, iid):
+        return str(self.app.resolve_test_file(self.app.find_image(iid)[1]["path"]))
+
+    async def test_r14ea_repro_image_read(self):
+        text = self.prompt("analyze_image", patient_id="P-011", image_id="IMG-014")
+        self.check(text, [self.img("IMG-014")])
+        self.assertNotIn('Write the result JSON for image_path "test-data/', text)
+        self.assertIn('write image_path as this exact text (a value to copy, not a file to open): '
+                      '"test-data/xray/periapical/commons_xray_dental_calculus.jpg"', text)
+
+    async def test_each_image_type_and_other_actions(self):
+        pats = self.app.store.get("patients")
+        intra = next(i["id"] for i in pats["P-006"]["images"] if "/intraoral/" in i["path"])
+        for pid, iid in (("P-001", "IMG-001"), ("P-006", intra), ("P-002", "IMG-003")):
+            notes = [str(self.app.resolve_test_file(n)) for p in self.app.store.get("practice")["pairs"]
+                     if p["image_path"] == self.app.find_image(iid)[1]["path"] for n in p["note_paths"]]
+            self.check(self.prompt("analyze_image", patient_id=pid, image_id=iid), [self.img(iid), *notes])
+        self.check(self.prompt("halloween", patient_id="P-002", image_id="IMG-003", target={"compare_image_id": "IMG-002"}),
+                   [self.img("IMG-003"), self.img("IMG-002")])
+        rid_text = self.prompt("draft_note", image_id="IMG-001")
+        note_json = rid_text.split("Result JSON (open): ", 1)[1].split("\n")[0]
+        self.check(rid_text, [note_json])
+        self.assertTrue(note_json.endswith("current_result.json"))
+        await self.unseed("IMG-001")
+        claim = self.prompt("draft_claim_packet", target={"claim_id": "CL-001"})
+        plan = str(self.app.resolve_test_file("test-data/note/synthetic_treatment_plan_001.md"))
+        acc = claim.split("Result JSON, accepted findings only (open): ", 1)[1].split("\n")[0]
+        self.check(claim, [acc, plan])
+        self.check(self.prompt("draft_post_op", target={"message_id": "M-006"}), [])
 
 
 class TestSaveCaps(unittest.TestCase):

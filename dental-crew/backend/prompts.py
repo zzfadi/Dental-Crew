@@ -26,14 +26,26 @@ def skill_lines(app, action: str) -> list[str]:
     lines = []
     skill = SKILL_FOR[action]
     if skill:
-        lines.append(f"Skill file (read it first and follow it): {root / 'skills' / skill / 'SKILL.md'}")
+        lines.append(opened("Skill file, read it first and follow it", root / "skills" / skill / "SKILL.md"))
         # R-0a3fa8d2ec48: load_resource on the skill asked the owner for an extra approval
         # ("Load skill: claim-packet") that sat 180 s and was refused; a read needs none.
         lines.append("Open that file with the read tool. Do not load the skill with load_resource: "
                      "that asks the owner for an extra approval and can run out the time.")
     if action in ("analyze_image", "draft_claim_packet", "draft_note"):
-        lines.append(f"Result contract: {contract}")
+        lines.append(opened("Result contract", contract))
     return lines
+
+
+# IMAGE-READ-FIX (pre-check-0.3.3 #1, run R-14ea699279ce): each file the agent must look at
+# is named once, by its full path, as a file to open; any other path is marked as a value to
+# write. The host may turn an image line into an attached image, so the rule names both.
+SEE_RULE = ("Look at each file marked (open) above, by its full path: an image may also be attached "
+            "to this message. Never open a relative path. If an open fails, or you cannot see the "
+            "image or read the file, save nothing and reply with what failed.")
+
+
+def opened(label: str, path) -> str:
+    return f"{label} (open): {path}"
 
 
 def build_prompt(app, run: dict, run_dir: Path) -> str:
@@ -53,13 +65,15 @@ def _build(app, run: dict, run_dir: Path) -> str:
         notes = [app.abs_test_path(n) for p in pairs for n in p["note_paths"]]
         lines = [
             f"Run id: {rid}. Use the dental-image-analysis skill.",
-            f"Image ({img['type']}): {app.abs_test_path(img['path'])}",
-            f"Notes and results for this same patient: {', '.join(notes) or 'none'}",
+            opened(f"Image ({img['type']})", app.abs_test_path(img['path'])),
+            *[opened("Note or result for this same patient", n) for n in notes],
             f"Patient: {patient['id']} (synthetic), age {patient['age']}.",
+            SEE_RULE,
         ]
         if run.get("question"):
             lines.append("The dentist asks (a question only, not a file to open): \"" + run["question"].replace('"', "'") + "\"")
-        lines += [f"Write the result JSON for image_path \"{img['path']}\".",
+        lines += [f"In the result JSON, write image_path as this exact text (a value to copy, not a file "
+                  f"to open): \"{img['path']}\".",
                   f"Call the tool save_analysis with run_id \"{rid}\" and the result. Then reply with one line: saved."]
         return "\n".join(lines)
     if a == "draft_claim_packet":
@@ -79,24 +93,29 @@ def _build(app, run: dict, run_dir: Path) -> str:
         items = _plan_items(app, claim)
         plan = items[0]["_plan"] if items else None
         if plan and plan.get("source_path"):
-            plan_text = app.abs_test_path(plan["source_path"])
+            plan_text = None
+            plan_line = opened("Treatment plan", app.abs_test_path(plan["source_path"]))
         else:
             plan_text = "\n| tooth | plan |\n|---|---|\n" + "\n".join(
                 f"| #{i['tooth_universal']} (FDI {i['tooth']}) | {i['plan_wording']} |" for i in items)
+            plan_line = f"Treatment plan (in this message): {plan_text}"
         cover = "; ".join(f"{i['id']} tooth #{i['tooth_universal']} (FDI {i['tooth']}) {i['plan_wording']}"
                           for i in items)
         return "\n".join([
             f"Run id: {rid}. Use the claim-packet skill.",
-            f"Result JSON (accepted findings only): {run_dir / 'accepted_result.json' if result else 'none'}",
-            f"Treatment plan: {plan_text}",
+            opened("Result JSON, accepted findings only", run_dir / "accepted_result.json") if result
+            else "Result JSON: none (no accepted findings).",
+            plan_line,
             f"Planned items to cover: {cover}",
+            SEE_RULE,
             f"Call save_claim_packet with run_id \"{rid}\" and the markdown. Then reply: saved."])
     if a == "draft_note":
         current = app.current_analysis(run["image_id"])
         write_json_atomic(run_dir / "current_result.json", current["result"])
         return "\n".join([
             f"Run id: {rid}. Write a short chart note draft for the dentist from this analysis.",
-            f"Result JSON: {run_dir / 'current_result.json'}",
+            opened("Result JSON", run_dir / "current_result.json"),
+            SEE_RULE,
             "Use only findings in it. Keep each finding's confidence words. Universal number first, FDI second.",
             "End with: For dentist review only. Not a diagnosis. Not medical advice.",
             f"Call save_note_draft with run_id \"{rid}\", a title and the markdown. Then reply: saved."])
@@ -118,7 +137,8 @@ def _build(app, run: dict, run_dir: Path) -> str:
     return "\n".join([
         f"Run id: {rid}. Use the halloween-content skill. The patient's OK is recorded "
         f"({consent.get('halloween_recorded_by')} at {consent.get('halloween_recorded_at')}).",
-        f"Photo: {app.abs_test_path(photo['path'])}",
-        f"X-ray: {app.abs_test_path(xray['path'])}",
+        opened("Photo", app.abs_test_path(photo['path'])),
+        opened("X-ray", app.abs_test_path(xray['path'])),
+        SEE_RULE,
         f"Do not save files. Call save_halloween with run_id \"{rid}\" and title, caption, poem, costume, svg, "
         "and footer \"Just for fun. Not dental advice.\". Then reply: saved."])

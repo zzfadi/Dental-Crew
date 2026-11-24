@@ -14,7 +14,7 @@ A skill calls no model. YOU look at the images with your own vision-capable mode
 - A yes from the patient. If the user has not said the patient agreed, ask first: "Only with the patient's OK. Did the patient agree?" Make nothing until yes.
 
 ## Steps
-1. Open both images with the `read` tool. If you cannot see them, stop and say so. Do not guess from filenames.
+1. Look at both images: attached to the message, or opened with the `read` tool by the full paths marked (open). If you cannot see them, stop, save nothing, and say so. Do not guess from filenames.
 2. Take only fun inspiration: shapes, colors, the "skeleton" look of an X-ray (bright bones on dark), smile width, tooth count as "a full set of spooky piano keys". Nothing else.
 3. Write the output (shape below). Use `references/style.md` for tone and banned words.
 4. Save to `dental-crew/reports/halloween/<slug>.md` and the picture as `<slug>.svg` next to it.
