@@ -1039,6 +1039,105 @@ class TestAgentReach(Base):
             self.assertNotIn("docs/", (APP_ROOT / "skills" / skill / "SKILL.md").read_text(), skill)
 
 
+class TestDroppedEmptyFields(unittest.TestCase):
+    """0.3.3: live run R-14ea699279ce. The host dropped "notes_considered": [] from the
+    tool arguments; the store must save as if it were [] (through mcp_server.py over stdio)."""
+
+    RID = "R-14ea699279ce"
+
+    def setUp(self):
+        import subprocess, sys
+        self.tmp = Path(tempfile.mkdtemp(prefix="dc-save-"))
+        self.app = self.tmp / "app"
+        shutil.copytree(APP_ROOT / "backend", self.app / "backend", ignore=shutil.ignore_patterns("__pycache__", "tests"))
+        shutil.copytree(APP_ROOT / "skills", self.app / "skills")
+        self.sys, self.subprocess = sys, subprocess
+        self.result = {  # the R-14ea699279ce result as dispatched: no notes_considered
+            "image_path": "test-data/xray/periapical/commons_xray_dental_calculus.jpg", "image_type": "xray",
+            "findings": [{"tooth": None, "tooth_universal": None, "finding": "Possible subgingival calculus",
+                          "confidence": "medium", "location_note": "Interproximal areas"},
+                         {"tooth": None, "tooth_universal": None, "finding": "Possible horizontal bone loss",
+                          "confidence": "low", "location_note": "Interproximal crest"}],
+            "follow_ups": ["Dentist to confirm tooth numbers"], "disclaimer": checks.DISCLAIMER}
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def stdio(self, result, n=0):
+        rid = "R-14ea6992%04x" % n if n else self.RID
+        run_dir = self.app / "data" / "runs" / rid
+        run_dir.mkdir(parents=True)
+        (run_dir / "expect.json").write_text(json.dumps({"run_id": rid, "action": "analyze_image",
+                                                         "image_path": self.result["image_path"]}))
+        msgs = [{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}},
+                {"jsonrpc": "2.0", "id": 2, "method": "tools/call",
+                 "params": {"name": "save_analysis", "arguments": {"run_id": rid, "result": result}}}]
+        out = self.subprocess.run([self.sys.executable, str(self.app / "backend" / "mcp_server.py")], cwd="/",
+                                  input="\n".join(json.dumps(m) for m in msgs) + "\n",
+                                  capture_output=True, text=True, timeout=30).stdout.splitlines()
+        res = json.loads(out[1])["result"]
+        body = json.loads(res["content"][0]["text"])
+        inbox = self.app / "data" / "inbox" / f"{rid}.json"
+        saved = json.loads(inbox.read_text())["payload"]["result"] if inbox.exists() else None
+        return res["isError"], body, saved
+
+    def without(self, *keys, finding_keys=()):
+        r = copy.deepcopy(self.result)
+        for k in keys:
+            r.pop(k, None)
+        for f in r.get("findings", []):
+            for k in finding_keys:
+                f.pop(k, None)
+        return r
+
+    def test_exact_repro_saves_and_passes_second_check(self):
+        err, body, saved = self.stdio(self.without("notes_considered"))
+        self.assertEqual((err, body["ok"]), (False, True), body)
+        self.assertEqual(saved["notes_considered"], [])
+        self.assertIsNone(checks.check_result(saved))  # the backend's second check on the inbox file
+        bad = checks.check_payload("save_analysis", "analyze_image", {"result": saved},
+                                   {"image_path": self.result["image_path"]})
+        self.assertIsNone(bad)
+
+    def test_nearby_absent_and_empty(self):
+        cases = {
+            "follow_ups absent": self.without("follow_ups"),
+            "notes, follow_ups, findings absent": self.without("notes_considered", "follow_ups", "findings"),
+            "tooth absent in findings": self.without(finding_keys=("tooth",)),
+            "tooth and tooth_universal absent": self.without("notes_considered", finding_keys=("tooth", "tooth_universal")),
+            "all present and empty": dict(self.result, notes_considered=[], follow_ups=[], findings=[]),
+        }
+        for i, (label, r) in enumerate(cases.items(), 1):
+            err, body, saved = self.stdio(r, i)
+            self.assertEqual((err, body.get("ok")), (False, True), (label, body))
+            self.assertIsNone(checks.check_result(saved), label)
+            for f in saved["findings"]:
+                self.assertIn("tooth", f, label)
+
+    def test_present_wrong_values_still_refused(self):
+        def f0(**kw):
+            r = copy.deepcopy(self.result); r["findings"][0].update(kw); return r
+        cases = {
+            "notes_considered not a list": (dict(self.result, notes_considered="none"), "schema_invalid"),
+            "notes_considered null": (dict(self.result, notes_considered=None), "schema_invalid"),
+            "findings null": (dict(self.result, findings=None), "schema_invalid"),
+            "follow_ups item not a string": (dict(self.result, follow_ups=[3]), "schema_invalid"),
+            "bad tooth pattern": (f0(tooth="99"), "schema_invalid"),
+            "bad tooth_universal pattern": (f0(tooth_universal="33"), "schema_invalid"),
+            "tooth wrong type": (f0(tooth=18), "schema_invalid"),
+            "unknown field": (dict(self.result, extra=1), "schema_invalid"),
+            "unknown finding field": (f0(score=1), "schema_invalid"),
+            "wrong disclaimer": (dict(self.result, disclaimer="ok"), "schema_invalid"),
+            "image mismatch": (dict(self.result, image_path="test-data/xray/other.jpg"), "image_mismatch"),
+            "disclaimer absent": (self.without("disclaimer"), "schema_invalid"),
+            "finding text absent": (self.without(finding_keys=("finding",)), "schema_invalid"),
+            "result as a JSON string": (json.dumps(self.result), "schema_invalid"),
+        }
+        for i, (label, (r, code)) in enumerate(cases.items(), 1):
+            err, body, saved = self.stdio(r, 0x10 + i)
+            self.assertEqual((err, body["code"], saved), (True, code, None), label)
+
+
 class TestSaveCaps(unittest.TestCase):
     """Integration review r3 #7: caps and CDT check over every string of a saved result."""
 

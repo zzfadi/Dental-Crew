@@ -87,6 +87,27 @@ def schema_errors(value, schema, path="$"):
     return None
 
 
+# 0.3.3: the host drops an empty list from MCP tool arguments before they reach this
+# server (live run R-14ea699279ce: the model sent "notes_considered": [], the dispatched
+# arguments had no such key). A field the contract lets be empty or null is filled in
+# when absent; a present value is never changed, so a wrong one is still refused.
+RESULT_DEFAULTS = {"findings": [], "notes_considered": [], "follow_ups": []}
+FINDING_DEFAULTS = {"tooth": None}
+
+
+def fill_result_defaults(result):
+    """Add absent empty-able fields to *result* in place; return it."""
+    if isinstance(result, dict):
+        for key, empty in RESULT_DEFAULTS.items():
+            if key not in result:
+                result[key] = list(empty)
+        for f in result.get("findings") if isinstance(result.get("findings"), list) else []:
+            if isinstance(f, dict):
+                for key, empty in FINDING_DEFAULTS.items():
+                    f.setdefault(key, empty)
+    return result
+
+
 def check_result(result):
     """None when *result* is a valid AnalysisResult, else the first error."""
     return schema_errors(result, load_schema())
@@ -166,7 +187,7 @@ def check_payload(tool, action, payload, expect, app_root=APP_ROOT):
     if not isinstance(payload, dict):
         return ("schema_invalid", "arguments must be an object")
     if tool == "save_analysis":
-        result = payload.get("result")
+        result = fill_result_defaults(payload.get("result"))
         e = check_result(result)
         if e:
             return ("schema_invalid", e)

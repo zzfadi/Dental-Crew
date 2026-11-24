@@ -1,6 +1,6 @@
 {
   "name": "dental-crew",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "displayName": "Dental Crew",
   "description": "Reads dental X-rays and photos, together with dentist notes and test results, and returns structured findings for dentist review. It never gives a diagnosis.",
   "author": "zzfadi",

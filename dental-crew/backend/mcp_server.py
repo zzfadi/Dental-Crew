@@ -20,14 +20,14 @@ import checks  # noqa: E402
 
 APP_ROOT = os.path.dirname(HERE)
 DATA_DIR = os.path.join(APP_ROOT, "data")
-SERVER_INFO = {"name": "dental-crew-store", "version": "0.3.2"}
+SERVER_INFO = {"name": "dental-crew-store", "version": "0.3.3"}
 DEFAULT_PROTOCOL = "2024-11-05"
 
 _RUN = {"type": "string", "description": "The Run id from the message, like R-0123456789ab."}
 _S = {"type": "string"}
 TOOLS = [
     {"name": "save_analysis",
-     "description": "Save one dental image analysis result (docs/CONTRACT.md schema) for a run.",
+     "description": "Save one dental image analysis result for a run. Schema: skills/dental-image-analysis/references/contract.md in this app.",
      "inputSchema": {"type": "object", "required": ["run_id", "result"],
                      "properties": {"run_id": _RUN, "result": {"type": "object"}}}},
     {"name": "save_note_draft",
