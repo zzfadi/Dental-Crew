@@ -1,0 +1,38 @@
+{"_notice": "SYNTHETIC SAMPLE. Invented values, not a real patient. For dental-crew demo only.",
+ "patient": {
+  "id": "SYN-0105",
+  "name": "Penny Pumpkin (SYNTHETIC)",
+  "age": 9,
+  "sex": "F"
+ },
+ "date": "2026-10-21",
+ "tool": "CAMBRA-style form (SYNTHETIC)",
+ "disease_indicators": {
+  "new_cavities_last_3y": false,
+  "white_spots": true,
+  "restorations_last_3y": true,
+  "enamel_lesions_on_xray": false
+ },
+ "risk_factors": {
+  "visible_heavy_plaque": false,
+  "frequent_snacks": true,
+  "deep_pits_fissures": true,
+  "dry_mouth": false,
+  "appliances": false
+ },
+ "protective_factors": {
+  "fluoridated_water": true,
+  "fluoride_toothpaste_2x_day": true,
+  "sealants": false,
+  "chlorhexidine": false
+ },
+ "result": {
+  "risk": "moderate",
+  "recall_months": 6,
+  "advice": [
+   "sealants on 16, 26, 36, 46",
+   "fluoride varnish each recall",
+   "juice with meals only"
+  ]
+ }
+}

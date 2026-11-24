@@ -234,5 +234,1692 @@
     "license": "CC0-1.0",
     "synthetic": true,
     "labels": "4 chart rows (FDI)"
+  },
+  {
+    "path": "xray/panoramic/age_9_2.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/16745408",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "chronological age 9 y (inferred from filename prefix in source zip); view: panoramic",
+    "author": "saher, duaa; Saadoon, Bashar. \"Panoramic Dental X-rays for Age Estimation\". Zenodo, 2025. https://zenodo.org/records/16745408 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/panoramic/age_10_2.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/16745408",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "chronological age 10 y (inferred from filename prefix in source zip); view: panoramic",
+    "author": "saher, duaa; Saadoon, Bashar. \"Panoramic Dental X-rays for Age Estimation\". Zenodo, 2025. https://zenodo.org/records/16745408 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/panoramic/age_11_2.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/16745408",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "chronological age 11 y (inferred from filename prefix in source zip); view: panoramic",
+    "author": "saher, duaa; Saadoon, Bashar. \"Panoramic Dental X-rays for Age Estimation\". Zenodo, 2025. https://zenodo.org/records/16745408 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/panoramic/age_12_2.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/16745408",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "chronological age 12 y (inferred from filename prefix in source zip); view: panoramic",
+    "author": "saher, duaa; Saadoon, Bashar. \"Panoramic Dental X-rays for Age Estimation\". Zenodo, 2025. https://zenodo.org/records/16745408 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/panoramic/age_13_2.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/16745408",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "chronological age 13 y (inferred from filename prefix in source zip); view: panoramic",
+    "author": "saher, duaa; Saadoon, Bashar. \"Panoramic Dental X-rays for Age Estimation\". Zenodo, 2025. https://zenodo.org/records/16745408 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/panoramic/age_14_2.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/16745408",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "chronological age 14 y (inferred from filename prefix in source zip); view: panoramic",
+    "author": "saher, duaa; Saadoon, Bashar. \"Panoramic Dental X-rays for Age Estimation\". Zenodo, 2025. https://zenodo.org/records/16745408 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/panoramic/age_15_2.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/16745408",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "chronological age 15 y (inferred from filename prefix in source zip); view: panoramic",
+    "author": "saher, duaa; Saadoon, Bashar. \"Panoramic Dental X-rays for Age Estimation\". Zenodo, 2025. https://zenodo.org/records/16745408 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/panoramic/age_16_2.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/16745408",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "chronological age 16 y (inferred from filename prefix in source zip); view: panoramic",
+    "author": "saher, duaa; Saadoon, Bashar. \"Panoramic Dental X-rays for Age Estimation\". Zenodo, 2025. https://zenodo.org/records/16745408 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/panoramic/age_17_2.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/16745408",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "chronological age 17 y (inferred from filename prefix in source zip); view: panoramic",
+    "author": "saher, duaa; Saadoon, Bashar. \"Panoramic Dental X-rays for Age Estimation\". Zenodo, 2025. https://zenodo.org/records/16745408 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/panoramic/age_19_2.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/16745408",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "chronological age 19 y (inferred from filename prefix in source zip); view: panoramic",
+    "author": "saher, duaa; Saadoon, Bashar. \"Panoramic Dental X-rays for Age Estimation\". Zenodo, 2025. https://zenodo.org/records/16745408 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/panoramic/age_13_18.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/16745408",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "chronological age 13 y (inferred from filename prefix in source zip); view: panoramic",
+    "author": "saher, duaa; Saadoon, Bashar. \"Panoramic Dental X-rays for Age Estimation\". Zenodo, 2025. https://zenodo.org/records/16745408 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/panoramic/age_10_0.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/16745408",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "chronological age 10 y (inferred from filename prefix in source zip); view: panoramic",
+    "author": "saher, duaa; Saadoon, Bashar. \"Panoramic Dental X-rays for Age Estimation\". Zenodo, 2025. https://zenodo.org/records/16745408 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/panoramic/age_18_22.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/16745408",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "chronological age 18 y (inferred from filename prefix in source zip); view: panoramic",
+    "author": "saher, duaa; Saadoon, Bashar. \"Panoramic Dental X-rays for Age Estimation\". Zenodo, 2025. https://zenodo.org/records/16745408 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/panoramic/dentex_val_0.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/7812323",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: panoramic (adult); DENTEX 2023 validation image val_0; no labels in this zip",
+    "author": "Er, Sezgin et al. \"DENTEX CHALLENGE 2023\". Zenodo, 2023. https://zenodo.org/records/7812323 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/panoramic/dentex_val_1.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/7812323",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: panoramic (adult); DENTEX 2023 validation image val_1; no labels in this zip",
+    "author": "Er, Sezgin et al. \"DENTEX CHALLENGE 2023\". Zenodo, 2023. https://zenodo.org/records/7812323 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/panoramic/dentex_val_10.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/7812323",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: panoramic (adult); DENTEX 2023 validation image val_10; no labels in this zip",
+    "author": "Er, Sezgin et al. \"DENTEX CHALLENGE 2023\". Zenodo, 2023. https://zenodo.org/records/7812323 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/panoramic/dentex_val_11.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/7812323",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: panoramic (adult); DENTEX 2023 validation image val_11; no labels in this zip",
+    "author": "Er, Sezgin et al. \"DENTEX CHALLENGE 2023\". Zenodo, 2023. https://zenodo.org/records/7812323 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/panoramic/dentex_val_12.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/7812323",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: panoramic (adult); DENTEX 2023 validation image val_12; no labels in this zip",
+    "author": "Er, Sezgin et al. \"DENTEX CHALLENGE 2023\". Zenodo, 2023. https://zenodo.org/records/7812323 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/panoramic/dentex_val_13.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/7812323",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: panoramic (adult); DENTEX 2023 validation image val_13; no labels in this zip",
+    "author": "Er, Sezgin et al. \"DENTEX CHALLENGE 2023\". Zenodo, 2023. https://zenodo.org/records/7812323 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/panoramic/dentex_val_14.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/7812323",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: panoramic (adult); DENTEX 2023 validation image val_14; no labels in this zip",
+    "author": "Er, Sezgin et al. \"DENTEX CHALLENGE 2023\". Zenodo, 2023. https://zenodo.org/records/7812323 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/panoramic/dentex_val_15.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/7812323",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: panoramic (adult); DENTEX 2023 validation image val_15; no labels in this zip",
+    "author": "Er, Sezgin et al. \"DENTEX CHALLENGE 2023\". Zenodo, 2023. https://zenodo.org/records/7812323 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/panoramic/dentex_val_16.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/7812323",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: panoramic (adult); DENTEX 2023 validation image val_16; no labels in this zip",
+    "author": "Er, Sezgin et al. \"DENTEX CHALLENGE 2023\". Zenodo, 2023. https://zenodo.org/records/7812323 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/panoramic/dentex_val_17.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/7812323",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: panoramic (adult); DENTEX 2023 validation image val_17; no labels in this zip",
+    "author": "Er, Sezgin et al. \"DENTEX CHALLENGE 2023\". Zenodo, 2023. https://zenodo.org/records/7812323 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/panoramic/dentex_val_18.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/7812323",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: panoramic (adult); DENTEX 2023 validation image val_18; no labels in this zip",
+    "author": "Er, Sezgin et al. \"DENTEX CHALLENGE 2023\". Zenodo, 2023. https://zenodo.org/records/7812323 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/panoramic/dentex_val_19.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/7812323",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: panoramic (adult); DENTEX 2023 validation image val_19; no labels in this zip",
+    "author": "Er, Sezgin et al. \"DENTEX CHALLENGE 2023\". Zenodo, 2023. https://zenodo.org/records/7812323 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/panoramic/dentex_val_2.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/7812323",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: panoramic (adult); DENTEX 2023 validation image val_2; no labels in this zip",
+    "author": "Er, Sezgin et al. \"DENTEX CHALLENGE 2023\". Zenodo, 2023. https://zenodo.org/records/7812323 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/panoramic/dentex_val_20.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/7812323",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: panoramic (adult); DENTEX 2023 validation image val_20; no labels in this zip",
+    "author": "Er, Sezgin et al. \"DENTEX CHALLENGE 2023\". Zenodo, 2023. https://zenodo.org/records/7812323 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/panoramic/dentex_val_21.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/7812323",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: panoramic (adult); DENTEX 2023 validation image val_21; no labels in this zip",
+    "author": "Er, Sezgin et al. \"DENTEX CHALLENGE 2023\". Zenodo, 2023. https://zenodo.org/records/7812323 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/panoramic/dentex_val_22.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/7812323",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: panoramic (adult); DENTEX 2023 validation image val_22; no labels in this zip",
+    "author": "Er, Sezgin et al. \"DENTEX CHALLENGE 2023\". Zenodo, 2023. https://zenodo.org/records/7812323 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/panoramic/dentex_val_23.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/7812323",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: panoramic (adult); DENTEX 2023 validation image val_23; no labels in this zip",
+    "author": "Er, Sezgin et al. \"DENTEX CHALLENGE 2023\". Zenodo, 2023. https://zenodo.org/records/7812323 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/panoramic/dentex_val_24.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/7812323",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: panoramic (adult); DENTEX 2023 validation image val_24; no labels in this zip",
+    "author": "Er, Sezgin et al. \"DENTEX CHALLENGE 2023\". Zenodo, 2023. https://zenodo.org/records/7812323 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/panoramic/dentex_val_25.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/7812323",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: panoramic (adult); DENTEX 2023 validation image val_25; no labels in this zip",
+    "author": "Er, Sezgin et al. \"DENTEX CHALLENGE 2023\". Zenodo, 2023. https://zenodo.org/records/7812323 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/panoramic/dentex_val_26.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/7812323",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: panoramic (adult); DENTEX 2023 validation image val_26; no labels in this zip",
+    "author": "Er, Sezgin et al. \"DENTEX CHALLENGE 2023\". Zenodo, 2023. https://zenodo.org/records/7812323 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/panoramic/dentex_val_27.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/7812323",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: panoramic (adult); DENTEX 2023 validation image val_27; no labels in this zip",
+    "author": "Er, Sezgin et al. \"DENTEX CHALLENGE 2023\". Zenodo, 2023. https://zenodo.org/records/7812323 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/panoramic/dentex_val_28.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/7812323",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: panoramic (adult); DENTEX 2023 validation image val_28; no labels in this zip",
+    "author": "Er, Sezgin et al. \"DENTEX CHALLENGE 2023\". Zenodo, 2023. https://zenodo.org/records/7812323 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/panoramic/dentex_val_29.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/7812323",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: panoramic (adult); DENTEX 2023 validation image val_29; no labels in this zip",
+    "author": "Er, Sezgin et al. \"DENTEX CHALLENGE 2023\". Zenodo, 2023. https://zenodo.org/records/7812323 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/panoramic/dentex_val_30.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/7812323",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: panoramic (adult); DENTEX 2023 validation image val_30; no labels in this zip",
+    "author": "Er, Sezgin et al. \"DENTEX CHALLENGE 2023\". Zenodo, 2023. https://zenodo.org/records/7812323 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/panoramic/dentex_val_31.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/7812323",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: panoramic (adult); DENTEX 2023 validation image val_31; no labels in this zip",
+    "author": "Er, Sezgin et al. \"DENTEX CHALLENGE 2023\". Zenodo, 2023. https://zenodo.org/records/7812323 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/panoramic/dentex_val_32.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/7812323",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: panoramic (adult); DENTEX 2023 validation image val_32; no labels in this zip",
+    "author": "Er, Sezgin et al. \"DENTEX CHALLENGE 2023\". Zenodo, 2023. https://zenodo.org/records/7812323 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/panoramic/dentex_val_33.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/7812323",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: panoramic (adult); DENTEX 2023 validation image val_33; no labels in this zip",
+    "author": "Er, Sezgin et al. \"DENTEX CHALLENGE 2023\". Zenodo, 2023. https://zenodo.org/records/7812323 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/panoramic/dentex_val_34.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/7812323",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: panoramic (adult); DENTEX 2023 validation image val_34; no labels in this zip",
+    "author": "Er, Sezgin et al. \"DENTEX CHALLENGE 2023\". Zenodo, 2023. https://zenodo.org/records/7812323 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/panoramic/dentex_val_35.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/7812323",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: panoramic (adult); DENTEX 2023 validation image val_35; no labels in this zip",
+    "author": "Er, Sezgin et al. \"DENTEX CHALLENGE 2023\". Zenodo, 2023. https://zenodo.org/records/7812323 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/panoramic/dentex_val_36.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/7812323",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: panoramic (adult); DENTEX 2023 validation image val_36; no labels in this zip",
+    "author": "Er, Sezgin et al. \"DENTEX CHALLENGE 2023\". Zenodo, 2023. https://zenodo.org/records/7812323 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_annotations/denpar_test_301_bone_level.json",
+    "type": "annotation",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "ground truth: Bone_Lines polylines (pixel xy)",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_annotations/denpar_test_301_keypoints.json",
+    "type": "annotation",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "ground truth: tooth bboxes, CEJ points, apex points",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_test_301.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_301_*.json",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_annotations/denpar_test_1242_bone_level.json",
+    "type": "annotation",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "ground truth: Bone_Lines polylines (pixel xy)",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_annotations/denpar_test_1242_keypoints.json",
+    "type": "annotation",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "ground truth: tooth bboxes, CEJ points, apex points",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_test_1242.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_1242_*.json",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_annotations/denpar_test_458_bone_level.json",
+    "type": "annotation",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "ground truth: Bone_Lines polylines (pixel xy)",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_annotations/denpar_test_458_keypoints.json",
+    "type": "annotation",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "ground truth: tooth bboxes, CEJ points, apex points",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_test_458.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_458_*.json",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_annotations/denpar_test_851_bone_level.json",
+    "type": "annotation",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "ground truth: Bone_Lines polylines (pixel xy)",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_annotations/denpar_test_851_keypoints.json",
+    "type": "annotation",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "ground truth: tooth bboxes, CEJ points, apex points",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_test_851.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_851_*.json",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_annotations/denpar_test_1079_bone_level.json",
+    "type": "annotation",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "ground truth: Bone_Lines polylines (pixel xy)",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_annotations/denpar_test_1079_keypoints.json",
+    "type": "annotation",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "ground truth: tooth bboxes, CEJ points, apex points",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_test_1079.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_1079_*.json",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_annotations/denpar_test_109_bone_level.json",
+    "type": "annotation",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "ground truth: Bone_Lines polylines (pixel xy)",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_annotations/denpar_test_109_keypoints.json",
+    "type": "annotation",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "ground truth: tooth bboxes, CEJ points, apex points",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_test_109.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_109_*.json",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_annotations/denpar_test_641_bone_level.json",
+    "type": "annotation",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "ground truth: Bone_Lines polylines (pixel xy)",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_annotations/denpar_test_641_keypoints.json",
+    "type": "annotation",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "ground truth: tooth bboxes, CEJ points, apex points",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_test_641.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_641_*.json",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_annotations/denpar_test_1140_bone_level.json",
+    "type": "annotation",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "ground truth: Bone_Lines polylines (pixel xy)",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_annotations/denpar_test_1140_keypoints.json",
+    "type": "annotation",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "ground truth: tooth bboxes, CEJ points, apex points",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_test_1140.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_1140_*.json",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_annotations/denpar_test_394_bone_level.json",
+    "type": "annotation",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "ground truth: Bone_Lines polylines (pixel xy)",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_annotations/denpar_test_394_keypoints.json",
+    "type": "annotation",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "ground truth: tooth bboxes, CEJ points, apex points",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_test_394.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_394_*.json",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_annotations/denpar_test_716_bone_level.json",
+    "type": "annotation",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "ground truth: Bone_Lines polylines (pixel xy)",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_annotations/denpar_test_716_keypoints.json",
+    "type": "annotation",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "ground truth: tooth bboxes, CEJ points, apex points",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_test_716.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_716_*.json",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_annotations/denpar_test_1082_bone_level.json",
+    "type": "annotation",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "ground truth: Bone_Lines polylines (pixel xy)",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_annotations/denpar_test_1082_keypoints.json",
+    "type": "annotation",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "ground truth: tooth bboxes, CEJ points, apex points",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_test_1082.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_1082_*.json",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_annotations/denpar_test_583_bone_level.json",
+    "type": "annotation",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "ground truth: Bone_Lines polylines (pixel xy)",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_annotations/denpar_test_583_keypoints.json",
+    "type": "annotation",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "ground truth: tooth bboxes, CEJ points, apex points",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_test_583.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_583_*.json",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_annotations/denpar_test_152_bone_level.json",
+    "type": "annotation",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "ground truth: Bone_Lines polylines (pixel xy)",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_annotations/denpar_test_152_keypoints.json",
+    "type": "annotation",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "ground truth: tooth bboxes, CEJ points, apex points",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_test_152.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_152_*.json",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_annotations/denpar_test_107_bone_level.json",
+    "type": "annotation",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "ground truth: Bone_Lines polylines (pixel xy)",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_annotations/denpar_test_107_keypoints.json",
+    "type": "annotation",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "ground truth: tooth bboxes, CEJ points, apex points",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_test_107.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_107_*.json",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_annotations/denpar_test_1121_bone_level.json",
+    "type": "annotation",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "ground truth: Bone_Lines polylines (pixel xy)",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_annotations/denpar_test_1121_keypoints.json",
+    "type": "annotation",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "ground truth: tooth bboxes, CEJ points, apex points",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_test_1121.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_1121_*.json",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_annotations/denpar_test_5_bone_level.json",
+    "type": "annotation",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "ground truth: Bone_Lines polylines (pixel xy)",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_annotations/denpar_test_5_keypoints.json",
+    "type": "annotation",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "ground truth: tooth bboxes, CEJ points, apex points",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_test_5.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_5_*.json",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_annotations/denpar_test_474_bone_level.json",
+    "type": "annotation",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "ground truth: Bone_Lines polylines (pixel xy)",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_annotations/denpar_test_474_keypoints.json",
+    "type": "annotation",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "ground truth: tooth bboxes, CEJ points, apex points",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_test_474.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_474_*.json",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_annotations/denpar_test_1088_bone_level.json",
+    "type": "annotation",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "ground truth: Bone_Lines polylines (pixel xy)",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_annotations/denpar_test_1088_keypoints.json",
+    "type": "annotation",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "ground truth: tooth bboxes, CEJ points, apex points",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_test_1088.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_1088_*.json",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_annotations/denpar_test_178_bone_level.json",
+    "type": "annotation",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "ground truth: Bone_Lines polylines (pixel xy)",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_annotations/denpar_test_178_keypoints.json",
+    "type": "annotation",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "ground truth: tooth bboxes, CEJ points, apex points",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_test_178.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_178_*.json",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_annotations/denpar_test_1137_bone_level.json",
+    "type": "annotation",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "ground truth: Bone_Lines polylines (pixel xy)",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_annotations/denpar_test_1137_keypoints.json",
+    "type": "annotation",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "ground truth: tooth bboxes, CEJ points, apex points",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_test_1137.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_1137_*.json",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_annotations/denpar_test_666_bone_level.json",
+    "type": "annotation",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "ground truth: Bone_Lines polylines (pixel xy)",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_annotations/denpar_test_666_keypoints.json",
+    "type": "annotation",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "ground truth: tooth bboxes, CEJ points, apex points",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_test_666.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_666_*.json",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_annotations/denpar_test_483_bone_level.json",
+    "type": "annotation",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "ground truth: Bone_Lines polylines (pixel xy)",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_annotations/denpar_test_483_keypoints.json",
+    "type": "annotation",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "ground truth: tooth bboxes, CEJ points, apex points",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/periapical/denpar_test_483.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_483_*.json",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/intraoral/caries_xray_133.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/4907880",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: intraoral (periapical/bitewing crop; source does not say which); source boxes (Pascal VOC): 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es)",
+    "author": "Rashid, Umer. \"Dental Caries Dataset\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/intraoral/caries_xray_927.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/4907880",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: intraoral (periapical/bitewing crop; source does not say which); source boxes (Pascal VOC): 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es)",
+    "author": "Rashid, Umer. \"Dental Caries Dataset\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/intraoral/caries_xray_652.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/4907880",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: intraoral (periapical/bitewing crop; source does not say which); source boxes (Pascal VOC): 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es)",
+    "author": "Rashid, Umer. \"Dental Caries Dataset\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/intraoral/caries_xray_199.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/4907880",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: intraoral (periapical/bitewing crop; source does not say which); source boxes (Pascal VOC): 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es)",
+    "author": "Rashid, Umer. \"Dental Caries Dataset\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/intraoral/caries_xray_301.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/4907880",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: intraoral (periapical/bitewing crop; source does not say which); source boxes (Pascal VOC): 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es)",
+    "author": "Rashid, Umer. \"Dental Caries Dataset\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/intraoral/caries_xray_718.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/4907880",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: intraoral (periapical/bitewing crop; source does not say which); source boxes (Pascal VOC): 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es)",
+    "author": "Rashid, Umer. \"Dental Caries Dataset\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/intraoral/caries_xray_715.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/4907880",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: intraoral (periapical/bitewing crop; source does not say which); source boxes (Pascal VOC): 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es)",
+    "author": "Rashid, Umer. \"Dental Caries Dataset\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/intraoral/caries_xray_669.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/4907880",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: intraoral (periapical/bitewing crop; source does not say which); source boxes (Pascal VOC): 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es)",
+    "author": "Rashid, Umer. \"Dental Caries Dataset\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/intraoral/caries_xray_136.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/4907880",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: intraoral (periapical/bitewing crop; source does not say which); source boxes (Pascal VOC): 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es)",
+    "author": "Rashid, Umer. \"Dental Caries Dataset\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/intraoral/caries_xray_663.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/4907880",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: intraoral (periapical/bitewing crop; source does not say which); source boxes (Pascal VOC): 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es)",
+    "author": "Rashid, Umer. \"Dental Caries Dataset\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/intraoral/caries_xray_672.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/4907880",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: intraoral (periapical/bitewing crop; source does not say which); source boxes (Pascal VOC): 1 cavity box(es) xmin,ymin,xmax,ymax px: (693,147,738,233); 0 tooth box(es)",
+    "author": "Rashid, Umer. \"Dental Caries Dataset\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/intraoral/caries_xray_479.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/4907880",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: intraoral (periapical/bitewing crop; source does not say which); source boxes (Pascal VOC): 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es)",
+    "author": "Rashid, Umer. \"Dental Caries Dataset\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/intraoral/caries_xray_123.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/4907880",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: intraoral (periapical/bitewing crop; source does not say which); source boxes (Pascal VOC): 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es)",
+    "author": "Rashid, Umer. \"Dental Caries Dataset\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/intraoral/caries_xray_299.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/4907880",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: intraoral (periapical/bitewing crop; source does not say which); source boxes (Pascal VOC): 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es)",
+    "author": "Rashid, Umer. \"Dental Caries Dataset\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/intraoral/caries_xray_120.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/4907880",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: intraoral (periapical/bitewing crop; source does not say which); source boxes (Pascal VOC): 1 cavity box(es) xmin,ymin,xmax,ymax px: (234,55,343,190); 0 tooth box(es)",
+    "author": "Rashid, Umer. \"Dental Caries Dataset\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/intraoral/caries_xray_643.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/4907880",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: intraoral (periapical/bitewing crop; source does not say which); source boxes (Pascal VOC): 1 cavity box(es) xmin,ymin,xmax,ymax px: (269,86,362,236); 0 tooth box(es)",
+    "author": "Rashid, Umer. \"Dental Caries Dataset\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/intraoral/caries_xray_957.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/4907880",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: intraoral (periapical/bitewing crop; source does not say which); source boxes (Pascal VOC): 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es)",
+    "author": "Rashid, Umer. \"Dental Caries Dataset\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/intraoral/caries_xray_209.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/4907880",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: intraoral (periapical/bitewing crop; source does not say which); source boxes (Pascal VOC): 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es)",
+    "author": "Rashid, Umer. \"Dental Caries Dataset\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/intraoral/caries_xray_369.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/4907880",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: intraoral (periapical/bitewing crop; source does not say which); source boxes (Pascal VOC): 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es)",
+    "author": "Rashid, Umer. \"Dental Caries Dataset\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/intraoral/caries_xray_502.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/4907880",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: intraoral (periapical/bitewing crop; source does not say which); source boxes (Pascal VOC): 1 cavity box(es) xmin,ymin,xmax,ymax px: (279,225,375,330); 0 tooth box(es)",
+    "author": "Rashid, Umer. \"Dental Caries Dataset\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/intraoral/caries_xray_220.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/4907880",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: intraoral (periapical/bitewing crop; source does not say which); source boxes (Pascal VOC): 1 cavity box(es) xmin,ymin,xmax,ymax px: (132,14,219,52); 0 tooth box(es)",
+    "author": "Rashid, Umer. \"Dental Caries Dataset\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/intraoral/caries_xray_626.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/4907880",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: intraoral (periapical/bitewing crop; source does not say which); source boxes (Pascal VOC): 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es)",
+    "author": "Rashid, Umer. \"Dental Caries Dataset\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/intraoral/caries_xray_193.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/4907880",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: intraoral (periapical/bitewing crop; source does not say which); source boxes (Pascal VOC): 1 cavity box(es) xmin,ymin,xmax,ymax px: (344,102,446,209); 0 tooth box(es)",
+    "author": "Rashid, Umer. \"Dental Caries Dataset\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/intraoral/caries_xray_657.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/4907880",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: intraoral (periapical/bitewing crop; source does not say which); source boxes (Pascal VOC): 1 cavity box(es) xmin,ymin,xmax,ymax px: (351,83,425,152); 0 tooth box(es)",
+    "author": "Rashid, Umer. \"Dental Caries Dataset\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/intraoral/caries_xray_388.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/4907880",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: intraoral (periapical/bitewing crop; source does not say which); source boxes (Pascal VOC): 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es)",
+    "author": "Rashid, Umer. \"Dental Caries Dataset\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/intraoral/caries_xray_646.jpg",
+    "type": "xray",
+    "source_url": "https://zenodo.org/records/4907880",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: intraoral (periapical/bitewing crop; source does not say which); source boxes (Pascal VOC): 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es)",
+    "author": "Rashid, Umer. \"Dental Caries Dataset\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "photo/caries_photo_9.jpg",
+    "type": "photo",
+    "source_url": "https://zenodo.org/records/4907880",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "intraoral frontal photo, teeth only, 224x224; source boxes (Pascal VOC): 9 cavity box(es) xmin,ymin,xmax,ymax px: (34,147,58,163) (23,123,33,137) (68,125,82,140) (77,135,96,159) (98,124,116,142) (119,154,135,170) (144,131,153,144) (112,73,118,83) (14,134,24,144); 10 tooth box(es)",
+    "author": "Rashid, Umer. \"Dental Caries Dataset\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "photo/caries_photo_30.jpg",
+    "type": "photo",
+    "source_url": "https://zenodo.org/records/4907880",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "intraoral frontal photo, teeth only, 224x224; source boxes (Pascal VOC): 4 cavity box(es) xmin,ymin,xmax,ymax px: (72,113,84,143) (118,122,127,147) (170,69,177,79) (103,71,114,92); 10 tooth box(es)",
+    "author": "Rashid, Umer. \"Dental Caries Dataset\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "photo/caries_photo_21.jpg",
+    "type": "photo",
+    "source_url": "https://zenodo.org/records/4907880",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "intraoral frontal photo, teeth only, 224x224; source boxes (Pascal VOC): 4 cavity box(es) xmin,ymin,xmax,ymax px: (100,78,112,102) (166,80,177,98) (190,142,206,164) (184,116,189,131); 10 tooth box(es)",
+    "author": "Rashid, Umer. \"Dental Caries Dataset\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "photo/caries_photo_77.jpg",
+    "type": "photo",
+    "source_url": "https://zenodo.org/records/4907880",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "intraoral frontal photo, teeth only, 224x224; source boxes (Pascal VOC): 4 cavity box(es) xmin,ymin,xmax,ymax px: (122,120,135,142) (97,157,128,174) (160,119,171,146) (108,60,121,82); 0 tooth box(es)",
+    "author": "Rashid, Umer. \"Dental Caries Dataset\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "photo/caries_photo_76.jpg",
+    "type": "photo",
+    "source_url": "https://zenodo.org/records/4907880",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "intraoral frontal photo, teeth only, 224x224; source boxes (Pascal VOC): 5 cavity box(es) xmin,ymin,xmax,ymax px: (80,113,94,145) (120,113,129,135) (39,123,53,145) (164,113,173,139) (156,50,173,77); 0 tooth box(es)",
+    "author": "Rashid, Umer. \"Dental Caries Dataset\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "photo/caries_photo_83.jpg",
+    "type": "photo",
+    "source_url": "https://zenodo.org/records/4907880",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "intraoral frontal photo, teeth only, 224x224; source boxes (Pascal VOC): 1 cavity box(es) xmin,ymin,xmax,ymax px: (71,135,82,156); 0 tooth box(es)",
+    "author": "Rashid, Umer. \"Dental Caries Dataset\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "photo/caries_photo_31.jpg",
+    "type": "photo",
+    "source_url": "https://zenodo.org/records/4907880",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "intraoral frontal photo, teeth only, 224x224; source boxes (Pascal VOC): 7 cavity box(es) xmin,ymin,xmax,ymax px: (1,71,11,98) (42,122,51,144) (82,122,92,139) (122,113,131,135) (166,113,172,138) (159,61,169,79) (94,69,106,97); 10 tooth box(es)",
+    "author": "Rashid, Umer. \"Dental Caries Dataset\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "photo/caries_photo_52.jpg",
+    "type": "photo",
+    "source_url": "https://zenodo.org/records/4907880",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "intraoral frontal photo, teeth only, 224x224; source boxes (Pascal VOC): 3 cavity box(es) xmin,ymin,xmax,ymax px: (167,78,177,98) (117,133,124,156) (73,131,86,152); 0 tooth box(es)",
+    "author": "Rashid, Umer. \"Dental Caries Dataset\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "photo/caries_photo_20.jpg",
+    "type": "photo",
+    "source_url": "https://zenodo.org/records/4907880",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "intraoral frontal photo, teeth only, 224x224; source boxes (Pascal VOC): 6 cavity box(es) xmin,ymin,xmax,ymax px: (48,64,55,90) (37,116,41,135) (76,119,83,138) (112,114,119,141) (147,121,152,141) (184,128,194,148); 10 tooth box(es)",
+    "author": "Rashid, Umer. \"Dental Caries Dataset\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "photo/caries_photo_73.jpg",
+    "type": "photo",
+    "source_url": "https://zenodo.org/records/4907880",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "intraoral frontal photo, teeth only, 224x224; source boxes (Pascal VOC): 1 cavity box(es) xmin,ymin,xmax,ymax px: (119,118,130,148); 0 tooth box(es)",
+    "author": "Rashid, Umer. \"Dental Caries Dataset\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "photo/caries_photo_17.jpg",
+    "type": "photo",
+    "source_url": "https://zenodo.org/records/4907880",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "intraoral frontal photo, teeth only, 224x224; source boxes (Pascal VOC): 6 cavity box(es) xmin,ymin,xmax,ymax px: (109,62,116,71) (168,71,176,89) (22,122,33,137) (32,147,52,164) (69,121,99,157) (112,149,133,171); 10 tooth box(es)",
+    "author": "Rashid, Umer. \"Dental Caries Dataset\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "photo/caries_photo_75.jpg",
+    "type": "photo",
+    "source_url": "https://zenodo.org/records/4907880",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "intraoral frontal photo, teeth only, 224x224; source boxes (Pascal VOC): 4 cavity box(es) xmin,ymin,xmax,ymax px: (115,122,131,145) (101,69,113,90) (168,67,182,82) (72,117,83,133); 0 tooth box(es)",
+    "author": "Rashid, Umer. \"Dental Caries Dataset\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "photo/caries_photo_16.jpg",
+    "type": "photo",
+    "source_url": "https://zenodo.org/records/4907880",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "intraoral frontal photo, teeth only, 224x224; source boxes (Pascal VOC): 5 cavity box(es) xmin,ymin,xmax,ymax px: (34,125,44,138) (78,123,84,141) (105,124,112,141) (145,131,155,143) (185,133,195,148); 10 tooth box(es)",
+    "author": "Rashid, Umer. \"Dental Caries Dataset\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "photo/caries_photo_33.jpg",
+    "type": "photo",
+    "source_url": "https://zenodo.org/records/4907880",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "intraoral frontal photo, teeth only, 224x224; source boxes (Pascal VOC): 4 cavity box(es) xmin,ymin,xmax,ymax px: (173,131,187,149) (130,128,140,143) (84,134,98,145) (39,135,50,144); 9 tooth box(es)",
+    "author": "Rashid, Umer. \"Dental Caries Dataset\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "photo/caries_photo_67.jpg",
+    "type": "photo",
+    "source_url": "https://zenodo.org/records/4907880",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "intraoral frontal photo, teeth only, 224x224; source boxes (Pascal VOC): 2 cavity box(es) xmin,ymin,xmax,ymax px: (84,117,93,144) (69,40,96,53); 0 tooth box(es)",
+    "author": "Rashid, Umer. \"Dental Caries Dataset\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "photo/caries_photo_71.jpg",
+    "type": "photo",
+    "source_url": "https://zenodo.org/records/4907880",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "intraoral frontal photo, teeth only, 224x224; source boxes (Pascal VOC): 5 cavity box(es) xmin,ymin,xmax,ymax px: (63,128,74,146) (101,122,110,141) (102,75,114,100) (170,72,179,93) (120,55,162,73); 0 tooth box(es)",
+    "author": "Rashid, Umer. \"Dental Caries Dataset\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "photo/caries_photo_59.jpg",
+    "type": "photo",
+    "source_url": "https://zenodo.org/records/4907880",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "intraoral frontal photo, teeth only, 224x224; source boxes (Pascal VOC): 8 cavity box(es) xmin,ymin,xmax,ymax px: (42,70,60,106) (54,121,62,155) (125,71,150,84) (80,135,94,162) (191,71,207,88) (120,142,130,167) (152,143,160,166) (188,144,196,168); 0 tooth box(es)",
+    "author": "Rashid, Umer. \"Dental Caries Dataset\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "photo/caries_photo_46.jpg",
+    "type": "photo",
+    "source_url": "https://zenodo.org/records/4907880",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "intraoral frontal photo, teeth only, 224x224; source boxes (Pascal VOC): 4 cavity box(es) xmin,ymin,xmax,ymax px: (108,83,117,106) (127,57,160,76) (171,79,184,100) (61,120,75,138); 0 tooth box(es)",
+    "author": "Rashid, Umer. \"Dental Caries Dataset\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "photo/caries_photo_63.jpg",
+    "type": "photo",
+    "source_url": "https://zenodo.org/records/4907880",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "intraoral frontal photo, teeth only, 224x224; source boxes (Pascal VOC): 1 cavity box(es) xmin,ymin,xmax,ymax px: (51,124,67,147); 0 tooth box(es)",
+    "author": "Rashid, Umer. \"Dental Caries Dataset\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "photo/caries_photo_62.jpg",
+    "type": "photo",
+    "source_url": "https://zenodo.org/records/4907880",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "intraoral frontal photo, teeth only, 224x224; source boxes (Pascal VOC): 6 cavity box(es) xmin,ymin,xmax,ymax px: (14,124,33,143) (31,138,52,164) (63,118,104,155) (111,147,132,172) (107,60,118,82) (46,62,56,82); 0 tooth box(es)",
+    "author": "Rashid, Umer. \"Dental Caries Dataset\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "photo/caries_photo_51.jpg",
+    "type": "photo",
+    "source_url": "https://zenodo.org/records/4907880",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "intraoral frontal photo, teeth only, 224x224; source boxes (Pascal VOC): 3 cavity box(es) xmin,ymin,xmax,ymax px: (127,129,138,154) (161,72,171,89) (169,137,177,160); 0 tooth box(es)",
+    "author": "Rashid, Umer. \"Dental Caries Dataset\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "photo/caries_photo_44.jpg",
+    "type": "photo",
+    "source_url": "https://zenodo.org/records/4907880",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "intraoral frontal photo, teeth only, 224x224; source boxes (Pascal VOC): 6 cavity box(es) xmin,ymin,xmax,ymax px: (43,51,51,74) (105,61,111,89) (165,55,173,66) (46,111,51,135) (83,111,92,134) (118,121,128,142); 9 tooth box(es)",
+    "author": "Rashid, Umer. \"Dental Caries Dataset\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "photo/caries_photo_38.jpg",
+    "type": "photo",
+    "source_url": "https://zenodo.org/records/4907880",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "intraoral frontal photo, teeth only, 224x224; source boxes (Pascal VOC): 4 cavity box(es) xmin,ymin,xmax,ymax px: (30,132,43,155) (71,133,83,156) (107,130,117,157) (181,147,193,166); 10 tooth box(es)",
+    "author": "Rashid, Umer. \"Dental Caries Dataset\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "photo/caries_photo_90.jpg",
+    "type": "photo",
+    "source_url": "https://zenodo.org/records/4907880",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "intraoral frontal photo, teeth only, 224x224; source boxes (Pascal VOC): 3 cavity box(es) xmin,ymin,xmax,ymax px: (93,127,103,143) (129,127,143,147) (165,136,176,158); 0 tooth box(es)",
+    "author": "Rashid, Umer. \"Dental Caries Dataset\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "photo/caries_photo_7.jpg",
+    "type": "photo",
+    "source_url": "https://zenodo.org/records/4907880",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "intraoral frontal photo, teeth only, 224x224; source boxes (Pascal VOC): 6 cavity box(es) xmin,ymin,xmax,ymax px: (72,126,85,148) (116,129,128,157) (167,78,178,97) (105,79,113,101) (162,125,168,148) (46,67,58,85); 10 tooth box(es)",
+    "author": "Rashid, Umer. \"Dental Caries Dataset\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "photo/caries_photo_19.jpg",
+    "type": "photo",
+    "source_url": "https://zenodo.org/records/4907880",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "intraoral frontal photo, teeth only, 224x224; source boxes (Pascal VOC): 4 cavity box(es) xmin,ymin,xmax,ymax px: (38,60,46,89) (56,124,65,147) (136,120,142,148) (95,128,102,142); 10 tooth box(es)",
+    "author": "Rashid, Umer. \"Dental Caries Dataset\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "photo/caries_photo_42.jpg",
+    "type": "photo",
+    "source_url": "https://zenodo.org/records/4907880",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "intraoral frontal photo, teeth only, 224x224; source boxes (Pascal VOC): 4 cavity box(es) xmin,ymin,xmax,ymax px: (75,128,87,148) (105,88,112,103) (117,130,127,147) (162,133,170,151); 10 tooth box(es)",
+    "author": "Rashid, Umer. \"Dental Caries Dataset\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "photo/caries_photo_27.jpg",
+    "type": "photo",
+    "source_url": "https://zenodo.org/records/4907880",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "intraoral frontal photo, teeth only, 224x224; source boxes (Pascal VOC): 6 cavity box(es) xmin,ymin,xmax,ymax px: (47,79,56,95) (110,87,119,107) (49,122,56,140) (84,124,93,148) (123,130,130,156) (164,131,172,152); 9 tooth box(es)",
+    "author": "Rashid, Umer. \"Dental Caries Dataset\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "photo/caries_photo_4.jpg",
+    "type": "photo",
+    "source_url": "https://zenodo.org/records/4907880",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "intraoral frontal photo, teeth only, 224x224; source boxes (Pascal VOC): 7 cavity box(es) xmin,ymin,xmax,ymax px: (44,69,53,95) (108,78,117,96) (171,71,183,94) (78,126,84,149) (40,133,47,150) (114,136,122,155) (191,145,201,157); 10 tooth box(es)",
+    "author": "Rashid, Umer. \"Dental Caries Dataset\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "photo/caries_photo_68.jpg",
+    "type": "photo",
+    "source_url": "https://zenodo.org/records/4907880",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "intraoral frontal photo, teeth only, 224x224; source boxes (Pascal VOC): 7 cavity box(es) xmin,ymin,xmax,ymax px: (14,131,25,151) (42,130,59,157) (76,131,97,158) (122,127,139,151) (157,125,173,149) (106,83,118,105) (35,84,54,107); 0 tooth box(es)",
+    "author": "Rashid, Umer. \"Dental Caries Dataset\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "photo/caries_photo_60.jpg",
+    "type": "photo",
+    "source_url": "https://zenodo.org/records/4907880",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "intraoral frontal photo, teeth only, 224x224; source boxes (Pascal VOC): 11 cavity box(es) xmin,ymin,xmax,ymax px: (27,139,61,176) (61,126,78,157) (79,164,113,195) (101,128,119,157) (119,163,147,185) (144,132,154,158) (24,20,107,45) (7,177,63,213) (171,185,198,205) (118,203,160,219) (127,17,177,32); 0 tooth box(es)",
+    "author": "Rashid, Umer. \"Dental Caries Dataset\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "photo/caries_photo_29.jpg",
+    "type": "photo",
+    "source_url": "https://zenodo.org/records/4907880",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "intraoral frontal photo, teeth only, 224x224; source boxes (Pascal VOC): 8 cavity box(es) xmin,ymin,xmax,ymax px: (32,126,43,145) (70,132,80,147) (179,137,185,152) (108,127,118,152) (144,135,153,157) (6,153,18,168) (45,161,62,170) (87,163,104,171); 10 tooth box(es)",
+    "author": "Rashid, Umer. \"Dental Caries Dataset\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/panoramic/commons_cleidocranial_dysplasia_teeth.jpg",
+    "type": "xray",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Cleidocranial_dysplasia_teeth.jpg",
+    "license": "CC-BY-2.0",
+    "synthetic": false,
+    "labels": "view: panoramic; caption: Panoramic view of the jaws showing multiple unerupted supernumerary teeth mimicking premolar, missing gonial angles and underdeveloped maxillary sinuses.",
+    "author": "Garg RK, Agrawal P. Clinical spectrum of cleidocranial dysplasia: a case report. Cases Journal 2008;1:377. doi:10.1186/1757-1626-1-377. \"Cleidocranial dysplasia teeth.jpg\" (Wikimedia Commons). License: CC BY 2.0 https://creativecommons.org/licenses/by/2.0/"
+  },
+  {
+    "path": "xray/panoramic/commons_dental_panorama_x_ray.jpg",
+    "type": "xray",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Dental_Panorama_X-ray.jpg",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: panoramic; caption: Dental panoramic x-ray of an adult man (21 years of age). All four (4) third molars (also known as wisdom teeth) have been removed",
+    "author": "Farhang Amini. \"Dental Panorama X-ray.jpg\" (Wikimedia Commons). License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/panoramic/commons_idealpano.jpg",
+    "type": "xray",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Idealpano.png",
+    "license": "CC0-1.0",
+    "synthetic": false,
+    "labels": "view: panoramic; caption: Panoramic x-ray of the full permanent dentition, in very good condition. 19-year-old European male. He wears orthodontic retainers.",
+    "author": "Roquex. \"Idealpano.png\" (Wikimedia Commons). License: CC0"
+  },
+  {
+    "path": "xray/panoramic/commons_opg_bild.jpg",
+    "type": "xray",
+    "source_url": "https://commons.wikimedia.org/wiki/File:OPG-Bild.jpg",
+    "license": "CC0-1.0",
+    "synthetic": false,
+    "labels": "view: panoramic; caption: OPG-Bild (Orthopantomogramm; siehe Orthopantomographie)",
+    "author": "Vater von Benutzer:Sloyment. \"OPG-Bild.jpg\" (Wikimedia Commons). License: CC0"
+  },
+  {
+    "path": "xray/panoramic/commons_opg_2015_02_04.jpg",
+    "type": "xray",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Opg-2015-02-04.jpg",
+    "license": "CC0-1.0",
+    "synthetic": false,
+    "labels": "view: panoramic; caption: An Orthopantomogram of an 24-year old patient.",
+    "author": "MartinThoma. \"Opg-2015-02-04.jpg\" (Wikimedia Commons). License: CC0"
+  },
+  {
+    "path": "xray/panoramic/commons_panoramic_radiograph_depicting_transmigrant_maxill.jpg",
+    "type": "xray",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Panoramic-radiograph-depicting-transmigrant-maxillary-right-canine-case-20-with-overretained-deciduous-right-maxillary-c.jpg",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "view: panoramic; caption: Panoramic radiograph depicting transmigrant maxillary right canine (case 20) with overretained deciduous right maxillary canine.",
+    "author": "Gaurav Sharma, Archna Nagpal. \"Panoramic-radiograph-depicting-transmigrant-maxillary-right-canine-case-20-with-overretained-deciduous-right-maxillary-c.jpg\" (Wikimedia Commons). License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "xray/panoramic/commons_panoramicrxhoriz.jpg",
+    "type": "xray",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PanoramicRXhoriz.jpg",
+    "license": "CC-BY-3.0",
+    "synthetic": false,
+    "labels": "view: panoramic; caption: Radiografía Panorámica, observe la pieza 48 (abajo la última de la izquierda) invertida retenida. Se realizó la cirugía y se extrajo exitosamente.",
+    "author": "DrShay. \"PanoramicRXhoriz.jpg\" (Wikimedia Commons). License: CC BY 3.0 https://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+    "path": "xray/panoramic/commons_panorex_radiograph_from_a_patient_with_dentinogene.jpg",
+    "type": "xray",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Panorex_radiograph_from_a_patient_with_dentinogenesis_imperfecta.jpg",
+    "license": "CC-BY-2.0",
+    "synthetic": false,
+    "labels": "view: panoramic; caption: Panorex radiograph from a patient with dentinogenesis imperfecta",
+    "author": "BMC Medical Genetics 2007, 8:52 (http://www.biomedcentral.com/1471-2350/8/52). \"Panorex radiograph from a patient with dentinogenesis imperfecta.jpg\" (Wikimedia Commons). License: CC BY 2.0 https://creativecommons.org/licenses/by/2.0/"
+  },
+  {
+    "path": "note/synthetic_medical_history_002.md",
+    "type": "note",
+    "source_url": "none (generated in this folder)",
+    "license": "CC0-1.0",
+    "synthetic": true,
+    "labels": "diabetes type 2, HbA1c 8.1, penicillin allergy; pairs with synthetic_perio_chart_002 and synthetic_hba1c_002"
+  },
+  {
+    "path": "note/synthetic_medication_list_003.md",
+    "type": "note",
+    "source_url": "none (generated in this folder)",
+    "license": "CC0-1.0",
+    "synthetic": true,
+    "labels": "anticoagulated (warfarin), INR 2.6; pairs with synthetic_inr_003"
+  },
+  {
+    "path": "note/synthetic_medical_history_004.md",
+    "type": "note",
+    "source_url": "none (generated in this folder)",
+    "license": "CC0-1.0",
+    "synthetic": true,
+    "labels": "oral bisphosphonate 6 y (MRONJ risk)"
+  },
+  {
+    "path": "note/synthetic_medical_history_005.md",
+    "type": "note",
+    "source_url": "none (generated in this folder)",
+    "license": "CC0-1.0",
+    "synthetic": true,
+    "labels": "child 9 y, mild asthma; mixed dentition age; pairs with synthetic_caries_risk_005"
+  },
+  {
+    "path": "note/synthetic_soap_note_006.md",
+    "type": "note",
+    "source_url": "none (generated in this folder)",
+    "license": "CC0-1.0",
+    "synthetic": true,
+    "labels": "perio re-eval: stage III grade B periodontitis, improving"
+  },
+  {
+    "path": "result/synthetic_hba1c_002.json",
+    "type": "result",
+    "source_url": "none (generated in this folder)",
+    "license": "CC0-1.0",
+    "synthetic": true,
+    "labels": "HbA1c 8.1 % flagged H, fasting glucose 162 H"
+  },
+  {
+    "path": "result/synthetic_inr_003.json",
+    "type": "result",
+    "source_url": "none (generated in this folder)",
+    "license": "CC0-1.0",
+    "synthetic": true,
+    "labels": "INR 2.6 on warfarin (in target range), PT 29.8 H"
+  },
+  {
+    "path": "result/synthetic_cbc_007.json",
+    "type": "result",
+    "source_url": "none (generated in this folder)",
+    "license": "CC0-1.0",
+    "synthetic": true,
+    "labels": "CBC all within range (pre-implant)"
+  },
+  {
+    "path": "result/synthetic_inr_008.json",
+    "type": "result",
+    "source_url": "none (generated in this folder)",
+    "license": "CC0-1.0",
+    "synthetic": true,
+    "labels": "INR 1.0 normal, not anticoagulated"
+  },
+  {
+    "path": "result/synthetic_biopsy_009.md",
+    "type": "result",
+    "source_url": "none (generated in this folder)",
+    "license": "CC0-1.0",
+    "synthetic": true,
+    "labels": "biopsy: leukoplakia lateral tongue, mild epithelial dysplasia, no carcinoma"
+  },
+  {
+    "path": "result/synthetic_biopsy_010.md",
+    "type": "result",
+    "source_url": "none (generated in this folder)",
+    "license": "CC0-1.0",
+    "synthetic": true,
+    "labels": "biopsy: irritation fibroma buccal mucosa, benign"
+  },
+  {
+    "path": "result/synthetic_perio_chart_002.json",
+    "type": "result",
+    "source_url": "none (generated in this folder)",
+    "license": "CC0-1.0",
+    "synthetic": true,
+    "labels": "periodontitis pattern; sites >=5mm = 67, BOP 47.6%"
+  },
+  {
+    "path": "result/synthetic_caries_risk_005.json",
+    "type": "result",
+    "source_url": "none (generated in this folder)",
+    "license": "CC0-1.0",
+    "synthetic": true,
+    "labels": "caries risk moderate (child 9 y)"
+  },
+  {
+    "path": "result/synthetic_caries_risk_011.json",
+    "type": "result",
+    "source_url": "none (generated in this folder)",
+    "license": "CC0-1.0",
+    "synthetic": true,
+    "labels": "caries risk high (teen 16 y, braces)"
   }
 ]
