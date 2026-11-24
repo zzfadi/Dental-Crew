@@ -1,6 +1,6 @@
 // Mock adapter (docs/API.md §8): the same routes, answered from the bundled fixture in memory.
 // Writes change memory only. Flags: &fail=<route>, &slow=1, &runfail=<error code>,
-// &degraded=1 (health ok:false), &pollfail=1 (first run poll fails), &unset=1 (POST /runs answers 409 test_data_root_unset).
+// &degraded=1 (health ok:false), &pollfail=1 (first run poll fails), &unset=1 (folder unset: health test_data_root_ok false, image files and POST /runs answer 409 test_data_root_unset).
 import fixtureJson from '../../fixtures/practice.json'
 import manifestJson from '../../../test-data/manifest.json'
 import { ApiError, flag, type Method, type Transport } from './api'
@@ -106,6 +106,9 @@ const claimFindings = (c: { patient_id: string; analysis_id?: string | null }) =
   return as.flatMap(fOf)
 }
 let pollFailed = false
+// &unset=1: the test-data folder starts unset, as right after install; a good PUT /settings clears it.
+let mockUnset = flag('unset') === '1'
+const UNSET_ERR = () => err(409, 'test_data_root_unset', 'The test-data folder is not set. Set it in About, under Settings, then try again.')
 const draftsFor = (pid: string) => [...st().findings.values()].filter(f => f.patient_id === pid && f.state === 'draft').length
 const dayOf = (iso: string) => iso.slice(0, 10)
 
@@ -195,13 +198,14 @@ function finish(r: T.Run & { target: Record<string, string | null> }): string {
 type B = Record<string, unknown>
 type H = (m: RegExpMatchArray, b: B, query: URLSearchParams) => unknown
 const routes: [Method, RegExp, H][] = [
-  ['GET', /^\/health$/, () => ({ ok: flag('degraded') !== '1', degraded: flag('degraded') === '1' ? 'The data folder is not the app\'s own data folder (mock).' : null, store_version: 1, mock: true, test_data_root_set: true, test_data_root_ok: true, runs_active: 0, mcp_inbox_ok: true })],
+  ['GET', /^\/health$/, () => ({ ok: flag('degraded') !== '1', degraded: flag('degraded') === '1' ? 'The data folder is not the app\'s own data folder (mock).' : null, store_version: 1, mock: true, test_data_root_set: !mockUnset, test_data_root_ok: !mockUnset, runs_active: 0, mcp_inbox_ok: true })],
   ['GET', /^\/practice$/, () => { const f = st().fx; return { synthetic: true, notice: f.notice, practice: f.practice, today: f.today, week: f.week, providers: f.providers, staff: f.staff, chairs: f.chairs } }],
   ['GET', /^\/settings$/, () => st().settings],
   ['PUT', /^\/settings$/, (_m, b) => {
     must(b.user_id, ['office_manager', 'dentist'])
     if (typeof b.test_data_root === 'string' && b.test_data_root && !b.test_data_root.startsWith('/')) throw err(400, 'not_absolute', 'Use a full path that starts with /.')
     if (typeof b.test_data_root === 'string' && b.test_data_root && !/\/test-data\/?$/.test(b.test_data_root)) throw err(400, 'not_test_data', 'Pick the folder named test-data from this repo. Other folders are not allowed.')
+    if (b.test_data_root) mockUnset = false
     Object.assign(st().settings, b.test_data_root !== undefined ? { test_data_root: String(b.test_data_root).replace(/\/$/, '') } : {})
     return st().settings
   }],
@@ -264,6 +268,7 @@ const routes: [Method, RegExp, H][] = [
     return { image: img, patient_id: img.patient_id, license: man?.license ?? null, author: man?.author ?? null, source_url: man?.source_url ?? null, current_analysis: a ? review(a) : null, findings: a ? fOf(a) : [], pair_note_paths: pair?.note_paths ?? [] }
   }],
   ['GET', /^\/images\/([^/]+)\/file$/, m => {
+    if (mockUnset) throw UNSET_ERR()
     const img = need(st().images.get(m[1]), 'image')
     const url = byBase(imgUrls, img.path)
     if (!url) throw err(404, 'file_missing', 'We could not find this image file.')
@@ -280,7 +285,7 @@ const routes: [Method, RegExp, H][] = [
   }],
   ['POST', /^\/runs$/, (_m, b) => {
     if (b.provider_notice_ack !== true) throw err(400, 'notice_not_acknowledged', 'Please read and accept the provider notice first.')
-    if (flag('unset') === '1') throw err(409, 'test_data_root_unset', 'The test-data folder is not set. Set it in About, under Settings, then try again.')
+    if (mockUnset) throw UNSET_ERR()
     const action = b.action as T.Action, r = role(b.user_id)
     if (['analyze_image', 'draft_note', 'halloween'].includes(action) && !['dentist', 'hygienist'].includes(r)) throw err(403, 'role_not_allowed', 'Only the dentist or hygienist can start this.')
     const s = st()

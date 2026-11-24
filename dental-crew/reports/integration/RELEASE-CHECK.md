@@ -48,11 +48,12 @@ One subagent (`4320627b8275fe06`) got `/tmp/r3-diff.patch` (the diff of backend,
 
 Verdict (after the pre-check fixes, see `PRE-CHECK-FIXES.md`):
 - The app's routes and prompts read, attach and name only files in the owner-set test-data folder, plus the app's own folder: `data/runs/<id>/` (`accepted_result.json`, `current_result.json`), `fixtures/` and `reports/` (seed results, claim and Halloween samples).
-- The question is the dentist's own words. It is quoted in the prompt, and it passes an allowlist that leaves no room for a path or file name.
+- The question is the dentist's own words. It is quoted in the prompt. Its allowlist stops literal paths, file names with an extension and encoded paths (`%2F`, `&#47;`, backslash escapes). It does not stop a file named in plain words (see `R3H-FIXES.md`).
 - The save tools refuse CDT-like codes and oversized fields.
 
 Known limits (also in README "Known limits"):
 - The agent's `read` tool has no path limit (review r3 #9).
+- A question can name a file in plain words, such as "read passwd in etc" (pre-check r2 #2).
 - The Command Bar row `dental-analyze` passes its argument as typed (pre-check #5).
 - A page user can point the folder at another folder named `test-data` with a valid manifest (pre-check #3). A hard link inside the set folder also serves the linked file.
 
@@ -60,10 +61,10 @@ Known limits (also in README "Known limits"):
 
 | check | result |
 |---|---|
-| Backend tests (command in `reports/backend/BACKEND-CHECK.md`) | `Ran 37 tests` / `OK` (10 new: TestRootGuard 5, TestSaveCaps 4, TestQuestionGuard 1) |
+| Backend tests (command in `reports/backend/BACKEND-CHECK.md`) | `Ran 41 tests` / `OK` at the r3h commit (37 at 111b898, 39 at 6040972; see `R3H-FIXES.md`) |
 | `npm run typecheck` | exit 0 |
 | `npm run build` | exit 0 |
-| UI harness `ui/harness/shoot.mjs` | 43 of 43 PASS (`reports/ui/checks.json`), 3 new `r3_` checks |
+| UI harness `ui/harness/shoot.mjs` | 43 of 43 PASS (`reports/ui/checks.json`), plus 6 of 6 live checks (`reports/ui/r3h-live-checks.json`) at the r3h commit |
 | `dist/` size | 712 KB (`index.mjs` 695 800 bytes, `panel.mjs` 30 147 bytes), under 2 MB |
 | `app.json` | parses; `mcpServers.store` has `command` and `args` only |
 

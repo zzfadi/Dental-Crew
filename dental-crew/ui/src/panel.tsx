@@ -7,7 +7,7 @@ import { fmtDate, fmtTime } from './shared'
 import { CSS } from './styles'
 import type * as T from './types'
 
-interface View { patient: T.Patient | null; next: T.Appointment | null; img: T.ImageDetail | null; url: string | null }
+interface View { patient: T.Patient | null; next: T.Appointment | null; img: T.ImageDetail | null; url: string | null; unset: boolean }
 
 export default function PatientPanel() {
   const appApi = useAppApi()
@@ -27,9 +27,10 @@ export default function PatientPanel() {
         const c = await api.getContext()
         const pd = c.patient_id ? await api.patient(c.patient_id) : null
         const img = c.image_id ? await api.image(c.image_id) : null
-        const url = c.image_id ? (await api.imageFile(c.image_id).catch(() => null))?.data_url ?? null : null
+        let unset = false
+        const url = c.image_id ? (await api.imageFile(c.image_id).catch(e => { unset = toApiError(e).code === 'test_data_root_unset'; return null }))?.data_url ?? null : null
         const next = pd?.appointments.filter(a => !['done', 'cancelled'].includes(a.status)).sort((a, b) => a.start.localeCompare(b.start))[0] ?? null
-        if (!off) setV({ patient: pd?.patient ?? null, next, img, url })
+        if (!off) setV({ patient: pd?.patient ?? null, next, img, url, unset })
       } catch (e) { if (!off) setErr(toApiError(e)) }
     })()
     const h = setTimeout(() => setN(n + 1), 15000)
@@ -50,7 +51,7 @@ export default function PatientPanel() {
             <div><strong>{p.first_name} {p.last_name}</strong> <span className="dc-meta">· {p.age} · {p.id} (synthetic)</span></div>
             {p.medical_alerts.length > 0 && <div className="dc-alerts">{p.medical_alerts.map(a => <span key={a.text}>⚠ {a.text}</span>)}</div>}
             <div className="dc-meta">{v.next ? `Next visit: ${fmtDate(v.next.start)} ${fmtTime(v.next.start)}` : 'No visit booked'}</div>
-            {v.img && <div className="dc-panel-img">{v.url && <img src={v.url} alt={`${v.img.image.type} ${v.img.image.id}`} />}<div className="dc-meta">{v.img.image.id} · AI findings: {counts}</div></div>}
+            {v.img && <div className="dc-panel-img">{v.url && <img src={v.url} alt={`${v.img.image.type} ${v.img.image.id}`} />}{!v.url && v.unset && <div className="dc-unset-note dc-unset-sm" role="note">The test-data folder is not set. Set it in Dental → About → Settings.</div>}<div className="dc-meta">{v.img.image.id} · AI findings: {counts}</div></div>}
             <Btn primary onClick={() => nav(`/apps/dental-crew#/patients/${p.id}`)}>Open in Dental</Btn>
           </>}
       </div>

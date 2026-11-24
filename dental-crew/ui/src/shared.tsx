@@ -18,6 +18,7 @@ export interface Ctx {
   go: (hash: string) => void; notify: (m: string, type?: 'info' | 'success' | 'error') => void
   setFocus: (f: { patient_id: string | null; image_id: string | null; findings?: T.Finding[] }) => void
   ask: (question: string) => void; refreshBadge: () => void
+  rootOk: boolean; recheckRoot: () => void
 }
 export const AppCtx = createContext<Ctx | null>(null)
 export const useApp = () => useContext(AppCtx)!
@@ -72,6 +73,9 @@ export function ErrorCard({ e, retry }: { e: ApiError; retry: () => void }) {
 
 // Build review point 14: right after install the test-data folder is empty, so runs answer 409.
 export const UNSET = 'The test-data folder is not set yet. Go to About → Settings → "Test-data folder", paste the full path, and press Check.'
+// R3h: one note for every image spot and AI button while the folder is unset or fails the check.
+export const UnsetNote = ({ small }: { small?: boolean }) => <div className={`dc-unset-note${small ? ' dc-unset-sm' : ''}`} role="note">
+  <span>The test-data folder is not set. Images and AI runs need it.</span> <a href="#/about">Set it in About → Settings</a></div>
 export function ErrText({ e }: { e: ApiError }) {
   if (e.code === 'test_data_root_unset') return <div className="dc-inline-err dc-unset" role="alert">{UNSET} <a href="#/about">Open About</a> <code className="dc-code">{e.code}</code></div>
   return <div className="dc-inline-err" role="alert">{e.message} <code className="dc-code">{e.code}</code></div>
@@ -109,7 +113,7 @@ export function RunFlow({ action, body, label, sends, disabled, disabledReason, 
   body: { patient_id: string; image_id?: string | null; claim_id?: string | null; message_id?: string | null; compare_image_id?: string | null }
   onDone: (run: T.Run) => void; askText: string
 }) {
-  const { api, user, notify, ask } = useApp()
+  const { api, user, notify, ask, rootOk } = useApp()
   const [step, setStep] = useState<'idle' | 'confirm' | 'run'>('idle')
   const [question, setQuestion] = useState('')
   const [run, setRun] = useState<T.Run | null>(null)
@@ -142,8 +146,9 @@ export function RunFlow({ action, body, label, sends, disabled, disabledReason, 
 
   if (step === 'idle') return (
     <div className="dc-runbtn">
-      <Btn primary className={primaryClass} disabled={disabled} onClick={() => setStep('confirm')}>{label}</Btn>
-      {disabled && disabledReason && <span className="dc-muted">{disabledReason}</span>}
+      <Btn primary className={primaryClass} disabled={disabled || !rootOk} onClick={() => setStep('confirm')}>{label}</Btn>
+      {!rootOk && <UnsetNote small />}
+      {rootOk && disabled && disabledReason && <span className="dc-muted">{disabledReason}</span>}
     </div>
   )
   return (

@@ -162,6 +162,9 @@ var CSS = `
 .dc-asst{width:300px;flex:none;border-left:1px solid var(--dc-border);background:var(--dc-surface);padding:16px;display:flex;flex-direction:column;gap:8px;overflow-y:auto}
 .dc-asst-h{display:flex;justify-content:space-between;align-items:center}
 .dc-asst-x{display:inline-flex}
+.dc-unset-note{font-size:13px;border:1px dashed var(--dc-watch);border-left:3px solid var(--dc-watch);border-radius:6px;padding:8px 10px;background:color-mix(in srgb,var(--dc-watch) 10%,transparent);color:var(--dc-text)}.dc-unset-sm{font-size:12px;padding:4px 8px}
+.dc-thumb-ph{display:flex;align-items:center;justify-content:center;padding:6px}.dc-thumb-ph .dc-unset-note{background:var(--dc-surface)}
+.dc-viewer-unset{aspect-ratio:16/9;justify-content:center}
 .dc-row-scroll{overflow-x:auto;max-width:100%}.dc-row-scroll>*{flex-wrap:nowrap!important;max-width:none!important;width:max-content}.dc-row-scroll button{white-space:nowrap;flex:none}
 .dc-need-main{display:flex;flex-direction:column;gap:2px}.dc-need-ids{font-size:11px}
 .dc-seed{font-style:italic;border-style:dotted}
@@ -276,8 +279,10 @@ var CSS = `
 .dc-viewer-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .dc-slider{display:flex;gap:4px;align-items:center;font-size:13px}
 .dc-slider input{width:90px}
-.dc-viewer{background:var(--dc-viewer);border-radius:8px;aspect-ratio:16/9;overflow:hidden;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none;width:100%}
-.dc-viewer img{max-width:100%;max-height:100%;transition:transform .12s ease-out;user-select:none}
+/* R3h: a real film (1463-2843 px) was cropped at fit, since max-height:100% has no definite height here.
+   The img now fills the 16:9 box and object-fit keeps the whole film in view. */
+.dc-viewer{background:var(--dc-viewer);border-radius:8px;aspect-ratio:16/9;overflow:hidden;position:relative;cursor:grab;touch-action:none;width:100%}
+.dc-viewer img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:transform .12s ease-out;user-select:none}
 .dc-compare{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .dc-strip{display:flex;flex-direction:column;gap:4px;background:var(--dc-soft);border-radius:8px;padding:8px;overflow-x:auto}
 .dc-strip-row{display:flex;gap:2px;align-items:flex-start;min-width:min-content;font-size:12px;flex-wrap:nowrap}
@@ -388,13 +393,18 @@ function PatientPanel() {
 				const c = await api.getContext();
 				const pd = c.patient_id ? await api.patient(c.patient_id) : null;
 				const img = c.image_id ? await api.image(c.image_id) : null;
-				const url = c.image_id ? (await api.imageFile(c.image_id).catch(() => null))?.data_url ?? null : null;
+				let unset = false;
+				const url = c.image_id ? (await api.imageFile(c.image_id).catch((e) => {
+					unset = toApiError(e).code === "test_data_root_unset";
+					return null;
+				}))?.data_url ?? null : null;
 				const next = pd?.appointments.filter((a) => !["done", "cancelled"].includes(a.status)).sort((a, b) => a.start.localeCompare(b.start))[0] ?? null;
 				if (!off) setV({
 					patient: pd?.patient ?? null,
 					next,
 					img,
-					url
+					url,
+					unset
 				});
 			} catch (e) {
 				if (!off) setErr(toApiError(e));
@@ -474,17 +484,25 @@ function PatientPanel() {
 					}),
 					v.img && /* @__PURE__ */ jsxs("div", {
 						className: "dc-panel-img",
-						children: [v.url && /* @__PURE__ */ jsx("img", {
-							src: v.url,
-							alt: `${v.img.image.type} ${v.img.image.id}`
-						}), /* @__PURE__ */ jsxs("div", {
-							className: "dc-meta",
-							children: [
-								v.img.image.id,
-								" · AI findings: ",
-								counts
-							]
-						})]
+						children: [
+							v.url && /* @__PURE__ */ jsx("img", {
+								src: v.url,
+								alt: `${v.img.image.type} ${v.img.image.id}`
+							}),
+							!v.url && v.unset && /* @__PURE__ */ jsx("div", {
+								className: "dc-unset-note dc-unset-sm",
+								role: "note",
+								children: "The test-data folder is not set. Set it in Dental → About → Settings."
+							}),
+							/* @__PURE__ */ jsxs("div", {
+								className: "dc-meta",
+								children: [
+									v.img.image.id,
+									" · AI findings: ",
+									counts
+								]
+							})
+						]
 					}),
 					/* @__PURE__ */ jsx(Btn, {
 						primary: true,

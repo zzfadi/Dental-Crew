@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import base64
 import copy
 import json
 import re
@@ -692,9 +693,17 @@ class TestQuestionGuard(Base):
         # nearby inputs
         "a\u2215etc", "a\u2044etc", "a\\etc\\hosts", "open README.md", "read .zshrc", "x..y", "/1/2",
         "18/", "/19", "1/2/3", "teeth 18/19/20", "tooth 18/hosts", "\u0661\u0668/\u0661\u0669",
-        "memory notes", "show HEARTBEAT", "knowledge base", "see heartbeat.md", "e.g. tilted",
-        "caf\u00e9", "\u0430pple", "x$HOME", "x{a}", "x[a]", "x@host", "x=1", 'say "hi"', "x&y", "x+y",
+        "see heartbeat.md", "e.g. tilted",
+        "caf\u00e9", "\u0430pple", "x$HOME", "x{a}", "x[a]", "x@host", "x=1", 'say "hi"', "x&y",
     ]
+    # r3h: encoded paths and the r2 #4 characters, used narrowly
+    BAD_R3H = ["5%2Fetc%2Fhosts", "%2F", "50%2F", "x 5%25", "5%%", "% bone", "a%", "&#47;etc", "a &#47; b",
+               "&amp;", "a&b", "a& b", "a &b", "x;y", "18; 19", "a & /etc", "x\\x2F", "5\u2019/etc",
+               "README.md", "file.jpg", "\u2018quoted\u2019", "\u201chi\u201d", "5%\u2215",
+               "usr1/2bin1/2sh", "etc1/2bin", "a1/2", "1/2b", "x 1/2/3", "18/19/20 ok"]
+    GOOD_R3H = ["50% bone loss on 30?", "Is it 5%, or more.", "Mesial & distal on 19?", "18 + 19 together?",
+                "What\u2019s the bone level at 31?", "Any change since 11/22? Compare 2 & 3.",
+                "memory notes", "show HEARTBEAT", "knowledge base", "heartbeat-md", "x+y"]
     GOOD = ["Is 18 tilted?", "Compare 18/19, is it worse.", "Bone loss 2.5 mm?", "Check #30 (FDI 46): any change.",
             "Dr. Molar asks: is it calculus? Look at 31 and 32."]
 
@@ -704,13 +713,20 @@ class TestQuestionGuard(Base):
             self.assertEqual((s, b["code"]), (400, "bad_request"), repr(q))
         self.assertEqual(self.app.store.get("runs"), {})
 
+    async def test_r3h_encoded_paths_refused_narrow_chars_pass(self):
+        for q in self.BAD_R3H:
+            s, b = await self.start(action="analyze_image", patient_id="P-001", image_id="IMG-001", question=q)
+            self.assertEqual((s, b["code"]), (400, "bad_request"), repr(q))
+        self.assertEqual(self.app.store.get("runs"), {})
+        for q in self.GOOD_R3H:
+            self.assertTrue(routes.question_ok(routes.clean_question(q)), q)
+        self.assertEqual(routes.clean_question("What\u2019s"), "What's")
+
     async def test_plain_questions_and_tooth_pairs_pass(self):
-        from backend.routes import AGENT_CWD
         for q in self.GOOD:
             self.assertTrue(routes.question_ok(q), q)
-            # an accepted "/" sits only in one digit pair, which names no file in the agent's folder
-            for pair in re.findall(r"\d+/\d+", q):
-                self.assertFalse((AGENT_CWD / pair).exists())
+            # an accepted "/" sits only in one digit pair, so it holds no folder or absolute path
+            self.assertFalse(re.search(r"[^\d]/|/[^\d]", q))
         async def nothing(*a):
             return "done"
         self.ctx.turns.script = nothing
@@ -728,6 +744,32 @@ class TestQuestionGuard(Base):
             self.app.store.put("settings", {"test_data_root": str(fake)})
         _, h = await self.get("/health")
         self.assertEqual((h["test_data_root_set"], h["test_data_root_ok"]), (True, False))
+
+
+class TestImageFiles(Base):
+    """R3h: images 409 while the folder is unset, then a panoramic, a periapical and a photo are served."""
+
+    async def test_unset_then_set_serves_three_kinds(self):
+        three = {"IMG-001": "panoramic", "IMG-014": "periapical", "IMG-003": "photo"}
+        async with self.app.store.lock:
+            self.app.store.put("settings", {"test_data_root": "", "uploads_enabled": False})  # as installed
+        _, h = await self.get("/health")
+        self.assertEqual((h["test_data_root_set"], h["test_data_root_ok"]), (False, False))
+        for iid in three:
+            s, b = await self.get(f"/images/{iid}/file")
+            self.assertEqual((s, b["code"]), (409, "test_data_root_unset"), iid)
+        s, b = await self.put("/settings", {"user_id": DENTIST, "test_data_root": str(TEST_DATA)})
+        self.assertEqual((s, b["test_data_root"]), (200, str(TEST_DATA.resolve())))
+        _, h = await self.get("/health")
+        self.assertTrue(h["test_data_root_ok"])
+        for iid, kind in three.items():
+            _, img = await self.get(f"/images/{iid}")
+            self.assertIn(kind if kind != "photo" else "photo/", img["image"]["path"])
+            s, f = await self.get(f"/images/{iid}/file")
+            self.assertEqual(s, 200, (iid, f))
+            raw = base64.b64decode(f["data_url"].split(",", 1)[1])
+            want = (TEST_DATA / img["image"]["path"][len("test-data/"):]).read_bytes()
+            self.assertEqual((f["mime"], raw[:3], raw), ("image/jpeg", b"\xff\xd8\xff", want), iid)
 
 
 class TestSaveCaps(unittest.TestCase):

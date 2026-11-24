@@ -2393,6 +2393,8 @@ var claimFindings = (c) => {
 	return (c.analysis_id ? [s.analyses.get(c.analysis_id)].filter((a) => !!a) : [...s.images.values()].filter((i) => i.patient_id === c.patient_id).map((i) => analysesOf(i.id)[0]).filter((a) => !!a)).flatMap(fOf);
 };
 var pollFailed = false;
+var mockUnset = flag("unset") === "1";
+var UNSET_ERR = () => err(409, "test_data_root_unset", "The test-data folder is not set. Set it in About, under Settings, then try again.");
 var draftsFor = (pid) => [...st().findings.values()].filter((f) => f.patient_id === pid && f.state === "draft").length;
 var dayOf = (iso) => iso.slice(0, 10);
 function huddle(date) {
@@ -2573,8 +2575,8 @@ var routes = [
 			degraded: flag("degraded") === "1" ? "The data folder is not the app's own data folder (mock)." : null,
 			store_version: 1,
 			mock: true,
-			test_data_root_set: true,
-			test_data_root_ok: true,
+			test_data_root_set: !mockUnset,
+			test_data_root_ok: !mockUnset,
 			runs_active: 0,
 			mcp_inbox_ok: true
 		})
@@ -2608,6 +2610,7 @@ var routes = [
 			must(b.user_id, ["office_manager", "dentist"]);
 			if (typeof b.test_data_root === "string" && b.test_data_root && !b.test_data_root.startsWith("/")) throw err(400, "not_absolute", "Use a full path that starts with /.");
 			if (typeof b.test_data_root === "string" && b.test_data_root && !/\/test-data\/?$/.test(b.test_data_root)) throw err(400, "not_test_data", "Pick the folder named test-data from this repo. Other folders are not allowed.");
+			if (b.test_data_root) mockUnset = false;
 			Object.assign(st().settings, b.test_data_root !== void 0 ? { test_data_root: String(b.test_data_root).replace(/\/$/, "") } : {});
 			return st().settings;
 		}
@@ -2801,6 +2804,7 @@ var routes = [
 		"GET",
 		/^\/images\/([^/]+)\/file$/,
 		(m) => {
+			if (mockUnset) throw UNSET_ERR();
 			const url = byBase(imgUrls, need(st().images.get(m[1]), "image").path);
 			if (!url) throw err(404, "file_missing", "We could not find this image file.");
 			return {
@@ -2846,7 +2850,7 @@ var routes = [
 		/^\/runs$/,
 		(_m, b) => {
 			if (b.provider_notice_ack !== true) throw err(400, "notice_not_acknowledged", "Please read and accept the provider notice first.");
-			if (flag("unset") === "1") throw err(409, "test_data_root_unset", "The test-data folder is not set. Set it in About, under Settings, then try again.");
+			if (mockUnset) throw UNSET_ERR();
 			const action = b.action, r = role(b.user_id);
 			if ([
 				"analyze_image",
@@ -3214,6 +3218,18 @@ function ErrorCard({ e, retry }) {
 	});
 }
 var UNSET = "The test-data folder is not set yet. Go to About → Settings → \"Test-data folder\", paste the full path, and press Check.";
+var UnsetNote = ({ small }) => /* @__PURE__ */ jsxs("div", {
+	className: `dc-unset-note${small ? " dc-unset-sm" : ""}`,
+	role: "note",
+	children: [
+		/* @__PURE__ */ jsx("span", { children: "The test-data folder is not set. Images and AI runs need it." }),
+		" ",
+		/* @__PURE__ */ jsx("a", {
+			href: "#/about",
+			children: "Set it in About → Settings"
+		})
+	]
+});
 function ErrText({ e }) {
 	if (e.code === "test_data_root_unset") return /* @__PURE__ */ jsxs("div", {
 		className: "dc-inline-err dc-unset",
@@ -3309,7 +3325,7 @@ var STATE_TEXT = {
 	failed: "Did not finish"
 };
 function RunFlow({ action, body, label, sends, disabled, disabledReason, onDone, askText, withQuestion, primaryClass }) {
-	const { api, user, notify, ask } = useApp();
+	const { api, user, notify, ask, rootOk } = useApp();
 	const [step, setStep] = useState("idle");
 	const [question, setQuestion] = useState("");
 	const [run, setRun] = useState(null);
@@ -3380,16 +3396,20 @@ function RunFlow({ action, body, label, sends, disabled, disabledReason, onDone,
 	const refused = run?.state === "failed" && ["turn_refused", "agent_refused"].includes(run.error?.code ?? "");
 	if (step === "idle") return /* @__PURE__ */ jsxs("div", {
 		className: "dc-runbtn",
-		children: [/* @__PURE__ */ jsx(Btn, {
-			primary: true,
-			className: primaryClass,
-			disabled,
-			onClick: () => setStep("confirm"),
-			children: label
-		}), disabled && disabledReason && /* @__PURE__ */ jsx("span", {
-			className: "dc-muted",
-			children: disabledReason
-		})]
+		children: [
+			/* @__PURE__ */ jsx(Btn, {
+				primary: true,
+				className: primaryClass,
+				disabled: disabled || !rootOk,
+				onClick: () => setStep("confirm"),
+				children: label
+			}),
+			!rootOk && /* @__PURE__ */ jsx(UnsetNote, { small: true }),
+			rootOk && disabled && disabledReason && /* @__PURE__ */ jsx("span", {
+				className: "dc-muted",
+				children: disabledReason
+			})
+		]
 	});
 	return /* @__PURE__ */ jsxs(Card, {
 		className: "dc-card dc-run",
@@ -4184,7 +4204,7 @@ function Plan({ pid }) {
 }
 var credits = MANIFEST_default.slice(MANIFEST_default.indexOf("Attribution (CC-BY):"), MANIFEST_default.indexOf("## Not downloaded"));
 function About() {
-	const { api, user, notify, mock } = useApp();
+	const { api, user, notify, mock, rootOk, recheckRoot } = useApp();
 	const s = useLoad(() => api.settings(), []);
 	const [root, setRoot] = useState(null);
 	const [msg, setMsg] = useState(null);
@@ -4200,6 +4220,7 @@ function About() {
 				t: "Saved."
 			});
 			s.reload();
+			recheckRoot();
 		} catch (e) {
 			const x = toApiError(e);
 			setMsg({
@@ -4277,6 +4298,11 @@ function About() {
 								className: msg.ok ? "dc-ok" : "dc-inline-err",
 								role: "status",
 								children: msg.t
+							}),
+							!rootOk && /* @__PURE__ */ jsx("div", {
+								className: "dc-unset-note",
+								role: "note",
+								children: "Not set yet. Images and AI runs wait for this folder."
 							}),
 							/* @__PURE__ */ jsx("p", {
 								className: "dc-meta dc-root-rule",
@@ -4895,7 +4921,10 @@ function Thumb({ img, drafts, onOpen }) {
 			f.data ? /* @__PURE__ */ jsx("img", {
 				src: f.data.data_url,
 				alt: altOf(img, null)
-			}) : /* @__PURE__ */ jsx("span", { className: "dc-thumb-ph" }),
+			}) : /* @__PURE__ */ jsx("span", {
+				className: "dc-thumb-ph",
+				children: f.error?.code === "test_data_root_unset" && /* @__PURE__ */ jsx(UnsetNote, { small: true })
+			}),
 			/* @__PURE__ */ jsxs("span", { children: [
 				/* @__PURE__ */ jsx("strong", { children: img.id }),
 				" · ",
@@ -5188,35 +5217,53 @@ function Imaging({ imageId }) {
 						}),
 						/* @__PURE__ */ jsxs("div", {
 							className: compare ? "dc-compare" : "",
-							children: [file.error ? /* @__PURE__ */ jsxs(Card, {
-								className: "dc-card dc-error",
-								children: [
-									/* @__PURE__ */ jsx("div", { children: "We could not load this X-ray. Check the test-data folder in About." }),
-									/* @__PURE__ */ jsx("code", {
-										className: "dc-code",
-										children: file.error.code
-									}),
-									/* @__PURE__ */ jsx(Btn, {
-										onClick: file.reload,
-										children: "Try again"
-									})
-								]
-							}) : /* @__PURE__ */ jsx(Viewer, {
-								url: file.data?.data_url ?? null,
-								alt: altOf(img, d.patient_id),
-								view,
-								setView,
-								onKey
-							}), compare && /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx(Viewer, {
-								url: cmpFile.data?.data_url ?? null,
-								alt: `Compare: ${compare}`,
-								view,
-								setView,
-								onKey
-							}), /* @__PURE__ */ jsxs("div", {
-								className: "dc-meta",
-								children: [compare, " · linked zoom and pan"]
-							})] })]
+							children: [
+								file.error?.code === "test_data_root_unset" ? /* @__PURE__ */ jsx(Card, {
+									className: "dc-card dc-viewer-unset",
+									children: /* @__PURE__ */ jsx(UnsetNote, {})
+								}) : file.error ? /* @__PURE__ */ jsxs(Card, {
+									className: "dc-card dc-error",
+									children: [
+										/* @__PURE__ */ jsx("div", { children: "We could not load this X-ray. Check the test-data folder in About." }),
+										/* @__PURE__ */ jsx("code", {
+											className: "dc-code",
+											children: file.error.code
+										}),
+										/* @__PURE__ */ jsx(Btn, {
+											onClick: file.reload,
+											children: "Try again"
+										})
+									]
+								}) : /* @__PURE__ */ jsx(Viewer, {
+									url: file.data?.data_url ?? null,
+									alt: altOf(img, d.patient_id),
+									view,
+									setView,
+									onKey
+								}),
+								compare && cmpFile.error && /* @__PURE__ */ jsx(Card, {
+									className: "dc-card dc-viewer-unset",
+									children: cmpFile.error.code === "test_data_root_unset" ? /* @__PURE__ */ jsx(UnsetNote, {}) : /* @__PURE__ */ jsxs("div", { children: [
+										"We could not load ",
+										compare,
+										". ",
+										/* @__PURE__ */ jsx("code", {
+											className: "dc-code",
+											children: cmpFile.error.code
+										})
+									] })
+								}),
+								compare && !cmpFile.error && /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx(Viewer, {
+									url: cmpFile.data?.data_url ?? null,
+									alt: `Compare: ${compare}`,
+									view,
+									setView,
+									onKey
+								}), /* @__PURE__ */ jsxs("div", {
+									className: "dc-meta",
+									children: [compare, " · linked zoom and pan"]
+								})] })
+							]
 						}),
 						/* @__PURE__ */ jsxs("div", {
 							className: "dc-strip",
@@ -5985,6 +6032,9 @@ var CSS = `
 .dc-asst{width:300px;flex:none;border-left:1px solid var(--dc-border);background:var(--dc-surface);padding:16px;display:flex;flex-direction:column;gap:8px;overflow-y:auto}
 .dc-asst-h{display:flex;justify-content:space-between;align-items:center}
 .dc-asst-x{display:inline-flex}
+.dc-unset-note{font-size:13px;border:1px dashed var(--dc-watch);border-left:3px solid var(--dc-watch);border-radius:6px;padding:8px 10px;background:color-mix(in srgb,var(--dc-watch) 10%,transparent);color:var(--dc-text)}.dc-unset-sm{font-size:12px;padding:4px 8px}
+.dc-thumb-ph{display:flex;align-items:center;justify-content:center;padding:6px}.dc-thumb-ph .dc-unset-note{background:var(--dc-surface)}
+.dc-viewer-unset{aspect-ratio:16/9;justify-content:center}
 .dc-row-scroll{overflow-x:auto;max-width:100%}.dc-row-scroll>*{flex-wrap:nowrap!important;max-width:none!important;width:max-content}.dc-row-scroll button{white-space:nowrap;flex:none}
 .dc-need-main{display:flex;flex-direction:column;gap:2px}.dc-need-ids{font-size:11px}
 .dc-seed{font-style:italic;border-style:dotted}
@@ -6099,8 +6149,10 @@ var CSS = `
 .dc-viewer-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .dc-slider{display:flex;gap:4px;align-items:center;font-size:13px}
 .dc-slider input{width:90px}
-.dc-viewer{background:var(--dc-viewer);border-radius:8px;aspect-ratio:16/9;overflow:hidden;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none;width:100%}
-.dc-viewer img{max-width:100%;max-height:100%;transition:transform .12s ease-out;user-select:none}
+/* R3h: a real film (1463-2843 px) was cropped at fit, since max-height:100% has no definite height here.
+   The img now fills the 16:9 box and object-fit keeps the whole film in view. */
+.dc-viewer{background:var(--dc-viewer);border-radius:8px;aspect-ratio:16/9;overflow:hidden;position:relative;cursor:grab;touch-action:none;width:100%}
+.dc-viewer img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:transform .12s ease-out;user-select:none}
 .dc-compare{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .dc-strip{display:flex;flex-direction:column;gap:4px;background:var(--dc-soft);border-radius:8px;padding:8px;overflow-x:auto}
 .dc-strip-row{display:flex;gap:2px;align-items:flex-start;min-width:min-content;font-size:12px;flex-wrap:nowrap}
@@ -6354,6 +6406,7 @@ function DentalPage() {
 	const [more, setMore] = useState(false);
 	const [live, setLive] = useState("");
 	const [n, setN] = useState(0);
+	const [rootOk, setRootOk] = useState(true);
 	useEffect(() => {
 		let off = false;
 		(async () => {
@@ -6369,12 +6422,15 @@ function DentalPage() {
 			}
 			try {
 				const practice = await api.practice();
-				if (!off) setBoot({
-					api,
-					mock,
-					practice,
-					health
-				});
+				if (!off) {
+					setRootOk(health?.test_data_root_ok !== false);
+					setBoot({
+						api,
+						mock,
+						practice,
+						health
+					});
+				}
 			} catch (e) {
 				if (!off) setBoot({ error: toApiError(e) });
 			}
@@ -6491,6 +6547,9 @@ function DentalPage() {
 			})
 		]
 	});
+	const recheckRoot = () => {
+		ready.api.health().then((h) => setRootOk(h.test_data_root_ok !== false), () => void 0);
+	};
 	const ctx = {
 		api: ready.api,
 		mock: ready.mock,
@@ -6501,7 +6560,9 @@ function DentalPage() {
 		notify,
 		setFocus,
 		ask,
-		refreshBadge
+		refreshBadge,
+		rootOk,
+		recheckRoot
 	};
 	return /* @__PURE__ */ jsx(AppCtx.Provider, {
 		value: ctx,

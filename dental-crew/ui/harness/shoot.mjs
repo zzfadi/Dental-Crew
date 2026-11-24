@@ -165,10 +165,11 @@ rec('synthetic_banner_every_screen', noBanner.length === 0, noBanner.join(' '))
   await p.click('button:has-text("Run AI read")'); await p.click('button:has-text("Send to agent")'); await p.waitForTimeout(8000)
   rec('poll_retries_after_failed_poll', (await text(p)).includes('Done'), 'first GET /runs/{id} answers 503'); await p.close() }
 { const p = await open('mock=1&unset=1', 'imaging/IMG-001')
-  await p.click('button:has-text("Run AI read")'); await p.click('button:has-text("Send to agent")'); await p.waitForTimeout(600)
-  const t = await text(p); const link = await p.$('.dc-unset a[href="#/about"]')
-  await p.screenshot({ path: OUT + 'v2-run-unset-1280.png' }); results.shots.push('v2-run-unset-1280.png')
-  rec('run_409_test_data_root_unset_points_to_about_settings', t.includes('The test-data folder is not set yet. Go to About → Settings → "Test-data folder"') && !!link, ''); await p.close() }
+  const run = await p.$eval('button:has-text("Run AI read")', b => b.disabled); const link = await p.$('.dc-runbtn .dc-unset-note a[href="#/about"]')
+  const spot = !!(await p.$('.dc-viewer-unset .dc-unset-note')); const t = await text(p)
+  await p.screenshot({ path: OUT + 'v2-run-unset-1280.png' }); results.shots.push('v2-run-unset-1280.png'); await p.close()
+  const p2 = await open('mock=1&unset=1', 'patients/P-002/images'); const thumbs = (await p2.$$('.dc-thumb .dc-unset-note')).length; await p2.close()
+  rec('run_409_test_data_root_unset_points_to_about_settings', run && !!link && spot && thumbs === 2 && t.includes('The test-data folder is not set.'), `run_disabled=${run} viewer_note=${spot} thumb_notes=${thumbs}`) }
 { const p = await open('mock=1&as=prov-1', 'halloween'); await p.click('button:has-text("Make a card with Kiro")'); await p.click('button:has-text("Send to agent")'); await p.waitForTimeout(5500)
   const keep = (await p.$$('button:has-text("Keep")')).length; await p.close()
   rec('halloween_keep_for_dentist_or_hygienist', keep > 0, `keep buttons for dentist=${keep}; front desk gets 403 in the backend test`) }

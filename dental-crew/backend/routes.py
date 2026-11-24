@@ -498,31 +498,30 @@ async def reject_finding(app, request, body):
 
 # -- 3.6 runs -----------------------------------------------------------------
 
-# Pre-check #1: an allowlist, so no question POST /runs accepts can name a file.
-# ASCII letters, digits, space and . , ? ! ' - # ( ) : / only. "/" only between two digits
-# (a tooth pair such as 18/19). "." only between two digits (2.5 mm) or before a space or the
-# end (a sentence end), so no file extension, dotfile or "..". No word may equal an entry of the
-# agent's working folder (the gateway workspace, kiro_crew/config/loader_pipeline.py:249).
-QUESTION_OK = re.compile(r"[A-Za-z0-9 .,?!'\-#():/]*")
-AGENT_CWD = Path.home() / ".kiro" / "crew" / "workspace"
+# Pre-check #1 and r2 #3, #4: an allowlist, so no accepted question holds a path, a file name
+# with an extension, or an encoded path. ASCII letters, digits, space and . , ? ! ' - # ( ) : / % & +
+# only (the curly apostrophe is mapped to '). "/" only in one digit pair (18/19). "." only between
+# two digits (2.5) or before a space or the end. "%" only right after a digit and not before a
+# letter or digit (50%, never %2F or 5%2F). "&" only with a space on each side (no &#47; or &amp;).
+# No backslash, ";", "<", "~" or quote marks. A file named in plain words is a README known limit.
+QUESTION_OK = re.compile(r"[A-Za-z0-9 .,?!'\-#():/%&+]*")
 
 
-def _cwd_names() -> set[str]:
-    try:
-        return {n.lower() for n in os.listdir(AGENT_CWD)} | {n.lower().split(".")[0] for n in os.listdir(AGENT_CWD)}
-    except OSError:
-        return set()
+def clean_question(q: str) -> str:
+    return q.replace("\u2019", "'")
 
 
 def question_ok(q: str) -> bool:
     if not QUESTION_OK.fullmatch(q):
         return False
-    if re.search(r"(?<!\d)/|/(?!\d)|/\d+/", q):  # one digit pair only: 18/19, never 1/2/3
+    # "/" only inside one pair of whole numbers (18/19). Break-try fix: "usr1/2bin" glued digits on.
+    if "/" in re.sub(r"(?<![A-Za-z0-9/])\d+/\d+(?![A-Za-z0-9/])", "", q):
         return False
     if re.search(r"\.(?![\s]|$)(?!(?<=\d\.)\d)", q):
         return False
-    words = {w.lower() for w in re.findall(r"[A-Za-z0-9_-]+", q)}
-    return not (words & _cwd_names())
+    if re.search(r"(?<!\d)%|%(?=[A-Za-z0-9%])", q):
+        return False
+    return not re.search(r"(?<! )&|&(?! )", q)
 
 
 @route("POST", "/runs")
@@ -540,12 +539,14 @@ async def start_run(app, request, body):
     target = {"claim_id": opt(body, "claim_id"), "message_id": opt(body, "message_id"),
               "compare_image_id": opt(body, "compare_image_id")}
     question = opt(body, "question")
+    if isinstance(question, str):
+        question = clean_question(question)
     if question and (action != "analyze_image" or len(question) > 500):
         raise ApiError(400, "too_long" if len(question) > 500 else "bad_request",
                        "A question is for an image read and must be under 500 characters.")
     if question and not question_ok(question):
         raise ApiError(400, "bad_request",
-                       "Ask in plain words: letters, numbers, spaces and . , ? ! ' - # ( ) :, no file names or paths.",
+                       "Ask in plain words: letters, numbers, spaces and . , ? ! ' - # ( ) : % & +, no file names or paths.",
                        field="question")
 
     def own_image(iid):

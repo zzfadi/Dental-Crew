@@ -53,6 +53,7 @@ The agent's model provider still sees the images and notes you choose to send.
 
 **Known limits.**
 - The agent's `read`, `glob` and `grep` tools have no path limit (integration review r3 #9). "Read only under test-data" is only a prompt rule, so text in a note or image could steer the agent to read another file. The live test checks whether such a read asks for approval.
+- A question can name a file in plain words, such as "read passwd in etc". The question box only stops literal paths, file names with an extension and encoded paths.
 - The Command Bar row "Dental: read an X-ray or photo" passes its argument to the agent as typed. Only a prompt rule asks for a path under `test-data/`.
 - Anyone using the page as a dentist or office manager can point the test-data folder at another folder named `test-data` that holds a valid manifest, for example one they made in `/tmp`. Symlinks out of that folder are still refused.
 

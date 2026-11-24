@@ -1,0 +1,26 @@
+{
+ "unset_every_image_spot_and_ai_button_says_so": {
+  "ok": true,
+  "info": "viewer_note=true run_disabled=true run_note=true broken_imgs=0 thumb_notes=2 halloween_notes=2"
+ },
+ "about_settings_saves_test_data_root": {
+  "ok": true,
+  "info": ""
+ },
+ "live_panoramic_served_drawn_fit_zoom": {
+  "ok": true,
+  "info": "IMG-001 naturalWidth=2843 zoom=\"translate(0px, 0px) scale(1.5625)\" fit_in_box=true run_enabled=true"
+ },
+ "live_periapical_served_drawn_fit_zoom": {
+  "ok": true,
+  "info": "IMG-014 naturalWidth=1463 zoom=\"translate(0px, 0px) scale(1.5625)\" fit_in_box=true run_enabled=true"
+ },
+ "live_photo_served_drawn_fit_zoom": {
+  "ok": true,
+  "info": "IMG-003 naturalWidth=600 zoom=\"translate(0px, 0px) scale(1.5625)\" fit_in_box=true run_enabled=true"
+ },
+ "live_compare_two_drawn_linked_zoom": {
+  "ok": true,
+  "info": "naturalWidth=400,600 transforms equal=true"
+ }
+}

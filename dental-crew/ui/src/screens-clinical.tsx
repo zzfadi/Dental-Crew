@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { Btn, Card, InfoTip, Input, MarkdownRenderer, SegmentedControl, StatCard, Toggle } from '@kirocrew/app-sdk/ui'
 import { toApiError } from './api'
-import { DISCLAIMER, Decide, Empty, cleanPacket, FactLine, Loaded, Loading, RunFlow, Status, Tooth, fmtDate, fmtTime, nameOf, toothLabel, useApp, useLoad } from './shared'
+import { DISCLAIMER, Decide, Empty, UnsetNote, cleanPacket, FactLine, Loaded, Loading, RunFlow, Status, Tooth, fmtDate, fmtTime, nameOf, toothLabel, useApp, useLoad } from './shared'
 import { Plan } from './screens-front'
 import type * as T from './types'
 
@@ -142,7 +142,7 @@ const altOf = (img: T.Img, pid: string | null) => `${img.type === 'xray' ? (img.
 function Thumb({ img, drafts, onOpen }: { img: T.Img; drafts: number; onOpen: () => void }) {
   const f = useImageUrl(img.id)
   return <button className="dc-thumb" onClick={onOpen}>
-    {f.data ? <img src={f.data.data_url} alt={altOf(img, null)} /> : <span className="dc-thumb-ph" />}
+    {f.data ? <img src={f.data.data_url} alt={altOf(img, null)} /> : <span className="dc-thumb-ph">{f.error?.code === 'test_data_root_unset' && <UnsetNote small />}</span>}
     <span><strong>{img.id}</strong> · {img.type} · {fmtDate(img.taken_on)}</span>
     {drafts > 0 ? <Status s="draft" label={`${drafts} drafts`} /> : <Status s="accepted" label="reviewed" />}
   </button>
@@ -219,9 +219,10 @@ export function Imaging({ imageId }: { imageId: string }) {
           </div>
           {compare && others.length > 1 && <SegmentedControl ariaLabel="Compare with" segments={others.map(o => ({ key: o.image.id, label: o.image.id }))} value={compare} onChange={v => setCompare(v as string)} />}
           <div className={compare ? 'dc-compare' : ''}>
-            {file.error ? <Card className="dc-card dc-error"><div>We could not load this X-ray. Check the test-data folder in About.</div><code className="dc-code">{file.error.code}</code><Btn onClick={file.reload}>Try again</Btn></Card> :
+            {file.error?.code === 'test_data_root_unset' ? <Card className="dc-card dc-viewer-unset"><UnsetNote /></Card> : file.error ? <Card className="dc-card dc-error"><div>We could not load this X-ray. Check the test-data folder in About.</div><code className="dc-code">{file.error.code}</code><Btn onClick={file.reload}>Try again</Btn></Card> :
               <Viewer url={file.data?.data_url ?? null} alt={altOf(img, d.patient_id)} view={view} setView={setView} onKey={onKey} />}
-            {compare && <div><Viewer url={cmpFile.data?.data_url ?? null} alt={`Compare: ${compare}`} view={view} setView={setView} onKey={onKey} /><div className="dc-meta">{compare} · linked zoom and pan</div></div>}
+            {compare && cmpFile.error && <Card className="dc-card dc-viewer-unset">{cmpFile.error.code === 'test_data_root_unset' ? <UnsetNote /> : <div>We could not load {compare}. <code className="dc-code">{cmpFile.error.code}</code></div>}</Card>}
+            {compare && !cmpFile.error && <div><Viewer url={cmpFile.data?.data_url ?? null} alt={`Compare: ${compare}`} view={view} setView={setView} onKey={onKey} /><div className="dc-meta">{compare} · linked zoom and pan</div></div>}
           </div>
           <div className="dc-strip" aria-label="Tooth strip, Universal order">
             {[UPPER, [...LOWER].reverse()].map((row, ri) => <div key={ri} className="dc-strip-row">{row.map(u => <span key={u} className={`dc-pin-cell${byU.has(u) ? ' on' : ''}`}><span className="dc-strip-n">{u}</span>

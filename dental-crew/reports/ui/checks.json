@@ -175,7 +175,7 @@
   },
   "run_409_test_data_root_unset_points_to_about_settings": {
    "ok": true,
-   "info": ""
+   "info": "run_disabled=true viewer_note=true thumb_notes=2"
   },
   "halloween_keep_for_dentist_or_hygienist": {
    "ok": true,
