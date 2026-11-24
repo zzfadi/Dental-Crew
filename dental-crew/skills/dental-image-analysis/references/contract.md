@@ -1,6 +1,6 @@
 # Output contract (copy)
 
-Copy of the output part of the repo-root `docs/CONTRACT.md`, kept here because the installed app cannot read the repo root. If the two differ, `docs/CONTRACT.md` wins; update this copy.
+This file is the result contract for agent runs. Use it as written; do not look for any other contract file. (For maintainers: it copies the output part of the repo's CONTRACT doc.)
 
 One analysis result per image, as JSON Schema (draft 2020-12):
 

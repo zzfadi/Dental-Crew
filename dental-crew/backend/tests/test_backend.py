@@ -1014,6 +1014,16 @@ class TestAgentReach(Base):
         self.assertEqual((s, b["code"]), (400, "not_in_manifest"))
         s, b = await self.post("/patients/P-004/images", {"user_id": DENTIST, "path": "test-data/xray/ok.jpg", "type": "xray"})
         self.assertEqual(s, 201, b)
+        # break try: a manifest entry spelled with ./ or // still attaches
+        (root / "manifest.json").write_text(json.dumps([GOOD_ENTRY, dict(GOOD_ENTRY, path="xray/./extra.jpg")]))
+        s, b = await self.post("/patients/P-005/images", {"user_id": DENTIST, "path": "test-data/xray/extra.jpg", "type": "xray"})
+        self.assertEqual(s, 201, b)
+
+    def test_contract_file_names_no_repo_path(self):
+        text = (APP_ROOT / "skills" / "dental-image-analysis" / "references" / "contract.md").read_text()
+        self.assertNotIn("docs/", text)
+        for skill in ("dental-image-analysis", "claim-packet", "halloween-content"):
+            self.assertNotIn("docs/", (APP_ROOT / "skills" / skill / "SKILL.md").read_text(), skill)
 
 
 class TestSaveCaps(unittest.TestCase):
