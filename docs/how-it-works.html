@@ -127,9 +127,9 @@ nav button:focus-visible{outline:3px solid var(--g1);outline-offset:2px}
     <tr><td>Claim packet</td><td>auto</td><td>haiku 4.5</td><td><code>agents/reader-text.json:8</code></td></tr>
     <tr><td>Note, post-op, ask</td><td>auto</td><td>haiku 5.5</td><td><code>agents/reader-lite.json:8</code></td></tr>
     <tr><td>Debug chat</td><td>auto</td><td>unproven</td><td><code>ui/src/debug.tsx:55</code></td></tr>
-    <tr><td>App model setting</td><td>unset</td><td>haiku 5.5, via pin</td><td><code>backend/engine.py:28</code></td></tr>
+    <tr><td>App model setting</td><td>unset</td><td>not read</td><td><code>backend/engine.py:26-27</code></td></tr>
   </tbody></table>
-  <p class="src p">Agent-file pins pick every model. App turns skip the app setting, so reader-lite pins it. Old data moves to a backup.</p>
+  <p class="src p">The app pins haiku 5.5 in reader-lite. Changing the Crew app setting changes nothing. Old data moves to a backup.</p>
 </section>
 
 <section class="slide" tabindex="0" aria-label="Slide 3: used directly, manifest">
