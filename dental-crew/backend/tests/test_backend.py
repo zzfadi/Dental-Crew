@@ -1245,7 +1245,7 @@ class TestFix034(Base):
         self.assertNotIn("dependencies", m)
         self.assertEqual(set(m["contributes"]), {"fileMenuItems"})
         self.assertNotIn("events", m["permissions"])
-        self.assertEqual((m["permissions"]["network"], m["permissions"]["jobs"], m["version"]), (False, True, "0.4.3"))
+        self.assertEqual((m["permissions"]["network"], m["permissions"]["jobs"], m["version"]), (False, True, "0.4.4"))
         self.assertFalse(AppManifest.from_json_file(APP_ROOT / "app.json").contributes.commands)
         self.assertEqual(set(engine.AGENT_FOR.values()), {"reader-vision", "reader-text", "reader-lite", "pumpkin-artist"})
         self.assertEqual(json.loads((APP_ROOT / "agents" / "reader-lite.json").read_text())["model"], "claude-haiku-5.5")

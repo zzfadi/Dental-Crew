@@ -118,8 +118,8 @@ Every error body is `{"error": "<plain sentence>", "code": "<code>", "details"?:
 
 | status | codes |
 |---|---|
-| 400 | `bad_request`, `missing_field`, `notice_not_acknowledged`, `too_long`, `image_not_patient`, `item_not_patient`, `item_not_planned`, `not_in_manifest`, `bad_type`, `outside_test_data`, `unknown_user` |
-| 403 | `role_not_allowed`, `consent_required`, `owner_only` (debug routes; the host's own response) |
+| 400 | `bad_request`, `missing_field`, `notice_not_acknowledged`, `too_long`, `question_refused` (a question `ctx.untrusted.flagged()` catches), `image_not_patient`, `item_not_patient`, `item_not_planned`, `not_in_manifest`, `bad_type`, `bad_image`, `outside_test_data`, `unknown_user` |
+| 403 | `role_not_allowed` (a demo role rule, not access control), `consent_required`, `owner_only` (the host's own response from `ctx.require_owner`: run start and cancel, every accept and reject, the booth routes, `/file-read` and the debug routes) |
 | 404 | `not_found`, `file_missing` |
 | 409 | `run_in_progress` (`details.run_id`), `conflict`, `no_analysis`, `findings_pending`, `test_data_root_unset`, `already_attached`, `not_accepted` |
 | 413 | `too_large` |
@@ -131,7 +131,7 @@ The folder check's own codes (`not_absolute`, `not_test_data`, `no_manifest`, `b
 Key `runs` in `data/kv/runs.json`, id -> record: `v: 2, id "R-<12 hex>", action, state, patient_id, image_id|null, target{claim_id, message_id, compare_image_id}, question|null, created_by, created_at, started_at, finished_at, job_id|null, runner, model|null, session_key|null, provider_notice_ack, output|null, error{code, message}|null, reply_excerpt|null`.
 
 - `state`: `queued, running, saving, succeeded, failed, cancelled`.
-- `error.code`: `timeout, no_output, invalid_output, turn_refused, agent_refused, agent_error, gateway_restart, interrupted, cancelled_by_user`.
+- `error.code`: `timeout, no_output, invalid_output, turn_refused, agent_refused, agent_error, gateway_restart, interrupted, cancelled_by_user, skill_unreadable`.
 - `output.kind`: `analysis, note, message, claim_packet, halloween` (with `id`), or `answer` (with `text`).
 - `job_status` (debug only): `queued, starting, running, done, failed, cancelled, interrupted`, or null.
 - `model` is null on Kiro Crew 0.13: `ctx.turns` returns plain text with no model.
