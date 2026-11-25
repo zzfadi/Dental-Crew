@@ -246,7 +246,7 @@ export function Imaging({ imageId }: { imageId: string }) {
             {findings.map(f => (
               <li key={f.id} id={`f-${f.id}`} tabIndex={-1} className={`dc-frow dc-frow-${f.state}${hi === f.id ? ' hi' : ''}`} onMouseEnter={() => setHi(f.id)}>
                 <div className="dc-row-wrap"><span className="dc-fnum">{num(f)}</span><Tooth t={f} /><span className={`dc-conf dc-conf-${f.confidence}`}>{f.confidence}</span>
-                  {f.state === 'draft' ? <Status s="draft" label="Draft · AI" /> : <Status s={f.state} label={`${f.state === 'accepted' ? 'Accepted' : 'Rejected'} by ${nameOf(people, f.decided_by)}${f.decided_at ? ` ${fmtDate(f.decided_at)} ${fmtTime(f.decided_at)}` : ''}`} />}
+                  {f.state === 'draft' ? <Status s="draft" label="Draft · AI" /> : <Status s={f.state} label={`${f.state === 'accepted' ? 'Accepted' : 'Rejected'} by ${nameOf(people, f.decided_by)}${f.decided_at ? ` ${fmtDate(f.decided_at)} ${fmtTime(f.decided_at)}` : ''} · demo identity`} />}
                   {f.seeded && <span className="dc-chip dc-seed" title="Set by the demo seed, not by a person in this session">demo seed</span>}</div>
                 <div>{f.finding}</div>
                 {f.location_note && <div className="dc-meta">{f.location_note}</div>}

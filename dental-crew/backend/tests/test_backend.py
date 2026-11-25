@@ -1479,7 +1479,7 @@ class TestV04(Base):
         self.assertEqual(s, 200)
         self.assertIn('"answer": "No alerts."', b["reply"])
         self.assertTrue(b["prompt"].startswith(f"Run id: {rid}."))
-        self.assertEqual(self.ctx.require_owner.asked, ["debug", "debug"])
+        self.assertEqual(self.ctx.require_owner.asked, ["run_start", "debug", "debug"])
         self.ctx.require_owner.owner = False
         for path in ("/debug/runs", f"/debug/runs/{rid}"):
             s, b = await self.get(path)
@@ -1495,6 +1495,55 @@ class TestV04(Base):
         self.assertEqual(set(h), {"ok", "synthetic", "store_version", "seeded_at", "fixture_schema", "test_data_root_set",
                                   "test_data_root_ok", "runs_active", "jobs_ok", "degraded"})
         self.assertEqual((h["synthetic"], h["jobs_ok"]), (True, True))
+
+
+class TestOwnerGate(Base):
+    """Switch 3: ctx.require_owner (K apps/context.py:187-211) guards runs, every decide route, the
+    booth and the file menu. The body's user_id is a demo identity and grants nothing."""
+    ROUTES = [
+        ("POST", "/runs", {"action": "ask", "patient_id": "P-006", "question": "Any alerts?"}, "run_start"),
+        ("POST", "/runs/R-none/cancel", {}, "run_cancel"),
+        ("POST", "/file-read", {"path": "x.jpg"}, "file_read"),
+        *[("POST", f"/{kind}/X-none/{verb}", {}, "decide")
+          for kind in ("findings", "notes", "claims", "messages", "halloween") for verb in ("accept", "reject")],
+        ("POST", "/halloween/portraits", {"look": "Lantern keeper"}, "halloween"),
+        ("GET", "/halloween/X-none/portrait", None, "halloween"),
+    ]
+
+    async def each(self):
+        for method, path, body, op in self.ROUTES:
+            b = {"user_id": DENTIST, "provider_notice_ack": True, **body} if body is not None else None
+            yield path, op, await self.call(method, path, b)
+
+    async def test_non_owner_refused_owner_passes(self):
+        self.ctx.require_owner.owner = False
+        runs_before = dict(self.app.store.get("runs"))
+        async for path, op, (s, b) in self.each():
+            self.assertEqual((s, b["code"]), (403, "owner_only"), path)  # the gate's own refusal
+        self.assertEqual(self.ctx.require_owner.asked, [op for *_, op in self.ROUTES])
+        self.assertEqual(self.app.store.get("runs"), runs_before)
+        self.ctx.require_owner.owner = True
+        async for path, op, (s, b) in self.each():
+            self.assertNotEqual(b.get("code"), "owner_only", path)  # past the gate: 202, 400, 404 or 409
+
+    async def test_gate_missing_is_403(self):
+        del self.ctx.require_owner  # an older host
+        async for path, op, (s, b) in self.each():
+            self.assertEqual((s, b["code"]), (403, "owner_only"), path)
+
+    async def test_booth_with_staff_is_gated(self):
+        self.assertTrue(self.app.store.get("practice")["staff"])  # a practice with people
+        self.ctx.require_owner.owner = False
+        s, b = await self.post("/halloween/portraits", {"user_id": DENTIST, "look": "Lantern keeper",
+                                                        "consent": True, "provider_notice_ack": True})
+        self.assertEqual((s, b["code"]), (403, "owner_only"))
+        self.assertEqual(self.ctx.require_owner.asked, ["halloween"])
+
+    async def test_reads_stay_open(self):
+        self.ctx.require_owner.owner = False
+        for path in ("/runs", "/patients", "/halloween", "/claims", "/messages"):
+            s, _ = await self.get(path)
+            self.assertEqual(s, 200, path)
 
 
 class TestUntrusted(Base):

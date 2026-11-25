@@ -72,6 +72,27 @@ def register_routes(ctx) -> list[Route]:
 
 # -- helpers ----------------------------------------------------------------
 
+async def _owner_only(app, request, operation: str = "debug"):
+    """None for the dashboard owner, else the refusal to return (ctx.require_owner, K apps/context.py:187-210).
+    The only real permission check: the body's user_id is a demo identity, never trusted for access.
+    A ctx with no gate (an older host) refuses with 403."""
+    gate = getattr(app.ctx, "require_owner", None)
+    if gate is None:
+        raise ApiError(403, "owner_only", "Only the Kiro Crew owner can do this.")
+    return await gate(request, operation)
+
+
+def owner_route(operation: str):
+    """Wrap a route handler so ctx.require_owner runs before it reads the body's demo identity."""
+    def wrap(fn):
+        async def gated(app, request, body):
+            denied = await _owner_only(app, request, operation)
+            return denied if denied is not None else await fn(app, request, body)
+        gated.__name__ = fn.__name__
+        return gated
+    return wrap
+
+
 def need(body: dict, field: str, kind=str):
     if body.get(field) is None:
         raise ApiError(400, "missing_field", f"Please fill in {field}.", field=field)
@@ -467,11 +488,13 @@ async def decide_finding(app, request, body, state):
 
 
 @route("POST", "/findings/{finding_id}/accept")
+@owner_route("decide")
 async def accept_finding(app, request, body):
     return await decide_finding(app, request, body, "accepted")
 
 
 @route("POST", "/findings/{finding_id}/reject")
+@owner_route("decide")
 async def reject_finding(app, request, body):
     return await decide_finding(app, request, body, "rejected")
 
@@ -507,6 +530,7 @@ def question_ok(q: str) -> bool:
 
 
 @route("POST", "/runs")
+@owner_route("run_start")
 async def start_run(app, request, body):
     uid, role = app.user(body)
     action = need(body, "action")
@@ -618,6 +642,7 @@ async def get_run(app, request, body):
 # -- 0.4: file menu and debug -------------------------------------------------
 
 @route("POST", "/file-read")
+@owner_route("file_read")
 async def file_read(app, request, body):
     """File menu "Read X-ray" (spec section 4): open Imaging on the chart image at *path*.
 
@@ -648,12 +673,6 @@ async def file_read(app, request, body):
     raise ApiError(400, "bad_request", "That file is not an image in any chart. Attach it in Dental first.")
 
 
-async def _owner_only(app, request):
-    """None for the dashboard owner, else the refusal to return (ctx.require_owner, K apps/context.py:187-210)."""
-    gate = getattr(app.ctx, "require_owner", None)
-    if gate is None:
-        raise ApiError(403, "owner_only", "Only the owner can open the debug view.")
-    return await gate(request, "debug")
 
 
 def _debug_text(app, path: Path) -> str | None:
@@ -708,6 +727,7 @@ async def load_test_practice(app, request, body):
 
 
 @route("POST", "/runs/{run_id}/cancel")
+@owner_route("run_cancel")
 async def cancel_run(app, request, body):
     rid = mi(request, "run_id")
     run = get_or_404(app.store.get("runs"), rid, "run")
@@ -757,11 +777,13 @@ async def decide_note(app, request, body, accept: bool):
 
 
 @route("POST", "/notes/{note_id}/accept")
+@owner_route("decide")
 async def accept_note(app, request, body):
     return await decide_note(app, request, body, True)
 
 
 @route("POST", "/notes/{note_id}/reject")
+@owner_route("decide")
 async def reject_note(app, request, body):
     return await decide_note(app, request, body, False)
 
@@ -855,11 +877,13 @@ async def decide_claim(app, request, body, accept: bool):
 
 
 @route("POST", "/claims/{claim_id}/accept")
+@owner_route("decide")
 async def accept_claim(app, request, body):
     return await decide_claim(app, request, body, True)
 
 
 @route("POST", "/claims/{claim_id}/reject")
+@owner_route("decide")
 async def reject_claim(app, request, body):
     return await decide_claim(app, request, body, False)
 
@@ -943,11 +967,13 @@ async def decide_message(app, request, body, accept: bool):
 
 
 @route("POST", "/messages/{message_id}/accept")
+@owner_route("decide")
 async def accept_message(app, request, body):
     return await decide_message(app, request, body, True)
 
 
 @route("POST", "/messages/{message_id}/reject")
+@owner_route("decide")
 async def reject_message(app, request, body):
     return await decide_message(app, request, body, False)
 
@@ -955,15 +981,16 @@ async def reject_message(app, request, body):
 # -- 3.10 Halloween ---------------------------------------------------------------
 
 async def booth_actor(app, request, body):
+    """The booth always asks ctx.require_owner; the body's person is only the demo label."""
+    denied = await _owner_only(app, request, "halloween")
+    if denied is not None:
+        return None, denied
     practice = app.store.get("practice")
     if practice.get("providers") or practice.get("staff"):
         uid, role = app.user(body)
         app.allow(role, "run_clinical")
         return uid, None
-    gate = getattr(app.ctx, "require_owner", None)
-    if gate is None:
-        raise ApiError(403, "owner_only", "The practice owner can open the empty booth.")
-    return "booth-owner", await gate(request, "halloween")
+    return "booth-owner", None
 
 
 @route("POST", "/halloween/portraits")
@@ -1017,6 +1044,7 @@ async def start_portrait(app, request, body):
 
 
 @route("GET", "/halloween/{item_id}/portrait")
+@owner_route("halloween")
 async def portrait_file(app, request, body):
     item = get_or_404(app.store.get("halloween"), mi(request, "item_id"), "halloween_item")
     if (not item.get("portrait") or item["status"] == "discarded" or
@@ -1061,11 +1089,13 @@ async def decide_halloween(app, request, body, keep: bool):
 
 
 @route("POST", "/halloween/{item_id}/accept")
+@owner_route("decide")
 async def keep_halloween(app, request, body):
     return await decide_halloween(app, request, body, True)
 
 
 @route("POST", "/halloween/{item_id}/reject")
+@owner_route("decide")
 async def discard_halloween(app, request, body):
     return await decide_halloween(app, request, body, False)
 
