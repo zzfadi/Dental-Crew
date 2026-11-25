@@ -7,7 +7,7 @@ triggers: dental crew dev, dental-crew backend, add a dental feature, dental cre
 
 # Dental Crew: build, test, check
 
-Demo app. Synthetic data only. Findings are for dentist review, never a diagnosis. Every AI screen shows the FDA demo label ("Demo only. Not FDA-cleared. Not for clinical decisions.") and every screen shows the SYNTHETIC banner. No insurance (CDT) codes are made up. `network: false`.
+Demo practice data is synthetic. Pumpkin Parlour accepts separately consented personal photos for its Halloween portrait job. Findings are for dentist review, never a diagnosis. Every AI screen shows the FDA demo label ("Demo only. Not FDA-cleared. Not for clinical decisions.") and every screen shows the SYNTHETIC banner. No insurance (CDT) codes are made up. `network: false`.
 
 ## Map
 
@@ -21,6 +21,7 @@ Demo app. Synthetic data only. Findings are for dentist review, never a diagnosi
 | Store | `backend/store.py` | `data/kv/*.json`, empty start, test-practice loader, `data/config.json` reader |
 | Startup | `backend/hooks.py` | empty start (pre-0.4 data moved to `data/backups/pre-0.4-<time>/`), sweep, job runners |
 | Readers | `agents/reader-vision.json`, `agents/reader-text.json`, `agents/reader-lite.json` | backend-only, `read` tool only, never shown in the UI |
+| Halloween artist | `agents/pumpkin-artist.json` and `backend/portrait.py` | the agent designs paint layers from the submitted face and optional X-ray, and the backend renders the JPEG |
 | Debug chat | `agents/dental-debug.json` | read tools only, never writes app data |
 | Page | `ui/` | presentation only; calls the routes with `useAppApi` |
 | Contract | `docs/CONTRACT.md`, `docs/design/V0.4-SPEC.md` | routes, bodies, codes, run record |

@@ -1,0 +1,95 @@
+import base64
+import io
+from PIL import Image
+
+from .test_backend import Base, DENTIST, FRONT, reply
+
+
+def jpeg(color):
+    stream = io.BytesIO()
+    Image.new("RGB", (130, 160), color).save(stream, "JPEG")
+    return "data:image/jpeg;base64," + base64.b64encode(stream.getvalue()).decode()
+
+
+def design():
+    return {"title": "Moon mask", "caption": "A candlelit masquerade.",
+            "layers": [{"shape": "ellipse", "points": [[120 + 90*i, 240], [390 + 90*i, 550]],
+                        "color": "#ffc21c", "opacity": .8, "blur": 4} for i in range(4)]}
+
+
+class TestPortrait(Base):
+    def submission(self, **changes):
+        return {"user_id": DENTIST, "look": "Lantern keeper", "face": jpeg("navy"),
+                "provider_notice_ack": True, "consent": True, **changes}
+
+    async def test_job_reads_selected_sources_and_saves_model_design(self):
+        async def artist(key, prompt, rid):
+            directory = self.app.engine.run_dir(rid)
+            self.assertIn(str(directory / "face.jpg"), prompt)
+            self.assertIn(str(directory / "xray.jpg"), prompt)
+            self.assertIn("halloween-content/SKILL.md", prompt)
+            self.assertIn("Lantern keeper", prompt)
+            self.assertNotIn("data:image", prompt)
+            return reply(design())
+        self.ctx.turns.script = artist
+        body = self.submission(patient_id="P-002", xray_image_id="IMG-002")
+        code, r = await self.post("/halloween/portraits", body)
+        self.assertEqual(code, 202, r)
+        run = await self.finished(r["run"]["id"])
+        self.assertEqual(run["state"], "succeeded", run)
+        self.assertEqual(self.ctx.turns.calls[-1]["agent"], "pumpkin-artist")
+        self.assertTrue(run["job_id"])
+        folder = self.app.engine.run_dir(run["id"])
+        self.assertFalse((folder / "face.jpg").exists())
+        self.assertFalse((folder / "xray.jpg").exists())
+        hid = run["output"]["id"]
+        status, data = await self.get(f"/halloween/{hid}/portrait")
+        self.assertEqual(status, 200)
+        pixels = base64.b64decode(data["data_url"].split(",")[1])
+        with Image.open(io.BytesIO(pixels)) as image:
+            self.assertEqual(image.size, (130, 160))
+            self.assertGreater(image.getpixel((60, 55))[0], image.getpixel((2, 2))[0] + 80)
+        await self.post(f"/halloween/{hid}/reject", {"user_id": DENTIST})
+        self.assertFalse((folder / "print.jpg").exists())
+        self.assertEqual((await self.get(f"/halloween/{hid}/portrait"))[0], 404)
+
+    async def test_requires_consent_role_own_chart_and_valid_files(self):
+        for changes, status in [({"consent":False},403), ({"provider_notice_ack":False},403),
+                                ({"user_id":FRONT},403), ({"face":"bad"},400), ({"look":"bad"},400),
+                                ({"patient_id":"P-001","xray_image_id":"IMG-001"},403),
+                                ({"patient_id":"P-002","xray_image_id":"IMG-001"},400)]:
+            code, _ = await self.post("/halloween/portraits",self.submission(**changes))
+            self.assertEqual(code,status,changes)
+        self.assertEqual(self.ctx.turns.calls, [])
+
+    async def test_refused_face_produces_no_print(self):
+        self.scripted(lambda: {"issue":"no_face"})
+        code, r = await self.post("/halloween/portraits", self.submission())
+        self.assertEqual(code, 202)
+        run = await self.finished(r["run"]["id"])
+        self.assertEqual(run["state"], "failed")
+        self.assertIn("visible face", run["error"]["message"])
+        self.assertNotIn("X-ray reference (open)", self.ctx.turns.calls[-1]["text"])
+        self.assertFalse((self.app.engine.run_dir(run["id"]) / "face.jpg").exists())
+        self.assertIsNone(run["output"])
+
+    async def test_empty_owner_and_duplicate(self):
+        import asyncio
+        async with self.app.store.lock:
+            self.app.store.put("practice", {"providers": [], "staff": []})
+        self.ctx.require_owner.owner = False
+        self.assertEqual((await self.post("/halloween/portraits", self.submission(user_id="")))[0], 403)
+        self.ctx.require_owner.owner = True
+        wait = asyncio.Event()
+        async def artist(*_):
+            await wait.wait()
+            return reply(design())
+        self.ctx.turns.script = artist
+        body = self.submission(user_id="")
+        code, result = await self.post("/halloween/portraits", body)
+        self.assertEqual(code, 202, result)
+        self.assertEqual((await self.post("/halloween/portraits", body))[0], 409)
+        rid = result["run"]["id"]
+        self.assertEqual((await self.post(f"/runs/{rid}/cancel", {"user_id":""}))[0],200)
+        wait.set()
+        self.assertFalse((self.app.engine.run_dir(rid) / "face.jpg").exists())

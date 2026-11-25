@@ -54,6 +54,8 @@ The model provider still sees the images and notes a run sends.
 
 **Set the test-data folder.** Open Dental > About > Settings and paste the full path to this repo's `test-data` folder, for example `/Users/<you>/Developer/kiroween2026/test-data`. Only the owner can save it. The app checks it on every use: only a folder named `test-data` (after symlinks are resolved) that holds this app's `manifest.json` works. A run with a bad folder answers "The test-data folder is not set".
 
+**Pumpkin Parlour (0.4.3).** Open Messages → Halloween corner. Take a face photo or choose a file, add an optional X-ray, and choose a costume. With consent, Kiro sends the images to the model. The app-owned `pumpkin-artist` agent uses the `halloween-content` skill to design the lighting and makeup for that face. The app prints the design onto the photo and saves a downloadable JPEG. Change the model pin in `dental-crew/agents/pumpkin-artist.json` to switch the artist independently.
+
 **Model per action.** Each reader agent file names its model, and that pin wins over the global `agent.model`: image reads and Halloween cards run on `claude-sonnet-5.5`, claim packets on `claude-haiku-4.5`, and notes, post-op messages and Ask Kiro on `reader-lite`, `claude-haiku-5.5` (0.4.2). The debug chat uses the host's default model. Kiro Crew's per-app model setting does not reach app turns, so the agent files decide. Each run records `model` when Kiro Crew reports it (it does not yet, so it is null).
 
 **Known limits.**

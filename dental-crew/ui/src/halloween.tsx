@@ -1,61 +1,153 @@
-// Halloween corner: its own look and footer. Reads only GET /halloween and patient consent.
-// It never shows findings, notes or any clinical text.
-import { Btn, Card } from '@kirocrew/app-sdk/ui'
-import { toApiError } from './api'
-import { Empty, Loaded, RunFlow, fmtDate, nameOf, useApp, useLoad } from './shared'
+import { useEffect, useId, useRef, useState } from 'react'
+import { toApiError, runIdOf } from './api'
+import { BoothCamera, readPhoto } from './booth-camera'
+import { ErrorCard, Loaded, Loading, STATE_TEXT, isLive, useApp, useLoad } from './shared'
+import type { HalloweenItem, PatientRow } from './types'
+import parlourArt from './art/pumpkin-parlour.jpg'
 
-export function HalloweenCorner() {
-  const { api, user, notify, people } = useApp()
-  const s = useLoad(() => Promise.all([api.halloween(), api.patients({})]), [])
-  const act = async (f: () => Promise<unknown>, ok: string) => { try { await f(); notify(ok, 'success'); s.reload() } catch (e) { notify(toApiError(e).message, 'error') } }
-  return (
-    <div className="dc-hw">
-      <h2 className="dc-hw-h">🎃 Halloween corner</h2>
-      <Loaded s={s} rows={3}>{([h, pl]) => {
-        const consented = pl.patients.filter(p => h.consent_patients.includes(p.id))
-        const cards = h.items.filter(i => i.status !== 'discarded')
-        return <>
-          <Card className="dc-card dc-hw-card">
-            <h3 className="dc-h3">Patients who said yes</h3>
-            {consented.length === 0 ? <p>No one has said yes yet.</p> : <ul className="dc-hw-list">{consented.map(p => <HwPatient key={p.id} pid={p.id} name={p.name} people={people} onDone={s.reload} />)}</ul>}
-            <p className="dc-hw-meta">Only with the patient's OK. Everyone else is left out.</p>
-          </Card>
-          {cards.length === 0 ? <Empty icon="👻" title="No cards yet." /> : <div className="dc-hw-grid">
-            {cards.map(c => (
-              <Card key={c.id} className="dc-card dc-hw-card">
-                <div className="dc-row-wrap"><h3 className="dc-h3">{c.title ?? 'Spooky smile'}</h3><span className="dc-hw-tag">{c.status}</span></div>
-                {c.svg && <img className="dc-hw-img" alt={c.title ?? 'Halloween picture'} src={`data:image/svg+xml;utf8,${encodeURIComponent(c.svg)}`} />}
-                {c.caption && <p className="dc-hw-cap">“{c.caption}”</p>}
-                {c.poem && <p className="dc-pre">{c.poem}</p>}
-                {c.costume && <p><strong>Costume idea:</strong> {c.costume}</p>}
-                <div className="dc-hw-meta">For {pl.patients.find(p => p.id === c.patient_id)?.name ?? c.patient_id}</div>
-                {c.status === 'draft' && (['dentist', 'hygienist'].includes(user.role)
-                  ? <div className="dc-actions"><Btn primary className="dc-hw-primary" onClick={() => act(() => api.keepHalloween(c.id, user.id), 'Card kept')}>Keep</Btn><Btn onClick={() => act(() => api.discardHalloween(c.id, user.id), 'Card discarded')}>Discard</Btn></div>
-                  : <div className="dc-hw-meta">The dentist or hygienist keeps or discards cards.</div>)}
-              </Card>
-            ))}
-          </div>}
-        </>
-      }}</Loaded>
-      <footer className="dc-hw-foot">Just for fun. Not dental advice.</footer>
+const looks = ['Lantern keeper', 'Moonlit phantom', 'Midnight familiar']
+
+function PhotoSlot({ title, src, change, disabled, camera }: {
+  title: string; src: string; change: (s: string) => void; disabled: boolean; camera?: () => void
+}) {
+  const id = useId()
+  const seq = useRef(0)
+  const [error, setError] = useState('')
+  const [loading, setLoading] = useState(false)
+  useEffect(() => () => { ++seq.current }, [])
+  return <section className="dc-booth-slot">
+    <h4>{title}</h4>
+    {src ? <img alt={title + ' preview'} src={src} /> :
+      <div className="dc-booth-negative" aria-hidden="true">
+        <span className={camera ? 'dc-booth-silhouette' : 'dc-booth-film'} />
+      </div>}
+    <div className="dc-booth-actions">
+      {camera && <button disabled={disabled || loading} onClick={camera}>Use camera</button>}
+      <label className="dc-booth-file" htmlFor={id}>{src ? 'Replace file' : 'Choose file'}
+        <input type="file" id={id} aria-label={title} accept="image/jpeg,image/png,image/webp" disabled={disabled} onChange={async e => {
+          const file = e.currentTarget.files?.[0]
+          if (!file) return
+          e.currentTarget.value = ''
+          const n = ++seq.current
+          setError(''); setLoading(true); change('')
+          try { const data = await readPhoto(file); if (n === seq.current) change(data) }
+          catch { if (n === seq.current) setError('Could not open this file. Try a JPG, PNG, or WebP under 24 MB.') }
+          finally { if (n === seq.current) setLoading(false) }
+        }} />
+      </label>
+      {src && <button disabled={disabled} onClick={() => change('')} aria-label={'Remove ' + title}>Remove</button>}
     </div>
-  )
+    {loading && <small role="status">Opening image…</small>}{error && <small role="alert">{error}</small>}
+  </section>
 }
 
-function HwPatient({ pid, name, people, onDone }: { pid: string; name: string; people: ReturnType<typeof useApp>['people']; onDone: () => void }) {
+function ChartXray({ pid, select, value }: { pid: string; select: (id: string) => void; value: string }) {
   const { api } = useApp()
-  const s = useLoad(() => api.patient(pid), [pid])
-  return <li>
-    <strong>{name}</strong>
-    <Loaded s={s} rows={1}>{d => {
-      const c = d.patient.consent
-      const photo = d.images.find(i => i.image.type === 'photo')?.image, xray = d.images.find(i => i.image.type === 'xray')?.image
-      return <>
-        <span className="dc-hw-meta"> · OK recorded by {nameOf(people, c.halloween_recorded_by)}{c.halloween_recorded_at ? ` on ${fmtDate(c.halloween_recorded_at)}` : ''}</span>
-        {photo && xray ? <RunFlow action="halloween" primaryClass="dc-hw-primary" label="Make a card with Kiro" disabled={!c.halloween} disabledReason="Only with the patient's OK"
-          body={{ patient_id: pid, image_id: photo.id, compare_image_id: xray.id }} sends={[photo.path, xray.path]} onDone={onDone} />
-          : <span className="dc-hw-meta"> · needs one photo and one X-ray</span>}
-      </>
-    }}</Loaded>
-  </li>
+  const chart = useLoad(() => api.patient(pid), [pid])
+  return <Loaded s={chart} rows={1}>{data => {
+    const films = data.patient.consent.halloween ? data.images.filter(i => i.image.type === 'xray') : []
+    return <label className="dc-booth-field">Chart X-ray<select value={value} onChange={e => select(e.target.value)}>
+      <option value="">{films.length ? 'Select an X-ray' : 'No X-rays available'}</option>
+      {films.map(({ image }) => <option key={image.id} value={image.id}>{image.taken_on} · {image.id}</option>)}
+    </select></label>
+  }}</Loaded>
+}
+
+function Booth({ patients, done }: { patients: PatientRow[]; done: () => void }) {
+  const { api, user, runs } = useApp()
+  const [face, setFace] = useState(''), [xray, setXray] = useState('')
+  const [pid, setPid] = useState(''), [film, setFilm] = useState('')
+  const [look, setLook] = useState(looks[0]), [ok, setOk] = useState(false)
+  const [camera, setCamera] = useState(false), [pending, setPending] = useState(false)
+  const [error, setError] = useState('')
+  const latest = runs.list.find(r => r.portrait && r.created_by === (user.id || 'booth-owner'))
+  const run = latest && !runs.dismissed.has(latest.id) ? latest : undefined
+  const busy = pending || Boolean(run && isLive(run))
+  const finished = run?.state === 'succeeded' ? run.id : ''
+  useEffect(() => { if (finished) done() }, [finished, done])
+  const allowed = !user.id || ['dentist', 'hygienist'].includes(user.role)
+  const reset = (update: (s: string) => void, value: string) => { setOk(false); setError(''); update(value) }
+  async function start() {
+    if (!face || !ok || busy) return
+    setError(''); setPending(true)
+    try {
+      const result = await api.startPortrait({ user_id: user.id, face, look, consent: ok, provider_notice_ack: ok,
+        ...(xray && !pid ? { xray } : {}), ...(pid ? { patient_id: pid, xray_image_id: film } : {}) })
+      runs.put(result.run)
+    } catch (e) {
+      const problem = toApiError(e)
+      if (runIdOf(problem)) runs.refresh()
+      setError(problem.message)
+    } finally { setPending(false) }
+  }
+  return <section className="dc-booth-work" aria-label="Portrait booth">
+    <fieldset disabled={busy}><div className="dc-booth-pair">
+      <PhotoSlot title="Face photo" src={face} disabled={busy} change={v => reset(setFace, v)} camera={() => setCamera(true)} />
+      <div className="dc-booth-reference">
+        {pid ? <section className="dc-booth-slot"><h4>X-ray reference</h4><ChartXray key={pid} pid={pid} value={film} select={v => reset(setFilm, v)} /></section> :
+          <PhotoSlot title="X-ray (optional)" src={xray} disabled={busy} change={v => reset(setXray, v)} />}
+        {patients.length > 0 && <label className="dc-booth-field">X-ray source<select value={pid} onChange={e => {
+          reset(setPid, e.target.value); setFilm(''); setXray('')
+        }}><option value="">My files</option>{patients.map(p => <option key={p.id} value={p.id}>{p.name} · chart</option>)}</select></label>}
+      </div></div>
+      <fieldset className="dc-booth-looks"><legend>Choose a costume</legend>{looks.map((l,i) =>
+        <label key={l}><input type="radio" name="costume" value={l} checked={look === l} onChange={() => setLook(l)} />
+          <span className={'dc-booth-swatch sw-' + i} aria-hidden="true" />{l}</label>)}</fieldset>
+      <label className="dc-booth-ok"><input type="checkbox" checked={ok} onChange={e => setOk(e.target.checked)} />
+        I have permission to send these images to Kiro’s model provider and save the portrait in Dental Crew.</label>
+    </fieldset>
+    {!allowed && <p>Choose a dentist or hygienist to open the booth.</p>}
+    {run && <div role="status" className="dc-booth-status"><strong>{STATE_TEXT[run.state]}</strong>
+      <span>{run.error?.message || (isLive(run) ? 'The pumpkin artist is at work. You can leave and come back.' : 'Your print is in the tray below.')}</span>
+      {isLive(run) && <button onClick={async () => {
+        try { runs.put((await api.cancelRun(run.id,user.id)).run) } catch (e) { setError(toApiError(e).message) }
+      }}>Cancel run</button>}
+    </div>}
+    {error && <p role="alert">{error}</p>}
+    <button className="dc-booth-shutter" disabled={busy || !ok || !face || !allowed || (!!pid && !film)}
+      onClick={start}>{busy ? 'Making portrait…' : 'Make portrait with Kiro'}</button>
+    {camera && <BoothCamera close={() => setCamera(false)} take={data => { reset(setFace, data); setCamera(false) }} />}
+  </section>
+}
+
+function Print({ item }: { item: HalloweenItem }) {
+  const { api } = useApp()
+  const image = useLoad(() => api.portraitFile(item.id), [item.id])
+  return <Loaded s={image} rows={1}>{file => <>
+    <img src={file.data_url} alt={item.title || 'Halloween portrait'} />
+    <a download="pumpkin-parlour.jpg" href={file.data_url}>Download portrait</a>
+  </>}</Loaded>
+}
+
+export function HalloweenCorner() {
+  const { api, user, notify } = useApp()
+  const library = useLoad(() => Promise.all([api.halloween(), api.patients({})]), [])
+  const [h, pl] = library.data ?? []
+  const patients = pl?.patients.filter(p => h?.consent_patients.includes(p.id)) ?? []
+  const cards = (h?.items ?? []).filter(i => i.status !== 'discarded' && (i.patient_id === 'booth' || h?.consent_patients.includes(i.patient_id))).reverse()
+  const prints = cards.filter(i => i.portrait), older = cards.filter(i => !i.portrait)
+  async function decide(item: HalloweenItem, keep: boolean) {
+    try { await (keep ? api.keepHalloween : api.discardHalloween)(item.id, user.id); library.reload() }
+    catch (e) { notify(toApiError(e).message, 'error') }
+  }
+  function card(c: HalloweenItem) {
+    const name = pl?.patients.find(p => p.id === c.patient_id)?.name
+    return <article className="dc-booth-print" key={c.id} data-print-id={c.id}>
+      {c.portrait ? <Print item={c} /> : c.svg && <img src={'data:image/svg+xml;utf8,' + encodeURIComponent(c.svg)} alt={c.title || 'Illustrated card'} />}
+      <h4>{c.title}</h4><p>{c.caption}</p>{c.poem && <p className="dc-pre">{c.poem}</p>}{c.costume && <p>{c.costume}</p>}
+      <small>{c.status === 'kept' ? 'Kept print' : 'Draft'}{name && ' · ' + name}</small>
+      {c.status === 'draft' && (!user.id || ['dentist','hygienist'].includes(user.role)) && <div className="dc-booth-actions">
+        <button onClick={() => decide(c,true)}>Keep</button><button onClick={() => decide(c,false)}>Discard</button></div>}
+    </article>
+  }
+  return <div className="dc-booth">
+    <header className="dc-booth-hero" style={{ backgroundImage: `linear-gradient(90deg,#201226 15%,rgba(32,18,38,.85) 40%,transparent 75%), url("${parlourArt}")` }}>
+      <div><span>Halloween corner</span><h2>Pumpkin<br/>Parlour</h2><p>A face photo, a costume, and a little Kiro mischief.</p></div>
+    </header>
+    <Booth key={user.id} patients={patients} done={library.reload} />
+    {library.loading && !library.data && <Loading rows={1} />}{library.error && <ErrorCard e={library.error} retry={library.reload} />}
+    <section className="dc-booth-tray"><h3>Print tray</h3>{prints.length ? <div className="dc-booth-grid">{prints.map(card)}</div> : <p>Your finished portraits appear here.</p>}
+      {!!older.length && <details><summary>Past illustrated cards ({older.length})</summary><div className="dc-booth-grid">{older.map(card)}</div></details>}
+    </section><footer>Just for fun. Not dental advice.</footer>
+  </div>
 }

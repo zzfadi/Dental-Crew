@@ -206,7 +206,7 @@ class TestRoutes(Base):
         table = md.split("## App routes (0.4)", 1)[1].split("\n## ", 1)[0]
         want = set(re.findall(r"^\| (GET|POST|PUT|PATCH|DELETE) \| `([^`]+)` \|", table, re.M))
         have = {(r.method, r.path) for r in routes.register_routes(self.ctx)}
-        self.assertEqual(len(want), 40)  # 0.3.4's 41, minus /settings, /context (4) and reseed, plus file-read and 3 debug
+        self.assertEqual(len(want), 42)  # Includes the two 0.4.3 portrait routes.
         self.assertEqual(want - have, set())
         self.assertEqual(have - want, set())
 
@@ -1001,7 +1001,7 @@ class TestAgentReach(Base):
 
         self.assertEqual(_validate_source_path(APP_ROOT), [])
         files = json.loads((APP_ROOT / "app.json").read_text())["agents"]
-        self.assertEqual(set(_declared_agent_names(files, APP_ROOT)), {"reader-vision", "reader-text", "reader-lite", "dental-debug"})
+        self.assertEqual(set(_declared_agent_names(files, APP_ROOT)), {"reader-vision", "reader-text", "reader-lite", "dental-debug", "pumpkin-artist"})
 
     async def test_every_action_prompt_names_installed_skill_and_contract(self):
         from backend.prompts import SKILL_FOR
@@ -1215,9 +1215,9 @@ class TestFix034(Base):
         self.assertNotIn("dependencies", m)
         self.assertEqual(set(m["contributes"]), {"fileMenuItems"})
         self.assertNotIn("events", m["permissions"])
-        self.assertEqual((m["permissions"]["network"], m["permissions"]["jobs"], m["version"]), (False, True, "0.4.2"))
+        self.assertEqual((m["permissions"]["network"], m["permissions"]["jobs"], m["version"]), (False, True, "0.4.3"))
         self.assertFalse(AppManifest.from_json_file(APP_ROOT / "app.json").contributes.commands)
-        self.assertEqual(set(engine.AGENT_FOR.values()), {"reader-vision", "reader-text", "reader-lite"})
+        self.assertEqual(set(engine.AGENT_FOR.values()), {"reader-vision", "reader-text", "reader-lite", "pumpkin-artist"})
         self.assertEqual(json.loads((APP_ROOT / "agents" / "reader-lite.json").read_text())["model"], "claude-haiku-5.5")
         self.assertFalse((APP_ROOT / "backend" / "mcp_server.py").exists())
         self.assertFalse((APP_ROOT / "agents" / "dental-analyst.json").exists())

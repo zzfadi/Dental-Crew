@@ -147,7 +147,7 @@ export default function DentalPage() {
     <AppCtx.Provider value={ctx}>
       <div className={`dc-root${dark ? ' dc-dark' : ''}${asstOff ? ' dc-asst-off' : ''}`}>
         <style>{CSS}</style>
-        <Banner />
+        <Banner booth={route.screen === 'halloween'} />
         {ready.health && !ready.health.ok && <div className="dc-degraded" role="alert">
           <strong>The Dental backend is not fully ready.</strong> {ready.health.degraded ?? 'The demo data is not loaded yet.'} AI runs may fail. Ask the owner to check the app in Apps &gt; Library.
         </div>}
@@ -202,7 +202,8 @@ export default function DentalPage() {
   )
 }
 
-function Banner() {
+function Banner({ booth = false }: { booth?: boolean }) {
+  if (booth) return <div className="dc-synth" role="note"><strong>Demo practice</strong> · The booth uses the photos you choose.</div>
   return <div className="dc-synth" role="note"><strong>SYNTHETIC DEMO</strong> — made-up patients, public test images</div>
 }
 

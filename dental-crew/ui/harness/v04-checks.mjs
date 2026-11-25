@@ -162,7 +162,7 @@ export async function v04Checks({ open, text, rec, OUT, results, UI, SCREENS, RU
   // Empty start (0.4): a fresh store shows a friendly empty state on every list screen, no error and no crash;
   // the owner's debug action loads the test practice; the shipped dist holds no test data.
   { const EMPTY = [['today', 'No visits today'], ['schedule', ''], ['patients', 'No patients yet'], ['imaging', 'Pick a patient'], ['plans', 'Pick a patient'],
-      ['claims', 'Nothing here'], ['messages', 'No messages here'], ['halloween', 'No cards yet'], ['about', 'Settings'], ['debug', 'No runs yet']]
+      ['claims', 'Nothing here'], ['messages', 'No messages here'], ['halloween', 'Print tray'], ['about', 'Settings'], ['debug', 'No runs yet']]
     const bad = []
     for (const [hash, want] of EMPTY) {
       const p = await open('mock=1&empty=1', hash); const errs = []; p.on('pageerror', e => errs.push(e.message)); await p.waitForTimeout(300)
