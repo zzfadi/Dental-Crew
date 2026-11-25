@@ -9,6 +9,7 @@ Give it an X-ray or photo, plus any notes or test results. It returns structured
 
 - `dental-crew/`: the app (manifest, backend, agents, skills, page)
 - `docs/CONTRACT.md`: input and output formats
+- `docs/architecture.html`: how the app sits on Kiro Crew, what we built ourselves, and the ideas tracker. Open it in a browser
 - `test-data/`: public or synthetic sample data only. It keeps its own licenses (CC0 / CC-BY); the MIT license covers code only. CC-BY items need credit when redistributed: see `test-data/MANIFEST.md`
 
 ## Privacy
