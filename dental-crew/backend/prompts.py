@@ -1,6 +1,13 @@
-"""Prompt templates of API section 7. The patient is named only by id."""
+"""Turn texts for 0.4 (spec section 5). The patient is named only by id.
+
+Reader turns (reader-vision, reader-text) name each file to open by its full path; the
+host may attach an image line as an image (0.3.3, live-check-0.2.0.md:20). One-shot turns
+(kirocrew-lite, no tools) get everything inline. Every reply ends with one ```json block,
+which the engine parses; no turn saves anything itself.
+"""
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 
@@ -16,9 +23,8 @@ def _plan_items(app, claim) -> list[dict]:
 
 
 # 0.3.1: the skill each action needs, named by its installed file, plus the result contract.
-# Live run R-4af0e5709400 got no skill and looked for docs/CONTRACT.md, a repo path.
 SKILL_FOR = {"analyze_image": "dental-image-analysis", "draft_claim_packet": "claim-packet",
-             "halloween": "halloween-content", "draft_note": None, "draft_post_op": None}
+             "halloween": "halloween-content", "draft_note": None, "draft_post_op": None, "ask": None}
 
 
 def skill_lines(app, action: str) -> list[str]:
@@ -30,22 +36,24 @@ def skill_lines(app, action: str) -> list[str]:
             "halloween-content": [("Style file", root / "skills" / "halloween-content" / "references" / "style.md")]}
     if skill:
         lines.append(opened("Skill file, read it first and follow it", root / "skills" / skill / "SKILL.md"))
-        # R-0a3fa8d2ec48: load_resource on the skill asked the owner for an extra approval
-        # ("Load skill: claim-packet") that sat 180 s and was refused; a read needs none.
+        # R-0a3fa8d2ec48: load_resource on the skill asked the owner for an extra approval.
         lines.append("Open that file with the read tool. Do not load the skill with load_resource: "
                      "that asks the owner for an extra approval and can run out the time.")
         lines += [opened(label, path) for label, path in refs.get(skill, [])]
-    if action in ("analyze_image", "draft_claim_packet", "draft_note"):
+    if action in ("analyze_image", "draft_claim_packet"):
         lines.append(opened("Result contract", contract))
     return lines
 
 
-# IMAGE-READ-FIX (pre-check-0.3.3 #1, run R-14ea699279ce): each file the agent must look at
-# is named once, by its full path, as a file to open; any other path is marked as a value to
-# write. The host may turn an image line into an attached image, so the rule names both.
+# IMAGE-READ-FIX (pre-check-0.3.3 #1): each file to look at is named once, by its full path.
 SEE_RULE = ("Look at each file marked (open) above, by its full path: an image may also be attached "
             "to this message. Never open a relative path. If an open fails, or you cannot see the "
-            "image or read the file, save nothing and reply with what failed.")
+            "image or read the file, reply with what failed and no json block.")
+
+
+def reply_rule(shape: str) -> str:
+    return ("Write nothing to disk and call no save tool. End your reply with exactly one fenced "
+            f"```json block, last, holding {shape}.")
 
 
 def opened(label: str, path) -> str:
@@ -65,8 +73,35 @@ def post_op_visit(app, msg: dict, appt: dict | None) -> str:
     return kind + (f" ({'; '.join(procs)})" if procs else "")
 
 
+def unname(app, pid: str, text: str) -> str:
+    """The patient's own names replaced by 'the patient', so a chart field names nobody."""
+    p = app.store.get("patients").get(pid) or {}
+    for n in sorted({p.get("first_name"), p.get("last_name"), p.get("preferred_name")} - {None, ""}, key=len, reverse=True):
+        text = re.sub(rf"\b{re.escape(n)}\b", "the patient", text)
+    return text
+
+
+def chart_facts(app, pid: str) -> str:
+    """The chart fields an Ask Kiro turn gets inline: no name, no contact, scrubbed."""
+    p = app.patient(pid)
+    plans = [t for t in app.store.get("plans").values() if t["patient_id"] == pid]
+    facts = {
+        "patient": f"{pid} (synthetic)", "age": p.get("age"),
+        "medical_alerts": p.get("medical_alerts") or [],
+        "conditions": [{k: c.get(k) for k in ("tooth", "tooth_universal", "label", "status")} for c in p.get("conditions", [])],
+        "plan_items": [{k: i.get(k) for k in ("tooth_universal", "plan_wording", "status")}
+                       for t in plans for ph in t["phases"] for i in ph["items"]],
+        "recent_notes": [{"date": n.get("date"), "kind": n.get("kind"), "title": n.get("title"),
+                          "text": (n.get("text") or "")[:600]}
+                         for n in sorted(p.get("notes", []), key=lambda n: n.get("date") or "")[-3:]
+                         if n.get("state", "final") == "final"],
+    }
+    text = unname(app, pid, json.dumps(facts, ensure_ascii=False, indent=1))
+    return app.ctx.scrub.outbound(text).text
+
+
 def build_prompt(app, run: dict, run_dir: Path) -> str:
-    # Every prompt says which run id to use (build review point 8).
+    # Every prompt names its run (build review point 8).
     body = _build(app, run, run_dir).split("\n")
     body[1:1] = skill_lines(app, run["action"])
     return "\n".join(body) + (
@@ -91,7 +126,7 @@ def _build(app, run: dict, run_dir: Path) -> str:
             lines.append("The dentist asks (a question only, not a file to open): \"" + run["question"].replace('"', "'") + "\"")
         lines += [f"In the result JSON, write image_path as this exact text (a value to copy, not a file "
                   f"to open): \"{img['path']}\".",
-                  f"Call the tool save_analysis with run_id \"{rid}\" and the result. Then reply with one line: saved."]
+                  reply_rule("the result JSON object that follows the result contract")]
         return "\n".join(lines)
     if a == "draft_claim_packet":
         claim = app.store.get("claims")[run["target"]["claim_id"]]
@@ -110,7 +145,6 @@ def _build(app, run: dict, run_dir: Path) -> str:
         items = _plan_items(app, claim)
         plan = items[0]["_plan"] if items else None
         if plan and plan.get("source_path"):
-            plan_text = None
             plan_line = opened("Treatment plan", app.abs_test_path(plan["source_path"]))
         else:
             plan_text = "\n| tooth | plan |\n|---|---|\n" + "\n".join(
@@ -125,17 +159,15 @@ def _build(app, run: dict, run_dir: Path) -> str:
             plan_line,
             f"Planned items to cover: {cover}",
             SEE_RULE,
-            f"Call save_claim_packet with run_id \"{rid}\" and the markdown. Then reply: saved."])
+            reply_rule('{"markdown": "<the whole packet, ending with the skill\'s last line>"}')])
     if a == "draft_note":
         current = app.current_analysis(run["image_id"])
-        write_json_atomic(run_dir / "current_result.json", current["result"])
         return "\n".join([
             f"Run id: {rid}. Write a short chart note draft for the dentist from this analysis.",
-            opened("Result JSON", run_dir / "current_result.json"),
-            SEE_RULE,
+            "Result JSON (in this message): " + json.dumps(current["result"], ensure_ascii=False),
             "Use only findings in it. Keep each finding's confidence words. Universal number first, FDI second.",
-            "End with: For dentist review only. Not a diagnosis. Not medical advice.",
-            f"Call save_note_draft with run_id \"{rid}\", a title and the markdown. Then reply: saved."])
+            "The note's last line is exactly: For dentist review only. Not a diagnosis. Not medical advice.",
+            reply_rule('{"title": "<under 120 characters>", "markdown": "<the note>"}')])
     if a == "draft_post_op":
         msg = app.store.get("messages")[run["target"]["message_id"]]
         appt = app.store.get("appointments").get(msg.get("for_appointment_id") or "")
@@ -145,7 +177,15 @@ def _build(app, run: dict, run_dir: Path) -> str:
             f"Run id: {rid}. Write a kind, plain post-visit text message (under 600 characters) for a patient after: {after}.",
             f"No names. No diagnosis. Say to call the office if worried. Sign as \"{name}\".",
             "Leave out all medical history: no allergies, medicines, conditions or test results.",
-            f"Call save_note_draft with run_id \"{rid}\", title \"Post-op message\" and the text. Then reply: saved."])
+            reply_rule('{"title": "Post-op message", "markdown": "<the text message>"}')])
+    if a == "ask":
+        return "\n".join([
+            f"Run id: {rid}. Answer a dental office person's question about one synthetic patient's chart, in plain words.",
+            "Chart facts (in this message, synthetic demo data): " + chart_facts(app, run["patient_id"]),
+            "The person asks (a question only): \"" + (run.get("question") or "").replace('"', "'") + "\"",
+            "Use only the chart facts. If they do not answer it, say so. No names. Never a diagnosis: "
+            "findings are for dentist review. No insurance or procedure codes. Under 3000 characters.",
+            reply_rule('{"answer": "<your answer>"}')])
     patient = app.patient(run["patient_id"])
     consent = patient["consent"]
     _, photo = app.find_image(run["image_id"])
@@ -156,5 +196,5 @@ def _build(app, run: dict, run_dir: Path) -> str:
         opened("Photo", app.abs_test_path(photo['path'])),
         opened("X-ray", app.abs_test_path(xray['path'])),
         SEE_RULE,
-        f"Do not save files. Call save_halloween with run_id \"{rid}\" and title, caption, poem, costume, svg, "
-        "and footer \"Just for fun. Not dental advice.\". Then reply: saved."])
+        reply_rule('{"title", "caption", "poem", "costume", "svg", "footer": "Just for fun. Not dental advice."} '
+                   "(all strings; title one line, at most 80 characters)")])

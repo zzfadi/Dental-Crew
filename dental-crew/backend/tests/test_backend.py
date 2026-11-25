@@ -1,4 +1,5 @@
-"""Backend tests against a fake ctx. Run from dental-crew/ (see reports/backend/BACKEND-CHECK.md)."""
+"""Backend tests against a fake ctx with the host's real JobSDK. Run from dental-crew/ with the
+gateway's python (skills/dental-crew-dev/SKILL.md):  <gateway python> -s -m unittest backend.tests.test_backend"""
 from __future__ import annotations
 
 import asyncio
@@ -12,10 +13,10 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from backend import checks, core, hooks, mcp_server, routes
+from backend import checks, core, engine, hooks, routes
 from backend.engine import error_code_for
 from backend.store import build_seed, migrate_additive, now_iso
-from backend.tests.harness import APP_ROOT, REPO, TEST_DATA, make_client, make_ctx, wait_for
+from backend.tests.harness import APP_ROOT, REPO, TEST_DATA, make_client, make_ctx, set_root, wait_for
 
 BASE = "/api/apps/dental-crew"
 DENTIST, HYG, FRONT, OFFICE = "prov-1", "prov-3", "staff-1", "staff-2"
@@ -34,8 +35,9 @@ GOOD_ENTRY = {"path": "xray/ok.jpg", "type": "xray", "source_url": "https://exam
               "synthetic": True, "labels": "test"}
 
 
-def save(ctx, tool, run_id, **args):
-    return mcp_server.call_tool(tool, {"run_id": run_id, **args}, data_dir=str(ctx.data_dir))
+def reply(block, before="I looked at the files.") -> str:
+    """A turn's text: some words, then the one ```json block the engine parses."""
+    return f"{before}\n```json\n{json.dumps(block)}\n```\n"
 
 
 def good_note():
@@ -58,8 +60,7 @@ class Base(unittest.IsolatedAsyncioTestCase):
         self.app = core.get_app(self.ctx)
         await hooks.on_startup(self.ctx)
         self.client = await make_client(routes.register_routes(self.ctx), self.ctx)
-        r = await self.put("/settings", {"user_id": OFFICE, "test_data_root": str(TEST_DATA)})
-        self.assertEqual(r[0], 200, r)
+        set_root(self.ctx, TEST_DATA)
 
     async def asyncTearDown(self):
         await hooks.on_shutdown(self.ctx)
@@ -97,6 +98,16 @@ class Base(unittest.IsolatedAsyncioTestCase):
                 if f["image_id"] == image_id and f["decided_at"] == at:
                     f.update(state="draft", decided_by=None, decided_at=None, seeded=False)
             self.app.store.put("findings", fs)
+
+    def scripted(self, block_fn, before="I looked at the files."):
+        async def script(key, text, run_id):
+            return reply(block_fn(), before)
+        self.ctx.turns.script = script
+
+    async def job_status(self, run_id, want, timeout=5.0):
+        run = self.app.store.get("runs")[run_id]
+        ok = await wait_for(lambda: self.app.engine.job_status(run) == want, timeout)
+        self.assertTrue(ok, (run_id, self.app.engine.job_status(run)))
 
     async def finished(self, run_id, timeout=5.0):
         def done():
@@ -173,16 +184,16 @@ class TestContractAndSeed(Base):
 
 class TestRoutes(Base):
     async def test_every_api_route_is_registered(self):
-        api = (REPO / "docs" / "API.md").read_text()
-        table = api.split("## 3. Routes", 1)[1].split("### 3.1", 1)[0]
+        md = (REPO / "docs" / "CONTRACT.md").read_text()
+        table = md.split("## App routes (0.4)", 1)[1].split("\n## ", 1)[0]
         want = set(re.findall(r"^\| (GET|POST|PUT|PATCH|DELETE) \| `([^`]+)` \|", table, re.M))
         have = {(r.method, r.path) for r in routes.register_routes(self.ctx)}
-        self.assertEqual(len(want), 41)
+        self.assertEqual(len(want), 40)  # 0.3.4's 41, minus /settings and /context (4), plus file-read and 2 debug
         self.assertEqual(want - have, set())
         self.assertEqual(have - want, set())
 
     async def test_reads_return_200(self):
-        for path in ["/health", "/practice", "/settings", "/context", "/huddle", "/huddle?date=2026-11-28",
+        for path in ["/health", "/practice", "/debug/runs", "/huddle", "/huddle?date=2026-11-28",
                      "/counts", "/patients?q=mor", "/patients/P-001", "/appointments", "/treatment-plans?patient_id=P-001",
                      "/images/IMG-001", "/images/IMG-001/file", "/images/IMG-001/analyses", "/runs", "/claims",
                      "/claims/CL-001", "/messages", "/halloween"]:
@@ -231,8 +242,6 @@ class TestRoutes(Base):
             ("POST", f"/findings/{draft_f}/accept", {"user_id": FRONT}, None, 403, "role_not_allowed"),
             ("GET", "/patients/P-999", None, None, 404, "not_found"),
             ("PATCH", "/appointments/A-001", {"user_id": FRONT, "status": "done"}, None, 409, "conflict"),
-            ("PUT", "/settings", {"user_id": DENTIST, "test_data_root": "rel/path"}, None, 400, "not_absolute"),
-            ("PUT", "/settings", {"user_id": DENTIST, "test_data_root": str(self.tmp / "empty" / "test-data")}, None, 400, "no_manifest"),
             ("POST", "/patients/P-001/notes", {"user_id": DENTIST, "kind": "clinical", "title": "t", "text": "x" * 20001}, None, 400, "too_long"),
             ("POST", "/patients/P-001/images", {"user_id": DENTIST, "path": "test-data/../README.md", "type": "xray"}, None, 400, "bad_type"),
             ("POST", "/patients/P-001/images", {"user_id": DENTIST, "path": "test-data/../dental-crew/reports/fixtures/basic-panoramic-radiograph.jpg", "type": "xray"}, None, 400, "outside_test_data"),
@@ -269,49 +278,49 @@ class TestRoutes(Base):
         s, b = await self.start(action="halloween", patient_id="P-002", image_id="IMG-002", compare_image_id="IMG-002")
         self.assertEqual((s, b["code"]), (400, "bad_type"))
         # too_large and test_data_root_unset, on a second root
-        await self.put("/settings", {"user_id": OFFICE, "test_data_root": str(big_root)})
+        set_root(self.ctx, big_root)
         s, b = await self.post("/patients/P-004/images", {"user_id": DENTIST, "path": "test-data/xray/big.jpg", "type": "xray"})
         self.assertEqual(s, 201, b)
         s, b = await self.get(f"/images/{b['image']['id']}/file")
         self.assertEqual((s, b["code"]), (413, "too_large"))
-        await self.put("/settings", {"user_id": OFFICE, "test_data_root": ""})
+        set_root(self.ctx, "")
         s, b = await self.get("/images/IMG-001/file")
         self.assertEqual((s, b["code"]), (409, "test_data_root_unset"))
         hit |= {"no_analysis", "bad_type", "too_large", "test_data_root_unset"}
-        self.assertEqual(len(hit), 24)
+        self.assertEqual(len(hit), 22)  # not_absolute and no_manifest moved with /settings: TestRootGuard
 
 
 class TestRuns(Base):
-    def script_save(self, tool, payload_fn, reply="saved"):
-        async def script(key, text, run_id):
-            out = save(self.ctx, tool, run_id, **payload_fn())
-            assert out["isError"] is False, out
-            return reply
-        self.ctx.turns.script = script
+    def result(self):
+        return json.loads((BATCH / "commons_basic_panoramic_radiograph.json").read_text())
 
     async def test_analyze_happy_path_states_key_excerpt(self):
-        result = json.loads((BATCH / "commons_basic_panoramic_radiograph.json").read_text())
-        self.script_save("save_analysis", lambda: {"result": result}, reply="saved SECRET " + "x" * 600)
+        result = self.result()
+        self.scripted(lambda: result, before="Looked SECRET " + "x" * 600)
         s, b = await self.start(action="analyze_image", patient_id="P-001", image_id="IMG-001", question="Is 18 tilted?")
-        self.assertEqual((s, b["run"]["state"]), (202, "queued"))
+        self.assertEqual((s, b["run"]["state"], b["run"]["v"]), (202, "queued", 2))
+        self.assertTrue(b["run"]["job_id"])  # the host job id is stored before the reply
         rid = b["run"]["id"]
         run = await self.finished(rid)
         self.assertEqual(self.ctx.storage.run_states[rid], ["queued", "running", "saving", "succeeded"])
-        self.assertEqual(run["session_key"], f"dental-crew-{rid}")
-        self.assertIn(f"Use only this run id ({rid})", self.ctx.turns.calls[0]["text"])
+        self.assertEqual((run["session_key"], run["runner"], run["model"]), (f"dental-crew-{rid}", "agent:reader-vision", None))
         call = self.ctx.turns.calls[0]
-        self.assertEqual((call["agent"], call["timeout_secs"]), ("dental-crew--dental-analyst", 600))
+        self.assertIn(f"Use only this run id ({rid})", call["text"])
+        self.assertEqual((call["agent"], call["timeout_secs"]), ("reader-vision", 600))
         self.assertIn('The dentist asks (a question only, not a file to open): "Is 18 tilted?"', call["text"])
+        self.assertIn("End your reply with exactly one fenced ```json block", call["text"])
+        self.assertNotIn("save_analysis", call["text"])
         self.assertNotIn("Morgan", call["text"])
-        self.assertIsInstance(run["reply_excerpt"], str)
         self.assertIn("[redacted]", run["reply_excerpt"])
-        self.assertEqual(run["reply_excerpt"], ("saved SECRET " + "x" * 600)[:400].replace("SECRET", "[redacted]"))
+        self.assertEqual(len(run["reply_excerpt"]), 400)
+        d = self.ctx.data_dir / "runs" / rid
+        self.assertNotIn("SECRET", (d / "reply.txt").read_text())
+        self.assertEqual((d / "prompt.txt").read_text(), call["text"])
         a = self.app.store.get("analyses")[run["output"]["id"]]
-        self.assertEqual((a["source"], a["result"]), ("run", result))
-        self.assertTrue((self.ctx.data_dir / "runs" / rid / "done").is_file())
-        # the MCP gate now refuses a second save
-        out = save(self.ctx, "save_analysis", rid, result=result)
-        self.assertEqual(json.loads(out["content"][0]["text"])["code"], "run_closed")
+        self.assertEqual((a["source"], a["result"], a["review"]), ("run", result, "pending"))
+        self.assertTrue(all(self.app.store.get("findings")[f]["state"] == "draft" for f in a["finding_ids"]))
+        await self.job_status(rid, "done")
+        self.assertEqual(dict(self.ctx.job.get(run["job_id"]).params), {"run_id": rid})
 
     async def _fail_with(self, script, code, **body):
         self.ctx.turns.script = script
@@ -325,10 +334,13 @@ class TestRuns(Base):
 
     async def test_timeout_no_output_refusals_error(self):
         async def timeout(*a):
-            raise asyncio.TimeoutError("agent turn exceeded 300s")
+            raise asyncio.TimeoutError("agent turn exceeded 600s")
 
         async def nothing(*a):
-            return "done"
+            return "done, no block"
+
+        async def broken(*a):
+            return "```json\n{oops\n```"
 
         async def agent_refused(*a):
             raise AgentTurnRefused("spawn ceiling")
@@ -339,12 +351,13 @@ class TestRuns(Base):
         async def boom(*a):
             raise RuntimeError("provider died")
 
-        r = await self._fail_with(timeout, "timeout")
-        self.assertIn("approval", r["error"]["message"])
+        await self._fail_with(timeout, "timeout")
         await self._fail_with(nothing, "no_output")
+        await self._fail_with(broken, "no_output")
         await self._fail_with(agent_refused, "agent_refused")
         await self._fail_with(turn_refused, "turn_refused")
         await self._fail_with(boom, "agent_error")
+        self.assertEqual(len(self.app.store.get("analyses")), 15)  # no failed run left a draft
 
     async def test_real_exception_classes_map(self):
         from kiro_crew.apps.agent_turn_sdk import AgentTurnRefused as Real1
@@ -356,35 +369,60 @@ class TestRuns(Base):
 
     async def test_invalid_output(self):
         async def bad(key, text, run_id):
-            inbox = self.ctx.data_dir / "inbox"
-            inbox.mkdir(parents=True, exist_ok=True)
-            (inbox / f"{run_id}.json").write_text(json.dumps(
-                {"tool": "save_analysis", "saved_at": "x", "payload": {"result": {"image_path": "nope"}}}))
-            return "saved"
+            return reply({"image_path": "nope"})
 
         r = await self._fail_with(bad, "invalid_output")
         self.assertIn("did not pass", r["error"]["message"])
+        cdt = dict(self.result())
+        cdt["findings"] = [dict(cdt["findings"][0], finding="Use D2391")]
+
+        async def code(key, text, run_id):
+            return reply(cdt)
+
+        r = await self._fail_with(code, "invalid_output")
+        self.assertIn("D2391", r["error"]["message"])  # the reason is kept for the debug view
+
+    async def test_last_json_block_wins(self):
+        result = self.result()
+
+        async def two(key, text, run_id):
+            return reply({"draft": 1}) + "Then I fixed it.\n" + reply(result) + "\n" + checks.DISCLAIMER
+
+        self.ctx.turns.script = two
+        s, b = await self.start(action="analyze_image", patient_id="P-001", image_id="IMG-001")
+        run = await self.finished(b["run"]["id"])
+        self.assertEqual(run["state"], "succeeded", run)
+        self.assertIsNone(engine.last_json_block("no block"))
+        self.assertEqual(engine.last_json_block("```json\r\n[1]\r\n```"), [1])
 
     async def test_cancel_and_in_progress(self):
         gate = asyncio.Event()
 
         async def slow(key, text, run_id):
             await gate.wait()
-            return "saved"
+            return reply(self.result())
 
         self.ctx.turns.script = slow
         s, b = await self.start(action="analyze_image", patient_id="P-001", image_id="IMG-001")
         rid = b["run"]["id"]
         self.assertTrue(await wait_for(lambda: self.app.store.get("runs")[rid]["state"] == "running"))
+        await self.job_status(rid, "running")
         s, b2 = await self.start(action="analyze_image", patient_id="P-001", image_id="IMG-001")
         self.assertEqual((s, b2["code"], b2["details"]["run_id"]), (409, "run_in_progress", rid))
         s, b = await self.post(f"/runs/{rid}/cancel", {"user_id": DENTIST})
         self.assertEqual((s, b["run"]["state"], b["run"]["error"]["code"]), (200, "cancelled", "cancelled_by_user"))
-        self.assertTrue(await wait_for(lambda: not self.app.engine.tasks))
+        await self.job_status(rid, "cancelled")  # the host job saw the cancel
         s, b = await self.post(f"/runs/{rid}/cancel", {"user_id": DENTIST})
         self.assertEqual((s, b["code"]), (409, "conflict"))
-        out = save(self.ctx, "save_analysis", rid, result={})
-        self.assertEqual(json.loads(out["content"][0]["text"])["code"], "run_closed")
+        gate.set()
+        await asyncio.sleep(0.1)
+        self.assertEqual(self.app.store.get("runs")[rid]["state"], "cancelled")
+        self.assertEqual(len(self.app.store.get("analyses")), 15)
+        # a new run of the same image starts at once
+        self.scripted(self.result)
+        s, b = await self.start(action="analyze_image", patient_id="P-001", image_id="IMG-001")
+        self.assertEqual(s, 202, b)
+        self.assertEqual((await self.finished(b["run"]["id"]))["state"], "succeeded")
 
     async def test_queue_of_two(self):
         gate = asyncio.Event()
@@ -399,7 +437,6 @@ class TestRuns(Base):
             s, b = await self.start(action="analyze_image", patient_id=pid, image_id=img)
             self.assertEqual(s, 202, b)
             ids.append(b["run"]["id"])
-        runs = self.app.store.get("runs")
         self.assertTrue(await wait_for(lambda: [self.app.store.get("runs")[i]["state"] for i in ids]
                                        == ["running", "running", "queued"]))
         _, c = await self.get("/counts")
@@ -408,9 +445,8 @@ class TestRuns(Base):
         for i in ids:
             await self.finished(i)
         self.assertEqual(self.ctx.storage.run_states[ids[2]][:2], ["queued", "running"])
-        del runs
 
-    async def test_restart_sweep_and_shutdown_cancel(self):
+    async def test_restart_marks_live_runs_interrupted(self):
         gate = asyncio.Event()
 
         async def slow(*a):
@@ -420,54 +456,60 @@ class TestRuns(Base):
         s, b = await self.start(action="analyze_image", patient_id="P-001", image_id="IMG-001")
         rid = b["run"]["id"]
         self.assertTrue(await wait_for(lambda: self.app.store.get("runs")[rid]["state"] == "running"))
-        task = next(iter(self.app.engine.tasks))
         await hooks.on_shutdown(self.ctx)
-        self.assertTrue(task.cancelled())
         self.assertEqual(self.app.store.get("runs")[rid]["state"], "running")
-        ctx2 = make_ctx(self.ctx.data_dir)
+        ctx2 = make_ctx(self.ctx.data_dir)  # a new gateway: new JobSDK, same data folder
         await hooks.on_startup(ctx2)
         run = core.get_app(ctx2).store.get("runs")[rid]
-        self.assertEqual((run["state"], run["error"]["code"]), ("failed", "gateway_restart"))
+        self.assertEqual((run["state"], run["error"]["code"]), ("failed", "interrupted"))
+        self.assertEqual(ctx2.job.kinds(), sorted(engine.ACTIONS))
         await hooks.on_shutdown(ctx2)
         self.app = core.get_app(self.ctx)
 
     async def test_other_actions_succeed(self):
         await self.unseed("IMG-001")
-        # note
-        self.script_save("save_note_draft", good_note)
+        # note (one-shot, no tools)
+        self.scripted(good_note)
         s, b = await self.start(action="draft_note", patient_id="P-001", image_id="IMG-001", user_id=HYG)
         run = await self.finished(b["run"]["id"])
-        self.assertEqual(run["state"], "succeeded", run)
+        self.assertEqual((run["state"], run["runner"], run["session_key"]), ("succeeded", "oneshot", None), run)
+        self.assertEqual((self.ctx.turns.calls[-1]["agent"], self.ctx.turns.calls[-1]["label"]), ("kirocrew-lite", "draft-note"))
         nid = run["output"]["id"]
+        note = next(n for n in self.app.patient("P-001")["notes"] if n["id"] == nid)
+        self.assertEqual(note["state"], "draft")
         s, n = await self.post(f"/notes/{nid}/accept", {"user_id": HYG, "text": "edited"})
         self.assertEqual((n["note"]["state"], n["note"]["edited"]), ("final", True))
-        # post-op message
-        self.script_save("save_note_draft", lambda: {"title": "Post-op message", "markdown": "Rest today. Call us if worried."})
+        # post-op message (one-shot); a reply with no title gets the fixed one
+        self.scripted(lambda: {"markdown": "Rest today. Call us if worried."})
         s, b = await self.start(action="draft_post_op", patient_id="P-001", message_id="M-006", user_id=FRONT)
         run = await self.finished(b["run"]["id"])
-        self.assertEqual((run["state"], run["session_key"]), ("succeeded", f"dental-crew-{run['id']}"))
+        self.assertEqual((run["state"], run["output"]), ("succeeded", {"kind": "message", "id": "M-006"}), run)
+        self.assertEqual(self.app.store.get("messages")["M-006"]["state"], "draft")
         s, m = await self.post("/messages/M-006/accept", {"user_id": DENTIST})
         self.assertEqual(m["message"]["status"], "to_send")
-        # claim packet, after every IMG-001 finding is decided
+        # claim packet (reader-text), after every IMG-001 finding is decided
         for f in self.app.store.get("findings").values():
             if f["image_id"] == "IMG-001" and f["state"] == "draft":
                 await self.post(f"/findings/{f['id']}/accept", {"user_id": DENTIST})
         packet = (APP_ROOT / "reports" / "claims" / "sample-001.md").read_text()
-        self.script_save("save_claim_packet", lambda: {"markdown": packet})
+        self.scripted(lambda: {"markdown": packet})
         s, b = await self.start(action="draft_claim_packet", patient_id="P-001", claim_id="CL-001", user_id=FRONT)
         run = await self.finished(b["run"]["id"])
-        self.assertEqual(run["state"], "succeeded", run)
+        self.assertEqual((run["state"], run["runner"]), ("succeeded", "agent:reader-text"), run)
+        self.assertEqual(self.ctx.turns.calls[-1]["agent"], "reader-text")
         acc = json.loads((self.ctx.data_dir / "runs" / run["id"] / "accepted_result.json").read_text())
         self.assertIsNone(checks.check_result(acc))
+        self.assertEqual(self.app.store.get("claims")["CL-001"]["packet"]["state"], "draft")
         s, c = await self.post("/claims/CL-001/accept", {"user_id": DENTIST})
         self.assertEqual(c["claim"]["status"], "ready")
         s, c = await self.patch("/claims/CL-001", {"user_id": OFFICE, "status": "sent"})
         self.assertEqual(c["claim"]["status"], "sent")
-        # Halloween
-        self.script_save("save_halloween", good_halloween)
+        # Halloween (reader-vision)
+        self.scripted(good_halloween)
         s, b = await self.start(action="halloween", patient_id="P-002", image_id="IMG-003", compare_image_id="IMG-002")
         run = await self.finished(b["run"]["id"])
         self.assertEqual(run["state"], "succeeded", run)
+        self.assertEqual(self.app.store.get("halloween")[run["output"]["id"]]["status"], "draft")
         s, h = await self.post(f"/halloween/{run['output']['id']}/accept", {"user_id": FRONT})
         self.assertEqual((s, h["code"]), (403, "role_not_allowed"))
         s, h = await self.post(f"/halloween/{run['output']['id']}/accept", {"user_id": HYG})
@@ -476,16 +518,67 @@ class TestRuns(Base):
         self.assertLessEqual({"note_accept", "message_accept", "finding_accept", "claim_packet_accept",
                               "halloween_keep"}, audited)
 
+    async def test_ask(self):
+        s, b = await self.start(action="ask", patient_id="P-006", user_id=FRONT)
+        self.assertEqual((s, b["code"]), (400, "missing_field"))
+        s, b = await self.start(action="ask", patient_id="P-006", question="see /etc/hosts")
+        self.assertEqual((s, b["code"]), (400, "bad_request"))
+        s, b = await self.start(action="ask", patient_id="P-006", question="x" * 501)
+        self.assertEqual((s, b["code"]), (400, "too_long"))
+        s, b = await self.start(action="draft_note", patient_id="P-001", image_id="IMG-001", question="Why?")
+        self.assertEqual((s, b["code"]), (400, "bad_request"))
+        self.scripted(lambda: {"answer": "Gum pockets are 4-5 mm on the back teeth. Findings for dentist review."})
+        s, b = await self.start(action="ask", patient_id="P-006", question="Summarize the gum chart.", user_id=FRONT)
+        self.assertEqual((s, b["run"]["runner"], b["run"]["image_id"]), (202, "oneshot", None))
+        run = await self.finished(b["run"]["id"])
+        self.assertEqual((run["state"], run["output"]["kind"]), ("succeeded", "answer"), run)
+        self.assertTrue(run["output"]["text"].endswith(engine.DEMO_LINE))
+        text = self.ctx.turns.calls[-1]["text"]
+        p = self.app.patient("P-006")
+        for n in (p["first_name"], p["last_name"]):
+            self.assertNotIn(n, text)
+        self.assertIn("P-006 (synthetic)", text)
+        self.assertNotIn(" (open): ", text)  # a one-shot has no tools: nothing to open
+        self.assertEqual(self.ctx.turns.calls[-1]["agent"], "kirocrew-lite")
+        for bad in ({"answer": "Plan D2391 next."}, {"answer": ""}, {"answer": "x" * 4001}, {"text": "hi"}):
+            self.scripted(lambda bad=bad: bad)
+            s, b = await self.start(action="ask", patient_id="P-006", question="Summarize the gum chart.")
+            run = await self.finished(b["run"]["id"])
+            self.assertEqual((run["state"], run["error"]["code"]), ("failed", "invalid_output"), bad)
+        self.assertEqual(len(self.app.store.get("analyses")), 15)
+
+    async def test_oneshot_timeout_is_wrapped(self):
+        self.assertEqual(engine.ONESHOT_TIMEOUT, 180)
+        orig = engine.ONESHOT_TIMEOUT
+        engine.ONESHOT_TIMEOUT = 0.2
+        try:
+            async def hang(*a):
+                await asyncio.sleep(5)
+            await self._fail_with(hang, "timeout", action="ask", patient_id="P-006", question="Any alerts?")
+        finally:
+            engine.ONESHOT_TIMEOUT = orig
+
+    async def test_no_jobs_permission(self):
+        ctx = make_ctx(self.tmp / "nojobs" / "data", jobs=False)
+        await hooks.on_startup(ctx)
+        set_root(ctx, TEST_DATA)
+        client = await make_client(routes.register_routes(ctx), ctx)
+        try:
+            r = await client.get(BASE + "/health")
+            h = await r.json()
+            self.assertEqual((h["jobs_ok"], h["ok"]), (False, False))
+            r = await client.post(BASE + "/runs", json={"user_id": DENTIST, "provider_notice_ack": True,
+                                                        "action": "ask", "patient_id": "P-006", "question": "Any alerts?"})
+            b = await r.json()
+            self.assertEqual((r.status, b["run"]["state"], b["run"]["error"]["code"]), (202, "failed", "agent_error"))
+        finally:
+            await client.close()
+            await hooks.on_shutdown(ctx)
+            self.app = core.get_app(self.ctx)
+
 
 class TestIntegrationFixes(Base):
     """Build review r2 fixes 1, 6, 8, 9, 12 and point 14 (docs/reviews/build-review-r2.md)."""
-
-    def script_save(self, tool, payload_fn):
-        async def script(key, text, run_id):
-            out = save(self.ctx, tool, run_id, **payload_fn())
-            assert out["isError"] is False, out
-            return "saved"
-        self.ctx.turns.script = script
 
     async def test_fix1_claim_without_analysis_id_uses_current_analyses(self):
         await self.unseed("IMG-001")
@@ -506,7 +599,7 @@ class TestIntegrationFixes(Base):
         s, d = await self.get(f"/claims/{cid}")
         self.assertEqual((d["drafts_pending"], len(d["accepted_findings"])), (0, len(drafts) + 1))
         packet = (APP_ROOT / "reports" / "claims" / "sample-001.md").read_text()
-        self.script_save("save_claim_packet", lambda: {"markdown": packet})
+        self.scripted(lambda: {"markdown": packet})
         s, b = await self.start(action="draft_claim_packet", patient_id="P-001", claim_id=cid, user_id=FRONT)
         run = await self.finished(b["run"]["id"])
         self.assertEqual(run["state"], "succeeded", run)
@@ -520,8 +613,7 @@ class TestIntegrationFixes(Base):
 
         async def slow(key, text, run_id):
             await gate.wait()
-            save(self.ctx, "save_analysis", run_id, result=result)
-            return "saved"
+            return reply(result)
 
         self.ctx.turns.script = slow
         s, b1 = await self.start(action="analyze_image", patient_id="P-001", image_id="IMG-001")
@@ -552,20 +644,6 @@ class TestIntegrationFixes(Base):
             d.mkdir()
             self.assertIn(f"Use only this run id ({run['id']})", build_prompt(self.app, run, d), b["action"])
 
-    async def test_fix9_failed_run_writes_done_so_late_save_is_refused(self):
-        async def timeout(*a):
-            raise asyncio.TimeoutError("late")
-
-        self.ctx.turns.script = timeout
-        s, b = await self.start(action="analyze_image", patient_id="P-001", image_id="IMG-001")
-        run = await self.finished(b["run"]["id"])
-        self.assertEqual(run["error"]["code"], "timeout")
-        self.assertTrue((self.ctx.data_dir / "runs" / run["id"] / "done").is_file())
-        result = json.loads((BATCH / "commons_basic_panoramic_radiograph.json").read_text())
-        out = save(self.ctx, "save_analysis", run["id"], result=result)
-        self.assertEqual(json.loads(out["content"][0]["text"])["code"], "run_closed")
-        self.assertFalse((self.ctx.data_dir / "inbox" / f"{run['id']}.json").exists())
-
     async def test_fix6_trick_or_treat_allowed_treat_alone_refused(self):
         ok = dict(good_halloween(), caption="Trick or treat, bright grin!")
         self.assertIsNone(checks.check_payload("save_halloween", "halloween", ok, {}))
@@ -573,9 +651,7 @@ class TestIntegrationFixes(Base):
         self.assertEqual(checks.check_payload("save_halloween", "halloween", bad, {})[0], "banned_word")
 
     async def test_point14_unset_test_data_root_says_where(self):
-        settings = self.app.store.get("settings")
-        async with self.app.store.lock:
-            self.app.store.put("settings", {**settings, "test_data_root": ""})
+        set_root(self.ctx, "")
         s, b = await self.start(action="analyze_image", patient_id="P-001", image_id="IMG-001")
         self.assertEqual((s, b["code"]), (409, "test_data_root_unset"))
         self.assertIn("About", b["error"])
@@ -624,29 +700,31 @@ class TestRootGuard(Base):
             ("not JSON", str(notjson), "bad_manifest"),
         ]
         for label, root, code in cases:
-            s, b = await self.put("/settings", {"user_id": OFFICE, "test_data_root": root})
-            self.assertEqual((s, b.get("code")), (400, code), label)
-            self.assertNotIn(root, b["error"])
-        self.assertEqual(self.app.settings()["test_data_root"], str(TEST_DATA))
+            with self.assertRaises(core.ApiError) as e:
+                core.check_root(root)
+            self.assertEqual((e.exception.status, e.exception.code), (400, code), label)
+            self.assertNotIn(root, e.exception.message)
+            # 0.4: the gateway's config PUT stores anything; every use re-runs check_root
+            set_root(self.ctx, root)
+            _, h = await self.get("/health")
+            self.assertEqual((h["test_data_root_set"], h["test_data_root_ok"]), (True, False), label)
+            s, b = await self.get("/images/IMG-001/file")
+            self.assertEqual((s, b["code"]), (409, "test_data_root_unset"), label)
         # Accepted: trailing slash, and a symlink named test-data whose target is a real test-data folder.
-        s, b = await self.put("/settings", {"user_id": OFFICE, "test_data_root": str(good) + "/"})
-        self.assertEqual((s, b["test_data_root"]), (200, str(good.resolve())))
-        s, b = await self.put("/settings", {"user_id": OFFICE, "test_data_root": str(self.tmp / "link2" / "test-data")})
-        self.assertEqual((s, b["test_data_root"]), (200, str(good.resolve())))
-        self.assertNotIn("uploads_enabled", b)
+        for root in (str(good) + "/", str(self.tmp / "link2" / "test-data")):
+            self.assertEqual(core.check_root(root)[0], good.resolve())
+            set_root(self.ctx, root)
+            _, h = await self.get("/health")
+            self.assertTrue(h["test_data_root_ok"], root)
 
     async def test_stored_bad_root_is_refused_on_use(self):
-        async with self.app.store.lock:
-            self.app.store.put("settings", {"test_data_root": str(Path.home()), "uploads_enabled": True})
+        set_root(self.ctx, Path.home())
         s, b = await self.get("/images/IMG-001/file")
         self.assertEqual((s, b["code"]), (409, "test_data_root_unset"))
         s, b = await self.start(action="analyze_image", patient_id="P-001", image_id="IMG-001")
         self.assertEqual((s, b["code"]), (409, "test_data_root_unset"))
 
     async def test_attach_has_no_outside_path_even_with_old_uploads_flag(self):
-        async with self.app.store.lock:
-            s = self.app.store.get("settings")
-            self.app.store.put("settings", {**s, "uploads_enabled": True})
         outside = self.tmp / "outside.jpg"
         outside.write_bytes(b"\xff\xd8\xff")
         (TEST_DATA / "xray").is_dir()
@@ -661,8 +739,7 @@ class TestRootGuard(Base):
         outside = self.tmp / "secret.jpg"
         outside.write_bytes(b"\xff\xd8\xff")
         (root / "xray" / "sneaky.jpg").symlink_to(outside)
-        s, b = await self.put("/settings", {"user_id": OFFICE, "test_data_root": str(root)})
-        self.assertEqual(s, 200, b)
+        set_root(self.ctx, root)
         s, b = await self.post("/patients/P-004/images", {"user_id": DENTIST, "path": "test-data/xray/sneaky.jpg", "type": "xray"})
         self.assertEqual((s, b["code"]), (400, "outside_test_data"))
 
@@ -742,8 +819,7 @@ class TestQuestionGuard(Base):
         fake = self.tmp / "docs"
         fake.mkdir()
         (fake / "manifest.json").write_text(json.dumps([GOOD_ENTRY]))
-        async with self.app.store.lock:
-            self.app.store.put("settings", {"test_data_root": str(fake)})
+        set_root(self.ctx, fake)
         _, h = await self.get("/health")
         self.assertEqual((h["test_data_root_set"], h["test_data_root_ok"]), (True, False))
 
@@ -753,15 +829,13 @@ class TestImageFiles(Base):
 
     async def test_unset_then_set_serves_three_kinds(self):
         three = {"IMG-001": "panoramic", "IMG-014": "periapical", "IMG-003": "photo"}
-        async with self.app.store.lock:
-            self.app.store.put("settings", {"test_data_root": "", "uploads_enabled": False})  # as installed
+        (self.ctx.data_dir / "config.json").write_text("{}\n")  # what the gateway seeds on first GET
         _, h = await self.get("/health")
         self.assertEqual((h["test_data_root_set"], h["test_data_root_ok"]), (False, False))
         for iid in three:
             s, b = await self.get(f"/images/{iid}/file")
             self.assertEqual((s, b["code"]), (409, "test_data_root_unset"), iid)
-        s, b = await self.put("/settings", {"user_id": DENTIST, "test_data_root": str(TEST_DATA)})
-        self.assertEqual((s, b["test_data_root"]), (200, str(TEST_DATA.resolve())))
+        set_root(self.ctx, TEST_DATA)
         _, h = await self.get("/health")
         self.assertTrue(h["test_data_root_ok"])
         for iid, kind in three.items():
@@ -878,8 +952,7 @@ class TestDWire(Base):
         self.assertEqual((d["view_label"], d["license_url"]), ("Intraoral X-ray (view not given)", "https://creativecommons.org/licenses/by/4.0/"))
         s, f = await self.get(f"/images/{intra['id']}/file")
         self.assertEqual(s, 200)
-        async with self.app.store.lock:
-            self.app.store.put("settings", {"test_data_root": ""})
+        set_root(self.ctx, "")
         s, c = await self.get("/credits")
         self.assertEqual((s, c["code"]), (409, "test_data_root_unset"))
         s, p = await self.get("/patients/P-006")
@@ -922,8 +995,9 @@ class TestDWire(Base):
         root = self.tmp / "auth" / "test-data"
         (root / "xray").mkdir(parents=True)
         (root / "manifest.json").write_text(json.dumps([dict(GOOD_ENTRY, author=["x"])]))
-        s, b = await self.put("/settings", {"user_id": OFFICE, "test_data_root": str(root)})
-        self.assertEqual((s, b["code"]), (400, "bad_manifest"))
+        with self.assertRaises(core.ApiError) as e:
+            core.check_root(str(root))
+        self.assertEqual(e.exception.code, "bad_manifest")
         # 6. trailing newline does not tag a patient
         from backend.core import PATIENT_TAG
         self.assertIsNone(PATIENT_TAG.search("x; patient: P-001\n"))
@@ -948,7 +1022,7 @@ class TestAgentReach(Base):
     def rendered_spec(self):
         from kiro_crew.apps.bridges_agents import _TEMPLATE_PLACEHOLDER_RE, _placeholder_values
 
-        src = APP_ROOT / "agents" / "dental-analyst.json"
+        src = APP_ROOT / "agents" / "reader-vision.json"
         text = src.read_text()
         values = _placeholder_values("dental-crew", APP_ROOT, named=frozenset(_TEMPLATE_PLACEHOLDER_RE.findall(text)))
         for k, v in values.items():
@@ -972,21 +1046,26 @@ class TestAgentReach(Base):
         globs = [expand_skill_uri(u, src) for u in skill_resource_uris(spec)]
         if all(Path(g).is_file() for g in globs):  # links exist once the app is installed on this host
             self.assertEqual(skill_names(globs), want)
-        view, search, refusal = project_agent_view(spec, src, "dental-crew--dental-analyst", crew_home_id="/tmp/x",
+        view, search, refusal = project_agent_view(spec, src, "dental-crew--reader-vision", crew_home_id="/tmp/x",
                                                    inherits_skills=True, per_session_element=True)
         self.assertIsNone(refusal)
         self.assertTrue(search)  # a mapped agent: skill_search is scoped to these three skills
-        self.assertIn("@kirocrew-core/skill_search", view["tools"])
-        self.assertIn("@dental-crew:store", view["tools"])
+        self.assertFalse([t for t in view["tools"] if t.startswith("@dental-crew")])  # 0.4: no store tool
+        for name in ("reader-vision", "reader-text", "dental-debug"):
+            a = json.loads((APP_ROOT / "agents" / f"{name}.json").read_text())
+            self.assertLessEqual(set(a["tools"]), {"read", "glob", "grep"}, name)  # read tools only
+            self.assertFalse([t for t in a["tools"] if t.startswith("@")], name)  # no MCP tools
+            self.assertTrue(all(u.startswith("skill://~/.kiro/crew/skills/dental-crew/") for u in a["resources"]), name)
+            self.assertNotIn("{APP_ROOT}", json.dumps(a), name)
+        self.assertIn("never write app data", json.loads((APP_ROOT / "agents" / "dental-debug.json").read_text())["prompt"])
 
-    def test_turn_budget_holds_two_approvals(self):
-        """R-0a3fa8d2ec48: a skill-load approval (180 s, refused) plus a save approval did not fit 300 s."""
-        from backend import engine
-        BACKGROUND_APPROVAL_LIMIT = 180  # kiro_crew/dashboard/state_parts/dashboard_state.py:1056
-        self.assertGreaterEqual(engine.TURN_TIMEOUT, 2 * BACKGROUND_APPROVAL_LIMIT + 120)
+    def test_turn_budget_and_no_load_resource(self):
+        """R-0a3fa8d2ec48: a skill-load approval ran out the turn. 0.4 keeps TURN_TIMEOUT 600 (spec section 5)."""
+        self.assertEqual((engine.TURN_TIMEOUT, engine.MAX_ACTIVE), (600, 2))
         self.assertGreater(engine.OUTER_TIMEOUT, engine.TURN_TIMEOUT)
-        spec = json.loads((APP_ROOT / "agents" / "dental-analyst.json").read_text())
-        self.assertIn("do not load a skill with load_resource", spec["prompt"])
+        for name in ("reader-vision", "reader-text"):
+            spec = json.loads((APP_ROOT / "agents" / f"{name}.json").read_text())
+            self.assertIn("never with load_resource", spec["prompt"])
 
     def test_gateway_update_check_passes(self):
         """The same check the Update route runs (apps/manager_tree.py _validate_source_path)."""
@@ -994,7 +1073,8 @@ class TestAgentReach(Base):
         from kiro_crew.apps.manifest_containment import _declared_agent_names
 
         self.assertEqual(_validate_source_path(APP_ROOT), [])
-        self.assertIn("dental-analyst", _declared_agent_names(["agents/dental-analyst.json"], APP_ROOT))
+        files = json.loads((APP_ROOT / "app.json").read_text())["agents"]
+        self.assertEqual(set(_declared_agent_names(files, APP_ROOT)), {"reader-vision", "reader-text", "dental-debug"})
 
     async def test_every_action_prompt_names_installed_skill_and_contract(self):
         from backend.prompts import SKILL_FOR
@@ -1002,7 +1082,8 @@ class TestAgentReach(Base):
         bodies = {"analyze_image": dict(image_id="IMG-001"), "draft_note": dict(image_id="IMG-001"),
                   "draft_post_op": dict(target={"message_id": "M-006"}),
                   "draft_claim_packet": dict(target={"claim_id": "CL-001"}),
-                  "halloween": dict(patient_id="P-002", image_id="IMG-003", target={"compare_image_id": "IMG-002"})}
+                  "halloween": dict(patient_id="P-002", image_id="IMG-003", target={"compare_image_id": "IMG-002"}),
+                  "ask": dict(patient_id="P-006")}
         self.assertEqual(set(bodies), set(SKILL_FOR))
         allowed = [APP_ROOT.resolve(), TEST_DATA.resolve(), self.ctx.data_dir.resolve()]
         for action, b in bodies.items():
@@ -1019,7 +1100,7 @@ class TestAgentReach(Base):
                 self.assertIn(f"name: {skill}", skill_md.read_text())
             else:
                 self.assertNotIn("load_resource", text, action)
-            if action in ("analyze_image", "draft_claim_packet", "draft_note"):
+            if action in ("analyze_image", "draft_claim_packet"):
                 contract = APP_ROOT.resolve() / "skills" / "dental-image-analysis" / "references" / "contract.md"
                 self.assertIn(f"Result contract (open): {contract}", text, action)
                 self.assertTrue(contract.is_file())
@@ -1034,8 +1115,7 @@ class TestAgentReach(Base):
         (root / "xray" / "ok.jpg").write_bytes(b"\xff\xd8\xff")
         (root / "xray" / "extra.jpg").write_bytes(b"\xff\xd8\xff")
         (root / "manifest.json").write_text(json.dumps([GOOD_ENTRY]))
-        s, b = await self.put("/settings", {"user_id": OFFICE, "test_data_root": str(root)})
-        self.assertEqual(s, 200, b)
+        set_root(self.ctx, root)
         s, b = await self.post("/patients/P-004/images", {"user_id": DENTIST, "path": "test-data/xray/extra.jpg", "type": "xray"})
         self.assertEqual((s, b["code"]), (400, "not_in_manifest"))
         s, b = await self.post("/patients/P-004/images", {"user_id": DENTIST, "path": "test-data/xray/ok.jpg", "type": "xray"})
@@ -1059,12 +1139,6 @@ class TestDroppedEmptyFields(unittest.TestCase):
     RID = "R-14ea699279ce"
 
     def setUp(self):
-        import subprocess, sys
-        self.tmp = Path(tempfile.mkdtemp(prefix="dc-save-"))
-        self.app = self.tmp / "app"
-        shutil.copytree(APP_ROOT / "backend", self.app / "backend", ignore=shutil.ignore_patterns("__pycache__", "tests"))
-        shutil.copytree(APP_ROOT / "skills", self.app / "skills")
-        self.sys, self.subprocess = sys, subprocess
         self.result = {  # the R-14ea699279ce result as dispatched: no notes_considered
             "image_path": "test-data/xray/periapical/commons_xray_dental_calculus.jpg", "image_type": "xray",
             "findings": [{"tooth": None, "tooth_universal": None, "finding": "Possible subgingival calculus",
@@ -1073,26 +1147,12 @@ class TestDroppedEmptyFields(unittest.TestCase):
                           "confidence": "low", "location_note": "Interproximal crest"}],
             "follow_ups": ["Dentist to confirm tooth numbers"], "disclaimer": checks.DISCLAIMER}
 
-    def tearDown(self):
-        shutil.rmtree(self.tmp, ignore_errors=True)
-
     def stdio(self, result, n=0):
-        rid = "R-14ea6992%04x" % n if n else self.RID
-        run_dir = self.app / "data" / "runs" / rid
-        run_dir.mkdir(parents=True)
-        (run_dir / "expect.json").write_text(json.dumps({"run_id": rid, "action": "analyze_image",
-                                                         "image_path": self.result["image_path"]}))
-        msgs = [{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}},
-                {"jsonrpc": "2.0", "id": 2, "method": "tools/call",
-                 "params": {"name": "save_analysis", "arguments": {"run_id": rid, "result": result}}}]
-        out = self.subprocess.run([self.sys.executable, str(self.app / "backend" / "mcp_server.py")], cwd="/",
-                                  input="\n".join(json.dumps(m) for m in msgs) + "\n",
-                                  capture_output=True, text=True, timeout=30).stdout.splitlines()
-        res = json.loads(out[1])["result"]
-        body = json.loads(res["content"][0]["text"])
-        inbox = self.app / "data" / "inbox" / f"{rid}.json"
-        saved = json.loads(inbox.read_text())["payload"]["result"] if inbox.exists() else None
-        return res["isError"], body, saved
+        """0.4: what the engine does with a reply's block: check_payload fills, then checks."""
+        payload = {"result": copy.deepcopy(result)}
+        bad = checks.check_payload("save_analysis", "analyze_image", payload, {"image_path": self.result["image_path"]})
+        body = {"ok": True} if bad is None else {"ok": False, "code": bad[0]}
+        return bad is not None, body, payload["result"] if bad is None else None
 
     def without(self, *keys, finding_keys=()):
         r = copy.deepcopy(self.result)
@@ -1107,7 +1167,7 @@ class TestDroppedEmptyFields(unittest.TestCase):
         err, body, saved = self.stdio(self.without("notes_considered"))
         self.assertEqual((err, body["ok"]), (False, True), body)
         self.assertEqual(saved["notes_considered"], [])
-        self.assertIsNone(checks.check_result(saved))  # the backend's second check on the inbox file
+        self.assertIsNone(checks.check_result(saved))
         bad = checks.check_payload("save_analysis", "analyze_image", {"result": saved},
                                    {"image_path": self.result["image_path"]})
         self.assertIsNone(bad)
@@ -1178,7 +1238,7 @@ class TestFilesToOpen(Base):
             self.assertIn(SEE_RULE, lines)
         # any test-data/ path left is only a value to copy
         for ln in lines:
-            if '"test-data/' in ln:
+            if '"test-data/' in ln and "(in this message)" not in ln:  # inline JSON in a tool-less one-shot
                 self.assertIn("a value to copy, not a file to open", ln)
 
     def img(self, iid):
@@ -1207,9 +1267,8 @@ class TestFilesToOpen(Base):
         self.check(self.prompt("halloween", patient_id="P-002", image_id="IMG-003", target={"compare_image_id": "IMG-002"}),
                    [self.img("IMG-003"), self.img("IMG-002")])
         rid_text = self.prompt("draft_note", image_id="IMG-001")
-        note_json = rid_text.split("Result JSON (open): ", 1)[1].split("\n")[0]
-        self.check(rid_text, [note_json])
-        self.assertTrue(note_json.endswith("current_result.json"))
+        self.check(rid_text, [])  # one-shot: no tools, so the result JSON is in the message
+        self.assertIn("Result JSON (in this message): {", rid_text)
         await self.unseed("IMG-001")
         claim = self.prompt("draft_claim_packet", target={"claim_id": "CL-001"})
         plan = str(self.app.resolve_test_file("test-data/note/synthetic_treatment_plan_001.md"))
@@ -1221,20 +1280,19 @@ class TestFilesToOpen(Base):
 class TestFix034(Base):
     """FIX-0.3.4: chat agent name, post-op without medical history, Halloween title, plain paths."""
 
-    def test_chat_and_commands_name_the_declared_agent(self):
+    def test_04_no_chat_entry_points_and_short_agent_names(self):
+        """0.4 point 1: no commands, panel tab or store server; turns pass the short own-agent names."""
         from kiro_crew.apps.manifest import AppManifest
-        from kiro_crew.apps.manifest_containment import _declared_agent_names
-        declared = json.loads((APP_ROOT / "agents" / "dental-analyst.json").read_text())["name"]
-        own = _declared_agent_names(["agents/dental-analyst.json"], APP_ROOT)
-        ui = (APP_ROOT / "ui" / "src" / "shared.tsx").read_text()
-        self.assertIn(f"export const AGENT = '{declared}'", ui)  # Ask Kiro and "Ask in chat instead"
-        cmds = AppManifest.from_json_file(APP_ROOT / "app.json").contributes.commands
-        self.assertEqual(len(cmds), 4)
-        for c in cmds:
-            self.assertEqual(c.agent, declared, c.id)
-            self.assertIn(c.agent, own, c.id)
-        from backend import engine
-        self.assertEqual(engine.AGENT, "dental-crew--dental-analyst")  # app turns keep the file name
+        m = json.loads((APP_ROOT / "app.json").read_text())
+        self.assertNotIn("mcpServers", m)
+        self.assertNotIn("dependencies", m)
+        self.assertEqual(set(m["contributes"]), {"fileMenuItems"})
+        self.assertNotIn("events", m["permissions"])
+        self.assertEqual((m["permissions"]["network"], m["permissions"]["jobs"], m["version"]), (False, True, "0.4.0"))
+        self.assertFalse(AppManifest.from_json_file(APP_ROOT / "app.json").contributes.commands)
+        self.assertEqual(set(engine.AGENT_FOR.values()), {"reader-vision", "reader-text"})
+        self.assertFalse((APP_ROOT / "backend" / "mcp_server.py").exists())
+        self.assertFalse((APP_ROOT / "agents" / "dental-analyst.json").exists())
 
     async def test_post_op_prompt_has_no_medical_history(self):
         target = {"claim_id": None, "message_id": "M-006", "compare_image_id": None}
@@ -1308,58 +1366,173 @@ class TestSaveCaps(unittest.TestCase):
         bad = dict(good_halloween(), poem="Ask for D1110 tonight")
         self.assertEqual(checks.check_payload("save_halloween", "halloween", bad, {})[0], "cdt_code_found")
 
-    def test_refusal_reaches_the_agent_with_its_reason(self):
-        tmp = Path(tempfile.mkdtemp())
-        try:
-            d = tmp / "runs" / "R-000000000002"
-            d.mkdir(parents=True)
-            (d / "expect.json").write_text(json.dumps({"run_id": "R-000000000002", "action": "analyze_image", **self.expect}))
-            r = copy.deepcopy(self.result)
-            r["findings"][0]["finding"] = "Use D2391"
-            out = mcp_server.call_tool("save_analysis", {"run_id": "R-000000000002", "result": r}, data_dir=str(tmp))
-            body = json.loads(out["content"][0]["text"])
-            self.assertEqual((out["isError"], body["code"]), (True, "cdt_code_found"))
-            self.assertIn("D2391", body["message"])
-            self.assertFalse((tmp / "inbox" / "R-000000000002.json").exists())
-        finally:
-            shutil.rmtree(tmp, ignore_errors=True)
 
+class TestChecks(unittest.TestCase):
+    """The 0.3 save-tool checks, now run on each reply's json block."""
 
-class TestMcpChecks(unittest.TestCase):
-    def setUp(self):
-        self.tmp = Path(tempfile.mkdtemp())
-        self.run_dir = self.tmp / "runs" / "R-000000000001"
-        self.run_dir.mkdir(parents=True)
+    def code(self, tool, action, expect=None, **payload):
+        bad = checks.check_payload(tool, action, payload, expect or {})
+        return bad[0] if bad else "ok"
 
-    def tearDown(self):
-        shutil.rmtree(self.tmp, ignore_errors=True)
-
-    def expect(self, action, **extra):
-        (self.run_dir / "expect.json").write_text(json.dumps({"run_id": "R-000000000001", "action": action, **extra}))
-
-    def code(self, tool, **args):
-        out = mcp_server.call_tool(tool, {"run_id": "R-000000000001", **args}, data_dir=str(self.tmp))
-        return json.loads(out["content"][0]["text"]).get("code", "ok")
-
-    def test_gate_and_refusal_codes(self):
-        self.assertEqual(self.code("save_note_draft", **good_note()), "unknown_run")
-        self.assertEqual(mcp_server.call_tool("save_note_draft", {"run_id": "../x"}, str(self.tmp))["isError"], True)
-        self.expect("draft_note")
-        self.assertEqual(self.code("save_analysis", result={}), "wrong_action")
-        self.assertEqual(self.code("save_note_draft", title="t", markdown="Use D2391.\n" + checks.DISCLAIMER), "cdt_code_found")
-        self.assertEqual(self.code("save_note_draft", title="t", markdown="no line"), "missing_last_line")
-        self.assertEqual(self.code("save_note_draft", title="t" * 121, markdown="x"), "too_long")
-        self.assertEqual(self.code("save_note_draft", **good_note()), "ok")
-        self.expect("halloween")
+    def test_refusal_codes(self):
+        n = "save_note_draft"
+        self.assertEqual(self.code(n, "draft_note", title="t", markdown="Use D2391.\n" + checks.DISCLAIMER), "cdt_code_found")
+        self.assertEqual(self.code(n, "draft_note", title="t", markdown="no line"), "missing_last_line")
+        self.assertEqual(self.code(n, "draft_note", title="t" * 121, markdown="x"), "too_long")
+        self.assertEqual(self.code(n, "draft_note", **good_note()), "ok")
         bad = dict(good_halloween(), svg='<svg viewBox="0 0 1 1"><script>x</script></svg>')
-        self.assertEqual(self.code("save_halloween", **bad), "svg_unsafe")
-        self.assertEqual(self.code("save_halloween", **dict(good_halloween(), poem="no pain here")), "banned_word")
-        self.expect("analyze_image", image_path="test-data/a.jpg")
+        self.assertEqual(self.code("save_halloween", "halloween", **bad), "svg_unsafe")
+        self.assertEqual(self.code("save_halloween", "halloween", **dict(good_halloween(), poem="no pain here")), "banned_word")
         result = json.loads((BATCH / "commons_basic_panoramic_radiograph.json").read_text())
-        self.assertEqual(self.code("save_analysis", result=result), "image_mismatch")
-        self.assertEqual(self.code("save_analysis", result={"x": 1}), "schema_invalid")
-        (self.run_dir / "done").write_text("x")
-        self.assertEqual(self.code("save_analysis", result=result), "run_closed")
+        self.assertEqual(self.code("save_analysis", "analyze_image", {"image_path": "test-data/a.jpg"}, result=result), "image_mismatch")
+        self.assertEqual(self.code("save_analysis", "analyze_image", result={"x": 1}), "schema_invalid")
+        self.assertEqual(checks.check_payload("save_analysis", "analyze_image", ["x"], {})[0], "schema_invalid")
+        self.assertEqual(engine.check_answer({"answer": "ok"}), None)
+        self.assertEqual(engine.check_answer({"answer": "ok", "x": 1})[0], "schema_invalid")
+
+
+class TestV04(Base):
+    """0.4: runs v2 migration, settings -> config.json, file menu, debug view (spec sections 1, 4, 6, 7)."""
+
+    OLD = Path(__file__).parent / "runs_0_3_4.json"  # a copy of the 16 runs the owner's 0.3.4 holds
+
+    async def put_runs(self, runs, migrations=None):
+        async with self.app.store.lock:
+            self.app.store.put("runs", runs)
+            self.app.store.put("migrations", migrations or {})
+
+    async def restart(self):
+        await hooks.on_shutdown(self.ctx)
+        self.ctx = make_ctx(self.ctx.data_dir)
+        await hooks.on_startup(self.ctx)
+        self.app = core.get_app(self.ctx)
+        await self.client.close()
+        self.client = await make_client(routes.register_routes(self.ctx), self.ctx)
+
+    async def test_migration_on_copy_of_16_runs(self):
+        from backend.store import migrate_runs_v2
+        old = json.loads(self.OLD.read_text())
+        self.assertEqual(len(old), 16)
+        # as on the owner's 0.3.4: no pre-runs-v2 copy yet (setUp's fresh start made one of an empty store)
+        made = self.ctx.data_dir / "backups" / "pre-runs-v2"
+        made.rename(made.with_name("fresh-start-copy"))
+        await self.put_runs(copy.deepcopy(old))
+        async with self.app.store.lock:
+            out = migrate_runs_v2(self.app.store, now_iso())
+        self.assertEqual(out, {"applied": True, "runs": 16})
+        new = self.app.store.get("runs")
+        self.assertEqual(set(new), set(old))
+        for rid, r in old.items():
+            n = new[rid]
+            self.assertEqual((n["v"], n["job_id"], n["model"], n["runner"]), (2, None, None, "agent:dental-analyst"))
+            self.assertNotIn("agent", n)
+            for k in ("output", "error", "state", "created_at", "finished_at", "reply_excerpt", "patient_id", "image_id"):
+                self.assertEqual(n[k], r[k], (rid, k))
+        backup = self.ctx.data_dir / "backups" / "pre-runs-v2" / "runs.json"
+        self.assertEqual(json.loads(backup.read_text()), old)  # the 0.3.4 copy, taken before the change
+        writes = len(self.ctx.storage.writes)
+        async with self.app.store.lock:
+            self.assertEqual(migrate_runs_v2(self.app.store, now_iso())["applied"], False)
+        self.assertEqual(len(self.ctx.storage.writes), writes)  # second start writes nothing
+
+    async def test_startup_migrates_live_v1_run_and_keeps_drafts(self):
+        live = {"id": "R-00000000beef", "action": "analyze_image", "state": "running", "patient_id": "P-001",
+                "image_id": "IMG-001", "target": {"claim_id": None, "message_id": None, "compare_image_id": None},
+                "created_by": DENTIST, "created_at": now_iso(), "started_at": now_iso(), "finished_at": None,
+                "session_key": "dental-crew-R-00000000beef", "agent": "dental-crew--dental-analyst",
+                "provider_notice_ack": True, "output": None, "error": None, "reply_excerpt": None, "question": None}
+        await self.put_runs({live["id"]: live})
+        before = {k: self.app.store.get(k) for k in ("analyses", "findings", "claims", "halloween", "messages", "patients")}
+        await self.restart()
+        r = self.app.store.get("runs")[live["id"]]
+        self.assertEqual((r["v"], r["state"], r["error"]["code"]), (2, "failed", "gateway_restart"))
+        self.assertTrue(r["finished_at"])
+        for k, v in before.items():
+            self.assertEqual(self.app.store.get(k), v, k)
+        self.assertTrue((self.ctx.data_dir / "backups" / "pre-runs-v2" / "runs.json").is_file())
+
+    async def test_settings_copied_to_config_once(self):
+        (self.ctx.data_dir / "config.json").unlink()
+        async with self.app.store.lock:
+            self.app.store.put("settings", {"test_data_root": str(TEST_DATA)})
+        await self.restart()
+        self.assertEqual(json.loads((self.ctx.data_dir / "config.json").read_text()), {"test_data_root": str(TEST_DATA)})
+        set_root(self.ctx, "")  # the owner cleared it on purpose ("" is not absent)
+        (self.ctx.data_dir / "config.json").write_text(json.dumps({"test_data_root": "/x/test-data"}))
+        await self.restart()
+        self.assertEqual(self.app.settings(), {"test_data_root": "/x/test-data"})  # present: never overwritten
+
+    async def test_config_rechecked_on_every_use(self):
+        s, _ = await self.get("/images/IMG-001/file")
+        self.assertEqual(s, 200)
+        for bad in ("not json", "[1]", json.dumps({"test_data_root": 5}), json.dumps({"test_data_root": "/etc"}),
+                    json.dumps({"test_data_root": "x" * 70000})):
+            (self.ctx.data_dir / "config.json").write_text(bad)  # an unchecked owner PUT, no restart
+            s, b = await self.get("/images/IMG-001/file")
+            self.assertEqual((s, b["code"]), (409, "test_data_root_unset"), bad[:30])
+            s, b = await self.start(action="analyze_image", patient_id="P-001", image_id="IMG-001")
+            self.assertEqual((s, b["code"]), (409, "test_data_root_unset"), bad[:30])
+        # a real test-data folder whose manifest goes bad later is refused at the next use
+        root = self.tmp / "later" / "test-data"
+        shutil.copytree(TEST_DATA, root)
+        set_root(self.ctx, root)
+        s, _ = await self.get("/images/IMG-001/file")
+        self.assertEqual(s, 200)
+        (root / "manifest.json").write_text("{}")
+        s, b = await self.get("/images/IMG-001/file")
+        self.assertEqual((s, b["code"]), (409, "test_data_root_unset"))
+
+    async def test_file_read(self):
+        _, img = self.app.find_image("IMG-001")
+        abs_path = str(self.app.resolve_test_file(img["path"]))
+        for path in (abs_path, img["path"], img["path"][len("test-data/"):]):
+            s, b = await self.post("/file-read", {"item_id": "x", "surface": "file-overflow", "path": path, "kind": "file"})
+            self.assertEqual((s, b["url"]), (200, "/apps/dental-crew#/imaging/IMG-001"), path)
+            self.assertIn("IMG-001", b["message"])
+        outside = self.tmp / "outside.jpg"
+        outside.write_bytes(b"\xff\xd8\xff")
+        cases = [(str(outside), 400, "outside_test_data"), ("/etc/hosts", 400, "outside_test_data"),
+                 ("test-data/../README.md", 400, "outside_test_data"), (abs_path + "/../../../../README.md", 400, "outside_test_data"),
+                 (str(TEST_DATA / "manifest.json"), 400, "bad_request"),  # in test-data, but no chart holds it
+                 (str(TEST_DATA / "xray" / "none.jpg"), 404, "file_missing")]
+        for path, status, code in cases:
+            s, b = await self.post("/file-read", {"path": path})
+            self.assertEqual((s, b["code"]), (status, code), path)
+        s, b = await self.post("/file-read", {"paths": [abs_path]})
+        self.assertEqual((s, b["code"]), (400, "missing_field"))
+        set_root(self.ctx, "")
+        s, b = await self.post("/file-read", {"path": abs_path})
+        self.assertEqual((s, b["code"]), (409, "test_data_root_unset"))
+        self.assertEqual(self.app.store.get("runs"), {})  # the file menu starts nothing
+
+    async def test_debug_owner_check(self):
+        self.scripted(lambda: {"answer": "No alerts."})
+        s, b = await self.start(action="ask", patient_id="P-006", question="Any alerts?")
+        rid = b["run"]["id"]
+        await self.finished(rid)
+        await self.job_status(rid, "done")
+        s, b = await self.get("/debug/runs")
+        self.assertEqual((s, b["runs"][0]["id"], b["runs"][0]["job_status"]), (200, rid, "done"))
+        s, b = await self.get(f"/debug/runs/{rid}")
+        self.assertEqual(s, 200)
+        self.assertIn('"answer": "No alerts."', b["reply"])
+        self.assertTrue(b["prompt"].startswith(f"Run id: {rid}."))
+        self.assertEqual(self.ctx.require_owner.asked, ["debug", "debug"])
+        self.ctx.require_owner.owner = False
+        for path in ("/debug/runs", f"/debug/runs/{rid}"):
+            s, b = await self.get(path)
+            self.assertEqual((s, b["code"]), (403, "owner_only"), path)
+        del self.ctx.require_owner  # fails closed without the host gate
+        s, b = await self.get("/debug/runs")
+        self.assertEqual((s, b["code"]), (403, "owner_only"))
+        s, _ = await self.get("/runs")
+        self.assertEqual(s, 200)  # the normal run list is not owner-only
+
+    async def test_health_shape(self):
+        _, h = await self.get("/health")
+        self.assertEqual(set(h), {"ok", "synthetic", "store_version", "seeded_at", "fixture_schema", "test_data_root_set",
+                                  "test_data_root_ok", "runs_active", "jobs_ok", "degraded"})
+        self.assertEqual((h["synthetic"], h["jobs_ok"]), (True, True))
 
 
 class TestStaticRules(unittest.TestCase):
@@ -1369,12 +1542,10 @@ class TestStaticRules(unittest.TestCase):
             self.assertIsNone(banned.search(f.read_text()), f)
         self.assertNotIn("aiohttp.ClientSession", (APP_ROOT / "backend" / "routes.py").read_text())
 
-    def test_mcp_server_is_stdlib_only(self):
+    def test_checks_is_stdlib_only(self):
         import sys
-        stdlib = set(sys.stdlib_module_names) | {"checks"}
-        for name in ("mcp_server.py", "checks.py"):
-            mods = re.findall(r"^\s*(?:import|from)\s+([a-zA-Z_]+)", (APP_ROOT / "backend" / name).read_text(), re.M)
-            self.assertLessEqual(set(mods), stdlib, name)
+        mods = re.findall(r"^\s*(?:import|from)\s+([a-zA-Z_]+)", (APP_ROOT / "backend" / "checks.py").read_text(), re.M)
+        self.assertLessEqual(set(mods), set(sys.stdlib_module_names))
 
 
 if __name__ == "__main__":

@@ -6,7 +6,7 @@ import re
 import logging
 from pathlib import Path
 
-from .store import Store
+from .store import Store, read_config
 
 APP_NAME = "dental-crew"
 APP_ROOT = Path(__file__).resolve().parent.parent
@@ -83,12 +83,13 @@ class App:
         raise ApiError(404, "not_found", "That image is not on file.", kind="image")
 
     def settings(self) -> dict:
-        return self.store.get("settings")
+        """0.4: data/config.json, read fresh on every use (spec section 7). Untrusted."""
+        return read_config(self.data_dir)
 
     def test_root(self) -> Path:
         """The owner's test-data folder, checked again on every use (build review r3 #5, #6, #8)."""
         root = self.settings().get("test_data_root") or ""
-        if not root:
+        if not root or not isinstance(root, str):
             raise ApiError(409, "test_data_root_unset",
                            "The test-data folder is not set. Set it in About, under Settings, then try again.")
         try:

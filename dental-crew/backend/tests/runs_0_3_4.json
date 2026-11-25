@@ -1,0 +1,418 @@
+{
+  "R-4af0e5709400": {
+    "id": "R-4af0e5709400",
+    "action": "analyze_image",
+    "state": "failed",
+    "patient_id": "P-011",
+    "image_id": "IMG-014",
+    "target": {
+      "claim_id": null,
+      "message_id": null,
+      "compare_image_id": null
+    },
+    "created_by": "prov-1",
+    "created_at": "2026-11-23T16:57:13-08:00",
+    "started_at": "2026-11-23T16:57:13-08:00",
+    "finished_at": "2026-11-23T17:01:08-08:00",
+    "session_key": "dental-crew-R-4af0e5709400",
+    "agent": "dental-crew--dental-analyst",
+    "provider_notice_ack": true,
+    "output": null,
+    "error": {
+      "code": "no_output",
+      "message": "The agent finished but did not save a result. If the save approval was refused or not answered in 3 minutes, that is why. Try again."
+    },
+    "reply_excerpt": "You rejected the save_analysis call, so nothing was saved for run R-4af0e5709400.\n\nTwo problems came up before the save, and they may matter for your review:\n- **Missing skill:** the dental-image-analysis skill isn't available in this environment, so I wrote the findings without it.\n- **Missing schema:** docs/CONTRACT.md isn't in the workspace either, and the workspace folder is empty. I had to gu",
+    "question": null
+  },
+  "R-0d9e1e92ed78": {
+    "id": "R-0d9e1e92ed78",
+    "action": "analyze_image",
+    "state": "failed",
+    "patient_id": "P-011",
+    "image_id": "IMG-014",
+    "target": {
+      "claim_id": null,
+      "message_id": null,
+      "compare_image_id": null
+    },
+    "created_by": "prov-1",
+    "created_at": "2026-11-23T17:21:45-08:00",
+    "started_at": "2026-11-23T17:21:45-08:00",
+    "finished_at": "2026-11-23T17:24:33-08:00",
+    "session_key": "dental-crew-R-0d9e1e92ed78",
+    "agent": "dental-crew--dental-analyst",
+    "provider_notice_ack": true,
+    "output": null,
+    "error": {
+      "code": "no_output",
+      "message": "The agent finished but did not save a result. If the save approval was refused or not answered in 3 minutes, that is why. Try again."
+    },
+    "reply_excerpt": "I haven't saved anything for run R-0d9e1e92ed78. Every save_analysis call was rejected, so nothing is stored for this run.\n\nThe dental-image-analysis skill isn't available here. It's not in my resource list and isn't in the workspace, which is empty. The schema the save tool refers to, docs/CONTRACT.md, isn't there either. I worked out the format by trial and error. Each rejected call named the ne",
+    "question": null
+  },
+  "R-9ce66aa276bf": {
+    "id": "R-9ce66aa276bf",
+    "action": "analyze_image",
+    "state": "failed",
+    "patient_id": "P-011",
+    "image_id": "IMG-014",
+    "target": {
+      "claim_id": null,
+      "message_id": null,
+      "compare_image_id": null
+    },
+    "created_by": "prov-1",
+    "created_at": "2026-11-23T17:25:00-08:00",
+    "started_at": "2026-11-23T17:25:00-08:00",
+    "finished_at": "2026-11-23T17:27:11-08:00",
+    "session_key": "dental-crew-R-9ce66aa276bf",
+    "agent": "dental-crew--dental-analyst",
+    "provider_notice_ack": true,
+    "output": null,
+    "error": {
+      "code": "no_output",
+      "message": "The agent finished but did not save a result. If the save approval was refused or not answered in 3 minutes, that is why. Try again."
+    },
+    "reply_excerpt": "I haven't saved anything for run R-9ce66aa276bf. Two problems came up that I need you to decide on.\n\n1. **The dental-image-analysis skill isn't available.** No skills are installed in this environment, and nothing by that name exists in the workspace, which is empty. You asked me to use it for every image, so any result I save now would skip that requirement.\n2. **I don't have the result format.**",
+    "question": null
+  },
+  "R-14ea699279ce": {
+    "id": "R-14ea699279ce",
+    "action": "analyze_image",
+    "state": "failed",
+    "patient_id": "P-011",
+    "image_id": "IMG-014",
+    "target": {
+      "claim_id": null,
+      "message_id": null,
+      "compare_image_id": null
+    },
+    "created_by": "prov-1",
+    "created_at": "2026-11-23T20:04:53-08:00",
+    "started_at": "2026-11-23T20:04:53-08:00",
+    "finished_at": "2026-11-23T20:06:12-08:00",
+    "session_key": "dental-crew-R-14ea699279ce",
+    "agent": "dental-crew--dental-analyst",
+    "provider_notice_ack": true,
+    "output": null,
+    "error": {
+      "code": "no_output",
+      "message": "The agent finished but did not save a result. If the save approval was refused or not answered in 3 minutes, that is why. Try again."
+    },
+    "reply_excerpt": "I couldn't save the result. The `save_analysis` store tool rejected it three times, so nothing is stored for run R-14ea699279ce.\n\n**Why it failed:** the tool's input checker keeps reporting `$: missing notes_considered`, even though the field was in the request as an empty list (`[]`). The empty list and the `tooth: null` values seem to be dropped before the request reaches the store. When I sent ",
+    "question": null
+  },
+  "R-0a3fa8d2ec48": {
+    "id": "R-0a3fa8d2ec48",
+    "action": "draft_claim_packet",
+    "state": "failed",
+    "patient_id": "P-001",
+    "image_id": null,
+    "target": {
+      "claim_id": "CL-001",
+      "message_id": null,
+      "compare_image_id": null
+    },
+    "created_by": "prov-1",
+    "created_at": "2026-11-23T20:17:42-08:00",
+    "started_at": "2026-11-23T20:17:42-08:00",
+    "finished_at": "2026-11-23T20:22:56-08:00",
+    "session_key": "dental-crew-R-0a3fa8d2ec48",
+    "agent": "dental-crew--dental-analyst",
+    "provider_notice_ack": true,
+    "output": null,
+    "error": {
+      "code": "timeout",
+      "message": "The agent took too long. It may have been waiting for a tool approval. Try again."
+    },
+    "reply_excerpt": null,
+    "question": null
+  },
+  "R-e5818d6debcf": {
+    "id": "R-e5818d6debcf",
+    "action": "draft_claim_packet",
+    "state": "succeeded",
+    "patient_id": "P-001",
+    "image_id": null,
+    "target": {
+      "claim_id": "CL-001",
+      "message_id": null,
+      "compare_image_id": null
+    },
+    "created_by": "prov-1",
+    "created_at": "2026-11-23T22:29:15-08:00",
+    "started_at": "2026-11-23T22:29:15-08:00",
+    "finished_at": "2026-11-23T22:30:06-08:00",
+    "session_key": "dental-crew-R-e5818d6debcf",
+    "agent": "dental-crew--dental-analyst",
+    "provider_notice_ack": true,
+    "output": {
+      "kind": "claim_packet",
+      "id": "CL-001"
+    },
+    "error": null,
+    "reply_excerpt": "saved",
+    "question": null
+  },
+  "R-f596ee718f2b": {
+    "id": "R-f596ee718f2b",
+    "action": "draft_post_op",
+    "state": "succeeded",
+    "patient_id": "P-001",
+    "image_id": null,
+    "target": {
+      "claim_id": null,
+      "message_id": "M-006",
+      "compare_image_id": null
+    },
+    "created_by": "prov-1",
+    "created_at": "2026-11-23T22:39:04-08:00",
+    "started_at": "2026-11-23T22:39:04-08:00",
+    "finished_at": "2026-11-23T22:39:30-08:00",
+    "session_key": "dental-crew-R-f596ee718f2b",
+    "agent": "dental-crew--dental-analyst",
+    "provider_notice_ack": true,
+    "output": {
+      "kind": "message",
+      "id": "M-006"
+    },
+    "error": null,
+    "reply_excerpt": "saved",
+    "question": null
+  },
+  "R-84c881cc2397": {
+    "id": "R-84c881cc2397",
+    "action": "halloween",
+    "state": "succeeded",
+    "patient_id": "P-002",
+    "image_id": "IMG-003",
+    "target": {
+      "claim_id": null,
+      "message_id": null,
+      "compare_image_id": "IMG-002"
+    },
+    "created_by": "prov-1",
+    "created_at": "2026-11-23T22:39:52-08:00",
+    "started_at": "2026-11-23T22:39:52-08:00",
+    "finished_at": "2026-11-23T22:40:37-08:00",
+    "session_key": "dental-crew-R-84c881cc2397",
+    "agent": "dental-crew--dental-analyst",
+    "provider_notice_ack": true,
+    "output": {
+      "kind": "halloween",
+      "id": "H-bd98429a"
+    },
+    "error": null,
+    "reply_excerpt": "saved",
+    "question": null
+  },
+  "R-fcf9b9bae116": {
+    "id": "R-fcf9b9bae116",
+    "action": "halloween",
+    "state": "succeeded",
+    "patient_id": "P-002",
+    "image_id": "IMG-003",
+    "target": {
+      "claim_id": null,
+      "message_id": null,
+      "compare_image_id": "IMG-002"
+    },
+    "created_by": "prov-1",
+    "created_at": "2026-11-23T22:40:53-08:00",
+    "started_at": "2026-11-23T22:40:53-08:00",
+    "finished_at": "2026-11-23T22:41:29-08:00",
+    "session_key": "dental-crew-R-fcf9b9bae116",
+    "agent": "dental-crew--dental-analyst",
+    "provider_notice_ack": true,
+    "output": {
+      "kind": "halloween",
+      "id": "H-ffedf628"
+    },
+    "error": null,
+    "reply_excerpt": "saved",
+    "question": null
+  },
+  "R-9899aea669b9": {
+    "id": "R-9899aea669b9",
+    "action": "analyze_image",
+    "state": "succeeded",
+    "patient_id": "P-008",
+    "image_id": "IMG-009",
+    "target": {
+      "claim_id": null,
+      "message_id": null,
+      "compare_image_id": null
+    },
+    "created_by": "prov-1",
+    "created_at": "2026-11-23T22:42:48-08:00",
+    "started_at": "2026-11-23T22:42:48-08:00",
+    "finished_at": "2026-11-23T22:44:04-08:00",
+    "session_key": "dental-crew-R-9899aea669b9",
+    "agent": "dental-crew--dental-analyst",
+    "provider_notice_ack": true,
+    "output": {
+      "kind": "analysis",
+      "id": "AN-8ebd26cc"
+    },
+    "error": null,
+    "reply_excerpt": "saved",
+    "question": null
+  },
+  "R-90b42324e963": {
+    "id": "R-90b42324e963",
+    "action": "analyze_image",
+    "state": "succeeded",
+    "patient_id": "P-011",
+    "image_id": "IMG-014",
+    "target": {
+      "claim_id": null,
+      "message_id": null,
+      "compare_image_id": null
+    },
+    "created_by": "prov-1",
+    "created_at": "2026-11-23T22:45:21-08:00",
+    "started_at": "2026-11-23T22:45:21-08:00",
+    "finished_at": "2026-11-23T22:45:55-08:00",
+    "session_key": "dental-crew-R-90b42324e963",
+    "agent": "dental-crew--dental-analyst",
+    "provider_notice_ack": true,
+    "output": {
+      "kind": "analysis",
+      "id": "AN-7f7e5632"
+    },
+    "error": null,
+    "reply_excerpt": "saved",
+    "question": null
+  },
+  "R-b12b13e17c8e": {
+    "id": "R-b12b13e17c8e",
+    "action": "draft_note",
+    "state": "succeeded",
+    "patient_id": "P-001",
+    "image_id": "IMG-001",
+    "target": {
+      "claim_id": null,
+      "message_id": null,
+      "compare_image_id": null
+    },
+    "created_by": "prov-1",
+    "created_at": "2026-11-24T02:20:46-08:00",
+    "started_at": "2026-11-24T02:20:46-08:00",
+    "finished_at": "2026-11-24T02:21:16-08:00",
+    "session_key": "dental-crew-R-b12b13e17c8e",
+    "agent": "dental-crew--dental-analyst",
+    "provider_notice_ack": true,
+    "output": {
+      "kind": "note",
+      "id": "N-0d4ee8b1"
+    },
+    "error": null,
+    "reply_excerpt": "saved",
+    "question": null
+  },
+  "R-f945fb70951a": {
+    "id": "R-f945fb70951a",
+    "action": "draft_note",
+    "state": "succeeded",
+    "patient_id": "P-010",
+    "image_id": "IMG-012",
+    "target": {
+      "claim_id": null,
+      "message_id": null,
+      "compare_image_id": null
+    },
+    "created_by": "prov-1",
+    "created_at": "2026-11-24T02:22:20-08:00",
+    "started_at": "2026-11-24T02:22:20-08:00",
+    "finished_at": "2026-11-24T02:22:49-08:00",
+    "session_key": "dental-crew-R-f945fb70951a",
+    "agent": "dental-crew--dental-analyst",
+    "provider_notice_ack": true,
+    "output": {
+      "kind": "note",
+      "id": "N-4c804d69"
+    },
+    "error": null,
+    "reply_excerpt": "saved",
+    "question": null
+  },
+  "R-e4714dbecfac": {
+    "id": "R-e4714dbecfac",
+    "action": "draft_note",
+    "state": "succeeded",
+    "patient_id": "P-011",
+    "image_id": "IMG-014",
+    "target": {
+      "claim_id": null,
+      "message_id": null,
+      "compare_image_id": null
+    },
+    "created_by": "prov-1",
+    "created_at": "2026-11-24T02:52:27-08:00",
+    "started_at": "2026-11-24T02:52:27-08:00",
+    "finished_at": "2026-11-24T02:52:51-08:00",
+    "session_key": "dental-crew-R-e4714dbecfac",
+    "agent": "dental-crew--dental-analyst",
+    "provider_notice_ack": true,
+    "output": {
+      "kind": "note",
+      "id": "N-6750c2b0"
+    },
+    "error": null,
+    "reply_excerpt": "saved",
+    "question": null
+  },
+  "R-92a4b39df227": {
+    "id": "R-92a4b39df227",
+    "action": "halloween",
+    "state": "failed",
+    "patient_id": "P-002",
+    "image_id": "IMG-003",
+    "target": {
+      "claim_id": null,
+      "message_id": null,
+      "compare_image_id": "IMG-002"
+    },
+    "created_by": "prov-1",
+    "created_at": "2026-11-24T12:07:44-08:00",
+    "started_at": "2026-11-24T12:07:44-08:00",
+    "finished_at": "2026-11-24T12:11:17-08:00",
+    "session_key": "dental-crew-R-92a4b39df227",
+    "agent": "dental-crew--dental-analyst",
+    "provider_notice_ack": true,
+    "output": null,
+    "error": {
+      "code": "no_output",
+      "message": "The agent finished but did not save a result. If the save approval was refused or not answered in 3 minutes, that is why. Try again."
+    },
+    "reply_excerpt": "I didn't save the Halloween card for run R-92a4b39df227 because the `save_halloween` call was rejected. Nothing was saved, and I didn't retry.\n\nThe card was ready to go: \"The Moonlit Skeleton Smile\" with a caption, an 8-line poem, a Friendly Skeleton Pianist costume idea and a simple SVG. Tell me if you want me to try the save again or change the content first.\n\nDemo only. Not FDA-cleared. Not for",
+    "question": null
+  },
+  "R-e4cf4c0a2fbb": {
+    "id": "R-e4cf4c0a2fbb",
+    "action": "halloween",
+    "state": "succeeded",
+    "patient_id": "P-002",
+    "image_id": "IMG-003",
+    "target": {
+      "claim_id": null,
+      "message_id": null,
+      "compare_image_id": "IMG-002"
+    },
+    "created_by": "prov-1",
+    "created_at": "2026-11-24T12:15:09-08:00",
+    "started_at": "2026-11-24T12:15:09-08:00",
+    "finished_at": "2026-11-24T12:15:44-08:00",
+    "session_key": "dental-crew-R-e4cf4c0a2fbb",
+    "agent": "dental-crew--dental-analyst",
+    "provider_notice_ack": true,
+    "output": {
+      "kind": "halloween",
+      "id": "H-17334fdb"
+    },
+    "error": null,
+    "reply_excerpt": "saved",
+    "question": null
+  }
+}

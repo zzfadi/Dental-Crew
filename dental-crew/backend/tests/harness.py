@@ -68,7 +68,8 @@ class FakeHealth:
 
 
 class FakeTurns:
-    """ctx.turns stand-in. `script` is an async callable (key, text, run_id) -> reply."""
+    """ctx.turns stand-in. `script` is an async callable (key, text, run_id) -> reply.
+    run_oneshot records key None and agent "kirocrew-lite", as the SDK runs it."""
 
     def __init__(self):
         self.calls: list[dict] = []
@@ -79,11 +80,44 @@ class FakeTurns:
         self.calls.append({"key": key, "text": text, "agent": agent, "timeout_secs": timeout_secs, "run_id": run_id})
         return await self.script(key, text, run_id)
 
+    async def run_oneshot(self, prompt, *, label="oneshot"):
+        run_id = prompt.split("Run id: ", 1)[1].split(".", 1)[0]
+        self.calls.append({"key": None, "text": prompt, "agent": "kirocrew-lite", "label": label,
+                           "timeout_secs": None, "run_id": run_id})
+        return await self.script(None, prompt, run_id)
 
-def make_ctx(data_dir: Path):
-    return SimpleNamespace(name="dental-crew", data_dir=Path(data_dir), storage=FakeStorage(data_dir),
+
+class FakeOwner:
+    """ctx.require_owner stand-in: None for an owner request, else a 403 owner_only response,
+    the shape K dashboard/handlers/_shared.require_owner_dashboard_request returns."""
+
+    def __init__(self):
+        self.owner = True
+        self.asked: list[str] = []
+
+    async def __call__(self, request, operation):
+        self.asked.append(operation)
+        if self.owner:
+            return None
+        return web.json_response({"error": "owner only", "code": "owner_only"}, status=403)
+
+
+def make_ctx(data_dir: Path, jobs: bool = True):
+    """A fake ctx with the host's real JobSDK on its own data folder (as /tmp/v04-probe/p1)."""
+    from kiro_crew.apps.job_sdk import JobSDK
+
+    data_dir = Path(data_dir)
+    return SimpleNamespace(name="dental-crew", data_dir=data_dir, storage=FakeStorage(data_dir),
                            audit=FakeAudit(), scrub=FakeScrub(), health=FakeHealth(), turns=FakeTurns(),
+                           job=JobSDK("dental-crew", data_dir) if jobs else None, require_owner=FakeOwner(),
                            logger=logging.getLogger("test.dental-crew"), config={})
+
+
+def set_root(ctx, root) -> None:
+    """What the gateway's PUT /api/apps/dental-crew/config writes: data/config.json, unchecked."""
+    p = Path(ctx.data_dir) / "config.json"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps({"test_data_root": str(root)}, indent=2) + "\n")
 
 
 def build_http_app(routes, ctx) -> web.Application:

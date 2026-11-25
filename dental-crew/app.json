@@ -1,6 +1,6 @@
 {
   "name": "dental-crew",
-  "version": "0.3.4",
+  "version": "0.4.0",
   "displayName": "Dental Crew",
   "description": "Reads dental X-rays and photos, together with dentist notes and test results, and returns structured findings for dentist review. It never gives a diagnosis.",
   "author": "zzfadi",
@@ -12,18 +12,31 @@
   "minKiroCrewVersion": "0.13.0",
   "defaultEnabled": false,
   "permissions": {
-    "api": ["/api/apps/dental-crew", "/api/apps/dental-crew/*"],
+    "api": [
+      "/api/apps/dental-crew",
+      "/api/apps/dental-crew/*"
+    ],
     "storage": true,
     "agentTurns": true,
+    "jobs": true,
     "network": false
   },
+  "agentReadOnlyDirs": [
+    "kv",
+    "runs",
+    "jobs",
+    "backups"
+  ],
   "agents": [
-    "agents/dental-analyst.json"
+    "agents/reader-vision.json",
+    "agents/reader-text.json",
+    "agents/dental-debug.json"
   ],
   "skills": [
     "skills/dental-image-analysis",
     "skills/halloween-content",
-    "skills/claim-packet"
+    "skills/claim-packet",
+    "skills/dental-crew-dev"
   ],
   "ui": {
     "entry": "dist/index.mjs",
@@ -42,58 +55,40 @@
       "on_shutdown": "backend.hooks:on_shutdown"
     }
   },
-  "mcpServers": {
-    "store": {
-      "command": "python3",
-      "args": ["backend/mcp_server.py"]
+  "setup": {
+    "configSchema": {
+      "type": "object",
+      "properties": {
+        "test_data_root": {
+          "type": "string",
+          "title": "Test data folder",
+          "description": "Full path to the repo's test-data folder."
+        }
+      },
+      "additionalProperties": false
     }
   },
   "contributes": {
-    "commands": [
+    "fileMenuItems": [
       {
-        "id": "dental-analyze",
-        "title": "Dental: read an X-ray or photo",
-        "subtitle": "Images you send go to your agent's model provider. They leave this machine.",
+        "id": "read-xray",
+        "label": "Read X-ray",
         "icon": "ScanLine",
-        "agent": "dental-analyst",
-        "keywords": ["xray", "x-ray", "dental", "radiograph"],
-        "prompt": "Use the dental-image-analysis skill on {argument}. Read only paths under test-data/; if the path is not under test-data/, say so and stop. Findings for dentist review only.",
-        "argument": {"kind": "text", "placeholder": "test-data/xray/...", "hint": "A path under test-data/"}
-      },
-      {
-        "id": "dental-explain",
-        "title": "Dental: explain a finding in plain words",
-        "subtitle": "What you type goes to your agent's model provider. It leaves this machine.",
-        "icon": "MessageCircle",
-        "agent": "dental-analyst",
-        "prompt": "Explain this dental finding in plain words for a patient, without a diagnosis: {argument}",
-        "argument": {"kind": "text", "placeholder": "Third molar tilted forward"}
-      },
-      {
-        "id": "dental-claim",
-        "title": "Dental: help with a claim packet",
-        "subtitle": "Files you share go to your agent's model provider. They leave this machine.",
-        "icon": "FileText",
-        "agent": "dental-analyst",
-        "prompt": "Use the claim-packet skill. Ask me for the result JSON and the treatment plan."
-      },
-      {
-        "id": "dental-halloween",
-        "title": "Dental: make a Halloween smile card",
-        "subtitle": "Photos you send go to your agent's model provider. They leave this machine.",
-        "icon": "Ghost",
-        "agent": "dental-analyst",
-        "prompt": "Use the halloween-content skill. First ask whether the patient agreed."
-      }
-    ],
-    "panelTabs": [
-      {
-        "id": "patient",
-        "title": "Patient",
-        "menuLabel": "Dental patient",
-        "menuDescription": "The patient and image open in Dental",
-        "icon": "Stethoscope",
-        "entry": "dist/panel.mjs"
+        "endpoint": "/api/apps/dental-crew/file-read",
+        "surfaces": [
+          "file-overflow",
+          "tree-context"
+        ],
+        "when": {
+          "extensions": [
+            "jpg",
+            "jpeg",
+            "png"
+          ],
+          "kinds": [
+            "file"
+          ]
+        }
       }
     ]
   }

@@ -272,3 +272,92 @@ def _backup_once(data_dir: Path, sha: str) -> Path:
         shutil.copytree(Path(data_dir) / "kv", tmp)
         tmp.rename(target)
     return target
+
+
+# -- 0.4: run record v2 (spec section 1) and settings -> data/config.json (section 7) ------
+
+RUNS_V2 = "runs-v2"
+LIVE_V1 = ("queued", "running", "saving")
+RESTART_MESSAGE = "Kiro Crew restarted while this run was going. Start it again."
+
+
+def run_v2(r: dict) -> dict:
+    """One 0.3 run record in the v2 shape. Outputs, errors and times are kept as they are."""
+    if r.get("v") == 2:
+        return r
+    state, error = r.get("state"), r.get("error")
+    if state in LIVE_V1:
+        state = "failed"
+        error = {"code": "gateway_restart", "message": RESTART_MESSAGE}
+    out = {k: v for k, v in r.items() if k != "agent"}
+    out.update(v=2, state=state, error=error, job_id=None, model=None,
+               runner="agent:dental-analyst", question=r.get("question"),
+               target={"claim_id": None, "message_id": None, "compare_image_id": None, **(r.get("target") or {})})
+    if state == "failed" and r.get("state") in LIVE_V1:
+        out["finished_at"] = r.get("finished_at") or now_iso()
+    return out
+
+
+def migrate_runs_v2(store: "Store", at: str) -> dict:
+    """Once: copy data/kv to data/backups/pre-runs-v2/, then turn every run into v2.
+
+    Recorded under migrations["runs-v2"]; a second start writes nothing. A copy left by an
+    earlier, half-done start is kept, not replaced (it is the older state). Call under store.lock.
+    """
+    import shutil
+
+    done = store.get("migrations")
+    if not isinstance(done, dict):
+        done = {}
+    if RUNS_V2 in done:
+        return {"applied": False, "runs": 0}
+    target = store.data_dir / "backups" / "pre-runs-v2"
+    kv = store.data_dir / "kv"
+    if not target.exists() and kv.is_dir():
+        tmp = target.with_name(target.name + ".tmp")
+        shutil.rmtree(tmp, ignore_errors=True)
+        shutil.copytree(kv, tmp)
+        tmp.rename(target)
+    runs = store.get("runs")
+    new = {rid: run_v2(r) for rid, r in runs.items()}
+    if new != runs:
+        store.put("runs", new)
+    done[RUNS_V2] = {"applied_at": at, "runs": len(new)}
+    store.put("migrations", done)
+    return {"applied": True, "runs": len(new)}
+
+
+CONFIG_MAX_BYTES = 64 * 1024
+
+
+def read_config(data_dir: Path) -> dict:
+    """data/config.json as the gateway's config route wrote it (K apps/routes_listing.py:459-530).
+
+    Untrusted: any owner PUT lands here unchecked. Callers re-run core.check_root on every use.
+    """
+    p = Path(data_dir) / "config.json"
+    try:
+        if p.stat().st_size > CONFIG_MAX_BYTES:
+            return {}
+        v = json.loads(p.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return v if isinstance(v, dict) else {}
+
+
+def migrate_settings_to_config(store: "Store") -> bool:
+    """Copy test_data_root from the 0.3 settings key into data/config.json when config lacks it."""
+    import os
+    import tempfile
+
+    cfg = read_config(store.data_dir)
+    old = store.get("settings").get("test_data_root") or ""
+    if cfg.get("test_data_root") or not old:
+        return False
+    cfg["test_data_root"] = old
+    store.data_dir.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=store.data_dir, prefix=".config-")
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        f.write(json.dumps(cfg, indent=2) + "\n")
+    os.replace(tmp, store.data_dir / "config.json")
+    return True

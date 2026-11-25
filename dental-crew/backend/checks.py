@@ -1,8 +1,7 @@
-"""Output checks shared by the MCP server and the backend (API section 4).
+"""Output checks for every AI result (0.4: run on the reply's last json block).
 
-Standard library only, and valid on Python 3.9, because the MCP server may run
-on the Mac's plain python3. The backend re-runs these when it reads an inbox
-file; that second check is the one that counts.
+Standard library only. The engine parses the block and calls check_payload with the
+0.3 save-tool names (TOOL_ACTIONS), so the checks are the same ones 0.3.4 used.
 """
 import json
 import os
@@ -88,9 +87,8 @@ def schema_errors(value, schema, path="$"):
     return None
 
 
-# 0.3.3: the host drops an empty list from MCP tool arguments before they reach this
-# server (live run R-14ea699279ce: the model sent "notes_considered": [], the dispatched
-# arguments had no such key). A field the contract lets be empty or null is filled in
+# 0.3.3: the host dropped an empty list from MCP tool arguments (live run R-14ea699279ce).
+# Kept in 0.4 for a reply that leaves one out. A field the contract lets be empty or null is filled in
 # when absent; a present value is never changed, so a wrong one is still refused.
 RESULT_DEFAULTS = {"findings": [], "notes_considered": [], "follow_ups": []}
 FINDING_DEFAULTS = {"tooth": None}

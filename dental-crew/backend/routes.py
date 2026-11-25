@@ -7,7 +7,6 @@ method, path and handler attributes (kiro_crew/apps/route_registry.py:43-66,
 from __future__ import annotations
 
 import base64
-import os
 import re
 import secrets
 from dataclasses import dataclass
@@ -18,12 +17,11 @@ from typing import Any, Callable
 from aiohttp import web
 
 from .core import LICENSE_URLS, PATIENT_TAG, ApiError, check_root, get_app, safe_url, view_label
-from .engine import LIVE
-from .store import PROVIDER_NOTICE, norm_test_path, TZ, build_seed, now_iso, review_of
+from .engine import ACTIONS, LIVE
+from .store import norm_test_path, TZ, build_seed, now_iso, review_of
 
 MAX_IMAGE_BYTES = 15 * 1024 * 1024
 FACT_LABEL = "Demo only. Not FDA-cleared. Not for clinical decisions."
-ACTIONS = ("analyze_image", "draft_claim_packet", "draft_note", "draft_post_op", "halloween")
 
 
 @dataclass(frozen=True)
@@ -49,7 +47,10 @@ def route(method: str, path: str):
                         raise ApiError(400, "bad_request", "The request body is not JSON.")
                     if not isinstance(body, dict):
                         raise ApiError(400, "bad_request", "The request body must be a JSON object.")
-                status, payload = await fn(app, request, body)
+                out = await fn(app, request, body)
+                if isinstance(out, web.StreamResponse):  # the host's own refusal (ctx.require_owner)
+                    return out
+                status, payload = out
                 return web.json_response(payload, status=status)
             except ApiError as e:
                 out = {"error": e.message, "code": e.code}
@@ -128,18 +129,11 @@ async def health(app, request, body):
         root_ok = bool(root) and bool(check_root(root))
     except ApiError:
         root_ok = False
-    inbox = app.data_dir / "inbox"
-    try:
-        inbox.mkdir(parents=True, exist_ok=True)
-        inbox_ok = os.access(inbox, os.W_OK)
-    except OSError:
-        inbox_ok = False
-    return 200, {"ok": app.store.seeded() and app.degraded is None,
+    return 200, {"ok": app.store.seeded() and app.degraded is None, "synthetic": True,
                  "store_version": meta.get("store_version"), "seeded_at": meta.get("seeded_at"),
                  "fixture_schema": meta.get("fixture_schema"), "test_data_root_set": bool(root),
-                 "test_data_root_ok": root_ok,
-                 "runs_active": app.engine.active_count(), "mcp_inbox_ok": inbox_ok,
-                 "degraded": app.degraded}
+                 "test_data_root_ok": root_ok, "runs_active": app.engine.active_count(),
+                 "jobs_ok": app.engine.jobs is not None, "degraded": app.degraded}
 
 
 @route("GET", "/practice")
@@ -149,49 +143,8 @@ async def practice(app, request, body):
                                        ("notice", "practice", "today", "week", "providers", "staff", "chairs")}}
 
 
-def settings_out(app) -> dict:
-    return {"test_data_root": app.settings().get("test_data_root") or "", "provider_notice_text": PROVIDER_NOTICE}
-
-
-@route("GET", "/settings")
-async def get_settings(app, request, body):
-    return 200, settings_out(app)
-
-
-@route("PUT", "/settings")
-async def put_settings(app, request, body):
-    uid, role = app.user(body)
-    app.allow(role, "settings", "settings_change", uid)
-    root = opt(body, "test_data_root")
-    real = check_root(root)[0] if root else None
-    async with app.store.lock:
-        s = app.settings()
-        s.pop("uploads_enabled", None)
-        if root is not None:
-            s["test_data_root"] = str(real) if real else ""
-        app.store.put("settings", s)
-    app.audit("settings_change", "completed", uid)
-    return 200, settings_out(app)
-
-
-@route("GET", "/context")
-async def get_context(app, request, body):
-    c = app.store.get("context")
-    return 200, {"patient_id": c.get("patient_id"), "image_id": c.get("image_id"),
-                 "screen": c.get("screen"), "updated_at": c.get("updated_at")}
-
-
-@route("PUT", "/context")
-async def put_context(app, request, body):
-    pid, iid, screen = opt(body, "patient_id"), opt(body, "image_id"), opt(body, "screen")
-    if pid:
-        app.patient(pid)
-    if iid:
-        app.find_image(iid)
-    async with app.store.lock:
-        c = {"patient_id": pid, "image_id": iid, "screen": screen, "updated_at": now_iso()}
-        app.store.put("context", c)
-    return 200, c
+# 0.4: GET/PUT /settings and /context are gone. Settings are the gateway's
+# GET/PUT /api/apps/dental-crew/config (spec section 7); core.App.settings() reads it.
 
 
 # -- 3.2 huddle and counts --------------------------------------------------
@@ -569,9 +522,11 @@ async def start_run(app, request, body):
     question = opt(body, "question")
     if isinstance(question, str):
         question = clean_question(question)
-    if question and (action != "analyze_image" or len(question) > 500):
+    if action == "ask" and not question:
+        raise ApiError(400, "missing_field", "Type a question first.", field="question")
+    if question and (action not in ("analyze_image", "ask") or len(question) > 500):
         raise ApiError(400, "too_long" if len(question) > 500 else "bad_request",
-                       "A question is for an image read and must be under 500 characters.")
+                       "A question is for an image read or Ask Kiro and must be under 500 characters.")
     if question and not question_ok(question):
         raise ApiError(400, "bad_request",
                        "Ask in plain words: letters, numbers, spaces and . , ? ! ' - # ( ) : % & +, no file names or paths.",
@@ -610,6 +565,8 @@ async def start_run(app, request, body):
         m = get_or_404(app.store.get("messages"), need(body, "message_id"), "message")
         if m["kind"] != "post_op" or m["status"] != "draft" or m["patient_id"] != pid:
             raise ApiError(409, "conflict", "Only a post-op draft for this patient can be drafted.", state=m["status"])
+    elif action == "ask":
+        image_id = None
     else:
         if patient.get("consent", {}).get("halloween") is not True:
             raise ApiError(403, "consent_required", "This patient has not said yes to Halloween cards.")
@@ -627,9 +584,9 @@ async def start_run(app, request, body):
         runs = app.store.get("runs")
         runs[run["id"]] = run
         app.store.put("runs", runs)
-    app.engine.launch(run["id"])
+    await app.engine.launch(run["id"])
     app.audit("run_start", "started", run["id"])
-    return 202, {"run": run}
+    return 202, {"run": app.store.get("runs")[run["id"]]}
 
 
 @route("GET", "/runs")
@@ -647,6 +604,74 @@ async def list_runs(app, request, body):
 @route("GET", "/runs/{run_id}")
 async def get_run(app, request, body):
     return 200, {"run": get_or_404(app.store.get("runs"), mi(request, "run_id"), "run")}
+
+
+# -- 0.4: file menu and debug -------------------------------------------------
+
+@route("POST", "/file-read")
+async def file_read(app, request, body):
+    """File menu "Read X-ray" (spec section 4): open Imaging on the chart image at *path*.
+
+    The host posts {item_id, surface, path, kind}. *path* is untrusted: it must resolve,
+    through the same root check as every read, to a file inside the test-data folder that
+    a chart already holds. Nothing is read, sent or started here; the person starts a run.
+    """
+    path = need(body, "path")
+    for f in ("item_id", "surface", "kind"):
+        opt(body, f)
+    if "\x00" in path or len(path) > 4096:
+        raise ApiError(400, "outside_test_data", "That file is outside the test-data folder.")
+    root = app.test_root()
+    if path.startswith("/"):
+        real = Path(path).resolve()
+        if not real.is_relative_to(root):
+            raise ApiError(400, "outside_test_data", "That file is outside the test-data folder.")
+        if not real.is_file():
+            raise ApiError(404, "file_missing", "That file is not there.")
+        canon = "test-data/" + real.relative_to(root).as_posix()
+    else:
+        canon = app.canonical_test_path(path)
+    for p in app.store.get("patients").values():
+        for img in p["images"]:
+            if norm_test_path(img["path"]) == canon:
+                return 200, {"message": f"Opening {view_label(img)} {img['id']} for {p['id']} in Dental.",
+                             "url": f"/apps/dental-crew#/imaging/{img['id']}"}
+    raise ApiError(400, "bad_request", "That file is not an image in any chart. Attach it in Dental first.")
+
+
+async def _owner_only(app, request):
+    """None for the dashboard owner, else the refusal to return (ctx.require_owner, K apps/context.py:187-210)."""
+    gate = getattr(app.ctx, "require_owner", None)
+    if gate is None:
+        raise ApiError(403, "owner_only", "Only the owner can open the debug view.")
+    return await gate(request, "debug")
+
+
+def _debug_text(app, path: Path) -> str | None:
+    try:
+        return app.ctx.scrub.outbound(path.read_text(encoding="utf-8")[:20000]).text
+    except OSError:
+        return None
+
+
+@route("GET", "/debug/runs")
+async def debug_runs(app, request, body):
+    denied = await _owner_only(app, request)
+    if denied is not None:
+        return denied
+    _, out = await list_runs(app, request, body)
+    return 200, {"runs": [{**r, "job_status": app.engine.job_status(r)} for r in out["runs"]]}
+
+
+@route("GET", "/debug/runs/{run_id}")
+async def debug_run(app, request, body):
+    denied = await _owner_only(app, request)
+    if denied is not None:
+        return denied
+    run = get_or_404(app.store.get("runs"), mi(request, "run_id"), "run")
+    d = app.engine.run_dir(run["id"])
+    return 200, {"run": {**run, "job_status": app.engine.job_status(run)},
+                 "reply": _debug_text(app, d / "reply.txt"), "prompt": _debug_text(app, d / "prompt.txt")}
 
 
 @route("POST", "/runs/{run_id}/cancel")

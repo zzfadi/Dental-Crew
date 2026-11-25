@@ -7,7 +7,7 @@ Give it an X-ray or photo, plus any notes or test results. It returns structured
 
 **Demo only. Not FDA-cleared. Not for clinical decisions.** See the [fact label](docs/FACT-LABEL.md).
 
-- `dental-crew/`: the app (manifest, agent, skills)
+- `dental-crew/`: the app (manifest, backend, agents, skills, page)
 - `docs/CONTRACT.md`: input and output formats
 - `test-data/`: public or synthetic sample data only. It keeps its own licenses (CC0 / CC-BY); the MIT license covers code only. CC-BY items need credit when redistributed: see `test-data/MANIFEST.md`
 
@@ -23,38 +23,43 @@ cd ../..
 kirocrew app install ./dental-crew
 ```
 
-Update after changes: run `kirocrew app update dental-crew` in your own terminal, or press Update in Apps > Library.
+Update after changes: press Sync or Update on Dental Crew in Apps > Library.
 
-The app has two skills: `dental-image-analysis` (findings for dentist review) and `halloween-content` (fun content from a smile photo and X-ray, with the patient's OK; never clinical). It also adds a UI page (hub dashboard) with a Halloween tab.
+The app has four skills: `dental-image-analysis` (findings for dentist review), `claim-packet` (claim paperwork for planned work, no codes), `halloween-content` (fun content from a smile photo and X-ray, with the patient's OK; never clinical) and `dental-crew-dev` (how to build and test the app). It also adds a UI page (hub dashboard).
 
 License: MIT
 
-## UI v2 (version 0.2.0)
+## Version 0.4
 
-**What it is.** A demo front office for a made-up practice: Today, Schedule, Patients, chart, Imaging, Plans, Claims, Messages (with a Halloween corner) and About. Patients and visits are SYNTHETIC. Images are the public test images. Four screens start real agent runs on the app's own `dental-analyst` agent: an AI read of an image, a chart note draft, a claim packet draft and a post-op message draft, plus Halloween cards. Every AI result is a draft until the dentist accepts it. API: `docs/API.md`. Design: `docs/design/UI-V2-SPEC.md`.
+**What it is.** A demo front office for a made-up practice: Today, Schedule, Patients, chart, Imaging, Plans, Claims, Messages (with a Halloween corner) and About. Patients and visits are SYNTHETIC. Images are the public test images. The page is the product: AI work starts from its buttons and runs as a background job inside Kiro Crew, so it keeps going when you leave the page. AI actions: an image read, a chart note draft, a claim packet draft, a post-op message draft, a Halloween card and Ask Kiro (a question about one chart). Every AI result is a draft until a person accepts it. Contract: `docs/CONTRACT.md`. Design: `docs/design/V0.4-SPEC.md`. How to change it: `dental-crew/skills/dental-crew-dev/SKILL.md`.
 
-**How to update.** Build the page (`cd dental-crew/ui && npm install && npm run build`). Then press Update on Dental Crew in Apps > Library. The dialog lists "Paths it calls", built from `app.json`, and says Kiro Crew has not reviewed the app's code. Press "Trust this app and update". The full owner steps and checklist are in `dental-crew/reports/integration/RELEASE-CHECK.md`.
+**What changed from 0.3.4.** No Command Bar rows, no chat panel tab and no save tool server. The backend picks a backend-only reader agent (`reader-vision` for images, `reader-text` for claim packets) or a tool-less one-shot model call, reads the reply's last json block, checks it and saves a draft. A hidden owner-only debug view (`#/debug`) shows each run, and its "Open debug chat" button opens the read-only `dental-debug` agent. Settings live in the gateway's app config. The file menu gets "Read X-ray" on jpg and png files.
+
+**How to update.** Back up first: `cp -Rp ~/.kiro/crew/apps/dental-crew/data ~/dental-crew-data-0.3.4`. Build the page (`cd dental-crew/ui && npm install && npm run build`). Then press Sync on Dental Crew in Apps > Library. The first 0.4 start copies `data/kv/` to `data/backups/pre-runs-v2/` before it changes the run records. Steps and undo: `docs/design/V0.4-SPEC.md` section 9.
 
 **Permissions it asks for.**
 
 | permission | why |
 |---|---|
-| `api: /api/apps/dental-crew`, `/api/apps/dental-crew/*` | the page calls only its own routes |
+| `api: /api/apps/dental-crew`, `/api/apps/dental-crew/*` | the page calls only its own routes and its own config |
 | `storage: true` | the demo store in the app's `data/kv/` |
-| `agentTurns: true` | runs on its own `dental-analyst` agent; tools stay behind the normal approval gate |
+| `agentTurns: true` | runs its own reader agents (read tool only) and tool-less one-shot calls; tools stay behind the normal approval gate |
+| `jobs: true` | each AI run is a host job, so it outlives the page and can be cancelled |
 | `network: false` | no network calls of its own |
+| `agentReadOnlyDirs` | agents cannot write `data/kv`, `data/runs`, `data/jobs` or `data/backups` |
 | `backend.hooks` | app Python runs inside the gateway, with full Crew privileges |
-| `mcpServers.store` | a small local tool server; four save tools that write only `data/inbox/`. Saves are not automatic: Kiro Crew asks you to approve each save (a tool approval prompt in the dashboard, or Slack if connected). An unanswered prompt is refused after 3 minutes. |
-| `contributes` | four Command Bar rows and a "Dental patient" chat panel tab |
+| `contributes.fileMenuItems` | "Read X-ray" on jpg and png files opens the image in Dental |
 
-The agent's model provider still sees the images and notes you choose to send.
+The model provider still sees the images and notes a run sends.
 
-**Set the test-data folder.** Right after the update, AI runs answer "The test-data folder is not set". Open Dental > About > Settings. In "Test-data folder (full path)", paste the full path to this repo's `test-data` folder, for example `/Users/<you>/Developer/kiroween2026/test-data`, and press Check. The role picker must be a dentist or office manager. Only a folder named `test-data` (after symlinks are resolved) that holds this app's `manifest.json` is accepted. The app reads, attaches and sends only files inside it.
+**Set the test-data folder.** Open Dental > About > Settings and paste the full path to this repo's `test-data` folder, for example `/Users/<you>/Developer/kiroween2026/test-data`. Only the owner can save it. The app checks it on every use: only a folder named `test-data` (after symlinks are resolved) that holds this app's `manifest.json` works. A run with a bad folder answers "The test-data folder is not set".
+
+**Model per action.** Each reader agent file names a model (`claude-sonnet-5.5`, `claude-haiku-4.5`), but a higher Kiro Crew setting wins: on a host where `agent.model` is set, every reader runs on that model. Each run records `model` when Kiro Crew reports it (it does not yet, so it is null).
 
 **Known limits.**
-- The agent's `read`, `glob` and `grep` tools have no path limit (integration review r3 #9). "Read only under test-data" is only a prompt rule, so text in a note or image could steer the agent to read another file. The live test checks whether such a read asks for approval.
+- The readers' `read` tool has no path limit. "Open only files marked (open)" is a prompt rule, so text in a note or image could steer a reader to read another file. It cannot write.
 - A question can name a file in plain words, such as "read passwd in etc". The question box only stops literal paths, file names with an extension and encoded paths.
-- The Command Bar row "Dental: read an X-ray or photo" passes its argument to the agent as typed. Only a prompt rule asks for a path under `test-data/`.
-- Anyone using the page as a dentist or office manager can point the test-data folder at another folder named `test-data` that holds a valid manifest, for example one they made in `/tmp`. Symlinks out of that folder are still refused.
+- Anyone who can save the app config can point the test-data folder at another folder named `test-data` that holds a valid manifest. Symlinks out of that folder are still refused.
+- Roles in the page are a demo picker, not access control. The debug routes are the one owner check (`ctx.require_owner`).
 
 To see the page without the backend, add `?mock=1` to the page address.
