@@ -6,7 +6,7 @@ A JSON array of entries:
 | field | type | note |
 |---|---|---|
 | path | string | relative to `test-data/` (not the repo root) |
-| type | `xray` \| `photo` \| `result` \| `note` \| `annotation` | `result` = lab/test result, `note` = dentist note, `annotation` = ground-truth JSON (e.g. DenPAR) |
+| type | `xray` \| `photo` \| `result` \| `note` \| `annotation` \| `fixture` | `result` = lab/test result, `note` = dentist note, `annotation` = ground-truth JSON (e.g. DenPAR), `fixture` = test practice and test fixtures under `practice/` |
 | source_url | string | where it came from |
 | license | string | SPDX id, e.g. `CC0-1.0`, `CC-BY-4.0` |
 | author | string | optional credit for CC-BY items |
@@ -76,6 +76,7 @@ Base `/api/apps/dental-crew`. Design: `docs/design/V0.4-SPEC.md` sections 1, 4, 
 | POST | `/file-read` | file menu "Read X-ray": `{item_id, surface, path, kind}` -> `{message, url:"/apps/dental-crew#/imaging/<image_id>"}` |
 | GET | `/debug/runs` | owner only (`ctx.require_owner`); `?limit=` -> `{runs:[run + job_status]}` |
 | GET | `/debug/runs/{run_id}` | owner only -> `{run (+ job_status), reply, prompt}`, scrubbed text |
+| POST | `/debug/load-test-practice` | owner only; loads `<test-data folder>/practice/practice.json` into an empty store -> `{ok, patients, images}`; 409 `conflict` (`details.state: has_patients`) when the store holds patients; 409 `test_data_root_unset`; 400 `bad_request` when the practice files fail the folder check |
 | POST | `/notes/{note_id}/accept` | |
 | POST | `/notes/{note_id}/reject` | |
 | GET | `/claims` | |
@@ -91,9 +92,8 @@ Base `/api/apps/dental-crew`. Design: `docs/design/V0.4-SPEC.md` sections 1, 4, 
 | GET | `/halloween` | |
 | POST | `/halloween/{item_id}/accept` | |
 | POST | `/halloween/{item_id}/reject` | |
-| POST | `/admin/reseed` | `confirm: "RESEED"`, else 400 `confirm_required` |
 
-Removed in 0.4: `GET/PUT /settings` and `GET/PUT /context`. Settings are the gateway's own `GET/PUT /api/apps/dental-crew/config` (owner-only PUT, no schema check). It reads and writes `data/config.json` and answers `{}` when nothing is saved. The backend reads that file on every use and re-runs the test-data folder check, so a bad value answers 409 `test_data_root_unset`. On the first 0.4 start, `test_data_root` is copied from the 0.3 `settings` key when `config.json` lacks it.
+Removed in 0.4: `GET/PUT /settings`, `GET/PUT /context` and `POST /admin/reseed`. Settings are the gateway's own `GET/PUT /api/apps/dental-crew/config` (owner-only PUT, no schema check). It reads and writes `data/config.json` and answers `{}` when nothing is saved. The backend reads that file on every use and re-runs the test-data folder check, so a bad value answers 409 `test_data_root_unset`. On the first 0.4 start, `test_data_root` is copied from the 0.3 `settings` key when `config.json` lacks it.
 
 ### POST /runs body
 
@@ -116,7 +116,7 @@ Every error body is `{"error": "<plain sentence>", "code": "<code>", "details"?:
 
 | status | codes |
 |---|---|
-| 400 | `bad_request`, `missing_field`, `notice_not_acknowledged`, `too_long`, `image_not_patient`, `item_not_patient`, `item_not_planned`, `not_in_manifest`, `confirm_required`, `bad_type`, `outside_test_data`, `unknown_user` |
+| 400 | `bad_request`, `missing_field`, `notice_not_acknowledged`, `too_long`, `image_not_patient`, `item_not_patient`, `item_not_planned`, `not_in_manifest`, `bad_type`, `outside_test_data`, `unknown_user` |
 | 403 | `role_not_allowed`, `consent_required`, `owner_only` (debug routes; the host's own response) |
 | 404 | `not_found`, `file_missing` |
 | 409 | `run_in_progress` (`details.run_id`), `conflict`, `no_analysis`, `findings_pending`, `test_data_root_unset`, `already_attached`, `not_accepted` |
@@ -134,4 +134,10 @@ Key `runs` in `data/kv/runs.json`, id -> record: `v: 2, id "R-<12 hex>", action,
 - `job_status` (debug only): `queued, starting, running, done, failed, cancelled, interrupted`, or null.
 - `model` is null on Kiro Crew 0.13: `ctx.turns` returns plain text with no model.
 - One live run per target and action (per patient for `ask`); at most 2 run at once.
-- A run live at gateway start becomes `failed/interrupted`. 0.3 runs migrate once, after a copy of `data/kv/` to `data/backups/pre-runs-v2/`: `agent` becomes `runner: "agent:dental-analyst"`, and a live one becomes `failed/gateway_restart`.
+- A run live at gateway start becomes `failed/interrupted`.
+
+### Empty start and test data (0.4)
+
+The app ships no data: a fresh store has no patients, visits, claims, messages, drafts, runs or Halloween cards, and `/practice` answers no people. The first 0.4 start on an older install moves `data/kv/`, `data/runs/` and `data/inbox/` into `data/backups/pre-0.4-<time>/` and starts empty; `data/config.json` stays (a 0.3 `settings` folder is copied into it first). `meta.store_version` is 2.
+
+Every test source lives in the repo's `test-data/`, listed in `test-data/manifest.json`. Entry type `fixture` marks `practice/`: the fake practice (`practice/practice.json`), its saved AI reads (`practice/batch/`), claim packet and Halloween samples, the UI mock images and backend test fixtures. Tests, the harness and `POST /debug/load-test-practice` load from there.

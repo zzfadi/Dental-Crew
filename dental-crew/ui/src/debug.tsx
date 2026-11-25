@@ -4,13 +4,21 @@ import { useState } from 'react'
 import { useChatLauncher } from '@kirocrew/app-sdk'
 import { Btn, Card } from '@kirocrew/app-sdk/ui'
 import { ErrorCard, FactLine, Loaded, Loading, errText, useApp, useLoad } from './shared'
+import { toApiError } from './api'
 import type * as T from './types'
 
 const DEBUG_AGENT = 'dental-debug'
 const t = (s: string | null | undefined) => (s ? new Date(s).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit' }) : '—')
 
 export function DebugView() {
-  const { api } = useApp()
+  const { api, notify, mock } = useApp()
+  const [busy, setBusy] = useState(false)
+  const load = async () => {
+    setBusy(true)
+    try { const r = await api.loadTestPractice(); notify(`Test practice loaded: ${r.patients} patients, ${r.images} images.`, 'success'); if (!mock) setTimeout(() => window.location.reload(), 600); else s.reload() }
+    catch (e) { const x = toApiError(e); notify(x.code === 'conflict' ? 'The app already holds patients. The test practice loads only into an empty app.' : errText(x.code, x.message), 'error') }
+    finally { setBusy(false) }
+  }
   const s = useLoad(() => api.debugRuns(), [])
   const [sel, setSel] = useState<string | null>(null)
   if (s.error?.code === 'owner_only' || s.error?.status === 403) return <div className="dc-stack dc-debug">
@@ -24,7 +32,8 @@ export function DebugView() {
   return <div className="dc-stack dc-debug">
     <FactLine />
     <p className="dc-meta">Read-only. Shows the last AI runs as the backend stored them, with private text removed.</p>
-    <div><Btn onClick={s.reload}>Refresh</Btn></div>
+    <div className="dc-row-wrap"><Btn onClick={s.reload}>Refresh</Btn><Btn disabled={busy} onClick={load}>Load test practice</Btn></div>
+    <p className="dc-meta">Load test practice: copies the fake practice from the test-data folder set in About into an empty app. Owner only. Synthetic data.</p>
     <Loaded s={s} rows={5}>{d => d.runs.length === 0 ? <p className="dc-muted">No runs yet.</p> :
       <div className="dc-table-wrap" tabIndex={0} role="region" aria-label="AI runs">
         <table className="dc-table dc-debug-table">

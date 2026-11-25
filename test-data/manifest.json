@@ -1798,7 +1798,7 @@
     "source_url": "https://commons.wikimedia.org/wiki/File:PanoramicRXhoriz.jpg",
     "license": "CC-BY-3.0",
     "synthetic": false,
-    "labels": "view: panoramic; caption: Radiografía Panorámica, observe la pieza 48 (abajo la última de la izquierda) invertida retenida. Se realizó la cirugía y se extrajo exitosamente.",
+    "labels": "view: panoramic; caption: Radiograf\u00eda Panor\u00e1mica, observe la pieza 48 (abajo la \u00faltima de la izquierda) invertida retenida. Se realiz\u00f3 la cirug\u00eda y se extrajo exitosamente.",
     "author": "DrShay. \"PanoramicRXhoriz.jpg\" (Wikimedia Commons). License: CC BY 3.0 https://creativecommons.org/licenses/by/3.0/"
   },
   {
@@ -1921,5 +1921,378 @@
     "license": "CC0-1.0",
     "synthetic": true,
     "labels": "caries risk high (teen 16 y, braces); patient: P-004"
+  },
+  {
+    "path": "practice/practice.json",
+    "type": "fixture",
+    "source_url": "",
+    "license": "CC0-1.0",
+    "synthetic": true,
+    "labels": "the fake practice: patients, charts, visits, plans, claims, messages, Halloween list, image pairs; loaded only by tests, the harness and the debug view \"Load test practice\""
+  },
+  {
+    "path": "practice/batch/SUMMARY.md",
+    "type": "fixture",
+    "source_url": "",
+    "license": "CC0-1.0",
+    "synthetic": true,
+    "labels": "a saved AI read (AnalysisResult) of the image of the same name; the fake practice links it as an image result"
+  },
+  {
+    "path": "practice/batch/age_12_1.json",
+    "type": "fixture",
+    "source_url": "",
+    "license": "CC0-1.0",
+    "synthetic": true,
+    "labels": "a saved AI read (AnalysisResult) of the image of the same name; the fake practice links it as an image result"
+  },
+  {
+    "path": "practice/batch/age_15_1.json",
+    "type": "fixture",
+    "source_url": "",
+    "license": "CC0-1.0",
+    "synthetic": true,
+    "labels": "a saved AI read (AnalysisResult) of the image of the same name; the fake practice links it as an image result"
+  },
+  {
+    "path": "practice/batch/age_18_1.json",
+    "type": "fixture",
+    "source_url": "",
+    "license": "CC0-1.0",
+    "synthetic": true,
+    "labels": "a saved AI read (AnalysisResult) of the image of the same name; the fake practice links it as an image result"
+  },
+  {
+    "path": "practice/batch/age_9_5.json",
+    "type": "fixture",
+    "source_url": "",
+    "license": "CC0-1.0",
+    "synthetic": true,
+    "labels": "a saved AI read (AnalysisResult) of the image of the same name; the fake practice links it as an image result"
+  },
+  {
+    "path": "practice/batch/commons_basic_panoramic_radiograph.json",
+    "type": "fixture",
+    "source_url": "",
+    "license": "CC0-1.0",
+    "synthetic": true,
+    "labels": "a saved AI read (AnalysisResult) of the image of the same name; the fake practice links it as an image result"
+  },
+  {
+    "path": "practice/batch/commons_gingivitis.json",
+    "type": "fixture",
+    "source_url": "",
+    "license": "CC0-1.0",
+    "synthetic": true,
+    "labels": "a saved AI read (AnalysisResult) of the image of the same name; the fake practice links it as an image result"
+  },
+  {
+    "path": "practice/batch/commons_gingivitis_after.json",
+    "type": "fixture",
+    "source_url": "",
+    "license": "CC0-1.0",
+    "synthetic": true,
+    "labels": "a saved AI read (AnalysisResult) of the image of the same name; the fake practice links it as an image result"
+  },
+  {
+    "path": "practice/batch/commons_gingivitis_before.json",
+    "type": "fixture",
+    "source_url": "",
+    "license": "CC0-1.0",
+    "synthetic": true,
+    "labels": "a saved AI read (AnalysisResult) of the image of the same name; the fake practice links it as an image result"
+  },
+  {
+    "path": "practice/batch/commons_intraoral_mesiodens.json",
+    "type": "fixture",
+    "source_url": "",
+    "license": "CC0-1.0",
+    "synthetic": true,
+    "labels": "a saved AI read (AnalysisResult) of the image of the same name; the fake practice links it as an image result"
+  },
+  {
+    "path": "practice/batch/commons_periapical_hyperdense_lesions_1.json",
+    "type": "fixture",
+    "source_url": "",
+    "license": "CC0-1.0",
+    "synthetic": true,
+    "labels": "a saved AI read (AnalysisResult) of the image of the same name; the fake practice links it as an image result"
+  },
+  {
+    "path": "practice/batch/commons_xray_dental_calculus.json",
+    "type": "fixture",
+    "source_url": "",
+    "license": "CC0-1.0",
+    "synthetic": true,
+    "labels": "a saved AI read (AnalysisResult) of the image of the same name; the fake practice links it as an image result"
+  },
+  {
+    "path": "practice/batch/denpar_test_1000.json",
+    "type": "fixture",
+    "source_url": "",
+    "license": "CC0-1.0",
+    "synthetic": true,
+    "labels": "a saved AI read (AnalysisResult) of the image of the same name; the fake practice links it as an image result"
+  },
+  {
+    "path": "practice/batch/denpar_test_1007.json",
+    "type": "fixture",
+    "source_url": "",
+    "license": "CC0-1.0",
+    "synthetic": true,
+    "labels": "a saved AI read (AnalysisResult) of the image of the same name; the fake practice links it as an image result"
+  },
+  {
+    "path": "practice/batch/denpar_test_1027.json",
+    "type": "fixture",
+    "source_url": "",
+    "license": "CC0-1.0",
+    "synthetic": true,
+    "labels": "a saved AI read (AnalysisResult) of the image of the same name; the fake practice links it as an image result"
+  },
+  {
+    "path": "practice/batch/denpar_test_1036.json",
+    "type": "fixture",
+    "source_url": "",
+    "license": "CC0-1.0",
+    "synthetic": true,
+    "labels": "a saved AI read (AnalysisResult) of the image of the same name; the fake practice links it as an image result"
+  },
+  {
+    "path": "practice/claims/sample-001.md",
+    "type": "fixture",
+    "source_url": "",
+    "license": "CC0-1.0",
+    "synthetic": true,
+    "labels": "a sample claim packet draft for CL-001 in the fake practice"
+  },
+  {
+    "path": "practice/fixtures/ATTRIBUTION.md",
+    "type": "fixture",
+    "source_url": "",
+    "license": "CC0-1.0",
+    "synthetic": true,
+    "labels": "smoke-test fixture"
+  },
+  {
+    "path": "practice/fixtures/basic-panoramic-radiograph.jpg",
+    "type": "fixture",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Basic_panoramic_radiograph.jpg",
+    "license": "CC-BY-3.0",
+    "synthetic": false,
+    "labels": "smoke-test fixture",
+    "author": "Coronation Dental Specialty Group. \"Basic panoramic radiograph\" (Wikimedia Commons). License: CC BY 3.0 https://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+    "path": "practice/fixtures/smoke-result.json",
+    "type": "fixture",
+    "source_url": "",
+    "license": "CC0-1.0",
+    "synthetic": true,
+    "labels": "smoke-test fixture"
+  },
+  {
+    "path": "practice/halloween/SAMPLES.md",
+    "type": "fixture",
+    "source_url": "",
+    "license": "CC0-1.0",
+    "synthetic": true,
+    "labels": "a Halloween sample card in the fake practice"
+  },
+  {
+    "path": "practice/halloween/candy-corn-grin.md",
+    "type": "fixture",
+    "source_url": "",
+    "license": "CC0-1.0",
+    "synthetic": true,
+    "labels": "a Halloween sample card in the fake practice"
+  },
+  {
+    "path": "practice/halloween/candy-corn-grin.svg",
+    "type": "fixture",
+    "source_url": "",
+    "license": "CC0-1.0",
+    "synthetic": true,
+    "labels": "a Halloween sample card in the fake practice"
+  },
+  {
+    "path": "practice/halloween/skeleton-smile.md",
+    "type": "fixture",
+    "source_url": "",
+    "license": "CC0-1.0",
+    "synthetic": true,
+    "labels": "a Halloween sample card in the fake practice"
+  },
+  {
+    "path": "practice/halloween/skeleton-smile.svg",
+    "type": "fixture",
+    "source_url": "",
+    "license": "CC0-1.0",
+    "synthetic": true,
+    "labels": "a Halloween sample card in the fake practice"
+  },
+  {
+    "path": "practice/halloween/tiny-monster-mix.md",
+    "type": "fixture",
+    "source_url": "",
+    "license": "CC0-1.0",
+    "synthetic": true,
+    "labels": "a Halloween sample card in the fake practice"
+  },
+  {
+    "path": "practice/halloween/tiny-monster-mix.svg",
+    "type": "fixture",
+    "source_url": "",
+    "license": "CC0-1.0",
+    "synthetic": true,
+    "labels": "a Halloween sample card in the fake practice"
+  },
+  {
+    "path": "practice/mock-images/age_12_1.jpg",
+    "type": "fixture",
+    "source_url": "https://zenodo.org/records/16745408",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "small copy of a test-data image for the UI mock (harness only)",
+    "author": "saher, duaa; Saadoon, Bashar. \"Panoramic Dental X-rays for Age Estimation\". Zenodo, 2025. https://zenodo.org/records/16745408 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "practice/mock-images/age_15_1.jpg",
+    "type": "fixture",
+    "source_url": "https://zenodo.org/records/16745408",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "small copy of a test-data image for the UI mock (harness only)",
+    "author": "saher, duaa; Saadoon, Bashar. \"Panoramic Dental X-rays for Age Estimation\". Zenodo, 2025. https://zenodo.org/records/16745408 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "practice/mock-images/age_18_1.jpg",
+    "type": "fixture",
+    "source_url": "https://zenodo.org/records/16745408",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "small copy of a test-data image for the UI mock (harness only)",
+    "author": "saher, duaa; Saadoon, Bashar. \"Panoramic Dental X-rays for Age Estimation\". Zenodo, 2025. https://zenodo.org/records/16745408 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "practice/mock-images/age_9_5.jpg",
+    "type": "fixture",
+    "source_url": "https://zenodo.org/records/16745408",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "small copy of a test-data image for the UI mock (harness only)",
+    "author": "saher, duaa; Saadoon, Bashar. \"Panoramic Dental X-rays for Age Estimation\". Zenodo, 2025. https://zenodo.org/records/16745408 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "practice/mock-images/commons_basic_panoramic_radiograph.jpg",
+    "type": "fixture",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Basic_panoramic_radiograph.jpg",
+    "license": "CC-BY-3.0",
+    "synthetic": false,
+    "labels": "small copy of a test-data image for the UI mock (harness only)",
+    "author": "Coronation Dental Specialty Group. \"Basic panoramic radiograph\" (Wikimedia Commons). License: CC BY 3.0 https://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+    "path": "practice/mock-images/commons_gingivitis.jpg",
+    "type": "fixture",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Gingivitis.jpg",
+    "license": "CC0-1.0",
+    "synthetic": false,
+    "labels": "small copy of a test-data image for the UI mock (harness only)"
+  },
+  {
+    "path": "practice/mock-images/commons_gingivitis_after.jpg",
+    "type": "fixture",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Gingivitis-after.JPG",
+    "license": "CC0-1.0",
+    "synthetic": false,
+    "labels": "small copy of a test-data image for the UI mock (harness only)"
+  },
+  {
+    "path": "practice/mock-images/commons_gingivitis_before.jpg",
+    "type": "fixture",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Gingivitis-before.JPG",
+    "license": "CC0-1.0",
+    "synthetic": false,
+    "labels": "small copy of a test-data image for the UI mock (harness only)"
+  },
+  {
+    "path": "practice/mock-images/commons_intraoral_mesiodens.jpg",
+    "type": "fixture",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Intraoral-photograph-showing-conical-mesiodens.jpg",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "small copy of a test-data image for the UI mock (harness only)",
+    "author": "Singh, Sharma, Sharma. \"Intraoral photograph showing conical mesiodens\" (Wikimedia Commons). License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "practice/mock-images/commons_periapical_hyperdense_lesions_1.jpg",
+    "type": "fixture",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Periapical_radiopaque-hyperdense_jaw_lesions_1.jpg",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "small copy of a test-data image for the UI mock (harness only)",
+    "author": "Silva B.S.F. 2017. \"Periapical radiopaque-hyperdense jaw lesions 1\" (Wikimedia Commons). License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "practice/mock-images/commons_xray_dental_calculus.jpg",
+    "type": "fixture",
+    "source_url": "https://commons.wikimedia.org/wiki/File:X-ray_of_dental_calculus.jpg",
+    "license": "CC0-1.0",
+    "synthetic": false,
+    "labels": "small copy of a test-data image for the UI mock (harness only)",
+    "author": "Jmarchn"
+  },
+  {
+    "path": "practice/mock-images/denpar_test_1000.jpg",
+    "type": "fixture",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "small copy of a test-data image for the UI mock (harness only)",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "practice/mock-images/denpar_test_1007.jpg",
+    "type": "fixture",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "small copy of a test-data image for the UI mock (harness only)",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "practice/mock-images/denpar_test_1027.jpg",
+    "type": "fixture",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "small copy of a test-data image for the UI mock (harness only)",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "practice/mock-images/denpar_test_1036.jpg",
+    "type": "fixture",
+    "source_url": "https://zenodo.org/records/16645076",
+    "license": "CC-BY-4.0",
+    "synthetic": false,
+    "labels": "small copy of a test-data image for the UI mock (harness only)",
+    "author": "Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "path": "practice/tests/kit_records_0_2_0.json",
+    "type": "fixture",
+    "source_url": "",
+    "license": "CC0-1.0",
+    "synthetic": true,
+    "labels": "backend test fixture"
+  },
+  {
+    "path": "practice/tests/runs_0_3_4.json",
+    "type": "fixture",
+    "source_url": "",
+    "license": "CC0-1.0",
+    "synthetic": true,
+    "labels": "backend test fixture"
   }
 ]

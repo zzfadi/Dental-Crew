@@ -18,7 +18,7 @@ from aiohttp import web
 
 from .core import LICENSE_URLS, PATIENT_TAG, ApiError, check_root, get_app, safe_url, view_label
 from .engine import ACTIONS, LIVE
-from .store import norm_test_path, TZ, build_seed, now_iso, review_of
+from .store import STORE_VERSION, SeedError, norm_test_path, build_seed, now_iso, review_of
 
 MAX_IMAGE_BYTES = 15 * 1024 * 1024
 FACT_LABEL = "Demo only. Not FDA-cleared. Not for clinical decisions."
@@ -129,7 +129,7 @@ async def health(app, request, body):
         root_ok = bool(root) and bool(check_root(root))
     except ApiError:
         root_ok = False
-    return 200, {"ok": app.store.seeded() and app.degraded is None, "synthetic": True,
+    return 200, {"ok": meta.get("store_version") == STORE_VERSION and app.degraded is None, "synthetic": True,
                  "store_version": meta.get("store_version"), "seeded_at": meta.get("seeded_at"),
                  "fixture_schema": meta.get("fixture_schema"), "test_data_root_set": bool(root),
                  "test_data_root_ok": root_ok, "runs_active": app.engine.active_count(),
@@ -674,6 +674,30 @@ async def debug_run(app, request, body):
                  "reply": _debug_text(app, d / "reply.txt"), "prompt": _debug_text(app, d / "prompt.txt")}
 
 
+@route("POST", "/debug/load-test-practice")
+async def load_test_practice(app, request, body):
+    """Owner only: load the fake practice from <test-data folder>/practice/ into an empty store.
+
+    The folder goes through the same check as every image read (check_root on the saved config,
+    each file resolved inside it). Refused when the store already holds patients.
+    """
+    denied = await _owner_only(app, request)
+    if denied is not None:
+        return denied
+    root = app.test_root()
+    try:
+        seed = build_seed(root, now_iso())
+    except (SeedError, OSError, ValueError, KeyError) as exc:
+        raise ApiError(400, "bad_request", f"The test practice in the test-data folder could not be read: {exc}")
+    async with app.store.lock:
+        if app.store.has_patients():
+            raise ApiError(409, "conflict", "The app already holds patients. The test practice loads only into an empty app.",
+                           state="has_patients")
+        app.store.apply_seed(seed)
+    app.audit("load_test_practice", "completed", "practice/practice.json")
+    return 200, {"ok": True, "patients": len(seed["patients"]), "images": sum(len(p["images"]) for p in seed["patients"].values())}
+
+
 @route("POST", "/runs/{run_id}/cancel")
 async def cancel_run(app, request, body):
     uid, _ = app.user(body)
@@ -916,36 +940,9 @@ async def reject_message(app, request, body):
 
 # -- 3.10 Halloween ---------------------------------------------------------------
 
-def _sample_text(md: str) -> dict:
-    out = {"title": None, "caption": None, "poem": None, "costume": None}
-    m = re.search(r"^#\s+(.+)$", md, re.M)
-    out["title"] = m.group(1).strip() if m else None
-    m = re.search(r"\*\*Caption:\*\*\s*(.+)", md)
-    out["caption"] = m.group(1).strip().strip('"') if m else None
-    m = re.search(r"\*\*Poem:\*\*\s*\n(.*?)(?:\n\s*\n|\Z)", md, re.S)
-    out["poem"] = m.group(1).strip() if m else None
-    m = re.search(r"\*\*Costume idea:\*\*\s*(.+)", md)
-    out["costume"] = m.group(1).strip() if m else None
-    return out
-
-
 @route("GET", "/halloween")
 async def list_halloween(app, request, body):
-    from .store import app_rel
-
-    items = []
-    for h in app.store.get("halloween").values():
-        if h["status"] == "sample" or h.get("content_path"):
-            try:
-                if h.get("content_path"):
-                    h.update({k: v for k, v in _sample_text(
-                        app_rel(app.app_root, h["content_path"]).read_text(encoding="utf-8")).items()
-                        if h.get(k) is None})
-                if h.get("svg_path") and h.get("svg") is None:
-                    h["svg"] = app_rel(app.app_root, h["svg_path"]).read_text(encoding="utf-8")
-            except OSError:
-                pass
-        items.append(h)
+    items = list(app.store.get("halloween").values())
     consent = [p["id"] for p in app.store.get("patients").values() if p.get("consent", {}).get("halloween") is True]
     return 200, {"items": items, "consent_patients": consent}
 
@@ -974,20 +971,5 @@ async def discard_halloween(app, request, body):
     return await decide_halloween(app, request, body, False)
 
 
-# -- 3.11 admin -----------------------------------------------------------------
-
-@route("POST", "/admin/reseed")
-async def reseed(app, request, body):
-    uid, role = app.user(body)
-    app.allow(role, "reseed", "reseed", uid)
-    if body.get("confirm") != "RESEED":
-        raise ApiError(400, "confirm_required", "Type RESEED to confirm.")
-    if any(r["state"] in LIVE for r in app.store.get("runs").values()):
-        raise ApiError(409, "conflict", "Wait for the running AI jobs to finish.", state="runs_active")
-    stamp = datetime.now(TZ).strftime("%Y-%m-%dT%H-%M-%S")
-    seed = build_seed(app.app_root, now_iso())
-    async with app.store.lock:
-        backup = app.store.backup(stamp)
-        app.store.apply_seed(seed)
-    app.audit("reseed", "completed", backup)
-    return 200, {"ok": True, "backup": backup}
+# 0.4: /admin/reseed is gone (the app ships no demo data). The owner loads the fake practice
+# from the test-data folder with POST /debug/load-test-practice.

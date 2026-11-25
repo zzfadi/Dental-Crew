@@ -18,12 +18,16 @@ Demo app. Synthetic data only. Findings are for dentist review, never a diagnosi
 | Engine | `backend/engine.py` | one host job (`ctx.job`) per AI run; the turn runs on the gateway loop |
 | Turn texts | `backend/prompts.py` | what each action sends |
 | Checks | `backend/checks.py` | the result checks every reply's json block must pass |
-| Store | `backend/store.py` | `data/kv/*.json`, seed, migrations, `data/config.json` reader |
-| Startup | `backend/hooks.py` | seed, runs v2 migration, sweep, job runners |
+| Store | `backend/store.py` | `data/kv/*.json`, empty start, test-practice loader, `data/config.json` reader |
+| Startup | `backend/hooks.py` | empty start (pre-0.4 data moved to `data/backups/pre-0.4-<time>/`), sweep, job runners |
 | Readers | `agents/reader-vision.json`, `agents/reader-text.json` | backend-only, `read` tool only, never shown in the UI |
 | Debug chat | `agents/dental-debug.json` | read tools only, never writes app data |
 | Page | `ui/` | presentation only; calls the routes with `useAppApi` |
 | Contract | `docs/CONTRACT.md`, `docs/design/V0.4-SPEC.md` | routes, bodies, codes, run record |
+
+## Data
+
+The app ships no data and starts empty. Every test source lives in the repo's `test-data/` (listed in `test-data/manifest.json`; type `fixture` for `practice/`): the fake practice, saved AI reads, samples, mock images and backend test fixtures. Tests and the harness load from there; the owner loads the practice into an installed app with the debug view's "Load test practice" (`POST /debug/load-test-practice`). Never add demo data under `dental-crew/`. The UI mock (`ui/src/mock.ts`) is built only into the harness; `ui/vite.config.ts` swaps it for `mock-off.ts`.
 
 ## How a run works
 

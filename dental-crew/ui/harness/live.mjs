@@ -31,6 +31,17 @@ const isLive = s => ['queued', 'running', 'saving'].includes(s)
 const until = async (fn, ms = 15000) => { const end = Date.now() + ms; let v; while (Date.now() < end) { v = await fn(); if (v) return v; await new Promise(r => setTimeout(r, 300)) } return v }
 const DENTIST = { user_id: 'prov-1', provider_notice_ack: true }
 
+// 0. Empty start: no patients; the owner's load action refuses while the folder is unset, then loads the
+//    test practice from test-data/practice/ once the folder is set, and refuses a second time.
+{ const p = await open('patients'); const t = await text(p); const pats = await call(p, 'GET', '/patients')
+  const unset = await call(p, 'POST', '/debug/load-test-practice', {})
+  await call(p, 'PUT', '/config', { test_data_root: ROOT })
+  const ok = await call(p, 'POST', '/debug/load-test-practice', {}); const again = await call(p, 'POST', '/debug/load-test-practice', {})
+  await call(p, 'PUT', '/config', {})  // back to unset for the checks below
+  await shot(p, 'live-empty-patients-1280.png'); await p.close()
+  rec('live_empty_start_then_load_test_practice', pats.body.patients.length === 0 && t.includes('No patients yet') && unset.status === 409 && unset.body.code === 'test_data_root_unset'
+    && ok.status === 200 && ok.body.patients === 12 && again.status === 409 && again.body.details?.state === 'has_patients', `load=${ok.status} ${ok.body.patients} again=${again.status}`) }
+
 // 1. Folder unset (config {}): every image spot and AI button says so; POST /runs answers 409 test_data_root_unset.
 { const p = await open('imaging/IMG-001')
   const spot = !!(await p.$('.dc-viewer-unset .dc-unset-note')); const run = await p.$eval('button:has-text("Run AI read")', b => b.disabled); const note = !!(await p.$('.dc-runbtn .dc-unset-note'))

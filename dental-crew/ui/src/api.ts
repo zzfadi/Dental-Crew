@@ -60,6 +60,8 @@ export function makeClient(t: Transport) {
     runs: (limit = 50) => g<{ runs: T.Run[] }>(`/runs${q({ limit: String(limit) })}`),
     run: (id: string) => g<{ run: T.Run }>(`/runs/${id}`),
     debugRuns: () => g<{ runs: T.DebugRun[] }>('/debug/runs'),
+    // Owner only: loads <test-data folder>/practice/ into an empty store (409 conflict when it holds patients).
+    loadTestPractice: () => w<{ ok: boolean; patients: number; images: number }>('POST', '/debug/load-test-practice', {}),
     debugRun: (id: string) => g<{ run: T.DebugRun; reply: string | null; prompt: string | null }>(`/debug/runs/${id}`),
     cancelRun: (id: string, user_id: string) => w<{ run: T.Run }>('POST', `/runs/${id}/cancel`, { user_id }),
     acceptNote: (id: string, user_id: string, text?: string) => w<{ note: T.Note }>('POST', `/notes/${id}/accept`, { user_id, text }),

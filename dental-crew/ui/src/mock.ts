@@ -2,20 +2,21 @@
 // fixture in memory. Writes change memory only. Flags: &fail=<route>, &slow=1, &runfail=<run error code>,
 // &startfail=<HTTP error code> (POST /runs answers it), &runslow=1 (runs take about 12 s),
 // &degraded=1 (health ok:false), &pollfail=1 (first GET /runs fails), &notowner=1 (debug routes and config PUT answer 403 owner_only),
-// &unset=1 (config {}: health test_data_root_ok false, image files and POST /runs answer 409 test_data_root_unset).
-import fixtureJson from '../../fixtures/practice.json'
+// &empty=1 (an empty store, as a fresh install), &unset=1 (config {}: health test_data_root_ok false, image files and POST /runs answer 409 test_data_root_unset).
+// Harness only: vite.config.ts swaps this module for mock-off.ts, so ui/dist holds no test data.
+import fixtureJson from '../../../test-data/practice/practice.json'
 import manifestJson from '../../../test-data/manifest.json'
 import { ApiError, flag, type Method, type Transport } from './api'
 import type * as T from './types'
 import { viewLabel } from './shared'
 const MAN = manifestJson as { path: string; type: string; license: string; author?: string; source_url: string; labels: string }[]
 
-// shortcut: mock images are 480 px copies in src/mock-images (about 350 KB), not the 6.4 MB test-data; rebuild them with sips if test-data changes.
-const imgUrls = import.meta.glob('./mock-images/*.jpg', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
-const batch = import.meta.glob('../../reports/batch/*.json', { eager: true, import: 'default' }) as Record<string, T.AnalysisResult>
-const hwMd = import.meta.glob('../../reports/halloween/*.md', { eager: true, query: '?raw', import: 'default' }) as Record<string, string>
-const hwSvg = import.meta.glob('../../reports/halloween/*.svg', { eager: true, query: '?raw', import: 'default' }) as Record<string, string>
-const claimMd = import.meta.glob('../../reports/claims/*.md', { eager: true, query: '?raw', import: 'default' }) as Record<string, string>
+// shortcut: mock images are 480 px copies in test-data/practice/mock-images (about 350 KB), not the 6.4 MB test-data; rebuild them with sips if test-data changes.
+const imgUrls = import.meta.glob('../../../test-data/practice/mock-images/*.jpg', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
+const batch = import.meta.glob('../../../test-data/practice/batch/*.json', { eager: true, import: 'default' }) as Record<string, T.AnalysisResult>
+const hwMd = import.meta.glob('../../../test-data/practice/halloween/*.md', { eager: true, query: '?raw', import: 'default' }) as Record<string, string>
+const hwSvg = import.meta.glob('../../../test-data/practice/halloween/*.svg', { eager: true, query: '?raw', import: 'default' }) as Record<string, string>
+const claimMd = import.meta.glob('../../../test-data/practice/claims/*.md', { eager: true, query: '?raw', import: 'default' }) as Record<string, string>
 
 type Fx = typeof fixtureJson & Record<string, unknown>
 const FACT = 'Demo only. Not FDA-cleared. Not for clinical decisions.'
@@ -40,8 +41,11 @@ function parseHw(md: string): Pick<T.HalloweenItem, 'title' | 'caption' | 'poem'
   return { title: md.match(/^#\s+(.+)$/m)?.[1].trim() ?? null, caption: field('Caption'), poem: field('Poem'), costume: field('Costume idea') }
 }
 
-function seed(): Store {
-  const fx = structuredClone(fixtureJson) as Fx
+function seedFull(): Store { return seed(false) }
+
+function seed(empty = flag('empty') === '1'): Store {
+  let fx = structuredClone(fixtureJson) as Fx
+  if (empty) fx = { ...fx, notice: 'No practice data yet.', practice: { ...fx.practice, name: 'Your practice' }, providers: [], staff: [], chairs: [], patients: [], unassigned_images: [], appointments: [], treatment_plans: [], claims: [], messages: [], halloween: [], pairs: [] } as Fx
   const s: Store = {
     fx, patients: new Map(), images: new Map(), analyses: new Map(), findings: new Map(), appointments: new Map(),
     claims: new Map(), messages: new Map(), halloween: new Map(), runs: new Map(),
@@ -203,7 +207,7 @@ function finish(r: MRun): string {
   }
   if (r.action === 'draft_post_op') {
     const m = s.messages.get(r.target.message_id!)!
-    Object.assign(m, { body: 'Hi! Thanks for coming in today. Some soreness for a day or two is normal. Soft foods help. Call us at 555-0100 if anything worries you. Pumpkin Patch Family Dental (SYNTHETIC)', draft_from: 'agent', state: 'draft' })
+    Object.assign(m, { body: 'Hi! Thanks for coming in today. Some soreness for a day or two is normal. Soft foods help. Call us if anything worries you. ' + st().fx.practice.name, draft_from: 'agent', state: 'draft' })
     return m.id
   }
   const sample = [...s.halloween.values()][0]
@@ -353,6 +357,12 @@ const routes: [Method, RegExp, H][] = [
     return { run: pub(r) }
   }],
   // Debug routes (V0.4-SPEC section 6): owner only, read-only, scrubbed text.
+  ['POST', /^\/debug\/load-test-practice$/, () => {
+    if (flag('notowner') === '1') throw err(403, 'owner_only', 'owner only')
+    if (st().patients.size) throw err(409, 'conflict', 'The app already holds patients.', { state: 'has_patients' })
+    const full = seedFull(); Object.assign(st(), full)
+    return { ok: true, patients: full.patients.size, images: [...full.patients.values()].reduce((n, p) => n + p.images.length, 0) }
+  }],
   ['GET', /^\/debug\/runs$/, () => {
     if (flag('notowner') === '1') throw OWNER_ERR()
     return { runs: [...st().runs.values()].map(tick).sort((a, b) => b.t0 - a.t0).map(r => ({ ...pub(r), job_status: JOB[r.state] })) }

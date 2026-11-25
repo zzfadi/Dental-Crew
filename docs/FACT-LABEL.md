@@ -29,7 +29,7 @@ Source: [FDA Digital Health Policy Navigator, Step 6](https://www.fda.gov/medica
 
 ## Test data
 
-From `test-data/manifest.json` (216 entries: 146 images, 52 annotation files, 18 synthetic files):
+From `test-data/manifest.json` (261 entries: 146 images, 52 annotation files, 18 synthetic files, 45 test fixtures):
 
 | kind | count | source | license |
 |---|---|---|---|
@@ -50,6 +50,7 @@ Image licenses: CC-BY-4.0 135, CC0-1.0 7, CC-BY-3.0 2, CC-BY-2.0 2. Source boxes
 - Data v2 images were viewed for burned-in names or dates; files with them were dropped.
 - For most images the only "truth" is a caption or a filename label.
 - No real lab results or real clinical notes are included.
+- The app ships no data. The made-up practice used for testing is in `test-data/practice/`.
 
 ## Results
 

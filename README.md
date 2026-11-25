@@ -31,11 +31,11 @@ License: MIT
 
 ## Version 0.4
 
-**What it is.** A demo front office for a made-up practice: Today, Schedule, Patients, chart, Imaging, Plans, Claims, Messages (with a Halloween corner) and About. Patients and visits are SYNTHETIC. Images are the public test images. The page is the product: AI work starts from its buttons and runs as a background job inside Kiro Crew, so it keeps going when you leave the page. AI actions: an image read, a chart note draft, a claim packet draft, a post-op message draft, a Halloween card and Ask Kiro (a question about one chart). Every AI result is a draft until a person accepts it. Contract: `docs/CONTRACT.md`. Design: `docs/design/V0.4-SPEC.md`. How to change it: `dental-crew/skills/dental-crew-dev/SKILL.md`.
+**What it is.** A demo front office for a made-up practice: Today, Schedule, Patients, chart, Imaging, Plans, Claims, Messages (with a Halloween corner) and About. The app ships with no data: a fresh install has no patients, visits, claims or messages, and each screen says so. To try it, set the test-data folder (below), then open the hidden debug view (`#/debug`, owner only) and press "Load test practice": it loads the SYNTHETIC practice in `test-data/practice/`. Images are the public test images. The page is the product: AI work starts from its buttons and runs as a background job inside Kiro Crew, so it keeps going when you leave the page. AI actions: an image read, a chart note draft, a claim packet draft, a post-op message draft, a Halloween card and Ask Kiro (a question about one chart). Every AI result is a draft until a person accepts it. Contract: `docs/CONTRACT.md`. Design: `docs/design/V0.4-SPEC.md`. How to change it: `dental-crew/skills/dental-crew-dev/SKILL.md`.
 
 **What changed from 0.3.4.** No Command Bar rows, no chat panel tab and no save tool server. The backend picks a backend-only reader agent (`reader-vision` for images, `reader-text` for claim packets) or a tool-less one-shot model call, reads the reply's last json block, checks it and saves a draft. A hidden owner-only debug view (`#/debug`) shows each run, and its "Open debug chat" button opens the read-only `dental-debug` agent. Settings live in the gateway's app config. The file menu gets "Read X-ray" on jpg and png files.
 
-**How to update.** Back up first: `cp -Rp ~/.kiro/crew/apps/dental-crew/data ~/dental-crew-data-0.3.4`. Build the page (`cd dental-crew/ui && npm install && npm run build`). Then press Sync on Dental Crew in Apps > Library. The first 0.4 start copies `data/kv/` to `data/backups/pre-runs-v2/` before it changes the run records. Steps and undo: `docs/design/V0.4-SPEC.md` section 9.
+**How to update.** Back up first: `cp -Rp ~/.kiro/crew/apps/dental-crew/data ~/dental-crew-data-0.3.4`. Build the page (`cd dental-crew/ui && npm install && npm run build`). Then press Sync on Dental Crew in Apps > Library. The first 0.4 start moves the old data (`data/kv`, `data/runs`, `data/inbox`) into `data/backups/pre-0.4-<time>/` and starts empty; the test-data folder setting is kept. Steps and undo: `docs/design/V0.4-SPEC.md` section 9.
 
 **Permissions it asks for.**
 
@@ -54,7 +54,7 @@ The model provider still sees the images and notes a run sends.
 
 **Set the test-data folder.** Open Dental > About > Settings and paste the full path to this repo's `test-data` folder, for example `/Users/<you>/Developer/kiroween2026/test-data`. Only the owner can save it. The app checks it on every use: only a folder named `test-data` (after symlinks are resolved) that holds this app's `manifest.json` works. A run with a bad folder answers "The test-data folder is not set".
 
-**Model per action.** Each reader agent file names a model (`claude-sonnet-5.5`, `claude-haiku-4.5`), but a higher Kiro Crew setting wins: on a host where `agent.model` is set, every reader runs on that model. Each run records `model` when Kiro Crew reports it (it does not yet, so it is null).
+**Model per action.** Each reader agent file names its model, and that pin wins over the global `agent.model`: image reads and Halloween cards run on `claude-sonnet-5.5`, claim packets on `claude-haiku-4.5`. Notes, post-op messages, Ask Kiro and the debug chat use the host's default model. Each run records `model` when Kiro Crew reports it (it does not yet, so it is null).
 
 **Known limits.**
 - The readers' `read` tool has no path limit. "Open only files marked (open)" is a prompt rule, so text in a note or image could steer a reader to read another file. It cannot write.

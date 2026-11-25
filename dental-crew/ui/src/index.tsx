@@ -74,7 +74,8 @@ export default function DentalPage() {
 
   const ready = boot && 'api' in boot ? boot : null
   const people = useMemo(() => ready ? [...ready.practice.providers, ...ready.practice.staff] : [], [ready])
-  const user = people.find(p => p.id === userId) ?? people[0]
+  // 0.4 empty start: no staff yet, so a stand-in person (every write needs a real one and is refused).
+  const user: T.Person = people.find(p => p.id === userId) ?? people[0] ?? { id: '', name: 'No staff yet', role: 'office_manager' }
   const notify = useCallback((m: string, type?: 'info' | 'success' | 'error') => { notifyHost(m, { type }); setLive(m) }, [notifyHost])
   const refreshBadge = useCallback(() => { ready?.api.counts().then(c => setBadge(c.findings_draft + c.claims_draft + c.messages_draft), () => undefined) }, [ready, setBadge])
   useEffect(() => { refreshBadge(); const h = setInterval(refreshBadge, 30000); return () => clearInterval(h) }, [refreshBadge, hash])
@@ -162,7 +163,7 @@ export default function DentalPage() {
                   {focus.patient_id && <a className="dc-pchip" href={`#/patients/${focus.patient_id}`}>{focus.patient_id} (synthetic)</a>}
                   <label className="dc-you dc-you-head"><span>You are</span>
                     <select value={user.id} onChange={e => pickUser(e.target.value)} aria-describedby="dc-demo-roles">
-                      {people.map(p => <option key={p.id} value={p.id}>{p.name.replace(' (SYNTHETIC)', '')} · {p.role.replace('_', ' ')}</option>)}
+                      {people.length ? people.map(p => <option key={p.id} value={p.id}>{p.name.replace(' (SYNTHETIC)', '')} · {p.role.replace('_', ' ')}</option>) : <option value="">No staff yet</option>}
                     </select>
                   </label>
                   <span id="dc-demo-roles" className="dc-demo-roles">Demo roles, not access control</span>
@@ -190,7 +191,7 @@ export default function DentalPage() {
         {more && <div className="dc-sheet" role="dialog" aria-label="More screens">{NAV.slice(4).map(x => <a key={x.key} href={`#/${x.key}`} onClick={() => setMore(false)} className="dc-nav">{x.icon} {x.label}</a>)}
           <label className="dc-you dc-you-sheet"><span>You are</span>
             <select value={user.id} onChange={e => pickUser(e.target.value)}>
-              {people.map(p => <option key={p.id} value={p.id}>{p.name.replace(' (SYNTHETIC)', '')} · {p.role.replace('_', ' ')}</option>)}
+              {people.length ? people.map(p => <option key={p.id} value={p.id}>{p.name.replace(' (SYNTHETIC)', '')} · {p.role.replace('_', ' ')}</option>) : <option value="">No staff yet</option>}
             </select>
           </label>
           <span className="dc-demo-roles">Demo roles, not access control</span>

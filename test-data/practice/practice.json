@@ -134,7 +134,7 @@
           "path": "test-data/xray/panoramic/commons_basic_panoramic_radiograph.jpg",
           "type": "xray",
           "taken_on": "2026-11-09",
-          "result_path": "dental-crew/reports/batch/commons_basic_panoramic_radiograph.json",
+          "result_path": "practice/batch/commons_basic_panoramic_radiograph.json",
           "demo_link": true
         },
         {
@@ -298,7 +298,7 @@
           "path": "test-data/xray/panoramic/age_9_5.jpg",
           "type": "xray",
           "taken_on": "2026-11-02",
-          "result_path": "dental-crew/reports/batch/age_9_5.json",
+          "result_path": "practice/batch/age_9_5.json",
           "demo_link": true
         },
         {
@@ -306,7 +306,7 @@
           "path": "test-data/photo/commons_intraoral_mesiodens.jpg",
           "type": "photo",
           "taken_on": "2026-11-02",
-          "result_path": "dental-crew/reports/batch/commons_intraoral_mesiodens.json",
+          "result_path": "practice/batch/commons_intraoral_mesiodens.json",
           "demo_link": true
         },
         {
@@ -382,7 +382,7 @@
           "path": "test-data/xray/panoramic/age_12_1.jpg",
           "type": "xray",
           "taken_on": "2026-10-26",
-          "result_path": "dental-crew/reports/batch/age_12_1.json",
+          "result_path": "practice/batch/age_12_1.json",
           "demo_link": true
         },
         {
@@ -438,7 +438,7 @@
           "path": "test-data/xray/panoramic/age_15_1.jpg",
           "type": "xray",
           "taken_on": "2026-10-19",
-          "result_path": "dental-crew/reports/batch/age_15_1.json",
+          "result_path": "practice/batch/age_15_1.json",
           "demo_link": true
         },
         {
@@ -512,7 +512,7 @@
           "path": "test-data/xray/panoramic/age_18_1.jpg",
           "type": "xray",
           "taken_on": "2026-11-16",
-          "result_path": "dental-crew/reports/batch/age_18_1.json",
+          "result_path": "practice/batch/age_18_1.json",
           "demo_link": true
         },
         {
@@ -669,7 +669,7 @@
           "path": "test-data/xray/periapical/denpar_test_1007.jpg",
           "type": "xray",
           "taken_on": "2026-11-16",
-          "result_path": "dental-crew/reports/batch/denpar_test_1007.json",
+          "result_path": "practice/batch/denpar_test_1007.json",
           "demo_link": true
         },
         {
@@ -931,7 +931,7 @@
           "path": "test-data/xray/periapical/denpar_test_1027.jpg",
           "type": "xray",
           "taken_on": "2026-11-09",
-          "result_path": "dental-crew/reports/batch/denpar_test_1027.json",
+          "result_path": "practice/batch/denpar_test_1027.json",
           "demo_link": true
         },
         {
@@ -1059,7 +1059,7 @@
           "path": "test-data/xray/periapical/denpar_test_1036.jpg",
           "type": "xray",
           "taken_on": "2026-11-23",
-          "result_path": "dental-crew/reports/batch/denpar_test_1036.json",
+          "result_path": "practice/batch/denpar_test_1036.json",
           "demo_link": true
         },
         {
@@ -1196,7 +1196,7 @@
           "path": "test-data/xray/periapical/denpar_test_1000.jpg",
           "type": "xray",
           "taken_on": "2026-11-02",
-          "result_path": "dental-crew/reports/batch/denpar_test_1000.json",
+          "result_path": "practice/batch/denpar_test_1000.json",
           "demo_link": true
         },
         {
@@ -1204,7 +1204,7 @@
           "path": "test-data/photo/commons_gingivitis.jpg",
           "type": "photo",
           "taken_on": "2026-11-02",
-          "result_path": "dental-crew/reports/batch/commons_gingivitis.json",
+          "result_path": "practice/batch/commons_gingivitis.json",
           "demo_link": true
         },
         {
@@ -1413,7 +1413,7 @@
           "path": "test-data/photo/commons_gingivitis_before.jpg",
           "type": "photo",
           "taken_on": "2026-09-14",
-          "result_path": "dental-crew/reports/batch/commons_gingivitis_before.json",
+          "result_path": "practice/batch/commons_gingivitis_before.json",
           "demo_link": true
         },
         {
@@ -1421,7 +1421,7 @@
           "path": "test-data/photo/commons_gingivitis_after.jpg",
           "type": "photo",
           "taken_on": "2026-11-16",
-          "result_path": "dental-crew/reports/batch/commons_gingivitis_after.json",
+          "result_path": "practice/batch/commons_gingivitis_after.json",
           "demo_link": true
         },
         {
@@ -1634,7 +1634,7 @@
           "path": "test-data/xray/periapical/commons_xray_dental_calculus.jpg",
           "type": "xray",
           "taken_on": "2026-11-23",
-          "result_path": "dental-crew/reports/batch/commons_xray_dental_calculus.json",
+          "result_path": "practice/batch/commons_xray_dental_calculus.json",
           "demo_link": true
         },
         {
@@ -1843,7 +1843,7 @@
       "path": "test-data/xray/periapical/commons_periapical_hyperdense_lesions_1.jpg",
       "type": "xray",
       "taken_on": "2026-10-01",
-      "result_path": "dental-crew/reports/batch/commons_periapical_hyperdense_lesions_1.json",
+      "result_path": "practice/batch/commons_periapical_hyperdense_lesions_1.json",
       "demo_link": false,
       "why_unassigned": "A 9-panel teaching figure, not one patient's film."
     }
@@ -2311,8 +2311,8 @@
       ],
       "carrier": "Spooky Mutual (SYNTHETIC)",
       "status": "draft",
-      "packet_path": "dental-crew/reports/claims/sample-001.md",
-      "analysis_result_path": "dental-crew/reports/batch/commons_basic_panoramic_radiograph.json",
+      "packet_path": "practice/claims/sample-001.md",
+      "analysis_result_path": "practice/batch/commons_basic_panoramic_radiograph.json",
       "source_note_paths": [
         "test-data/note/synthetic_treatment_plan_001.md"
       ],
@@ -2459,8 +2459,8 @@
       "photo_image_id": "IMG-003",
       "xray_image_id": "IMG-002",
       "status": "sample",
-      "content_path": "dental-crew/reports/halloween/skeleton-smile.md",
-      "svg_path": "dental-crew/reports/halloween/skeleton-smile.svg"
+      "content_path": "practice/halloween/skeleton-smile.md",
+      "svg_path": "practice/halloween/skeleton-smile.svg"
     },
     {
       "id": "H-002",
@@ -2468,8 +2468,8 @@
       "photo_image_id": "IMG-011",
       "xray_image_id": "IMG-010",
       "status": "sample",
-      "content_path": "dental-crew/reports/halloween/candy-corn-grin.md",
-      "svg_path": "dental-crew/reports/halloween/candy-corn-grin.svg"
+      "content_path": "practice/halloween/candy-corn-grin.md",
+      "svg_path": "practice/halloween/candy-corn-grin.svg"
     }
   ],
   "pairs": [
@@ -2478,7 +2478,7 @@
       "note_paths": [
         "test-data/note/synthetic_treatment_plan_001.md"
       ],
-      "source": "dental-crew/reports/batch/SUMMARY.md"
+      "source": "practice/batch/SUMMARY.md"
     }
   ],
   "pairs_rule": "Only the pairs listed here may be sent together to an agent. demo_link images belong to the made-up patient for display only; they are not the same real person as any note.",

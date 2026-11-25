@@ -15,12 +15,13 @@ from pathlib import Path
 
 from backend import checks, core, engine, hooks, routes
 from backend.engine import error_code_for
-from backend.store import build_seed, migrate_additive, now_iso
+from backend.store import build_seed, now_iso
 from backend.tests.harness import APP_ROOT, REPO, TEST_DATA, make_client, make_ctx, set_root, wait_for
 
 BASE = "/api/apps/dental-crew"
 DENTIST, HYG, FRONT, OFFICE = "prov-1", "prov-3", "staff-1", "staff-2"
-BATCH = APP_ROOT / "reports" / "batch"
+PRACTICE = TEST_DATA / "practice"  # 0.4: the fake practice and every fixture live in test-data/
+BATCH = PRACTICE / "batch"
 
 
 class AgentTurnRefused(PermissionError):
@@ -31,6 +32,8 @@ class TurnRefused(RuntimeError):
     """Same class name as kiro_crew.shared_crew.turn_gate.TurnRefused."""
 
 
+# A .jpg outside test-data/, named by a test-data/../ path (the app itself ships no image).
+OUTSIDE_JPG = "test-data/../docs/app-reports/ui/dwire-about-credits-1280.png"
 GOOD_ENTRY = {"path": "xray/ok.jpg", "type": "xray", "source_url": "https://example.org", "license": "CC0-1.0",
               "synthetic": True, "labels": "test"}
 
@@ -61,6 +64,11 @@ class Base(unittest.IsolatedAsyncioTestCase):
         await hooks.on_startup(self.ctx)
         self.client = await make_client(routes.register_routes(self.ctx), self.ctx)
         set_root(self.ctx, TEST_DATA)
+        await self.load_practice()
+
+    async def load_practice(self):
+        async with self.app.store.lock:
+            self.app.store.apply_seed(build_seed(TEST_DATA, now_iso()))
 
     async def asyncTearDown(self):
         await hooks.on_shutdown(self.ctx)
@@ -91,7 +99,7 @@ class Base(unittest.IsolatedAsyncioTestCase):
 
     async def unseed(self, image_id):
         """Put the demo-seed acceptances (fixture seed_review) of one image back to draft."""
-        at = json.loads((APP_ROOT / "fixtures" / "practice.json").read_text())["seed_review"]["decided_at"]
+        at = json.loads((PRACTICE / "practice.json").read_text())["seed_review"]["decided_at"]
         async with self.app.store.lock:
             fs = self.app.store.get("findings")
             for f in fs.values():
@@ -169,17 +177,27 @@ class TestContractAndSeed(Base):
     async def test_data_dir_mismatch_marks_degraded(self):
         self.assertTrue(any("data folder" in r for r in self.ctx.health.reasons))
 
-    async def test_reseed_with_backup_keeps_settings(self):
-        fid = next(f for f, v in self.app.store.get("findings").items() if v["state"] == "draft")
-        await self.post(f"/findings/{fid}/reject", {"user_id": DENTIST})
-        self.assertEqual(self.app.store.get("findings")[fid]["state"], "rejected")
-        status, body = await self.post("/admin/reseed", {"user_id": OFFICE, "confirm": "RESEED"})
-        self.assertEqual(status, 200, body)
-        tar = self.ctx.data_dir / body["backup"][len("data/"):]
-        with tarfile.open(tar) as t:
-            self.assertIn("kv/findings.json", t.getnames())
-        self.assertEqual(self.app.store.get("findings")[fid]["state"], "draft")
-        self.assertEqual(self.app.settings()["test_data_root"], str(TEST_DATA))
+    async def test_fresh_store_is_empty(self):
+        ctx = make_ctx(self.tmp / "fresh" / "data")
+        await hooks.on_startup(ctx)
+        app = core.get_app(ctx)
+        for k in ("patients", "appointments", "plans", "analyses", "findings", "claims", "messages", "halloween", "runs"):
+            self.assertEqual(app.store.get(k), {}, k)
+        pr = app.store.get("practice")
+        self.assertEqual((pr["providers"], pr["staff"], pr["practice"]["name"]), ([], [], "Your practice"))
+        client = await make_client(routes.register_routes(ctx), ctx)
+        try:
+            for path in ("/health", "/practice", "/huddle", "/counts", "/patients", "/appointments", "/claims", "/messages",
+                         "/halloween", "/runs", "/debug/runs"):
+                r = await client.get(BASE + path)
+                self.assertEqual(r.status, 200, path)
+            h = await (await client.get(BASE + "/health")).json()
+            self.assertEqual((h["ok"], h["seeded_at"], h["store_version"]), (False, None, 2))  # not ok: data folder mismatch in tests
+            self.assertEqual((await (await client.get(BASE + "/patients")).json())["patients"], [])
+        finally:
+            await client.close()
+            await hooks.on_shutdown(ctx)
+            self.app = core.get_app(self.ctx)
 
 
 class TestRoutes(Base):
@@ -188,7 +206,7 @@ class TestRoutes(Base):
         table = md.split("## App routes (0.4)", 1)[1].split("\n## ", 1)[0]
         want = set(re.findall(r"^\| (GET|POST|PUT|PATCH|DELETE) \| `([^`]+)` \|", table, re.M))
         have = {(r.method, r.path) for r in routes.register_routes(self.ctx)}
-        self.assertEqual(len(want), 40)  # 0.3.4's 41, minus /settings and /context (4), plus file-read and 2 debug
+        self.assertEqual(len(want), 40)  # 0.3.4's 41, minus /settings, /context (4) and reseed, plus file-read and 3 debug
         self.assertEqual(want - have, set())
         self.assertEqual(have - want, set())
 
@@ -244,7 +262,7 @@ class TestRoutes(Base):
             ("PATCH", "/appointments/A-001", {"user_id": FRONT, "status": "done"}, None, 409, "conflict"),
             ("POST", "/patients/P-001/notes", {"user_id": DENTIST, "kind": "clinical", "title": "t", "text": "x" * 20001}, None, 400, "too_long"),
             ("POST", "/patients/P-001/images", {"user_id": DENTIST, "path": "test-data/../README.md", "type": "xray"}, None, 400, "bad_type"),
-            ("POST", "/patients/P-001/images", {"user_id": DENTIST, "path": "test-data/../dental-crew/reports/fixtures/basic-panoramic-radiograph.jpg", "type": "xray"}, None, 400, "outside_test_data"),
+            ("POST", "/patients/P-001/images", {"user_id": DENTIST, "path": OUTSIDE_JPG, "type": "xray"}, None, 400, "outside_test_data"),
             ("POST", "/patients/P-001/images", {"user_id": DENTIST, "path": "test-data/xray/none.jpg", "type": "xray"}, None, 404, "file_missing"),
             ("POST", "/patients/P-001/images", {"user_id": DENTIST, "path": "test-data/xray/panoramic/commons_basic_panoramic_radiograph.jpg", "type": "xray"}, None, 409, "already_attached"),
             ("POST", "/runs", {"user_id": DENTIST, "action": "analyze_image", "patient_id": "P-001", "image_id": "IMG-001"}, None, 400, "notice_not_acknowledged"),
@@ -254,7 +272,6 @@ class TestRoutes(Base):
             ("POST", "/claims", {"user_id": OFFICE, "patient_id": "P-001", "plan_item_ids": ["TPI-003"]}, None, 400, "item_not_planned"),
             ("POST", "/claims", {"user_id": OFFICE, "patient_id": "P-002", "plan_item_ids": ["TPI-001"]}, None, 400, "item_not_patient"),
             ("PATCH", "/claims/CL-001", {"user_id": OFFICE, "status": "sent"}, None, 409, "not_accepted"),
-            ("POST", "/admin/reseed", {"user_id": OFFICE, "confirm": "yes"}, None, 400, "confirm_required"),
         ]
         hit = set()
         for method, path, body, raw, status, code in cases:
@@ -287,7 +304,7 @@ class TestRoutes(Base):
         s, b = await self.get("/images/IMG-001/file")
         self.assertEqual((s, b["code"]), (409, "test_data_root_unset"))
         hit |= {"no_analysis", "bad_type", "too_large", "test_data_root_unset"}
-        self.assertEqual(len(hit), 22)  # not_absolute and no_manifest moved with /settings: TestRootGuard
+        self.assertEqual(len(hit), 21)  # 0.4: not_absolute, no_manifest (TestRootGuard) and confirm_required (reseed gone)
 
 
 class TestRuns(Base):
@@ -491,7 +508,7 @@ class TestRuns(Base):
         for f in self.app.store.get("findings").values():
             if f["image_id"] == "IMG-001" and f["state"] == "draft":
                 await self.post(f"/findings/{f['id']}/accept", {"user_id": DENTIST})
-        packet = (APP_ROOT / "reports" / "claims" / "sample-001.md").read_text()
+        packet = (PRACTICE / "claims" / "sample-001.md").read_text()
         self.scripted(lambda: {"markdown": packet})
         s, b = await self.start(action="draft_claim_packet", patient_id="P-001", claim_id="CL-001", user_id=FRONT)
         run = await self.finished(b["run"]["id"])
@@ -562,6 +579,8 @@ class TestRuns(Base):
         ctx = make_ctx(self.tmp / "nojobs" / "data", jobs=False)
         await hooks.on_startup(ctx)
         set_root(ctx, TEST_DATA)
+        async with core.get_app(ctx).store.lock:
+            core.get_app(ctx).store.apply_seed(build_seed(TEST_DATA, now_iso()))
         client = await make_client(routes.register_routes(ctx), ctx)
         try:
             r = await client.get(BASE + "/health")
@@ -598,7 +617,7 @@ class TestIntegrationFixes(Base):
             await self.post(f"/findings/{f['id']}/accept", {"user_id": DENTIST})
         s, d = await self.get(f"/claims/{cid}")
         self.assertEqual((d["drafts_pending"], len(d["accepted_findings"])), (0, len(drafts) + 1))
-        packet = (APP_ROOT / "reports" / "claims" / "sample-001.md").read_text()
+        packet = (PRACTICE / "claims" / "sample-001.md").read_text()
         self.scripted(lambda: {"markdown": packet})
         s, b = await self.start(action="draft_claim_packet", patient_id="P-001", claim_id=cid, user_id=FRONT)
         run = await self.finished(b["run"]["id"])
@@ -728,7 +747,7 @@ class TestRootGuard(Base):
         outside = self.tmp / "outside.jpg"
         outside.write_bytes(b"\xff\xd8\xff")
         (TEST_DATA / "xray").is_dir()
-        for path in [str(outside), "test-data/../dental-crew/reports/fixtures/basic-panoramic-radiograph.jpg",
+        for path in [str(outside), OUTSIDE_JPG,
                      "../../" + str(outside), "test-data/xray/../../../README.md.jpg"]:
             s, b = await self.post("/patients/P-001/images", {"user_id": DENTIST, "path": path, "type": "xray"})
             self.assertIn((s, b["code"]), [(400, "outside_test_data"), (404, "file_missing")], path)
@@ -854,84 +873,10 @@ class TestDWire(Base):
     KIT = ["IMG-001", "IMG-002", "IMG-003", "IMG-004", "IMG-005", "IMG-006", "IMG-007", "IMG-008",
            "IMG-009", "IMG-010", "IMG-011", "IMG-012", "IMG-013", "IMG-014"]
 
-    def old_seed(self):
-        """The 0.2.0 shape: no P-012, no image after IMG-015."""
-        seed = build_seed(APP_ROOT, "2026-11-22T13:34:18-08:00")
-        seed["patients"].pop("P-012")
-        for p in seed["patients"].values():
-            p["images"] = [i for i in p["images"] if int(i["id"][4:]) <= 15]
-        seed["meta"]["fixture_sha256"] = "0.2.0-fixture"
-        return seed
-
-    async def reset_to_old(self):
-        async with self.app.store.lock:
-            self.app.store.apply_seed(self.old_seed())
-            self.app.store.put("migrations", {})
-            runs = {"R-0000000000aa": {"id": "R-0000000000aa", "state": "succeeded", "session_key": "dental-crew-R-0000000000aa",
-                                       "created_at": now_iso(), "action": "analyze_image", "patient_id": "P-011"}}
-            self.app.store.put("runs", runs)
-
-    def snapshot(self):
-        return {k: json.dumps(self.app.store.get(k), sort_keys=True) for k in
-                ("runs", "analyses", "findings", "claims", "settings", "practice", "meta", "messages", "plans", "appointments", "halloween")}
-
-    async def migrate(self):
-        async with self.app.store.lock:
-            return migrate_additive(self.app.store, build_seed(APP_ROOT, now_iso()), now_iso())
-
-    async def test_migration_adds_only_and_is_idempotent(self):
-        await self.reset_to_old()
-        before, pat0 = self.snapshot(), self.app.store.get("patients")
-        out = await self.migrate()
-        self.assertEqual((out["applied"], out["patients"]), (True, ["P-012"]))
-        self.assertEqual(len(out["images"]), 100)
-        self.assertTrue(all(int(i[4:]) > 15 for i in out["images"]))
-        self.assertEqual(self.snapshot(), before)  # runs, analyses, findings, claims, settings ... untouched
-        pat1 = self.app.store.get("patients")
-        for pid, p in pat0.items():
-            self.assertEqual({k: v for k, v in pat1[pid].items() if k != "images"}, {k: v for k, v in p.items() if k != "images"})
-            self.assertEqual(pat1[pid]["images"][:len(p["images"])], p["images"])
-        backups = sorted((self.ctx.data_dir / "backups").glob("pre-migrate-*"))
-        self.assertEqual(len(backups), 1)
-        self.assertTrue((backups[0] / "runs.json").is_file())
-        mtime = backups[0].stat().st_mtime_ns
-        writes = len(self.ctx.storage.writes)
-        out2 = await self.migrate()
-        self.assertEqual((out2["applied"], len(self.ctx.storage.writes)), (False, writes))  # second run writes nothing
-        self.assertEqual(self.app.store.get("patients"), pat1)
-        self.assertEqual(backups[0].stat().st_mtime_ns, mtime)
-
-    async def test_partly_migrated_store_gets_only_what_is_missing(self):
-        await self.reset_to_old()
-        seed = build_seed(APP_ROOT, now_iso())
-        async with self.app.store.lock:
-            pats = self.app.store.get("patients")
-            pats["P-012"] = seed["patients"]["P-012"]
-            pats["P-001"]["images"].append(seed["patients"]["P-001"]["images"][1])
-            # a person attached a file by path that the new fixture also adds, under another id
-            dup = dict(seed["patients"]["P-005"]["images"][1], id="IMG-abcd1234")
-            pats["P-005"]["images"].append(dup)
-            self.app.store.put("patients", pats)
-        before = self.snapshot()
-        out = await self.migrate()
-        self.assertEqual(out["patients"], [])
-        self.assertNotIn(seed["patients"]["P-001"]["images"][1]["id"], out["images"])
-        self.assertNotIn(seed["patients"]["P-005"]["images"][1]["id"], out["images"])
-        pats = self.app.store.get("patients")
-        for p in pats.values():
-            ids = [i["id"] for i in p["images"]]
-            paths = [i["path"] for i in p["images"]]
-            self.assertEqual((len(ids), len(paths)), (len(set(ids)), len(set(paths))), p["id"])
-        self.assertEqual(self.snapshot(), before)
-
-    async def test_fresh_install_seeds_full_fixture_and_skips_migration(self):
-        self.assertEqual(len(self.app.store.get("patients")), 12)
-        self.assertEqual((await self.migrate())["applied"], False)
-
     async def test_kit_records_unchanged_from_0_2_0(self):
         # pre-check 0.3.0 #1: frozen records, so the test needs no git (passes from a git archive).
-        frozen = json.loads((Path(__file__).parent / "kit_records_0_2_0.json").read_text())
-        new = json.loads((APP_ROOT / "fixtures" / "practice.json").read_text())
+        frozen = json.loads((PRACTICE / "tests" / "kit_records_0_2_0.json").read_text())
+        new = json.loads((PRACTICE / "practice.json").read_text())
         n = {i["id"]: [p["id"], i] for p in new["patients"] for i in p["images"]}
         self.assertEqual(sorted(frozen["images"]), self.KIT)
         for iid in self.KIT:
@@ -973,24 +918,6 @@ class TestDWire(Base):
             got.append((s, b.get("code") or b["image"]["path"]))
         self.assertEqual(got[0], (201, "test-data/" + path))
         self.assertEqual([g[1] for g in got[1:]], ["already_attached"] * 3)
-        # 2. migration dedupes an un-prefixed spelling
-        await self.reset_to_old()
-        seed = build_seed(APP_ROOT, now_iso())
-        img = seed["patients"]["P-001"]["images"][1]
-        async with self.app.store.lock:
-            pats = self.app.store.get("patients")
-            pats["P-001"]["images"].append(dict(img, id="IMG-deadbeef", path=img["path"][len("test-data/"):]))
-            self.app.store.put("patients", pats)
-        out = await self.migrate()
-        self.assertNotIn(img["id"], out["images"])
-        # 3. a corrupt "migrations" value neither raises nor stops the start
-        for bad in ("corrupt", ["x"], 5):
-            await self.reset_to_old()
-            async with self.app.store.lock:
-                self.app.store.put("migrations", bad)
-            out = await self.migrate()
-            self.assertTrue(out["applied"])
-            self.assertIsInstance(self.app.store.get("migrations"), dict)
         # 4. a non-string author fails check_root, so no 500 and no crash
         root = self.tmp / "auth" / "test-data"
         (root / "xray").mkdir(parents=True)
@@ -1394,7 +1321,7 @@ class TestChecks(unittest.TestCase):
 class TestV04(Base):
     """0.4: runs v2 migration, settings -> config.json, file menu, debug view (spec sections 1, 4, 6, 7)."""
 
-    OLD = Path(__file__).parent / "runs_0_3_4.json"  # a copy of the 16 runs the owner's 0.3.4 holds
+    OLD = PRACTICE / "tests" / "runs_0_3_4.json"  # a copy of the 16 runs the owner's 0.3.4 holds
 
     async def put_runs(self, runs, migrations=None):
         async with self.app.store.lock:
@@ -1409,47 +1336,76 @@ class TestV04(Base):
         await self.client.close()
         self.client = await make_client(routes.register_routes(self.ctx), self.ctx)
 
-    async def test_migration_on_copy_of_16_runs(self):
-        from backend.store import migrate_runs_v2
-        old = json.loads(self.OLD.read_text())
-        self.assertEqual(len(old), 16)
-        # as on the owner's 0.3.4: no pre-runs-v2 copy yet (setUp's fresh start made one of an empty store)
-        made = self.ctx.data_dir / "backups" / "pre-runs-v2"
-        made.rename(made.with_name("fresh-start-copy"))
-        await self.put_runs(copy.deepcopy(old))
+    async def old_install(self):
+        """A 0.3.4 data folder: the fake practice and the 16 runs the owner's 0.3.4 holds, store_version 1."""
         async with self.app.store.lock:
-            out = migrate_runs_v2(self.app.store, now_iso())
-        self.assertEqual(out, {"applied": True, "runs": 16})
-        new = self.app.store.get("runs")
-        self.assertEqual(set(new), set(old))
-        for rid, r in old.items():
-            n = new[rid]
-            self.assertEqual((n["v"], n["job_id"], n["model"], n["runner"]), (2, None, None, "agent:dental-analyst"))
-            self.assertNotIn("agent", n)
-            for k in ("output", "error", "state", "created_at", "finished_at", "reply_excerpt", "patient_id", "image_id"):
-                self.assertEqual(n[k], r[k], (rid, k))
-        backup = self.ctx.data_dir / "backups" / "pre-runs-v2" / "runs.json"
-        self.assertEqual(json.loads(backup.read_text()), old)  # the 0.3.4 copy, taken before the change
-        writes = len(self.ctx.storage.writes)
-        async with self.app.store.lock:
-            self.assertEqual(migrate_runs_v2(self.app.store, now_iso())["applied"], False)
-        self.assertEqual(len(self.ctx.storage.writes), writes)  # second start writes nothing
+            self.app.store.put("runs", json.loads(self.OLD.read_text()))
+            meta = self.app.store.get("meta")
+            self.app.store.put("meta", {**meta, "store_version": 1})
+            self.app.store.put("settings", {"test_data_root": str(TEST_DATA)})
+        (self.ctx.data_dir / "runs" / "R-4af0e5709400").mkdir(parents=True, exist_ok=True)
+        (self.ctx.data_dir / "inbox").mkdir(exist_ok=True)
+        (self.ctx.data_dir / "config.json").unlink()
 
-    async def test_startup_migrates_live_v1_run_and_keeps_drafts(self):
-        live = {"id": "R-00000000beef", "action": "analyze_image", "state": "running", "patient_id": "P-001",
-                "image_id": "IMG-001", "target": {"claim_id": None, "message_id": None, "compare_image_id": None},
-                "created_by": DENTIST, "created_at": now_iso(), "started_at": now_iso(), "finished_at": None,
-                "session_key": "dental-crew-R-00000000beef", "agent": "dental-crew--dental-analyst",
-                "provider_notice_ack": True, "output": None, "error": None, "reply_excerpt": None, "question": None}
-        await self.put_runs({live["id"]: live})
-        before = {k: self.app.store.get(k) for k in ("analyses", "findings", "claims", "halloween", "messages", "patients")}
+    async def test_first_04_start_moves_old_data_and_starts_empty(self):
+        await self.old_install()
+        before = sorted(p.name for p in (self.ctx.data_dir / "kv").iterdir())
         await self.restart()
-        r = self.app.store.get("runs")[live["id"]]
-        self.assertEqual((r["v"], r["state"], r["error"]["code"]), (2, "failed", "gateway_restart"))
-        self.assertTrue(r["finished_at"])
-        for k, v in before.items():
-            self.assertEqual(self.app.store.get(k), v, k)
-        self.assertTrue((self.ctx.data_dir / "backups" / "pre-runs-v2" / "runs.json").is_file())
+        backups = sorted((self.ctx.data_dir / "backups").glob("pre-0.4-*"))
+        self.assertEqual(len(backups), 1)
+        b = backups[0]
+        self.assertEqual(sorted(p.name for p in (b / "kv").iterdir()), before)
+        self.assertEqual(json.loads((b / "kv" / "runs.json").read_text()), json.loads(self.OLD.read_text()))
+        self.assertTrue((b / "runs" / "R-4af0e5709400").is_dir() and (b / "inbox").is_dir())
+        self.assertFalse((self.ctx.data_dir / "inbox").exists())
+        for k in ("patients", "runs", "claims", "messages", "halloween", "analyses", "findings"):
+            self.assertEqual(self.app.store.get(k), {}, k)
+        self.assertEqual(self.app.settings(), {"test_data_root": str(TEST_DATA)})  # the folder setting is kept
+        meta = self.app.store.get("meta")
+        self.assertEqual((meta["store_version"], meta["moved_old_data_to"]), (2, f"data/backups/{b.name}"))
+        await self.restart()  # a second start moves nothing
+        self.assertEqual(len(list((self.ctx.data_dir / "backups").glob("pre-0.4-*"))), 1)
+        self.assertEqual(self.app.store.get("meta"), meta)
+
+    async def test_load_test_practice_owner_only_checked_empty_only(self):
+        s, b = await self.post("/debug/load-test-practice", {})
+        self.assertEqual((s, b["code"], b["details"]["state"]), (409, "conflict", "has_patients"))  # setUp loaded it
+        await self.restart_empty()
+        self.ctx.require_owner.owner = False
+        s, b = await self.post("/debug/load-test-practice", {})
+        self.assertEqual((s, b["code"]), (403, "owner_only"))
+        self.ctx.require_owner.owner = True
+        for bad in ("", "/etc", str(self.tmp)):
+            set_root(self.ctx, bad)
+            s, b = await self.post("/debug/load-test-practice", {})
+            self.assertEqual((s, b["code"]), (409, "test_data_root_unset"), bad)
+        root = self.tmp / "nopractice" / "test-data"
+        (root / "xray").mkdir(parents=True)
+        (root / "manifest.json").write_text(json.dumps([GOOD_ENTRY]))
+        set_root(self.ctx, root)
+        s, b = await self.post("/debug/load-test-practice", {})
+        self.assertEqual((s, b["code"]), (400, "bad_request"))
+        (root / "practice").mkdir()
+        (root / "practice" / "practice.json").symlink_to(PRACTICE / "practice.json")  # a link out of the folder
+        s, b = await self.post("/debug/load-test-practice", {})
+        self.assertEqual((s, b["code"]), (400, "bad_request"))
+        self.assertEqual(self.app.store.get("patients"), {})
+        set_root(self.ctx, TEST_DATA)
+        s, b = await self.post("/debug/load-test-practice", {})
+        self.assertEqual((s, b["ok"], b["patients"]), (200, True, 12))
+        _, h = await self.get("/halloween")
+        self.assertTrue(all(i["content_path"] is None and i["svg"].lstrip().startswith("<") for i in h["items"] if i["status"] == "sample"))
+        s, b = await self.post("/debug/load-test-practice", {})
+        self.assertEqual(s, 409)
+
+    async def restart_empty(self):
+        await hooks.on_shutdown(self.ctx)
+        self.ctx = make_ctx(self.tmp / "empty2" / "data")
+        await hooks.on_startup(self.ctx)
+        set_root(self.ctx, TEST_DATA)
+        self.app = core.get_app(self.ctx)
+        await self.client.close()
+        self.client = await make_client(routes.register_routes(self.ctx), self.ctx)
 
     async def test_settings_copied_to_config_once(self):
         (self.ctx.data_dir / "config.json").unlink()

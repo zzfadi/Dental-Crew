@@ -20,7 +20,6 @@ ROLE_RULES = {  # API section 6
     "decide_finding_or_packet": {"dentist"},
     "accept_draft": {"hygienist", "dentist"},
     "settings": {"office_manager", "dentist"},
-    "reseed": {"office_manager"},
     "any": {"front_desk", "office_manager", "hygienist", "dentist"},
 }
 
@@ -150,7 +149,7 @@ class App:
         return [a for a in (self.current_analysis(i) for i in images) if a]
 
 
-MANIFEST_TYPES = {"xray", "photo", "result", "note", "annotation"}
+MANIFEST_TYPES = {"xray", "photo", "result", "note", "annotation", "fixture"}  # fixture: test-data/practice/
 MANIFEST_MAX_BYTES = 1024 * 1024
 
 

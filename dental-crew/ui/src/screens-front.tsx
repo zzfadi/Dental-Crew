@@ -81,7 +81,7 @@ export function Schedule() {
   const { api, practice, user, notify, go } = useApp()
   const [view, setView] = useState<'day' | 'week'>('day')
   const [day, setDay] = useState(practice.today)
-  const [chair, setChair] = useState(practice.chairs[0].id)
+  const [chair, setChair] = useState(practice.chairs[0]?.id ?? "")
   const [open, setOpen] = useState<string | null>(null)
   const s = useLoad(() => api.appointments(practice.week.start, practice.week.end), [])
   const days = Array.from({ length: 5 }, (_, i) => addDays(practice.week.start, i))

@@ -45,6 +45,19 @@ Changes: subset only; photos metadata-stripped.
 
 Verified pixel sizes: age_* 400x187 (low res); commons_basic_panoramic 2843x1384; periapical commons 1463x980 and 1500x1803; denpar 749x1167, 885x1167, 1171x886 x2; photos 4000x3000, 4608x2016, 4608x1800, 600x322.
 
+## Test practice and fixtures (`practice/`, type `fixture`)
+
+The app ships empty (0.4). Everything below is for tests, the UI harness and the owner's debug action "Load test practice"; it is listed in `manifest.json` with type `fixture`.
+
+| path | what |
+|---|---|
+| `practice/practice.json` | the fake practice: 12 patients, charts, visits, plans, claims, messages, Halloween list, image pairs (all SYNTHETIC) |
+| `practice/batch/` | saved AI reads (AnalysisResult) linked as image results; `SUMMARY.md` is the batch run summary |
+| `practice/claims/`, `practice/halloween/` | a claim packet sample and 3 Halloween sample cards (md + svg) |
+| `practice/mock-images/` | 480 px copies of test images for the UI mock (harness build only) |
+| `practice/fixtures/` | smoke-test image (CC-BY-3.0, see `ATTRIBUTION.md`) and its result |
+| `practice/tests/` | backend test fixtures: frozen 0.2.0 image records, a copy of the 16 runs of a 0.3.4 install |
+
 ## Not downloaded / Linked, not copied
 
 | item | link | why |
@@ -308,5 +321,5 @@ Bitewing: no CC0/CC-BY file that is clearly a bitewing was found. `xray/intraora
 
 ### v2 synthetic files
 
-Each file's first line says SYNTHETIC. Names follow `dental-crew/fixtures/practice.json` (made-up, marked SYNTHETIC). IDs are SYN-01xx. No date of birth, MRN, SSN, CDT or billing codes. Values are in normal ranges except where the case needs them (HbA1c 8.1, INR 2.6 on warfarin, dysplasia biopsy, high caries risk).
+Each file's first line says SYNTHETIC. Names follow `practice/practice.json` (made-up, marked SYNTHETIC). IDs are SYN-01xx. No date of birth, MRN, SSN, CDT or billing codes. Values are in normal ranges except where the case needs them (HbA1c 8.1, INR 2.6 on warfarin, dysplasia biopsy, high caries risk).
 

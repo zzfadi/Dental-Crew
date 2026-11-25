@@ -141,7 +141,7 @@ export async function v04Checks({ open, text, rec, OUT, results, UI, SCREENS, RU
     await p.click('a[href="#/debug"]'); await p.waitForTimeout(800)
     const heads = await p.$$eval('.dc-debug-table th', ths => ths.map(t => t.innerText.trim()))
     const row = await p.$$eval('.dc-debug-table tbody tr', trs => trs.map(t => t.innerText))
-    const writes = await p.$$eval('.dc-debug button', bs => bs.map(b => b.innerText.trim()).filter(t => !/^(Refresh|R-[0-9a-f]{12})$/.test(t)))
+    const writes = await p.$$eval('.dc-debug button', bs => bs.map(b => b.innerText.trim()).filter(t => !/^(Refresh|Load test practice|R-[0-9a-f]{12})$/.test(t)))
     await p.click(`.dc-debug-table button:has-text("${id}")`); await p.waitForTimeout(500)
     const det = await p.$eval('.dc-debug-detail', e => e.innerText).catch(() => '')
     await shot(p, 'v04-debug-detail-1280-light.png')
@@ -158,6 +158,29 @@ export async function v04Checks({ open, text, rec, OUT, results, UI, SCREENS, RU
     const p2 = await open('mock=1&notowner=1', 'debug'); const t2 = await text(p2); const rows = (await p2.$$('.dc-debug-table')).length
     await shot(p2, 'v04-debug-403-1280-light.png'); await p2.close()
     rec('debug_403_owner_only_plain', t2.includes('Only the Kiro Crew owner can open the debug view.') && rows === 0 && t2.includes('Not FDA-cleared') && t2.includes('SYNTHETIC'), '') }
+
+  // Empty start (0.4): a fresh store shows a friendly empty state on every list screen, no error and no crash;
+  // the owner's debug action loads the test practice; the shipped dist holds no test data.
+  { const EMPTY = [['today', 'No visits today'], ['schedule', ''], ['patients', 'No patients yet'], ['imaging', 'Pick a patient'], ['plans', 'Pick a patient'],
+      ['claims', 'Nothing here'], ['messages', 'No messages here'], ['halloween', 'No cards yet'], ['about', 'Settings'], ['debug', 'No runs yet']]
+    const bad = []
+    for (const [hash, want] of EMPTY) {
+      const p = await open('mock=1&empty=1', hash); const errs = []; p.on('pageerror', e => errs.push(e.message)); await p.waitForTimeout(300)
+      const t = await text(p); const cards = (await p.$$('.dc-error')).length
+      if (hash === 'patients') await shot(p, 'v04-empty-patients-1280-light.png')
+      if (errs.length || cards || !t.trim() || (want && !t.includes(want)) || t.includes('Morgan')) bad.push(`${hash}(err=${errs.length} cards=${cards})`)
+      await p.close()
+    }
+    rec('empty_start_friendly_empty_states', bad.length === 0, bad.join(' ') || `${EMPTY.length} screens`)
+    const p = await open('mock=1&empty=1', 'debug'); await p.click('button:has-text("Load test practice")'); await p.waitForTimeout(600)
+    const toasts = await p.evaluate(() => window.__toasts); await p.evaluate(() => { window.location.hash = '#/patients' }); await p.waitForTimeout(800)
+    const rows = (await text(p)).includes('Cora Calculus')
+    await p.evaluate(() => { window.location.hash = '#/debug' }); await p.waitForTimeout(500); await p.click('button:has-text("Load test practice")'); await p.waitForTimeout(500)
+    const toasts2 = await p.evaluate(() => window.__toasts); await p.close()
+    rec('debug_load_test_practice', toasts.some(x => x.startsWith('Test practice loaded: 12 patients')) && rows && toasts2.some(x => x.includes('already holds patients')), toasts2.join(' | '))
+    const dist = readFileSync(UI + 'dist/index.mjs', 'utf8')
+    const hits = ['Cora Calculus', 'Pip Pumpkinseed', 'Ada Molar', 'Pumpkin Patch Family Dental', 'practice@1'].filter(n => dist.includes(n))
+    rec('dist_has_no_test_data', hits.length === 0 && !dist.includes('"result_path"'), hits.join(', ')) }
 
   // Steps 1 and 8: no chats in the app path, host API calls only, no panel.
   { const files = readdirSync(UI + 'src').filter(f => /\.tsx?$/.test(f) && !f.endsWith('.d.ts'))

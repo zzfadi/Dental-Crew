@@ -28,7 +28,7 @@ from backend.tests.harness import build_http_app, make_ctx  # noqa: E402
 
 TURN_SECS = float(os.environ.get("LIVE_TURN_SECS", "4"))
 STATIC = os.environ.get("HARNESS_OUT", "/tmp/v04-ui-harness")
-PACKET = (APP / "reports" / "claims" / "sample-001.md").read_text(encoding="utf-8")
+PACKET = (APP.parent / "test-data" / "practice" / "claims" / "sample-001.md").read_text(encoding="utf-8")
 SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4"/></svg>'
 
 
@@ -68,7 +68,7 @@ async def main(port: int) -> None:
     tmp = Path(tempfile.mkdtemp(prefix="dc-live-"))
     ctx = make_ctx(tmp / "data")
     ctx.turns.script = script
-    await hooks.on_startup(ctx)  # config starts empty, as right after install
+    await hooks.on_startup(ctx)  # store and config start empty, as right after install
     core.get_app(ctx).degraded = None  # harness only: the temp data folder is not <app>/data on purpose
     cfg = ctx.data_dir / "config.json"
 
