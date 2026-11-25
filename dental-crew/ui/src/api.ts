@@ -12,7 +12,7 @@ export class ApiError extends Error {
 
 // Turns an AppApiError (status + raw body) into one shape. App routes answer {error:"text", code, details?}
 // (docs/CONTRACT.md 0.4, as 0.3.4); a nested {error:{code,message}} is read too. A 409 run_in_progress
-// carries details.run_id.
+// carries run_id in details; a top-level run_id is read too.
 export function toApiError(e: unknown): ApiError {
   if (e instanceof ApiError) return e
   const any = e as { status?: number; body?: string; message?: string }
