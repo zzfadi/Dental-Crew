@@ -97,171 +97,128 @@ nav button:focus-visible{outline:3px solid var(--g1);outline-offset:2px}
 </style>
 </head>
 <body>
-<div class="demo" role="note">SYNTHETIC data · For dentist review only · Demo only. Not FDA-cleared.</div>
+<div class="demo" role="note">SYNTHETIC test data · For dentist review only · Demo only. Not FDA-cleared.</div>
 <main id="deck">
 
 <section class="slide on" tabindex="0" aria-label="Slide 1: title and legend">
-  <h1>Dental Crew vs Crew apps docs</h1>
-  <p class="sub p">Each documented feature, and how dental-crew uses it.</p>
+  <h1>Dental Crew 0.4 vs Crew docs</h1>
+  <p class="sub p">Each documented feature, and how dental-crew 0.4 uses it.</p>
   <div class="legend">
     <div class="l1"><b>1 Used directly</b><span>As the docs show</span></div>
     <div class="l2"><b>2 Built ourselves</b><span>Own version instead</span></div>
-    <div class="l3"><b>3 Under-used</b><span>Helpful parts unused</span></div>
+    <div class="l3"><b>3 Under-used</b><span>Parts left off</span></div>
     <div class="l4"><b>4 Not used</b><span>Skipped, need marked</span></div>
     <div class="lu"><b>U Not on pages</b><span>Unchecked, no group</span></div>
   </div>
-  <p class="src p">Docs: O overview, F first app, M manifest, S SDK. App 0.3.4. Full cites: notes file.</p>
+  <p class="src p">Docs: O overview, F first app, M manifest, S SDK. App 0.4.0. Full cites: notes file.</p>
   <p class="src"><code>docs/reviews/docs-vs-app.md</code></p>
 </section>
 
-<section class="slide" tabindex="0" aria-label="Slide 2: map">
-  <h2>Map: manifest and SDK parts</h2>
-  <div class="map">
-    <div class="box"><h3>Manifest (M, O, F)</h3><div class="chips">
-      <span class="chip c1">Identity</span><span class="chip c1">Recommended</span><span class="chip c1">agents</span><span class="chip c1">skills</span>
-      <span class="chip c1">mcpServers</span><span class="chip c1">ui</span><span class="chip c1">backend.hooks</span><span class="chip c1">panelTabs</span>
-      <span class="chip c1">Lifecycle modes</span><span class="chip c1">Validation</span><span class="chip c1">Forward compat</span><span class="chip c1">Full-stack type</span>
-      <span class="chip c1">permissions.storage</span>
-      <span class="chip c2">setup.configSchema</span>
-      <span class="chip c3">permissions</span><span class="chip c3">commands</span>
-      <span class="chip c4">agentReadOnlyDirs</span><span class="chip c4">fileMenuItems</span><span class="chip c4">dependencies</span>
-      <span class="chip c4">sops</span><span class="chip c4">Store listing</span><span class="chip c4">Hero images</span><span class="chip c4">crons</span>
-      <span class="chip c4">Backend process</span><span class="chip c4">sessionControls</span><span class="chip c4">setup scripts</span>
-      <span class="chip c4">platform</span><span class="chip c4">openCommand</span><span class="chip c4">Library Launchpad</span><span class="chip c4">Dev mode</span>
-      <span class="chip c4">Import plugin</span><span class="chip c4">Registry install</span><span class="chip c4">Chat text</span><span class="chip c4">Other app types</span>
-    </div></div>
-    <div class="box"><h3>SDK (S)</h3><div class="chips">
-      <span class="chip c1">useTheme</span><span class="chip c1">useNotify</span><span class="chip c1">useNavBadge</span>
-      <span class="chip c1">useNavigate</span><span class="chip c1">useChatLauncher</span><span class="chip c1">UI components</span>
-      <span class="chip c1">Security helpers</span><span class="chip c1">Session turns (O)</span>
-      <span class="chip c2">Agent runtime</span><span class="chip c2">App config</span><span class="chip c2">Context injection</span>
-      <span class="chip c3">useAppApi</span>
-      <span class="chip c4">useAppEvents</span><span class="chip c4">useAppInfo</span><span class="chip c4">Python client</span><span class="chip c4">Chat slots</span>
-      <span class="chip c4">Subagents</span><span class="chip c4">Cron client</span><span class="chip c4">Lessons</span><span class="chip c4">Notifications</span>
-      <span class="chip c4">Approvals</span><span class="chip c4">Models</span><span class="chip c4">MCP client</span><span class="chip c4">Agent install</span>
-      <span class="chip c4">Gateway config</span><span class="chip c4">getAppDataDir</span><span class="chip c4">Memory</span><span class="chip c4">Proxy auth</span>
-      <span class="chip c4">REST endpoints</span><span class="chip c4">AppManifest</span><span class="chip c4">Lifecycle helpers</span><span class="chip c4">Errors</span>
-    </div></div>
-    <div class="box wide"><h3>Not on the 4 pages (U)</h3><div class="chips">
-      <span class="chip cu">api.request</span><span class="chip cu">ctx.storage</span><span class="chip cu">ctx.data_dir</span><span class="chip cu">ctx.logger</span>
-      <span class="chip cu">ctx.turns.run</span><span class="chip cu">agentTurns</span><span class="chip cu">defaultEnabled</span><span class="chip cu">commands[].agent</span>
-      <span class="chip cu">openChat autoSend</span><span class="chip cu">agent resources</span><span class="chip cu">welcomeMessage</span><span class="chip cu">skill app:</span>
-      <span class="chip cu">string triggers</span><span class="chip cu">from_json_file</span>
-    </div></div>
-  </div>
-  <p class="src"><span class="tag t1">1</span> solid · <span class="tag t2">2</span> bold · <span class="tag t3">3</span> dashed · <span class="tag t4">4</span> gray · <span class="tag tu">U</span> dotted</p>
+<section class="slide" tabindex="0" aria-label="Slide 2: before and after">
+  <h2>0.3.4 to 0.4</h2>
+  <table class="tight"><thead><tr><th>Part</th><th>0.3.4</th><th>0.4</th><th>Ours</th></tr></thead><tbody>
+    <tr><td>Run tracking</td><td>asyncio task</td><td>host job</td><td><code>backend/engine.py:183</code></td></tr>
+    <tr><td>Live state</td><td>per-screen poll</td><td>app run store</td><td><code>ui/src/index.tsx:100</code></td></tr>
+    <tr><td>Saves</td><td>MCP save tool</td><td>reply json block</td><td><code>backend/engine.py:305</code></td></tr>
+    <tr><td>Settings</td><td>own /settings</td><td>gateway config</td><td><code>ui/src/api.ts:43</code></td></tr>
+    <tr><td>Chats</td><td>commands, panel tab</td><td>debug view only</td><td><code>ui/src/debug.tsx:55</code></td></tr>
+    <tr><td>Data</td><td>demo seed</td><td>empty, owner load</td><td><code>backend/routes.py:677</code></td></tr>
+    <tr><td>Image, Halloween</td><td>auto</td><td>sonnet 5.5</td><td><code>agents/reader-vision.json:8</code></td></tr>
+    <tr><td>Claim packet</td><td>auto</td><td>haiku 4.5</td><td><code>agents/reader-text.json:8</code></td></tr>
+    <tr><td>Note, post-op, ask</td><td>auto</td><td>lite, host default</td><td><code>backend/engine.py:262</code></td></tr>
+  </tbody></table>
+  <p class="src p">Agent-file model wins on this host. Old data moves to a backup.</p>
 </section>
 
 <section class="slide" tabindex="0" aria-label="Slide 3: used directly, manifest">
   <h2><span class="tag t1">1</span> Used directly: manifest</h2>
-  <table><thead><tr><th>Feature</th><th>Docs</th><th>Ours</th><th>Fit</th></tr></thead><tbody>
+  <table class="tight"><thead><tr><th>Feature</th><th>Docs</th><th>Ours</th><th>Fit</th></tr></thead><tbody>
     <tr><td>Identity fields</td><td class="cite">M Required fields</td><td><code>app.json:2</code></td><td>All set</td></tr>
     <tr><td>Recommended fields</td><td class="cite">M Recommended fields</td><td><code>app.json:6</code></td><td>No jobFamilies</td></tr>
-    <tr><td>agents</td><td class="cite">M Resources</td><td><code>agents/dental-analyst.json</code></td><td>Read-only tools</td></tr>
-    <tr><td>skills</td><td class="cite">F Write the skill</td><td><code>skills/*/SKILL.md</code></td><td>always unset</td></tr>
-    <tr><td>mcpServers</td><td class="cite">M Resources</td><td><code>backend/mcp_server.py</code></td><td>Inbox writes only</td></tr>
-    <tr><td>ui page</td><td class="cite">M ui; F Build the UI</td><td><code>ui/vite.config.ts:5</code></td><td>No lucide external</td></tr>
-    <tr><td>backend.hooks</td><td class="cite">M backend.hooks</td><td><code>backend/hooks.py</code></td><td>In-gateway routes</td></tr>
-    <tr><td>panelTabs</td><td class="cite">M panelTabs</td><td><code>ui/src/panel.tsx</code></td><td>Patient tab</td></tr>
-    <tr><td>Lifecycle modes</td><td class="cite">O Two lifecycle modes</td><td><code>app.json</code> default</td><td>Gateway, of 3</td></tr>
-    <tr><td>Validation rules</td><td class="cite">M Validation rules</td><td><code>app.json:2</code></td><td>Passes</td></tr>
-    <tr><td>Forward compat</td><td class="cite">M Forward compatibility</td><td><code>app.json:13</code></td><td>Keeps U fields</td></tr>
-    <tr><td>Full-stack type</td><td class="cite">O App types</td><td><code>app.json:20</code></td><td>Matches example</td></tr>
+    <tr><td>agents</td><td class="cite">M Resources</td><td><code>app.json:30</code></td><td>Read tools only</td></tr>
+    <tr><td>skills</td><td class="cite">F Write the skill</td><td><code>app.json:35</code></td><td>Four skills</td></tr>
+    <tr><td>ui page</td><td class="cite">M ui</td><td><code>app.json:41</code></td><td>No test data</td></tr>
+    <tr><td>backend.hooks</td><td class="cite">M backend.hooks</td><td><code>backend/hooks.py:17</code></td><td>In-gateway routes</td></tr>
+    <tr><td>permissions</td><td class="cite">M Permissions</td><td><code>app.json:14</code></td><td>jobs, network off</td></tr>
+    <tr><td>agentReadOnlyDirs</td><td class="cite">M Keep agents from writing</td><td><code>app.json:24</code></td><td>Store sealed</td></tr>
+    <tr><td>fileMenuItems</td><td class="cite">M fileMenuItems</td><td><code>app.json:72</code></td><td>Read X-ray</td></tr>
+    <tr><td>setup.configSchema</td><td class="cite">M setup</td><td><code>app.json:58</code></td><td>Test-data folder</td></tr>
+    <tr><td>Validation, compat</td><td class="cite">M Validation rules</td><td><code>app.json:2</code></td><td>Passes</td></tr>
+    <tr><td>Full-stack type</td><td class="cite">O App types</td><td><code>app.json:30</code></td><td>Matches example</td></tr>
   </tbody></table>
 </section>
 
 <section class="slide" tabindex="0" aria-label="Slide 4: used directly, SDK and sessions">
   <h2><span class="tag t1">1</span> Used directly: SDK, sessions</h2>
-  <table><thead><tr><th>Feature</th><th>Docs</th><th>Ours</th><th>Fit</th></tr></thead><tbody>
-    <tr><td>useTheme</td><td class="cite">S Hooks</td><td><code>ui/src/index.tsx:49</code></td><td>Host light/dark</td></tr>
-    <tr><td>useNotify</td><td class="cite">S Hooks</td><td><code>ui/src/index.tsx:50</code></td><td>Toasts</td></tr>
-    <tr><td>useNavBadge</td><td class="cite">S Hooks</td><td><code>ui/src/index.tsx:51</code></td><td>Draft count</td></tr>
-    <tr><td>useNavigate</td><td class="cite">S Hooks</td><td><code>ui/src/panel.tsx:14</code></td><td>Tab to page</td></tr>
-    <tr><td>useChatLauncher</td><td class="cite">S Hooks</td><td><code>ui/src/index.tsx:115</code></td><td>Agent + message</td></tr>
-    <tr><td>UI components</td><td class="cite">S Shared UI components</td><td><code>ui/src/screens-*.tsx:3</code></td><td>Host look</td></tr>
-    <tr><td>Security helpers</td><td class="cite">S App security helpers</td><td><code>backend/core.py:64</code></td><td>Scrub and audit</td></tr>
-    <tr><td>Session turns</td><td class="cite">O Apps that act on sessions</td><td><code>backend/engine.py:156</code></td><td>Each run, one turn</td></tr>
-    <tr><td>permissions.storage</td><td class="cite">M Permissions</td><td><code>app.json:16</code></td><td>Granted</td></tr>
+  <table class="tight"><thead><tr><th>Feature</th><th>Docs</th><th>Ours</th><th>Fit</th></tr></thead><tbody>
+    <tr><td>useAppApi</td><td class="cite">S Hooks</td><td><code>ui/src/api.ts:87</code></td><td>get to del</td></tr>
+    <tr><td>Config route</td><td class="cite">S Gateway REST</td><td><code>ui/src/api.ts:43</code></td><td>Owner PUT</td></tr>
+    <tr><td>useTheme</td><td class="cite">S Hooks</td><td><code>ui/src/index.tsx:39</code></td><td>Host light/dark</td></tr>
+    <tr><td>useNotify</td><td class="cite">S Hooks</td><td><code>ui/src/index.tsx:40</code></td><td>Toasts</td></tr>
+    <tr><td>useNavBadge</td><td class="cite">S Hooks</td><td><code>ui/src/index.tsx:41</code></td><td>Draft count</td></tr>
+    <tr><td>useChatLauncher</td><td class="cite">S Hooks</td><td><code>ui/src/debug.tsx:55</code></td><td>Debug chat only</td></tr>
+    <tr><td>UI components</td><td class="cite">S Shared UI components</td><td><code>ui/src/ask.tsx:4</code></td><td>Host look</td></tr>
+    <tr><td>Security helpers</td><td class="cite">S App security helpers</td><td><code>backend/engine.py:274</code></td><td>Scrub and audit</td></tr>
+    <tr><td>Session turns</td><td class="cite">O Apps that act on sessions</td><td><code>backend/engine.py:265</code></td><td>One turn per run</td></tr>
   </tbody></table>
 </section>
 
 <section class="slide" tabindex="0" aria-label="Slide 5: built ourselves and under-used">
   <h2>Built ourselves, and under-used</h2>
   <h3><span class="tag t2">2</span> Built ourselves</h3>
-  <table><thead><tr><th>Docs feature</th><th>Docs</th><th>Our version</th><th>Ours</th></tr></thead><tbody>
-    <tr><td>Agent runtime</td><td class="cite">S Agent runtime</td><td>Own run engine</td><td><code>backend/engine.py:95</code></td></tr>
-    <tr><td>App config</td><td class="cite">S Config; M setup</td><td>Own settings route</td><td><code>backend/routes.py:152</code></td></tr>
-    <tr><td>Context injection</td><td class="cite">S Context injection</td><td>Polled /context</td><td><code>backend/routes.py:178</code></td></tr>
+  <table class="tight"><thead><tr><th>Docs feature</th><th>Docs</th><th>Our version</th><th>Ours</th></tr></thead><tbody>
+    <tr><td>Agent runtime</td><td class="cite">S Agent runtime</td><td>Run record on jobs</td><td><code>backend/engine.py:183</code></td></tr>
+    <tr><td>useAppEvents</td><td class="cite">S WebSocket events</td><td>Run store poll</td><td><code>ui/src/index.tsx:104</code></td></tr>
   </tbody></table>
   <h3><span class="tag t3">3</span> Under-used</h3>
-  <table><thead><tr><th>Feature</th><th>Docs</th><th>Ours</th><th>Left off</th></tr></thead><tbody>
-    <tr><td>permissions</td><td class="cite">M Permissions</td><td><code>app.json:14</code></td><td>events, mcpTools, jobs, memory</td></tr>
-    <tr><td>commands</td><td class="cite">M contributes.commands</td><td><code>app.json:52</code></td><td>autoSend</td></tr>
-    <tr><td>useAppApi</td><td class="cite">S Hooks</td><td><code>ui/src/api.ts:78</code></td><td>get, post, put, patch, del</td></tr>
+  <table class="tight"><thead><tr><th>Feature</th><th>Docs</th><th>Ours</th><th>Left off</th></tr></thead><tbody>
+    <tr><td>permissions</td><td class="cite">M Permissions</td><td><code>app.json:14</code></td><td>events, mcpTools, memory</td></tr>
+    <tr><td>setup</td><td class="cite">M setup</td><td><code>app.json:58</code></td><td>Install scripts</td></tr>
   </tbody></table>
-  <p class="src p">No events permission, so polling stays.</p>
+  <p class="src p">Events never reach the page, so polling stays.</p>
 </section>
 
-<section class="slide" tabindex="0" aria-label="Slide 6: not used, needed">
-  <h2><span class="tag t4">4</span> Not used: need yes</h2>
-  <table><thead><tr><th>Feature</th><th>Docs</th><th>Ours</th><th>Why</th></tr></thead><tbody>
-    <tr><td><span class="yes">agentReadOnlyDirs</span></td><td class="cite">M Keep agents from writing</td><td>none</td><td>Seal patient store</td></tr>
-    <tr><td><span class="yes">fileMenuItems</span></td><td class="cite">M fileMenuItems</td><td>none</td><td>Read X-ray row</td></tr>
-    <tr><td><span class="yes">dependencies</span></td><td class="cite">M Dependencies</td><td>none</td><td>Require python3</td></tr>
-    <tr><td><span class="yes">useAppEvents</span></td><td class="cite">S WebSocket events</td><td><code>ui/src/shared.tsx:151</code> polls</td><td>Stop polling</td></tr>
-  </tbody></table>
-  <p class="src p">Which events our runs send is unchecked.</p>
-</section>
-
-<section class="slide" tabindex="0" aria-label="Slide 7: not used, skipped">
-  <h2><span class="tag t4">4</span> Not used: skip (34)</h2>
+<section class="slide" tabindex="0" aria-label="Slide 6: not used">
+  <h2><span class="tag t4">4</span> Not used: all need no</h2>
   <div class="groups">
-    <div class="box"><h3>Store look (2)</h3><ul><li>Store listing<span class="cite">M Store listing</span></li><li>Hero images<span class="cite">M Hero images</span></li></ul></div>
-    <div class="box"><h3>Manifest extras (7)</h3><ul><li>sops<span class="cite">M Resources</span></li><li>crons<span class="cite">M crons</span></li><li>Backend process<span class="cite">M backend</span></li><li>sessionControls<span class="cite">M sessionControls</span></li><li>setup scripts<span class="cite">M setup</span></li><li>platform<span class="cite">M Platform</span></li><li>openCommand<span class="cite">M Open command</span></li></ul></div>
-    <div class="box"><h3>Gateway client (11)</h3><ul><li>useAppInfo<span class="cite">S Hooks</span></li><li>Python client<span class="cite">S Python client</span></li><li>Chat slots<span class="cite">S Chat slots</span></li><li>Subagents<span class="cite">S Subagents</span></li><li>Cron client<span class="cite">S Cron jobs</span></li><li>Lessons<span class="cite">S Lessons</span></li><li>Notifications client<span class="cite">S Notifications</span></li><li>Approvals<span class="cite">S Approvals</span></li><li>Models<span class="cite">S Models</span></li><li>MCP client<span class="cite">S MCP servers</span></li><li>Agent install<span class="cite">S Agent &amp; skill install</span></li></ul></div>
-    <div class="box"><h3>Config and data (3)</h3><ul><li>Gateway config<span class="cite">S Config</span></li><li>getAppDataDir<span class="cite">S App storage</span></li><li>Memory search<span class="cite">S Memory</span></li></ul></div>
-    <div class="box"><h3>Install and auth (5)</h3><ul><li>Proxy auth<span class="cite">S Proxy authentication</span></li><li>REST endpoints<span class="cite">S Gateway REST</span></li><li>AppManifest<span class="cite">S AppManifest</span></li><li>Lifecycle helpers<span class="cite">S AppLifecycle</span></li><li>Error handling<span class="cite">S Error handling</span></li></ul></div>
-    <div class="box"><h3>Dashboard and dev (6)</h3><ul><li>Chat text<span class="cite">O Apps sending text</span></li><li>Library Launchpad<span class="cite">O Library Launchpad</span></li><li>Dev mode<span class="cite">O Dev mode</span></li><li>Import plugin<span class="cite">O Import a plugin</span></li><li>Registry install<span class="cite">O Federated app model</span></li><li>Other app types<span class="cite">O App types</span></li></ul></div>
+    <div class="box"><h3>Dropped in 0.4 (6)</h3><ul><li>mcpServers<span class="cite">M Resources</span></li><li>commands<span class="cite">M commands</span></li><li>panelTabs<span class="cite">M panelTabs</span></li><li>dependencies<span class="cite">M Dependencies</span></li><li>Context injection<span class="cite">S Context injection</span></li><li>useNavigate<span class="cite">S Hooks</span></li></ul></div>
+    <div class="box"><h3>Manifest extras (4)</h3><ul><li>sops, crons<span class="cite">M Resources</span></li><li>Backend process<span class="cite">M backend</span></li><li>Store listing<span class="cite">M Store listing</span></li><li>Platform, openCommand<span class="cite">M Platform</span></li></ul></div>
+    <div class="box"><h3>SDK and dashboard (3)</h3><ul><li>Models client<span class="cite">S Models</span></li><li>Gateway clients<span class="cite">S Python client</span></li><li>Dev mode, Launchpad<span class="cite">O Dev mode</span></li></ul></div>
   </div>
-  <p class="src p">Ours for each: none. Reasons are in the notes file.</p>
+  <p class="src p">Agent files pick the model. Full list and reasons: notes file.</p>
 </section>
 
-<section class="slide" tabindex="0" aria-label="Slide 8: not on the 4 pages">
+<section class="slide" tabindex="0" aria-label="Slide 7: not on the 4 pages">
   <h2><span class="tag tu">U</span> Not on the 4 pages</h2>
   <table class="tight"><thead><tr><th>We use</th><th>Nearest docs</th><th>Ours</th></tr></thead><tbody>
-    <tr><td>api.request</td><td class="cite">S Hooks</td><td><code>ui/src/api.ts:78</code></td></tr>
-    <tr><td>ctx.storage</td><td class="cite">S App storage</td><td><code>backend/core.py:41</code></td></tr>
-    <tr><td>ctx.data_dir</td><td class="cite">S App storage</td><td><code>backend/core.py:40</code></td></tr>
-    <tr><td>ctx.logger</td><td class="cite">S Security helpers</td><td><code>backend/hooks.py:37</code></td></tr>
-    <tr><td>ctx.turns.run</td><td class="cite">S Agent runtime</td><td><code>backend/engine.py:156</code></td></tr>
-    <tr><td>agentTurns</td><td class="cite">M Permissions</td><td><code>app.json:17</code></td></tr>
+    <tr><td>ctx.job</td><td class="cite">M Permissions</td><td><code>backend/engine.py:152</code></td></tr>
+    <tr><td>ctx.turns</td><td class="cite">S Agent runtime</td><td><code>backend/engine.py:262</code></td></tr>
+    <tr><td>ctx.require_owner</td><td class="cite">S Security helpers</td><td><code>backend/routes.py:642</code></td></tr>
+    <tr><td>ctx.storage</td><td class="cite">S App storage</td><td><code>backend/core.py:40</code></td></tr>
+    <tr><td>agentTurns</td><td class="cite">O Acting on sessions</td><td><code>app.json:20</code></td></tr>
     <tr><td>defaultEnabled</td><td class="cite">M Forward compatibility</td><td><code>app.json:13</code></td></tr>
-    <tr><td>commands[].agent</td><td class="cite">M contributes.commands</td><td><code>app.json:58</code></td></tr>
-    <tr><td>openChat autoSend</td><td class="cite">S Hooks</td><td><code>ui/src/index.tsx:115</code></td></tr>
-    <tr><td>agent resources</td><td class="cite">F Write the agent</td><td><code>agents/dental-analyst.json:13</code></td></tr>
-    <tr><td>welcomeMessage</td><td class="cite">F Write the agent</td><td><code>agents/dental-analyst.json:11</code></td></tr>
+    <tr><td>openChat autoSend</td><td class="cite">S Hooks</td><td><code>ui/src/debug.tsx:55</code></td></tr>
+    <tr><td>agent resources</td><td class="cite">F Write the agent</td><td><code>agents/reader-vision.json:9</code></td></tr>
     <tr><td>skill app:</td><td class="cite">F Write the skill</td><td><code>skills/*/SKILL.md:3</code></td></tr>
-    <tr><td>string triggers</td><td class="cite">F Write the skill</td><td><code>skills/*/SKILL.md:5</code></td></tr>
-    <tr><td>from_json_file</td><td class="cite">S AppManifest</td><td><code>backend/tests/test_backend.py:1231</code></td></tr>
   </tbody></table>
   <p class="src p">All unchecked. No group.</p>
 </section>
 
-<section class="slide" tabindex="0" aria-label="Slide 9: what it means">
+<section class="slide" tabindex="0" aria-label="Slide 8: what it means">
   <h2>What it means</h2>
   <ol class="mean p">
-    <li>Manifest, hooks fit.</li>
-    <li>Docs cover three home-made parts.</li>
-    <li>Events could replace polling.</li>
-    <li>Add agentReadOnlyDirs, fileMenuItems, dependencies.</li>
-    <li>Fourteen used parts are not on the 4 pages.</li>
+    <li>Three 0.3.4 gaps now used.</li>
+    <li>Config uses the gateway route.</li>
+    <li>Events still need polling.</li>
+    <li>The app starts empty.</li>
+    <li>Nine used parts are unlisted.</li>
   </ol>
 </section>
 
 </main>
 <nav aria-label="Slides">
   <button id="prev" type="button" aria-label="Previous slide">◀ Prev</button>
-  <span id="num" aria-live="polite">1 / 9</span>
+  <span id="num" aria-live="polite">1 / 8</span>
   <button id="next" type="button" aria-label="Next slide">Next ▶</button>
 </nav>
 <script>
