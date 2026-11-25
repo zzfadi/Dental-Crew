@@ -110,7 +110,7 @@ nav button:focus-visible{outline:3px solid var(--g1);outline-offset:2px}
     <div class="l4"><b>4 Not used</b><span>Skipped, need marked</span></div>
     <div class="lu"><b>U Not on pages</b><span>Unchecked, no group</span></div>
   </div>
-  <p class="src p">Docs: O overview, F first app, M manifest, S SDK. App 0.4.0. Full cites: notes file.</p>
+  <p class="src p">Docs: O overview, F first app, M manifest, S SDK. App 0.4.1. Full cites: notes file.</p>
   <p class="src"><code>docs/reviews/docs-vs-app.md</code></p>
 </section>
 
@@ -125,9 +125,11 @@ nav button:focus-visible{outline:3px solid var(--g1);outline-offset:2px}
     <tr><td>Data</td><td>demo seed</td><td>empty, owner load</td><td><code>backend/routes.py:677</code></td></tr>
     <tr><td>Image, Halloween</td><td>auto</td><td>sonnet 5.5</td><td><code>agents/reader-vision.json:8</code></td></tr>
     <tr><td>Claim packet</td><td>auto</td><td>haiku 4.5</td><td><code>agents/reader-text.json:8</code></td></tr>
-    <tr><td>Note, post-op, ask</td><td>auto</td><td>lite, host default</td><td><code>backend/engine.py:262</code></td></tr>
+    <tr><td>Note, post-op, ask</td><td>auto</td><td>opus 5.5</td><td><code>backend/engine.py:262</code></td></tr>
+    <tr><td>Debug chat</td><td>auto</td><td>unproven</td><td><code>ui/src/debug.tsx:55</code></td></tr>
+    <tr><td>App model setting</td><td>unset</td><td>haiku 5.5, unread</td><td><code>agent_turn_sdk.py:315</code></td></tr>
   </tbody></table>
-  <p class="src p">Agent-file model wins on this host. Old data moves to a backup.</p>
+  <p class="src p">Agent-file pin wins. App turns skip the app model setting. Old data moves to a backup.</p>
 </section>
 
 <section class="slide" tabindex="0" aria-label="Slide 3: used directly, manifest">
@@ -144,7 +146,7 @@ nav button:focus-visible{outline:3px solid var(--g1);outline-offset:2px}
     <tr><td>fileMenuItems</td><td class="cite">M fileMenuItems</td><td><code>app.json:72</code></td><td>Read X-ray</td></tr>
     <tr><td>setup.configSchema</td><td class="cite">M setup</td><td><code>app.json:58</code></td><td>Test-data folder</td></tr>
     <tr><td>Validation, compat</td><td class="cite">M Validation rules</td><td><code>app.json:2</code></td><td>Passes</td></tr>
-    <tr><td>Full-stack type</td><td class="cite">O App types</td><td><code>app.json:30</code></td><td>Matches example</td></tr>
+    <tr><td>Full-stack type</td><td class="cite">O App types</td><td><code>app.json:30</code></td><td>Hooks, not entryPoint</td></tr>
   </tbody></table>
 </section>
 
@@ -179,11 +181,11 @@ nav button:focus-visible{outline:3px solid var(--g1);outline-offset:2px}
 </section>
 
 <section class="slide" tabindex="0" aria-label="Slide 6: not used">
-  <h2><span class="tag t4">4</span> Not used: all need no</h2>
+  <h2><span class="tag t4">4</span> Not used: none needed now</h2>
   <div class="groups">
-    <div class="box"><h3>Dropped in 0.4 (6)</h3><ul><li>mcpServers<span class="cite">M Resources</span></li><li>commands<span class="cite">M commands</span></li><li>panelTabs<span class="cite">M panelTabs</span></li><li>dependencies<span class="cite">M Dependencies</span></li><li>Context injection<span class="cite">S Context injection</span></li><li>useNavigate<span class="cite">S Hooks</span></li></ul></div>
-    <div class="box"><h3>Manifest extras (4)</h3><ul><li>sops, crons<span class="cite">M Resources</span></li><li>Backend process<span class="cite">M backend</span></li><li>Store listing<span class="cite">M Store listing</span></li><li>Platform, openCommand<span class="cite">M Platform</span></li></ul></div>
-    <div class="box"><h3>SDK and dashboard (3)</h3><ul><li>Models client<span class="cite">S Models</span></li><li>Gateway clients<span class="cite">S Python client</span></li><li>Dev mode, Launchpad<span class="cite">O Dev mode</span></li></ul></div>
+    <div class="box"><h3>Dropped in 0.4 (5)</h3><ul><li>mcpServers<span class="cite">M Resources</span></li><li>commands<span class="cite">M commands</span></li><li>panelTabs<span class="cite">M panelTabs</span></li><li>Context injection<span class="cite">S Context injection</span></li><li>useNavigate<span class="cite">S Hooks</span></li></ul></div>
+    <div class="box"><h3>Never used: manifest (3)</h3><ul><li>dependencies<span class="cite">M Dependencies</span></li><li>Manifest extras<span class="cite">M Resources</span></li><li>Store listing<span class="cite">M Store listing</span></li></ul></div>
+    <div class="box"><h3>Never used: SDK, dashboard (4)</h3><ul><li>useAppInfo<span class="cite">S Hooks</span></li><li>Models client<span class="cite">S Models</span></li><li>Gateway clients<span class="cite">S Python client</span></li><li>Dashboard extras<span class="cite">O Dev mode</span></li></ul></div>
   </div>
   <p class="src p">Agent files pick the model. Full list and reasons: notes file.</p>
 </section>
@@ -207,11 +209,11 @@ nav button:focus-visible{outline:3px solid var(--g1);outline-offset:2px}
 <section class="slide" tabindex="0" aria-label="Slide 8: what it means">
   <h2>What it means</h2>
   <ol class="mean p">
-    <li>Three 0.3.4 gaps now used.</li>
+    <li>Two 0.3.4 gaps now used.</li>
     <li>Config uses the gateway route.</li>
     <li>Events still need polling.</li>
     <li>The app starts empty.</li>
-    <li>Nine used parts are unlisted.</li>
+    <li>App turns skip the app model.</li>
   </ol>
 </section>
 

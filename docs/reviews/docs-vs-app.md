@@ -1,6 +1,6 @@
 # Dental Crew vs the Kiro Crew apps docs
 
-Date: 2026-11-24. App: `dental-crew/` version 0.4.0 (main 70b4e88). This file holds the full rows behind `docs/how-it-works.html`. The 0.3.4 version is in git at `de4d2e0`.
+Date: 2026-11-24. App: `dental-crew/` version 0.4.1 (main 3df8728). Fix 1 applies `docs/reviews/slides-0.4-check.md`. This file holds the full rows behind `docs/how-it-works.html`. The 0.3.4 version is in git at `de4d2e0`.
 
 Docs (the same 4 pages the 0.3.4 notes read with web_fetch on 2026-11-24; this 0.4 pass did not fetch them again):
 
@@ -23,14 +23,15 @@ Repo cites are `path:line` under `dental-crew/`. Facts come from the 0.4 code; w
 | Settings | own `GET/PUT /settings` in the app store | gateway `GET/PUT /api/apps/dental-crew/config` (`setup.configSchema`); backend reads `data/config.json` and re-checks it on every use | `app.json:58`, `ui/src/api.ts:43`, `backend/store.py:285` |
 | Chats | 4 Command Bar rows, a panel tab, "Ask in chat" buttons | no chats in the app path; "Open debug chat" in the owner-only debug view | `ui/src/debug.tsx:55`, `backend/routes.py:657` |
 | Data | demo practice seeded on first start | starts empty; first 0.4 start moves old data to `data/backups/pre-0.4-<time>/`; owner loads the test practice from `test-data/` | `backend/store.py:254`, `backend/routes.py:677` |
-| Model per action | one agent, `model: auto` | backend picks the agent: `reader-vision` claude-sonnet-5.5, `reader-text` claude-haiku-4.5, one-shot `kirocrew-lite` and `dental-debug` `auto` (claude-opus-5.5 on this host). Agent-file pin wins on `kas` (`docs/reviews/pre-check-0.4.md`) | `backend/engine.py:26`, `agents/reader-vision.json:8`, `agents/reader-text.json:8` |
+| Model per action | one agent, `model: auto` | The backend picks the agent. Config on this host: `agent.acp_backend` kas, `agent.model` claude-opus-5.5, `apps.dental-crew.model` claude-haiku-5.5 (owner's choice). Image and Halloween run on `reader-vision`, claude-sonnet-5.5. Claim packets run on `reader-text`, claude-haiku-4.5: the agent-file pin is tier 2, above the app setting. Note, post-op and Ask Kiro run on the one-shot `kirocrew-lite` (`auto`), claude-opus-5.5. The app setting is not read, because app turns open their session with no `app_name`. The debug chat on `dental-debug` is unproven: the dashboard chat path was not traced. Trace (gateway source, read only): `apps/agent_turn_sdk.py:314-315` (run passes `owning_app` only), `:443` (run_oneshot passes neither), `session_allocation_parts/get_or_create.py:631-635` (`app_name` defaults to empty), `:972-976` (model resolved with that `app_name`), `config/loader.py:592-601` (tiers: agent pin, then app pin only when `app_name` is set, then `agent.model`). Probe `_session_model`: with `app_name` empty, lite gives opus 5.5; with `app_name=dental-crew`, lite gives haiku 5.5; the readers keep sonnet 5.5 and haiku 4.5 either way. No live run checked. | `backend/engine.py:26`, `:262-266`, `agents/reader-vision.json:8`, `agents/reader-text.json:8` |
+| App model setting | none | `apps.dental-crew.model` is one place a model can be chosen. In 0.4 it reaches only sessions opened with `app_name`, which this app's turns do not use (see the row above) | `~/.kiro/crew/config.json` |
 | Ask Kiro | a chat on `dental-analyst` | an in-page `ask` run on `run_oneshot` | `backend/engine.py:262` |
 
 ## Group 1: used directly
 
 | Feature | Docs | How we do it | Fit |
 |---|---|---|---|
-| Identity fields | M Required fields | `app.json:2-5` | All set, 0.4.0 |
+| Identity fields | M Required fields | `app.json:2-5` | All set, 0.4.1 |
 | Recommended fields | M Recommended fields | `app.json:6-12` | All but jobFamilies |
 | agents | M Resources; F 4. Write the agent | `app.json:30`, `agents/*.json` | 3 agents, read tools only |
 | skills | M Resources; F 5. Write the skill | `app.json:35` | 4 skills incl. dental-crew-dev |
@@ -48,7 +49,7 @@ Repo cites are `path:line` under `dental-crew/`. Facts come from the 0.4 code; w
 | Apps that act on sessions | O Apps that act on sessions | `backend/engine.py:262-266` | One turn per run |
 | Lifecycle mode | M Lifecycle & resource management | `app.json` (default) | Gateway |
 | Validation, forward compat | M Validation rules; M Forward compatibility | `app.json:2-3`, `:13` | Passes; keeps U fields |
-| Full-stack type | O App types | `app.json:30-77` | Agents, skills, page, hooks |
+| Full-stack type | O App types | `app.json:30-77` | Agents, skills, page; backend via `backend.hooks`, not the example's `backend.entryPoint` |
 
 ## Group 2: built ourselves
 
@@ -71,7 +72,7 @@ Repo cites are `path:line` under `dental-crew/`. Facts come from the 0.4 code; w
 | mcpServers | M Resources | need: no. Removed in 0.4; replies carry the result |
 | contributes.commands | M contributes.commands | need: no. Removed in 0.4 (no chats) |
 | contributes.panelTabs | M contributes.panelTabs | need: no. Removed in 0.4 |
-| dependencies | M Dependencies | need: no. Nothing spawns python3 now |
+| dependencies | M Dependencies | need: no. Never used (0.3.4 marked it need: yes); nothing spawns python3 now |
 | Context injection | S Context injection | need: no. No chats to inject into |
 | useNavigate | S Hooks | need: no. Panel tab gone |
 | useAppInfo | S Hooks | need: no |
@@ -79,7 +80,7 @@ Repo cites are `path:line` under `dental-crew/`. Facts come from the 0.4 code; w
 | sops, crons, Backend process, sessionControls, platform, openCommand | M | need: no |
 | Store listing, Hero images | M | need: no. Local install |
 | Python client, Chat slots, Subagents, Cron client, Lessons, Notifications, Approvals, MCP client, Agent install, Gateway config, getAppDataDir, Memory, Proxy auth, AppManifest, AppLifecycle, Errors | S | need: no |
-| Chat text, Library Launchpad, Dev mode, Import plugin, Registry install, Other app types | O | need: no |
+| Chat text, Library tiles, Dev mode, Import plugin, Registry install, Other app types | O | need: no |
 
 ## Not on the 4 pages (unchecked, no group)
 
@@ -102,7 +103,7 @@ Repo cites are `path:line` under `dental-crew/`. Facts come from the 0.4 code; w
 | 1 Used directly | 19 |
 | 2 Built ourselves | 2 |
 | 3 Under-used | 2 |
-| 4 Not used | 13 (need yes: 0) |
+| 4 Not used | 12 (need yes: 0) |
 | Not on the 4 pages | 9 |
 
 Test data is SYNTHETIC. Findings are for dentist review only. Demo only, not FDA-cleared.
