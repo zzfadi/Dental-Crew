@@ -23,15 +23,18 @@ from .store import make_findings, now_iso, review_of
 
 # Short agent names: the SDK judges <app>--<name>.json as the app's own agent
 # (K apps/agent_turn_sdk.py:114-139), so the turn follows the gateway's approval mode.
+# 0.4.2: note, post-op and ask run on reader-lite, whose agent file pins claude-haiku-5.5. ctx.turns
+# reads no apps.<name>.model (its sessions carry no app_name), so the pin is how the backend picks it.
 AGENT_FOR = {"analyze_image": "reader-vision", "halloween": "reader-vision",
-             "draft_claim_packet": "reader-text"}
-ONESHOT = ("draft_note", "draft_post_op", "ask")
+             "draft_claim_packet": "reader-text",
+             "draft_note": "reader-lite", "draft_post_op": "reader-lite", "ask": "reader-lite"}
+LITE = ("draft_note", "draft_post_op", "ask")  # short text turns: everything is inline in the message
 ACTIONS = ("analyze_image", "draft_claim_packet", "draft_note", "draft_post_op", "halloween", "ask")
 TURN_TIMEOUT = 600
 # shortcut: ctx.turns.run's budget excludes session start (agent_turn_sdk.py:300-302);
 # this outer bound catches a cold start that never finishes. Tune after the live check.
 OUTER_TIMEOUT = TURN_TIMEOUT + 120
-ONESHOT_TIMEOUT = 180  # run_oneshot has no timeout of its own (agent_turn_sdk.py:422-468)
+LITE_TIMEOUT = 180  # the 0.4 one-shot budget, kept for the 3 short actions
 MAX_ACTIVE = 2
 LIVE = ("queued", "running", "saving")
 KEEP_DAYS = 30
@@ -90,7 +93,7 @@ def model_of(reply) -> str | None:
 
 
 def runner_for(action: str) -> str:
-    return "oneshot" if action in ONESHOT else f"agent:{AGENT_FOR[action]}"
+    return f"agent:{AGENT_FOR[action]}"
 
 
 def live_key(run: dict) -> str:
@@ -169,8 +172,7 @@ class Engine:
             "model": None, "session_key": None, "provider_notice_ack": ack,
             "output": None, "error": None, "reply_excerpt": None,
         }
-        if action not in ONESHOT:
-            run["session_key"] = session_key(run)
+        run["session_key"] = session_key(run)
         return run
 
     def live_conflict(self, run: dict) -> str | None:
@@ -257,14 +259,10 @@ class Engine:
                 return
             turns = self.app.ctx.turns
             try:
-                if run["action"] in ONESHOT:
-                    reply = await asyncio.wait_for(
-                        turns.run_oneshot(prompt, label=run["action"].replace("_", "-")), timeout=ONESHOT_TIMEOUT)
-                else:
-                    reply = await asyncio.wait_for(
-                        turns.run(run["session_key"], prompt, agent=AGENT_FOR[run["action"]],
-                                  timeout_secs=TURN_TIMEOUT),
-                        timeout=OUTER_TIMEOUT)
+                budget = LITE_TIMEOUT if run["action"] in LITE else TURN_TIMEOUT
+                reply = await asyncio.wait_for(
+                    turns.run(run["session_key"], prompt, agent=AGENT_FOR[run["action"]], timeout_secs=budget),
+                    timeout=budget + (OUTER_TIMEOUT - TURN_TIMEOUT))
             except asyncio.CancelledError:
                 raise  # user cancel (state already set) or shutdown (next start marks it interrupted)
             except Exception as exc:  # noqa: BLE001 - every failure becomes a plain sentence

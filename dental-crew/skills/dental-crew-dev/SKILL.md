@@ -20,7 +20,7 @@ Demo app. Synthetic data only. Findings are for dentist review, never a diagnosi
 | Checks | `backend/checks.py` | the result checks every reply's json block must pass |
 | Store | `backend/store.py` | `data/kv/*.json`, empty start, test-practice loader, `data/config.json` reader |
 | Startup | `backend/hooks.py` | empty start (pre-0.4 data moved to `data/backups/pre-0.4-<time>/`), sweep, job runners |
-| Readers | `agents/reader-vision.json`, `agents/reader-text.json` | backend-only, `read` tool only, never shown in the UI |
+| Readers | `agents/reader-vision.json`, `agents/reader-text.json`, `agents/reader-lite.json` | backend-only, `read` tool only, never shown in the UI |
 | Debug chat | `agents/dental-debug.json` | read tools only, never writes app data |
 | Page | `ui/` | presentation only; calls the routes with `useAppApi` |
 | Contract | `docs/CONTRACT.md`, `docs/design/V0.4-SPEC.md` | routes, bodies, codes, run record |
@@ -31,13 +31,13 @@ The app ships no data and starts empty. Every test source lives in the repo's `t
 
 ## How a run works
 
-POST /runs -> run `queued` -> `ctx.job.start_async(action, dedupe_key, params={"run_id"})` -> the job's runner drives `Engine.body` -> `running` -> turn (`ctx.turns.run` with `reader-vision`/`reader-text`, or `ctx.turns.run_oneshot` for note, post-op and ask) -> reply saved to `data/runs/<id>/reply.txt` -> `saving` -> last json block parsed and checked -> a draft is stored -> `succeeded`. Any failure is `failed` with an `error.code` from `docs/CONTRACT.md`. A run live at gateway start becomes `failed/interrupted`.
+POST /runs -> run `queued` -> `ctx.job.start_async(action, dedupe_key, params={"run_id"})` -> the job's runner drives `Engine.body` -> `running` -> turn (`ctx.turns.run` with `reader-vision`, `reader-text`, or `reader-lite` for note, post-op and ask; each agent file pins its model) -> reply saved to `data/runs/<id>/reply.txt` -> `saving` -> last json block parsed and checked -> a draft is stored -> `succeeded`. Any failure is `failed` with an `error.code` from `docs/CONTRACT.md`. A run live at gateway start becomes `failed/interrupted`.
 
 ## Add a feature
 
 1. Write the contract first: add the route, body, codes and fields to `docs/CONTRACT.md` (and the spec, when a UI builder works from it). The UI reads errors as `{error, code, details?}`.
 2. Route: add an `@route(...)` handler in `backend/routes.py`. Raise `ApiError(status, code, message)` for every refusal. Check roles with `app.allow`. Resolve every file through `app.resolve_test_file` (never open a path from a request directly).
-3. A new AI action: add it to `engine.ACTIONS`, pick a runner (`AGENT_FOR` or `ONESHOT`), write its turn text in `prompts._build` (it must end with `reply_rule(...)`), add its check, and store the result as a draft in `Engine._store_output`. A person must accept every draft.
+3. A new AI action: add it to `engine.ACTIONS`, pick its agent in `AGENT_FOR` (add it to `LITE` for a short 180 s turn), write its turn text in `prompts._build` (it must end with `reply_rule(...)`), add its check, and store the result as a draft in `Engine._store_output`. A person must accept every draft.
 4. Store changes are additive. A change to stored records gets a one-time migration in `store.py` that first copies `data/kv/` into `data/backups/<name>/`, and a test on a copy of real records.
 5. Settings: add the field to `setup.configSchema` in `app.json`; read it with `app.settings()` on every use and validate it there (the gateway stores it unchecked).
 6. Agents: read tools only, `skill://~/.kiro/crew/skills/dental-crew/<skill>/SKILL.md` resources (never `{APP_ROOT}`), no MCP tools.

@@ -2,7 +2,7 @@
 
 Reader turns (reader-vision, reader-text) name each file to open by its full path; the
 host may attach an image line as an image (0.3.3, live-check-0.2.0.md:20). One-shot turns
-(kirocrew-lite, no tools) get everything inline. Every reply ends with one ```json block,
+(reader-lite: note, post-op, ask) get everything inline. Every reply ends with one ```json block,
 which the engine parses; no turn saves anything itself.
 """
 from __future__ import annotations

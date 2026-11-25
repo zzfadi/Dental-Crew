@@ -104,9 +104,9 @@ Removed in 0.4: `GET/PUT /settings`, `GET/PUT /context` and `POST /admin/reseed`
 | `analyze_image` | `image_id`, `question?` | `agent:reader-vision` | analysis + findings, draft |
 | `halloween` | `image_id` (photo), `compare_image_id` (X-ray) | `agent:reader-vision` | Halloween card, draft |
 | `draft_claim_packet` | `claim_id` | `agent:reader-text` | claim packet, draft |
-| `draft_note` | `image_id` | `oneshot` | chart note, draft |
-| `draft_post_op` | `message_id` | `oneshot` | message, draft |
-| `ask` | `question` (required, 500 chars, plain words) | `oneshot` | `run.output = {kind:"answer", text}` only |
+| `draft_note` | `image_id` | `agent:reader-lite` | chart note, draft |
+| `draft_post_op` | `message_id` | `agent:reader-lite` | message, draft |
+| `ask` | `question` (required, 500 chars, plain words) | `agent:reader-lite` | `run.output = {kind:"answer", text}` only |
 
 Every reply ends with one fenced `json` block. The backend parses the last one and runs the 0.3.4 checks on it. Nothing an AI writes is final: a person accepts each draft.
 

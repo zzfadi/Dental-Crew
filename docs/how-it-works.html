@@ -110,26 +110,26 @@ nav button:focus-visible{outline:3px solid var(--g1);outline-offset:2px}
     <div class="l4"><b>4 Not used</b><span>Skipped, need marked</span></div>
     <div class="lu"><b>U Not on pages</b><span>Unchecked, no group</span></div>
   </div>
-  <p class="src p">Docs: O overview, F first app, M manifest, S SDK. App 0.4.1. Full cites: notes file.</p>
+  <p class="src p">Docs: O overview, F first app, M manifest, S SDK. App 0.4.2. Full cites: notes file.</p>
   <p class="src"><code>docs/reviews/docs-vs-app.md</code></p>
 </section>
 
 <section class="slide" tabindex="0" aria-label="Slide 2: before and after">
   <h2>0.3.4 to 0.4</h2>
   <table class="tight"><thead><tr><th>Part</th><th>0.3.4</th><th>0.4</th><th>Ours</th></tr></thead><tbody>
-    <tr><td>Run tracking</td><td>asyncio task</td><td>host job</td><td><code>backend/engine.py:183</code></td></tr>
+    <tr><td>Run tracking</td><td>asyncio task</td><td>host job</td><td><code>backend/engine.py:185</code></td></tr>
     <tr><td>Live state</td><td>per-screen poll</td><td>app run store</td><td><code>ui/src/index.tsx:100</code></td></tr>
-    <tr><td>Saves</td><td>MCP save tool</td><td>reply json block</td><td><code>backend/engine.py:305</code></td></tr>
+    <tr><td>Saves</td><td>MCP save tool</td><td>reply json block</td><td><code>backend/engine.py:303</code></td></tr>
     <tr><td>Settings</td><td>own /settings</td><td>gateway config</td><td><code>ui/src/api.ts:43</code></td></tr>
     <tr><td>Chats</td><td>commands, panel tab</td><td>debug view only</td><td><code>ui/src/debug.tsx:55</code></td></tr>
     <tr><td>Data</td><td>demo seed</td><td>empty, owner load</td><td><code>backend/routes.py:677</code></td></tr>
     <tr><td>Image, Halloween</td><td>auto</td><td>sonnet 5.5</td><td><code>agents/reader-vision.json:8</code></td></tr>
     <tr><td>Claim packet</td><td>auto</td><td>haiku 4.5</td><td><code>agents/reader-text.json:8</code></td></tr>
-    <tr><td>Note, post-op, ask</td><td>auto</td><td>opus 5.5</td><td><code>backend/engine.py:262</code></td></tr>
+    <tr><td>Note, post-op, ask</td><td>auto</td><td>haiku 5.5</td><td><code>agents/reader-lite.json:8</code></td></tr>
     <tr><td>Debug chat</td><td>auto</td><td>unproven</td><td><code>ui/src/debug.tsx:55</code></td></tr>
-    <tr><td>App model setting</td><td>unset</td><td>haiku 5.5, unread</td><td><code>agent_turn_sdk.py:315</code></td></tr>
+    <tr><td>App model setting</td><td>unset</td><td>haiku 5.5, via pin</td><td><code>backend/engine.py:28</code></td></tr>
   </tbody></table>
-  <p class="src p">Agent-file pin wins. App turns skip the app model setting. Old data moves to a backup.</p>
+  <p class="src p">Agent-file pins pick every model. App turns skip the app setting, so reader-lite pins it. Old data moves to a backup.</p>
 </section>
 
 <section class="slide" tabindex="0" aria-label="Slide 3: used directly, manifest">
@@ -160,8 +160,8 @@ nav button:focus-visible{outline:3px solid var(--g1);outline-offset:2px}
     <tr><td>useNavBadge</td><td class="cite">S Hooks</td><td><code>ui/src/index.tsx:41</code></td><td>Draft count</td></tr>
     <tr><td>useChatLauncher</td><td class="cite">S Hooks</td><td><code>ui/src/debug.tsx:55</code></td><td>Debug chat only</td></tr>
     <tr><td>UI components</td><td class="cite">S Shared UI components</td><td><code>ui/src/ask.tsx:4</code></td><td>Host look</td></tr>
-    <tr><td>Security helpers</td><td class="cite">S App security helpers</td><td><code>backend/engine.py:274</code></td><td>Scrub and audit</td></tr>
-    <tr><td>Session turns</td><td class="cite">O Apps that act on sessions</td><td><code>backend/engine.py:265</code></td><td>One turn per run</td></tr>
+    <tr><td>Security helpers</td><td class="cite">S App security helpers</td><td><code>backend/engine.py:272</code></td><td>Scrub and audit</td></tr>
+    <tr><td>Session turns</td><td class="cite">O Apps that act on sessions</td><td><code>backend/engine.py:264</code></td><td>One turn per run</td></tr>
   </tbody></table>
 </section>
 
@@ -169,7 +169,7 @@ nav button:focus-visible{outline:3px solid var(--g1);outline-offset:2px}
   <h2>Built ourselves, and under-used</h2>
   <h3><span class="tag t2">2</span> Built ourselves</h3>
   <table class="tight"><thead><tr><th>Docs feature</th><th>Docs</th><th>Our version</th><th>Ours</th></tr></thead><tbody>
-    <tr><td>Agent runtime</td><td class="cite">S Agent runtime</td><td>Run record on jobs</td><td><code>backend/engine.py:183</code></td></tr>
+    <tr><td>Agent runtime</td><td class="cite">S Agent runtime</td><td>Run record on jobs</td><td><code>backend/engine.py:185</code></td></tr>
     <tr><td>useAppEvents</td><td class="cite">S WebSocket events</td><td>Run store poll</td><td><code>ui/src/index.tsx:104</code></td></tr>
   </tbody></table>
   <h3><span class="tag t3">3</span> Under-used</h3>
@@ -193,8 +193,8 @@ nav button:focus-visible{outline:3px solid var(--g1);outline-offset:2px}
 <section class="slide" tabindex="0" aria-label="Slide 7: not on the 4 pages">
   <h2><span class="tag tu">U</span> Not on the 4 pages</h2>
   <table class="tight"><thead><tr><th>We use</th><th>Nearest docs</th><th>Ours</th></tr></thead><tbody>
-    <tr><td>ctx.job</td><td class="cite">M Permissions</td><td><code>backend/engine.py:152</code></td></tr>
-    <tr><td>ctx.turns</td><td class="cite">S Agent runtime</td><td><code>backend/engine.py:262</code></td></tr>
+    <tr><td>ctx.job</td><td class="cite">M Permissions</td><td><code>backend/engine.py:155</code></td></tr>
+    <tr><td>ctx.turns</td><td class="cite">S Agent runtime</td><td><code>backend/engine.py:264</code></td></tr>
     <tr><td>ctx.require_owner</td><td class="cite">S Security helpers</td><td><code>backend/routes.py:642</code></td></tr>
     <tr><td>ctx.storage</td><td class="cite">S App storage</td><td><code>backend/core.py:40</code></td></tr>
     <tr><td>agentTurns</td><td class="cite">O Acting on sessions</td><td><code>app.json:20</code></td></tr>
@@ -213,7 +213,7 @@ nav button:focus-visible{outline:3px solid var(--g1);outline-offset:2px}
     <li>Config uses the gateway route.</li>
     <li>Events still need polling.</li>
     <li>The app starts empty.</li>
-    <li>App turns skip the app model.</li>
+    <li>A pinned agent sets each model.</li>
   </ol>
 </section>
 

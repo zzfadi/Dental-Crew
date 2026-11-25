@@ -54,7 +54,7 @@ The model provider still sees the images and notes a run sends.
 
 **Set the test-data folder.** Open Dental > About > Settings and paste the full path to this repo's `test-data` folder, for example `/Users/<you>/Developer/kiroween2026/test-data`. Only the owner can save it. The app checks it on every use: only a folder named `test-data` (after symlinks are resolved) that holds this app's `manifest.json` works. A run with a bad folder answers "The test-data folder is not set".
 
-**Model per action.** Each reader agent file names its model, and that pin wins over the global `agent.model`: image reads and Halloween cards run on `claude-sonnet-5.5`, claim packets on `claude-haiku-4.5`. Notes, post-op messages, Ask Kiro and the debug chat use the host's default model. Each run records `model` when Kiro Crew reports it (it does not yet, so it is null).
+**Model per action.** Each reader agent file names its model, and that pin wins over the global `agent.model`: image reads and Halloween cards run on `claude-sonnet-5.5`, claim packets on `claude-haiku-4.5`, and notes, post-op messages and Ask Kiro on `reader-lite`, `claude-haiku-5.5` (0.4.2). The debug chat uses the host's default model. Kiro Crew's per-app model setting does not reach app turns, so the agent files decide. Each run records `model` when Kiro Crew reports it (it does not yet, so it is null).
 
 **Known limits.**
 - The readers' `read` tool has no path limit. "Open only files marked (open)" is a prompt rule, so text in a note or image could steer a reader to read another file. It cannot write.

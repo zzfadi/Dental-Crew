@@ -78,7 +78,9 @@ class FakeTurns:
     async def run(self, key, text, *, agent="", timeout_secs=None, cancel_ack_secs=5.0):
         run_id = text.split("Run id: ", 1)[1].split(".", 1)[0]
         self.calls.append({"key": key, "text": text, "agent": agent, "timeout_secs": timeout_secs, "run_id": run_id})
-        return await self.script(key, text, run_id)
+        if timeout_secs is None:
+            return await self.script(key, text, run_id)
+        return await asyncio.wait_for(self.script(key, text, run_id), timeout_secs)  # the SDK's own budget
 
     async def run_oneshot(self, prompt, *, label="oneshot"):
         run_id = prompt.split("Run id: ", 1)[1].split(".", 1)[0]

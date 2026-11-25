@@ -115,7 +115,7 @@ let readId = null
   // the run card gives way to the draft text once the message has a body
   const shown = await until(async () => (await p.$$eval('textarea', ts => ts.map(t => t.value).join('\n'))).includes('Rest today. Call the office if worried.'))
   const m = await call(p, 'GET', '/runs/' + id); await shot(p, 'live-post-op-draft-1280.png'); await p.close()
-  rec('live_post_op_oneshot_draft', !!id && shown && m.body.run.state === 'succeeded' && m.body.run.runner === 'oneshot' && m.body.run.output?.kind === 'message', `run=${id} draft_shown=${shown}`) }
+  rec('live_post_op_lite_draft', !!id && shown && m.body.run.state === 'succeeded' && m.body.run.runner === 'agent:reader-lite' && m.body.run.output?.kind === 'message', `run=${id} draft_shown=${shown}`) }
 
 // 7. Ask Kiro: an in-page ask run; then a failed run (reply with no json block) shows its plain message.
 { const p = await open('patients/P-001')

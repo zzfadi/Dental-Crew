@@ -1,6 +1,6 @@
 # Dental Crew vs the Kiro Crew apps docs
 
-Date: 2026-11-24. App: `dental-crew/` version 0.4.1 (main 3df8728). Fix 1 applies `docs/reviews/slides-0.4-check.md`. This file holds the full rows behind `docs/how-it-works.html`. The 0.3.4 version is in git at `de4d2e0`.
+Date: 2026-11-24. App: `dental-crew/` version 0.4.2 (main 39c5130 + 0.4.2). Fix 1 applies `docs/reviews/slides-0.4-check.md`. This file holds the full rows behind `docs/how-it-works.html`. The 0.3.4 version is in git at `de4d2e0`.
 
 Docs (the same 4 pages the 0.3.4 notes read with web_fetch on 2026-11-24; this 0.4 pass did not fetch them again):
 
@@ -17,23 +17,23 @@ Repo cites are `path:line` under `dental-crew/`. Facts come from the 0.4 code; w
 
 | Part | 0.3.4 | 0.4 | 0.4 cite |
 |---|---|---|---|
-| Run engine | one asyncio task per run on `ctx.turns.run` | one host job per run (`ctx.job.start_async`), its runner drives the turn on the gateway loop; cancel via `ctx.job.cancel_async`; a live run at start becomes `failed/interrupted` | `backend/engine.py:183-211`, `:213-228`, `:392-405`, `:407` |
+| Run engine | one asyncio task per run on `ctx.turns.run` | one host job per run (`ctx.job.start_async`), its runner drives the turn on the gateway loop; cancel via `ctx.job.cancel_async`; a live run at start becomes `failed/interrupted` | `backend/engine.py:185-213`, `:215-230`, `:390-403`, `:405` |
 | Live state | each screen polled its own run while mounted | one run store at the app root: `GET /runs` on mount, focus, route change; 3 s while live, else 30 s | `ui/src/index.tsx:100-104` |
-| Saves | MCP store server; agent called a save tool; owner approved each save | reply ends with one json block; backend parses the last one, runs the same checks, stores a draft | `backend/engine.py:73`, `:305` |
+| Saves | MCP store server; agent called a save tool; owner approved each save | reply ends with one json block; backend parses the last one, runs the same checks, stores a draft | `backend/engine.py:76`, `:303` |
 | Settings | own `GET/PUT /settings` in the app store | gateway `GET/PUT /api/apps/dental-crew/config` (`setup.configSchema`); backend reads `data/config.json` and re-checks it on every use | `app.json:58`, `ui/src/api.ts:43`, `backend/store.py:285` |
 | Chats | 4 Command Bar rows, a panel tab, "Ask in chat" buttons | no chats in the app path; "Open debug chat" in the owner-only debug view | `ui/src/debug.tsx:55`, `backend/routes.py:657` |
 | Data | demo practice seeded on first start | starts empty; first 0.4 start moves old data to `data/backups/pre-0.4-<time>/`; owner loads the test practice from `test-data/` | `backend/store.py:254`, `backend/routes.py:677` |
-| Model per action | one agent, `model: auto` | The backend picks the agent. Config on this host: `agent.acp_backend` kas, `agent.model` claude-opus-5.5, `apps.dental-crew.model` claude-haiku-5.5 (owner's choice). Image and Halloween run on `reader-vision`, claude-sonnet-5.5. Claim packets run on `reader-text`, claude-haiku-4.5: the agent-file pin is tier 2, above the app setting. Note, post-op and Ask Kiro run on the one-shot `kirocrew-lite` (`auto`), claude-opus-5.5. The app setting is not read, because app turns open their session with no `app_name`. The debug chat on `dental-debug` is unproven: the dashboard chat path was not traced. Trace (gateway source, read only): `apps/agent_turn_sdk.py:314-315` (run passes `owning_app` only), `:443` (run_oneshot passes neither), `session_allocation_parts/get_or_create.py:631-635` (`app_name` defaults to empty), `:972-976` (model resolved with that `app_name`), `config/loader.py:592-601` (tiers: agent pin, then app pin only when `app_name` is set, then `agent.model`). Probe `_session_model`: with `app_name` empty, lite gives opus 5.5; with `app_name=dental-crew`, lite gives haiku 5.5; the readers keep sonnet 5.5 and haiku 4.5 either way. No live run checked. | `backend/engine.py:26`, `:262-266`, `agents/reader-vision.json:8`, `agents/reader-text.json:8` |
-| App model setting | none | `apps.dental-crew.model` is one place a model can be chosen. In 0.4 it reaches only sessions opened with `app_name`, which this app's turns do not use (see the row above) | `~/.kiro/crew/config.json` |
-| Ask Kiro | a chat on `dental-analyst` | an in-page `ask` run on `run_oneshot` | `backend/engine.py:262` |
+| Model per action | one agent, `model: auto` | The backend picks the agent, and each agent file pins its model. Config on this host: `agent.acp_backend` kas, `agent.model` claude-opus-5.5, `apps.dental-crew.model` claude-haiku-5.5 (the owner's choice). Image and Halloween run on `reader-vision` (claude-sonnet-5.5). Claim packets run on `reader-text` (claude-haiku-4.5). 0.4.2: note, post-op and Ask Kiro run on `reader-lite` (claude-haiku-5.5, `agents/reader-lite.json:8`) through `ctx.turns.run`, with the 0.4 180 s budget kept. The app setting is not read by app turns, because their sessions carry no `app_name`. So the pin is how the backend applies the owner's haiku 5.5. The debug chat on `dental-debug` is unproven. Trace (gateway source, read only): `apps/agent_turn_sdk.py:314-315`, `session_allocation_parts/get_or_create.py:631-635`, `:972-976`, `config/loader.py:592-601` (agent pin is tier 2). Probe `_session_model` with the 0.4.2 agent files: `reader-lite` gives claude-haiku-5.5, and the readers keep sonnet 5.5 and haiku 4.5 (`/tmp/v04-reports/v042-probe.out`). No live run checked. | `backend/engine.py:28`, `:264`, `agents/reader-vision.json:8`, `agents/reader-text.json:8`, `agents/reader-lite.json:8` |
+| App model setting | none | `apps.dental-crew.model` (claude-haiku-5.5) is one place a model can be chosen. App turns do not read it (row above), so 0.4.2 applies it through the `reader-lite` pin | `~/.kiro/crew/config.json`, `agents/reader-lite.json:8` |
+| Ask Kiro | a chat on `dental-analyst` | an in-page `ask` run on `reader-lite` (0.4.2; was `run_oneshot`) | `backend/engine.py:264` |
 
 ## Group 1: used directly
 
 | Feature | Docs | How we do it | Fit |
 |---|---|---|---|
-| Identity fields | M Required fields | `app.json:2-5` | All set, 0.4.1 |
+| Identity fields | M Required fields | `app.json:2-5` | All set, 0.4.2 |
 | Recommended fields | M Recommended fields | `app.json:6-12` | All but jobFamilies |
-| agents | M Resources; F 4. Write the agent | `app.json:30`, `agents/*.json` | 3 agents, read tools only |
+| agents | M Resources; F 4. Write the agent | `app.json:30`, `agents/*.json` | 4 agents, read tools only |
 | skills | M Resources; F 5. Write the skill | `app.json:35` | 4 skills incl. dental-crew-dev |
 | ui page | M ui; F 6. Build the UI | `app.json:41`, `ui/vite.config.ts` | One page; mock swapped out of dist |
 | backend.hooks | M backend.hooks | `app.json:51`, `backend/hooks.py:17`, `backend/routes.py:68` | In-gateway routes and startup |
@@ -45,8 +45,8 @@ Repo cites are `path:line` under `dental-crew/`. Facts come from the 0.4 code; w
 | useTheme, useNotify, useNavBadge | S Hooks | `ui/src/index.tsx:39-41` | Host look, toasts, draft badge |
 | useChatLauncher | S Hooks | `ui/src/debug.tsx:55` | Debug chat only |
 | Shared UI components | S Shared UI components | `ui/src/ask.tsx:4`, `ui/src/debug.tsx:5` | Host look |
-| Security helpers (scrub, audit) | S App security helpers | `backend/engine.py:274`, `backend/core.py:64` | Replies scrubbed, writes audited |
-| Apps that act on sessions | O Apps that act on sessions | `backend/engine.py:262-266` | One turn per run |
+| Security helpers (scrub, audit) | S App security helpers | `backend/engine.py:272`, `backend/core.py:64` | Replies scrubbed, writes audited |
+| Apps that act on sessions | O Apps that act on sessions | `backend/engine.py:264` | One turn per run |
 | Lifecycle mode | M Lifecycle & resource management | `app.json` (default) | Gateway |
 | Validation, forward compat | M Validation rules; M Forward compatibility | `app.json:2-3`, `:13` | Passes; keeps U fields |
 | Full-stack type | O App types | `app.json:30-77` | Agents, skills, page; backend via `backend.hooks`, not the example's `backend.entryPoint` |
@@ -55,7 +55,7 @@ Repo cites are `path:line` under `dental-crew/`. Facts come from the 0.4 code; w
 
 | Docs feature | Docs | Our version | Cite |
 |---|---|---|---|
-| Agent runtime (dispatchAgentAsync, getTaskResult) | S Agent runtime | Own run record v2 around `ctx.job` + `ctx.turns` | `backend/engine.py:183-300` |
+| Agent runtime (dispatchAgentAsync, getTaskResult) | S Agent runtime | Own run record v2 around `ctx.job` + `ctx.turns` | `backend/engine.py:185-298` |
 | useAppEvents (live updates) | S Hooks, WebSocket events | App run store + poll; no bundle dispatches `mc:app:<event>` (spec row 9) | `ui/src/index.tsx:100-104` |
 
 ## Group 3: under-used
@@ -86,8 +86,8 @@ Repo cites are `path:line` under `dental-crew/`. Facts come from the 0.4 code; w
 
 | What we use | Nearest docs | Cite |
 |---|---|---|
-| `ctx.job` (register, start_async, get, cancel_async) | M Permissions (jobs) | `backend/engine.py:152-211` |
-| `ctx.turns.run`, `ctx.turns.run_oneshot` | S Agent runtime | `backend/engine.py:262-266` |
+| `ctx.job` (register, start_async, get, cancel_async) | M Permissions (jobs) | `backend/engine.py:155-213` |
+| `ctx.turns.run` | S Agent runtime | `backend/engine.py:264` |
 | `ctx.require_owner` | S App security helpers | `backend/routes.py:642-644` |
 | `ctx.storage`, `ctx.data_dir`, `ctx.logger` | S App storage | `backend/core.py:40`, `backend/store.py:189-208` |
 | `permissions.agentTurns` | O Apps that act on sessions | `app.json:20` |

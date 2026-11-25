@@ -162,7 +162,7 @@ function huddle(date: string): T.Huddle {
 // &runslow=1 stretches it to 2 / 10 / 12 s, so a check can change screens while it runs.
 const RUN_OUT: Record<T.Action, string> = { analyze_image: 'analysis', draft_claim_packet: 'claim_packet', draft_note: 'note', draft_post_op: 'message', halloween: 'halloween', ask: 'answer' }
 // shortcut: runner names are shortened here (the real ones start agent:read...) so the ui/src agent-name grep stays empty.
-const RUNNER: Record<T.Action, string> = { analyze_image: 'agent:vision', halloween: 'agent:vision', draft_claim_packet: 'agent:text', draft_note: 'oneshot', draft_post_op: 'oneshot', ask: 'oneshot' }
+const RUNNER: Record<T.Action, string> = { analyze_image: 'agent:vision', halloween: 'agent:vision', draft_claim_packet: 'agent:text', draft_note: 'agent:lite', draft_post_op: 'agent:lite', ask: 'agent:lite' }
 const RUN_MSG: Record<string, string> = { turn_refused: 'Kiro Crew did not allow this agent turn.', agent_refused: 'The reader agent could not start for this app.', timeout: 'The agent took too long.' }
 const JOB: Record<T.RunState, string> = { queued: 'queued', running: 'running', saving: 'running', succeeded: 'done', failed: 'failed', cancelled: 'cancelled' }
 function tick(r: MRun) {

@@ -485,12 +485,12 @@ class TestRuns(Base):
 
     async def test_other_actions_succeed(self):
         await self.unseed("IMG-001")
-        # note (one-shot, no tools)
+        # note (reader-lite)
         self.scripted(good_note)
         s, b = await self.start(action="draft_note", patient_id="P-001", image_id="IMG-001", user_id=HYG)
         run = await self.finished(b["run"]["id"])
-        self.assertEqual((run["state"], run["runner"], run["session_key"]), ("succeeded", "oneshot", None), run)
-        self.assertEqual((self.ctx.turns.calls[-1]["agent"], self.ctx.turns.calls[-1]["label"]), ("kirocrew-lite", "draft-note"))
+        self.assertEqual((run["state"], run["runner"], run["session_key"]), ("succeeded", "agent:reader-lite", f"dental-crew-{run['id']}"), run)
+        self.assertEqual((self.ctx.turns.calls[-1]["agent"], self.ctx.turns.calls[-1]["timeout_secs"]), ("reader-lite", 180))
         nid = run["output"]["id"]
         note = next(n for n in self.app.patient("P-001")["notes"] if n["id"] == nid)
         self.assertEqual(note["state"], "draft")
@@ -546,7 +546,7 @@ class TestRuns(Base):
         self.assertEqual((s, b["code"]), (400, "bad_request"))
         self.scripted(lambda: {"answer": "Gum pockets are 4-5 mm on the back teeth. Findings for dentist review."})
         s, b = await self.start(action="ask", patient_id="P-006", question="Summarize the gum chart.", user_id=FRONT)
-        self.assertEqual((s, b["run"]["runner"], b["run"]["image_id"]), (202, "oneshot", None))
+        self.assertEqual((s, b["run"]["runner"], b["run"]["image_id"]), (202, "agent:reader-lite", None))
         run = await self.finished(b["run"]["id"])
         self.assertEqual((run["state"], run["output"]["kind"]), ("succeeded", "answer"), run)
         self.assertTrue(run["output"]["text"].endswith(engine.DEMO_LINE))
@@ -555,8 +555,8 @@ class TestRuns(Base):
         for n in (p["first_name"], p["last_name"]):
             self.assertNotIn(n, text)
         self.assertIn("P-006 (synthetic)", text)
-        self.assertNotIn(" (open): ", text)  # a one-shot has no tools: nothing to open
-        self.assertEqual(self.ctx.turns.calls[-1]["agent"], "kirocrew-lite")
+        self.assertNotIn(" (open): ", text)  # everything is inline: nothing to open
+        self.assertEqual(self.ctx.turns.calls[-1]["agent"], "reader-lite")
         for bad in ({"answer": "Plan D2391 next."}, {"answer": ""}, {"answer": "x" * 4001}, {"text": "hi"}):
             self.scripted(lambda bad=bad: bad)
             s, b = await self.start(action="ask", patient_id="P-006", question="Summarize the gum chart.")
@@ -564,16 +564,16 @@ class TestRuns(Base):
             self.assertEqual((run["state"], run["error"]["code"]), ("failed", "invalid_output"), bad)
         self.assertEqual(len(self.app.store.get("analyses")), 15)
 
-    async def test_oneshot_timeout_is_wrapped(self):
-        self.assertEqual(engine.ONESHOT_TIMEOUT, 180)
-        orig = engine.ONESHOT_TIMEOUT
-        engine.ONESHOT_TIMEOUT = 0.2
+    async def test_lite_timeout_is_wrapped(self):
+        self.assertEqual(engine.LITE_TIMEOUT, 180)
+        orig = engine.LITE_TIMEOUT
+        engine.LITE_TIMEOUT = 0.2
         try:
             async def hang(*a):
                 await asyncio.sleep(5)
             await self._fail_with(hang, "timeout", action="ask", patient_id="P-006", question="Any alerts?")
         finally:
-            engine.ONESHOT_TIMEOUT = orig
+            engine.LITE_TIMEOUT = orig
 
     async def test_no_jobs_permission(self):
         ctx = make_ctx(self.tmp / "nojobs" / "data", jobs=False)
@@ -978,7 +978,7 @@ class TestAgentReach(Base):
         self.assertIsNone(refusal)
         self.assertTrue(search)  # a mapped agent: skill_search is scoped to these three skills
         self.assertFalse([t for t in view["tools"] if t.startswith("@dental-crew")])  # 0.4: no store tool
-        for name in ("reader-vision", "reader-text", "dental-debug"):
+        for name in ("reader-vision", "reader-text", "reader-lite", "dental-debug"):
             a = json.loads((APP_ROOT / "agents" / f"{name}.json").read_text())
             self.assertLessEqual(set(a["tools"]), {"read", "glob", "grep"}, name)  # read tools only
             self.assertFalse([t for t in a["tools"] if t.startswith("@")], name)  # no MCP tools
@@ -1001,7 +1001,7 @@ class TestAgentReach(Base):
 
         self.assertEqual(_validate_source_path(APP_ROOT), [])
         files = json.loads((APP_ROOT / "app.json").read_text())["agents"]
-        self.assertEqual(set(_declared_agent_names(files, APP_ROOT)), {"reader-vision", "reader-text", "dental-debug"})
+        self.assertEqual(set(_declared_agent_names(files, APP_ROOT)), {"reader-vision", "reader-text", "reader-lite", "dental-debug"})
 
     async def test_every_action_prompt_names_installed_skill_and_contract(self):
         from backend.prompts import SKILL_FOR
@@ -1215,9 +1215,10 @@ class TestFix034(Base):
         self.assertNotIn("dependencies", m)
         self.assertEqual(set(m["contributes"]), {"fileMenuItems"})
         self.assertNotIn("events", m["permissions"])
-        self.assertEqual((m["permissions"]["network"], m["permissions"]["jobs"], m["version"]), (False, True, "0.4.1"))
+        self.assertEqual((m["permissions"]["network"], m["permissions"]["jobs"], m["version"]), (False, True, "0.4.2"))
         self.assertFalse(AppManifest.from_json_file(APP_ROOT / "app.json").contributes.commands)
-        self.assertEqual(set(engine.AGENT_FOR.values()), {"reader-vision", "reader-text"})
+        self.assertEqual(set(engine.AGENT_FOR.values()), {"reader-vision", "reader-text", "reader-lite"})
+        self.assertEqual(json.loads((APP_ROOT / "agents" / "reader-lite.json").read_text())["model"], "claude-haiku-5.5")
         self.assertFalse((APP_ROOT / "backend" / "mcp_server.py").exists())
         self.assertFalse((APP_ROOT / "agents" / "dental-analyst.json").exists())
 
