@@ -68,6 +68,14 @@ tr:last-child td{border-bottom:0}
 .grid4{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px}
 .mini{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:13.5px}
 .mini .cite{display:block;font-size:11px}
+.groups{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.groups .box{padding:10px 12px}
+.groups ul{list-style:none;margin:0;padding:0}
+.groups li{font-size:13.5px;padding:2px 0;border-top:1px solid var(--line)}
+.groups li:first-child{border-top:0}
+.groups li .cite{font-size:11px;margin-left:6px}
+@media (max-width:900px){.groups{grid-template-columns:1fr 1fr}}
+@media (max-width:640px){.groups{grid-template-columns:1fr}}
 ol.mean{font-size:21px;line-height:1.8;padding-left:28px}
 nav{display:flex;align-items:center;justify-content:center;gap:12px;padding:10px;border-top:1px solid var(--line);background:var(--card)}
 nav button{font:inherit;font-size:15px;padding:6px 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
@@ -125,7 +133,7 @@ nav button:focus-visible{outline:3px solid var(--g1);outline-offset:2px}
     <div class="box"><h3>SDK (S)</h3><div class="chips">
       <span class="chip c1">useTheme</span><span class="chip c1">useNotify</span><span class="chip c1">useNavBadge</span>
       <span class="chip c1">useNavigate</span><span class="chip c1">useChatLauncher</span><span class="chip c1">UI components</span>
-      <span class="chip c1">Security helpers</span>
+      <span class="chip c1">Security helpers</span><span class="chip c1">Session turns (O)</span>
       <span class="chip c2">Agent runtime</span><span class="chip c2">App config</span><span class="chip c2">Context injection</span>
       <span class="chip c3">useAppApi</span>
       <span class="chip c4">useAppEvents</span><span class="chip c4">useAppInfo</span><span class="chip c4">Python client</span><span class="chip c4">Chat slots</span>
@@ -162,8 +170,8 @@ nav button:focus-visible{outline:3px solid var(--g1);outline-offset:2px}
   </tbody></table>
 </section>
 
-<section class="slide" tabindex="0" aria-label="Slide 4: used directly, SDK">
-  <h2><span class="tag t1">1</span> Used directly: SDK</h2>
+<section class="slide" tabindex="0" aria-label="Slide 4: used directly, SDK and sessions">
+  <h2><span class="tag t1">1</span> Used directly: SDK, sessions</h2>
   <table><thead><tr><th>Feature</th><th>Docs</th><th>Ours</th><th>Fit</th></tr></thead><tbody>
     <tr><td>useTheme</td><td class="cite">S Hooks</td><td><code>ui/src/index.tsx:49</code></td><td>Host light/dark</td></tr>
     <tr><td>useNotify</td><td class="cite">S Hooks</td><td><code>ui/src/index.tsx:50</code></td><td>Toasts</td></tr>
@@ -172,6 +180,7 @@ nav button:focus-visible{outline:3px solid var(--g1);outline-offset:2px}
     <tr><td>useChatLauncher</td><td class="cite">S Hooks</td><td><code>ui/src/index.tsx:115</code></td><td>Agent + message</td></tr>
     <tr><td>UI components</td><td class="cite">S Shared UI components</td><td><code>ui/src/screens-*.tsx:3</code></td><td>Host look</td></tr>
     <tr><td>Security helpers</td><td class="cite">S App security helpers</td><td><code>backend/core.py:64</code></td><td>Scrub and audit</td></tr>
+    <tr><td>Session turns</td><td class="cite">O Apps that act on sessions</td><td><code>backend/engine.py:156</code></td><td>Each run, one turn</td></tr>
     <tr><td>permissions.storage</td><td class="cite">M Permissions</td><td><code>app.json:16</code></td><td>Granted</td></tr>
   </tbody></table>
 </section>
@@ -188,7 +197,7 @@ nav button:focus-visible{outline:3px solid var(--g1);outline-offset:2px}
   <table><thead><tr><th>Feature</th><th>Docs</th><th>Ours</th><th>Left off</th></tr></thead><tbody>
     <tr><td>permissions</td><td class="cite">M Permissions</td><td><code>app.json:14</code></td><td>events, mcpTools, jobs, memory</td></tr>
     <tr><td>commands</td><td class="cite">M contributes.commands</td><td><code>app.json:52</code></td><td>autoSend</td></tr>
-    <tr><td>useAppApi</td><td class="cite">S Hooks</td><td><code>ui/src/api.ts:78</code></td><td>get, post, put, del</td></tr>
+    <tr><td>useAppApi</td><td class="cite">S Hooks</td><td><code>ui/src/api.ts:78</code></td><td>get, post, put, patch, del</td></tr>
   </tbody></table>
   <p class="src p">No events permission, so polling stays.</p>
 </section>
@@ -206,41 +215,13 @@ nav button:focus-visible{outline:3px solid var(--g1);outline-offset:2px}
 
 <section class="slide" tabindex="0" aria-label="Slide 7: not used, skipped">
   <h2><span class="tag t4">4</span> Not used: skip (34)</h2>
-  <div class="grid4">
-    <div class="mini">sops<span class="cite">M Resources</span></div>
-    <div class="mini">Store listing<span class="cite">M Store listing</span></div>
-    <div class="mini">Hero images<span class="cite">M Hero images</span></div>
-    <div class="mini">crons<span class="cite">M crons</span></div>
-    <div class="mini">Backend process<span class="cite">M backend</span></div>
-    <div class="mini">sessionControls<span class="cite">M sessionControls</span></div>
-    <div class="mini">setup scripts<span class="cite">M setup</span></div>
-    <div class="mini">platform<span class="cite">M Platform</span></div>
-    <div class="mini">openCommand<span class="cite">M Open command</span></div>
-    <div class="mini">useAppInfo<span class="cite">S Hooks</span></div>
-    <div class="mini">Python client<span class="cite">S Python client</span></div>
-    <div class="mini">Chat slots<span class="cite">S Chat slots</span></div>
-    <div class="mini">Subagents<span class="cite">S Subagents</span></div>
-    <div class="mini">Cron client<span class="cite">S Cron jobs</span></div>
-    <div class="mini">Lessons<span class="cite">S Lessons</span></div>
-    <div class="mini">Notifications client<span class="cite">S Notifications</span></div>
-    <div class="mini">Approvals<span class="cite">S Approvals</span></div>
-    <div class="mini">Models<span class="cite">S Models</span></div>
-    <div class="mini">MCP client<span class="cite">S MCP servers</span></div>
-    <div class="mini">Agent install<span class="cite">S Agent &amp; skill install</span></div>
-    <div class="mini">Gateway config<span class="cite">S Config</span></div>
-    <div class="mini">getAppDataDir<span class="cite">S App storage</span></div>
-    <div class="mini">Memory search<span class="cite">S Memory</span></div>
-    <div class="mini">Proxy auth<span class="cite">S Proxy authentication</span></div>
-    <div class="mini">REST endpoints<span class="cite">S Gateway REST</span></div>
-    <div class="mini">AppManifest<span class="cite">S AppManifest</span></div>
-    <div class="mini">Lifecycle helpers<span class="cite">S AppLifecycle</span></div>
-    <div class="mini">Error handling<span class="cite">S Error handling</span></div>
-    <div class="mini">Chat text<span class="cite">O Apps sending text</span></div>
-    <div class="mini">Library Launchpad<span class="cite">O Library Launchpad</span></div>
-    <div class="mini">Dev mode<span class="cite">O Dev mode</span></div>
-    <div class="mini">Import plugin<span class="cite">O Import a plugin</span></div>
-    <div class="mini">Registry install<span class="cite">O Federated app model</span></div>
-    <div class="mini">Other app types<span class="cite">O App types</span></div>
+  <div class="groups">
+    <div class="box"><h3>Store look (2)</h3><ul><li>Store listing<span class="cite">M Store listing</span></li><li>Hero images<span class="cite">M Hero images</span></li></ul></div>
+    <div class="box"><h3>Manifest extras (7)</h3><ul><li>sops<span class="cite">M Resources</span></li><li>crons<span class="cite">M crons</span></li><li>Backend process<span class="cite">M backend</span></li><li>sessionControls<span class="cite">M sessionControls</span></li><li>setup scripts<span class="cite">M setup</span></li><li>platform<span class="cite">M Platform</span></li><li>openCommand<span class="cite">M Open command</span></li></ul></div>
+    <div class="box"><h3>Gateway client (11)</h3><ul><li>useAppInfo<span class="cite">S Hooks</span></li><li>Python client<span class="cite">S Python client</span></li><li>Chat slots<span class="cite">S Chat slots</span></li><li>Subagents<span class="cite">S Subagents</span></li><li>Cron client<span class="cite">S Cron jobs</span></li><li>Lessons<span class="cite">S Lessons</span></li><li>Notifications client<span class="cite">S Notifications</span></li><li>Approvals<span class="cite">S Approvals</span></li><li>Models<span class="cite">S Models</span></li><li>MCP client<span class="cite">S MCP servers</span></li><li>Agent install<span class="cite">S Agent &amp; skill install</span></li></ul></div>
+    <div class="box"><h3>Config and data (3)</h3><ul><li>Gateway config<span class="cite">S Config</span></li><li>getAppDataDir<span class="cite">S App storage</span></li><li>Memory search<span class="cite">S Memory</span></li></ul></div>
+    <div class="box"><h3>Install and auth (5)</h3><ul><li>Proxy auth<span class="cite">S Proxy authentication</span></li><li>REST endpoints<span class="cite">S Gateway REST</span></li><li>AppManifest<span class="cite">S AppManifest</span></li><li>Lifecycle helpers<span class="cite">S AppLifecycle</span></li><li>Error handling<span class="cite">S Error handling</span></li></ul></div>
+    <div class="box"><h3>Dashboard and dev (6)</h3><ul><li>Chat text<span class="cite">O Apps sending text</span></li><li>Library Launchpad<span class="cite">O Library Launchpad</span></li><li>Dev mode<span class="cite">O Dev mode</span></li><li>Import plugin<span class="cite">O Import a plugin</span></li><li>Registry install<span class="cite">O Federated app model</span></li><li>Other app types<span class="cite">O App types</span></li></ul></div>
   </div>
   <p class="src p">Ours for each: none. Reasons are in the notes file.</p>
 </section>
@@ -269,11 +250,11 @@ nav button:focus-visible{outline:3px solid var(--g1);outline-offset:2px}
 <section class="slide" tabindex="0" aria-label="Slide 9: what it means">
   <h2>What it means</h2>
   <ol class="mean p">
-    <li>Manifest and hooks fit.</li>
-    <li>Three home-made parts have docs versions.</li>
-    <li>Live events could replace polling.</li>
+    <li>Manifest, hooks fit.</li>
+    <li>Docs cover three home-made parts.</li>
+    <li>Events could replace polling.</li>
     <li>Add agentReadOnlyDirs, fileMenuItems, dependencies.</li>
-    <li>Fourteen used parts are undocumented.</li>
+    <li>Fourteen used parts are not on the 4 pages.</li>
   </ol>
 </section>
 
@@ -302,7 +283,7 @@ nav button:focus-visible{outline:3px solid var(--g1);outline-offset:2px}
     // Focus the slide so Up/Down/Space scroll its rows on small screens.
     if(focus)s[i].focus({preventScroll:true});
   }
-  prev.onclick=function(){show(i-1)};next.onclick=function(){show(i+1)};
+  prev.onclick=function(){show(i-1,true)};next.onclick=function(){show(i+1,true)};
   document.addEventListener('keydown',function(e){
     if(e.altKey||e.ctrlKey||e.metaKey)return;
     var k=e.key;
@@ -311,7 +292,7 @@ nav button:focus-visible{outline:3px solid var(--g1);outline-offset:2px}
     else if(k==='Home'){show(0,true);e.preventDefault()}
     else if(k==='End'){show(s.length-1,true);e.preventDefault()}
   });
-  show(0);
+  show(0,true);
 })();
 </script>
 </body>

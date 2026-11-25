@@ -1,6 +1,6 @@
 # Dental Crew vs the Kiro Crew apps docs
 
-Date: 2026-11-24. App: `dental-crew/` at version 0.3.4 (main 9675d22). Fix 1 applies `docs/reviews/docs-vs-app-check.md`.
+Date: 2026-11-24. App: `dental-crew/` at version 0.3.4 (main 9675d22). Fix 1 applies `docs/reviews/docs-vs-app-check.md`; fix 2 applies `docs/reviews/docs-vs-app-check-2.md`.
 
 Docs read with web_fetch in full mode on 2026-11-24:
 
@@ -37,6 +37,7 @@ Groups:
 | Lifecycle and resources modes | M: Lifecycle & resource management; O: Two lifecycle modes | 1 | `app.json` (fields absent, so "gateway" default) | O's heading says two modes but its table lists three; we use the gateway default. |
 | Validation rules | M: Validation rules | 1 | `app.json:2-3` | Name and version pass the M patterns. |
 | Forward compatibility | M: Forward compatibility | 1 | `app.json:13`, `app.json:17`, `app.json:58` | M says unknown fields are kept. We rely on that for defaultEnabled, agentTurns and commands[].agent (see "Not on the 4 pages"). |
+| Apps that act on sessions (agent turns start) | O: Apps that act on sessions | 1 | `backend/engine.py:154-158`, `backend/routes.py:556-631` | Each run starts an agent turn through the grant O describes. The field we set, `agentTurns`, is not on the 4 pages (see that table). |
 | App type: full-stack | O: App types / Full-stack app | 1 | `app.json:20-50` | Agent, skills, UI page, backend hooks and MCP, as in the full-stack example. |
 | useTheme | S: Hooks | 1 | `ui/src/index.tsx:49`, `ui/src/panel.tsx:15` | Light and dark follow the host. |
 | useNotify | S: Hooks | 1 | `ui/src/index.tsx:50`, `ui/src/index.tsx:89` | Toasts, plus our own live region for screen readers. |
@@ -131,11 +132,11 @@ Our code uses these. None of the 4 pages names them, so whether they work as we 
 
 | Group | Rows |
 |---|---|
-| 1 Used directly | 20 |
+| 1 Used directly | 21 |
 | 2 Built ourselves | 3 |
 | 3 Under-used | 3 |
 | 4 Not used | 38 (need yes: 4) |
-| Total grouped | 64 |
+| Total grouped | 65 |
 | Not on the 4 pages | 14 |
 
 Demo notes: all patient data is SYNTHETIC. Findings are for dentist review only. Demo only, not FDA-cleared.
