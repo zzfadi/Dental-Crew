@@ -959,10 +959,10 @@ class TestAgentReach(Base):
     is written outside the temp data folder.
     """
 
-    def rendered_spec(self):
+    def rendered_spec(self, name="dental-debug"):
         from kiro_crew.apps.bridges_agents import _TEMPLATE_PLACEHOLDER_RE, _placeholder_values
 
-        src = APP_ROOT / "agents" / "reader-vision.json"
+        src = APP_ROOT / "agents" / f"{name}.json"
         text = src.read_text()
         values = _placeholder_values("dental-crew", APP_ROOT, named=frozenset(_TEMPLATE_PLACEHOLDER_RE.findall(text)))
         for k, v in values.items():
@@ -978,34 +978,42 @@ class TestAgentReach(Base):
         spec, src = self.rendered_spec()
         # 0.3.2: the gateway-made namespaced skill links (apps/bridges_skills.py _register_skills),
         # not {APP_ROOT}: a templated agent vouches for no name in the Update check.
-        want = {"dental-image-analysis", "claim-packet", "halloween-content"}
+        # Switch 5: only the chat agent (dental-debug) maps skills; backend readers get the text pasted in.
+        want = {"dental-crew-dev", "dental-image-analysis", "claim-packet", "halloween-content"}
         self.assertEqual(skill_resource_uris(spec), [f"skill://~/.kiro/crew/skills/dental-crew/{n}/SKILL.md"
-                                                    for n in ("dental-image-analysis", "claim-packet", "halloween-content")])
+                                                    for n in ("dental-crew-dev", "dental-image-analysis", "claim-packet", "halloween-content")])
         for n in want:  # each link names a skill this app ships
             self.assertIn(f"name: {n}", (APP_ROOT / "skills" / n / "SKILL.md").read_text())
         globs = [expand_skill_uri(u, src) for u in skill_resource_uris(spec)]
         if all(Path(g).is_file() for g in globs):  # links exist once the app is installed on this host
             self.assertEqual(skill_names(globs), want)
-        view, search, refusal = project_agent_view(spec, src, "dental-crew--reader-vision", crew_home_id="/tmp/x",
+        view, search, refusal = project_agent_view(spec, src, "dental-crew--dental-debug", crew_home_id="/tmp/x",
                                                    inherits_skills=True, per_session_element=True)
         self.assertIsNone(refusal)
-        self.assertTrue(search)  # a mapped agent: skill_search is scoped to these three skills
+        self.assertTrue(search)  # a mapped agent: skill_search is scoped to these skills
         self.assertFalse([t for t in view["tools"] if t.startswith("@dental-crew")])  # 0.4: no store tool
-        for name in ("reader-vision", "reader-text", "reader-lite", "dental-debug"):
+        tools = {}
+        for name in ("reader-vision", "reader-text", "reader-lite", "pumpkin-artist", "dental-debug"):
             a = json.loads((APP_ROOT / "agents" / f"{name}.json").read_text())
+            tools[name] = a["tools"]
+            if name != "dental-debug":
+                self.assertEqual(a["resources"], [], name)  # backend turns get no skill injection
             self.assertLessEqual(set(a["tools"]), {"read", "glob", "grep"}, name)  # read tools only
             self.assertFalse([t for t in a["tools"] if t.startswith("@")], name)  # no MCP tools
             self.assertTrue(all(u.startswith("skill://~/.kiro/crew/skills/dental-crew/") for u in a["resources"]), name)
             self.assertNotIn("{APP_ROOT}", json.dumps(a), name)
         self.assertIn("never write app data", json.loads((APP_ROOT / "agents" / "dental-debug.json").read_text())["prompt"])
+        # read only where a run still opens an image or input file
+        self.assertEqual({k: v for k, v in tools.items() if k != "dental-debug"},
+                         {"reader-vision": ["read"], "reader-text": ["read"], "reader-lite": [], "pumpkin-artist": ["read"]})
 
     def test_turn_budget_and_no_load_resource(self):
         """R-0a3fa8d2ec48: a skill-load approval ran out the turn. 0.4 keeps TURN_TIMEOUT 600 (spec section 5)."""
         self.assertEqual((engine.TURN_TIMEOUT, engine.MAX_ACTIVE), (600, 2))
         self.assertGreater(engine.OUTER_TIMEOUT, engine.TURN_TIMEOUT)
-        for name in ("reader-vision", "reader-text"):
+        for name in ("reader-vision", "reader-text", "reader-lite", "pumpkin-artist"):
             spec = json.loads((APP_ROOT / "agents" / f"{name}.json").read_text())
-            self.assertIn("never with load_resource", spec["prompt"])
+            self.assertIn("never use load_resource", spec["prompt"])
 
     def test_gateway_update_check_passes(self):
         """The same check the Update route runs (apps/manager_tree.py _validate_source_path)."""
@@ -1033,17 +1041,21 @@ class TestAgentReach(Base):
             self.assertTrue(text.startswith(f"Run id: {run['id']}."), action)
             self.assertNotIn("docs/", text, action)
             skill = SKILL_FOR[action]
+            skills = APP_ROOT.resolve() / "skills"
+            self.assertNotIn(str(skills), text, action)  # switch 5: no skill file to open
             if skill:
-                skill_md = APP_ROOT.resolve() / "skills" / skill / "SKILL.md"
-                self.assertIn(f"Skill file, read it first and follow it (open): {skill_md}", text, action)
-                self.assertIn("Do not load the skill with load_resource", text, action)
-                self.assertIn(f"name: {skill}", skill_md.read_text())
+                body = (skills / skill / "SKILL.md").read_text().strip()
+                self.assertIn(f"===== Skill {skill}, follow it (in this message; do not open it) =====\n{body}\n", text, action)
+                self.assertIn("never use load_resource", text, action)
+                self.assertIn(f"name: {skill}", body)
             else:
                 self.assertNotIn("load_resource", text, action)
-            if action in ("analyze_image", "draft_claim_packet"):
-                contract = APP_ROOT.resolve() / "skills" / "dental-image-analysis" / "references" / "contract.md"
-                self.assertIn(f"Result contract (open): {contract}", text, action)
-                self.assertTrue(contract.is_file())
+            refs = {"dental-image-analysis": ["fdi.md"], "halloween-content": ["style.md"]}.get(skill, [])
+            for ref in refs:
+                self.assertIn((skills / skill / "references" / ref).read_text().strip(), text, (action, ref))
+            contract = (skills / "dental-image-analysis" / "references" / "contract.md").read_text().strip()
+            self.assertEqual(contract in text, action in ("analyze_image", "draft_claim_packet"), action)
+            self.assertLessEqual(len(text), 10_000, action)
             for p in re.findall(r"(?:(?<=\s)|^)(/[^\s,\"]+\.(?:md|json|jpg|jpeg|png))", text, re.M):
                 real = Path(p).resolve()
                 self.assertTrue(real.is_file(), (action, p))
@@ -1649,6 +1661,44 @@ class TestUntrusted(Base):
         for text in (self.ctx.turns.calls[-1]["text"], self.prompt("draft_note", image_id="IMG-001"),
                      self.prompt("draft_post_op", message_id="M-006")):
             self.assertNotIn(fo, text)
+
+
+class TestSkillText(Base):
+    """Switch 5: the skill, its references and the contract are pasted into the run message."""
+
+    async def broken_skills(self, change):
+        root = self.tmp / "app"
+        shutil.copytree(APP_ROOT / "skills", root / "skills")
+        change(root / "skills")
+        self.app.app_root = root
+
+    async def run_read(self):
+        self.scripted(lambda: {"never": "called"})
+        s, b = await self.start(action="analyze_image", patient_id="P-001", image_id="IMG-001")
+        self.assertEqual(s, 202, b)
+        return await self.finished(b["run"]["id"])
+
+    async def test_missing_skill_file_fails_cleanly(self):
+        await self.broken_skills(lambda d: (d / "dental-image-analysis" / "references" / "contract.md").unlink())
+        run = await self.run_read()
+        self.assertEqual((run["state"], run["error"]["code"]), ("failed", "skill_unreadable"))
+        self.assertEqual(run["error"]["message"], engine.MESSAGES["skill_unreadable"])
+        self.assertEqual(self.ctx.turns.calls, [])
+
+    async def test_oversize_skill_fails_cleanly(self):
+        from backend.prompts import MAX_SKILL_CHARS
+        await self.broken_skills(lambda d: (d / "dental-image-analysis" / "SKILL.md").write_text("x" * (MAX_SKILL_CHARS + 1)))
+        run = await self.run_read()
+        self.assertEqual((run["state"], run["error"]["code"]), ("failed", "skill_unreadable"))
+        self.assertEqual(self.ctx.turns.calls, [])
+
+    async def test_no_skill_file_marked_open(self):
+        run = self.app.engine.new_run("analyze_image", DENTIST, "P-001", "IMG-001",
+                                      {"claim_id": None, "message_id": None, "compare_image_id": None}, True, None)
+        text = self.app.engine.prepare(run)
+        opened = [ln for ln in text.split("\n") if " (open): " in ln]
+        self.assertTrue(opened)
+        self.assertFalse([ln for ln in opened if "/skills/" in ln or ln.startswith(("Skill", "Result contract", "FDI", "Style"))])
 
 
 class TestStaticRules(unittest.TestCase):

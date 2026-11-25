@@ -27,21 +27,46 @@ SKILL_FOR = {"analyze_image": "dental-image-analysis", "draft_claim_packet": "cl
              "halloween": "halloween-content", "draft_note": None, "draft_post_op": None, "ask": None}
 
 
+#: Inline skill text per run message: the skills ship at most ~5K chars each (largest message ~8.4K).
+MAX_SKILL_CHARS = 16_000
+SKILL_REFS = {"dental-image-analysis": [("FDI table", "dental-image-analysis/references/fdi.md")],
+              "halloween-content": [("Style file", "halloween-content/references/style.md")]}
+CONTRACT = ("Result contract", "dental-image-analysis/references/contract.md")
+
+
+class SkillUnreadable(Exception):
+    """A skill or reference file the run needs is missing, unreadable or too long (run error skill_unreadable)."""
+
+
 def skill_lines(app, action: str) -> list[str]:
-    root = app.app_root.resolve()
-    contract = root / "skills" / "dental-image-analysis" / "references" / "contract.md"
-    lines = []
+    """The skill text the run needs, pasted in: ctx.turns.run gets no skill injection
+    (K apps/agent_turn_sdk.py:280-356) and load_resource asks the owner on every load
+    (CLAIM-TIMEOUT.md:15-25). Read from the skills folder the app ships (app_root/skills)."""
     skill = SKILL_FOR[action]
-    refs = {"dental-image-analysis": [("FDI table", root / "skills" / "dental-image-analysis" / "references" / "fdi.md")],
-            "halloween-content": [("Style file", root / "skills" / "halloween-content" / "references" / "style.md")]}
+    files = []
     if skill:
-        lines.append(opened("Skill file, read it first and follow it", root / "skills" / skill / "SKILL.md"))
-        # R-0a3fa8d2ec48: load_resource on the skill asked the owner for an extra approval.
-        lines.append("Open that file with the read tool. Do not load the skill with load_resource: "
-                     "that asks the owner for an extra approval and can run out the time.")
-        lines += [opened(label, path) for label, path in refs.get(skill, [])]
+        files = [(f"Skill {skill}, follow it", f"{skill}/SKILL.md"), *SKILL_REFS.get(skill, [])]
     if action in ("analyze_image", "draft_claim_packet"):
-        lines.append(opened("Result contract", contract))
+        files.append(CONTRACT)
+    if not files:
+        return []
+    root = (app.app_root / "skills").resolve()
+    lines, total = [], 0
+    for label, rel in files:
+        path = (root / rel).resolve()
+        try:
+            if not path.is_relative_to(root):
+                raise OSError("outside the skills folder")
+            text = path.read_text(encoding="utf-8").strip()
+        except (OSError, UnicodeDecodeError) as exc:
+            raise SkillUnreadable(f"{rel}: {type(exc).__name__}") from None
+        total += len(text)
+        if total > MAX_SKILL_CHARS:
+            raise SkillUnreadable(f"{rel}: the skill text is over {MAX_SKILL_CHARS} characters")
+        lines += [f"===== {label} (in this message; do not open it) =====", text, f"===== end of {label} ====="]
+    # R-0a3fa8d2ec48: load_resource on the skill asked the owner for an extra approval.
+    lines.append("The skill text is above in this message. Do not open a skill file and never use load_resource: "
+                 "that asks the owner for an extra approval and can run out the time.")
     return lines
 
 
