@@ -155,6 +155,24 @@ let readId = null
   const again = await call(p, 'POST', `/runs/${id}/cancel`, { user_id: 'prov-1' }); await p.close()
   rec('live_cancel_job_cancelled', s === 'cancelled' && t.includes('Cancelled') && r === 'cancelled' && again.status === 409 && again.body.code === 'conflict', `state=${s} job=${r} second_cancel=${again.status}`) }
 
+// 10. Switch 4: images arrive as raw bytes (api.raw) and show through blob URLs; the booth form upload is raw JPEG parts.
+{ const p = await open('imaging/IMG-001'); const types = []
+  p.on('response', r => { if (/\/images\/[^/]+\/file$/.test(r.url())) types.push(r.headers()['content-type']) })
+  await p.evaluate(() => { window.location.hash = '#/today' }); await p.waitForTimeout(300)
+  await p.evaluate(() => { window.location.hash = '#/imaging/IMG-001' }); await p.waitForTimeout(1500)
+  const srcs = await p.$$eval('img', xs => xs.map(x => x.getAttribute('src') || '').filter(s => !s.includes('/assets/')))
+  const up = await p.evaluate(async () => {
+    const c = document.createElement('canvas'); c.width = 96; c.height = 96; c.getContext('2d').fillRect(0, 0, 96, 96)
+    const face = await new Promise(r => c.toBlob(r, 'image/jpeg', .9))
+    const f = new FormData(); for (const [k, v] of Object.entries({ user_id: 'prov-1', look: 'Lantern keeper', consent: 'true', provider_notice_ack: 'true' })) f.append(k, v)
+    f.append('face', face, 'face.jpg')
+    const r = await fetch('/api/apps/dental-crew/halloween/portraits', { method: 'POST', body: f })
+    return { status: r.status, body: await r.json() }
+  })
+  await shot(p, 'live-images-blob-1280.png'); await p.close()
+  rec('live_images_blob_urls_and_raw_upload', srcs.length > 0 && srcs.every(s => s.startsWith('blob:')) && types.length > 0 && types.every(t => t.startsWith('image/'))
+    && up.status === 202 && !!up.body.run?.portrait, `imgs=${srcs.length} first=${srcs[0]?.slice(0, 12)} types=${[...new Set(types)]} upload=${up.status}`) }
+
 writeFileSync(OUT + 'live-checks.json', JSON.stringify(res, null, 1))
 await browser.close()
 const failed = Object.entries(res).filter(([, v]) => !v.ok).map(([k]) => k)

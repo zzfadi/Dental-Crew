@@ -10,7 +10,7 @@ triggers: claim, insurance claim, claim packet, narrative, attachment, pre-autho
 You help the office staff write down what is already in the chart. You do not decide care, and you do not code claims.
 
 ## Inputs
-1. One result JSON from the `dental-image-analysis` skill. Its schema is the result contract the message marks (open) (fields `image_path`, `image_type`, `findings[]` with `tooth`, `finding`, `confidence`, `location_note`, plus `notes_considered`, `follow_ups`, `disclaimer`).
+1. One result JSON from the `dental-image-analysis` skill. Its schema is the result contract given in the message (fields `image_path`, `image_type`, `findings[]` with `tooth`, `finding`, `confidence`, `location_note`, plus `notes_considered`, `follow_ups`, `disclaimer`).
 2. The same patient's treatment plan (a `note`) and/or perio chart (a `result`), as the message names them.
 
 Only pair files that belong to the same patient. If you cannot tell that they do, stop and say so. In an app run the message names only files the app has already paired; do not look for others.

@@ -7,7 +7,6 @@ method, path and handler attributes (kiro_crew/apps/route_registry.py:43-66,
 from __future__ import annotations
 
 import asyncio
-import base64
 import re
 import secrets
 from dataclasses import dataclass
@@ -35,13 +34,14 @@ class Route:
 _TABLE: list[tuple[str, str, Callable]] = []
 
 
-def route(method: str, path: str):
+def route(method: str, path: str, raw_body: bool = False):
+    """raw_body: the handler reads the request body itself (a binary upload), so none is parsed here."""
     def deco(fn):
         async def handler(request: web.Request, ctx) -> web.Response:
             app = get_app(ctx)
             try:
                 body: dict = {}
-                if method in ("POST", "PUT", "PATCH"):
+                if method in ("POST", "PUT", "PATCH") and not raw_body:
                     try:
                         body = await request.json() if request.can_read_body else {}
                     except (ValueError, UnicodeDecodeError):
@@ -71,6 +71,27 @@ def register_routes(ctx) -> list[Route]:
 
 
 # -- helpers ----------------------------------------------------------------
+
+async def _owner_only(app, request, operation: str = "debug"):
+    """None for the dashboard owner, else the refusal to return (ctx.require_owner, K apps/context.py:187-210).
+    The only real permission check: the body's user_id is a demo identity, never trusted for access.
+    A ctx with no gate (an older host) refuses with 403."""
+    gate = getattr(app.ctx, "require_owner", None)
+    if gate is None:
+        raise ApiError(403, "owner_only", "Only the Kiro Crew owner can do this.")
+    return await gate(request, operation)
+
+
+def owner_route(operation: str):
+    """Wrap a route handler so ctx.require_owner runs before it reads the body's demo identity."""
+    def wrap(fn):
+        async def gated(app, request, body):
+            denied = await _owner_only(app, request, operation)
+            return denied if denied is not None else await fn(app, request, body)
+        gated.__name__ = fn.__name__
+        return gated
+    return wrap
+
 
 def need(body: dict, field: str, kind=str):
     if body.get(field) is None:
@@ -419,9 +440,13 @@ async def get_image_file(app, request, body):
     if size > MAX_IMAGE_BYTES:
         raise ApiError(413, "too_large", "That image is over 15 MB.")
     mime = "image/png" if real.suffix.lower() == ".png" else "image/jpeg"
-    data = real.read_bytes()
-    return 200, {"mime": mime, "bytes": len(data),
-                 "data_url": f"data:{mime};base64," + base64.b64encode(data).decode()}
+    return image_response(await asyncio.to_thread(real.read_bytes), mime)
+
+
+def image_response(data: bytes, mime: str) -> web.Response:
+    """The raw image bytes for api.raw() and a blob URL in the page (no base64 in JSON)."""
+    return web.Response(body=data, content_type=mime,
+                        headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"})
 
 
 @route("GET", "/images/{image_id}/analyses")
@@ -467,11 +492,13 @@ async def decide_finding(app, request, body, state):
 
 
 @route("POST", "/findings/{finding_id}/accept")
+@owner_route("decide")
 async def accept_finding(app, request, body):
     return await decide_finding(app, request, body, "accepted")
 
 
 @route("POST", "/findings/{finding_id}/reject")
+@owner_route("decide")
 async def reject_finding(app, request, body):
     return await decide_finding(app, request, body, "rejected")
 
@@ -507,6 +534,7 @@ def question_ok(q: str) -> bool:
 
 
 @route("POST", "/runs")
+@owner_route("run_start")
 async def start_run(app, request, body):
     uid, role = app.user(body)
     action = need(body, "action")
@@ -531,6 +559,14 @@ async def start_run(app, request, body):
     if question and not question_ok(question):
         raise ApiError(400, "bad_request",
                        "Ask in plain words: letters, numbers, spaces and . , ? ! ' - # ( ) : % & +, no file names or paths.",
+                       field="question")
+    # The gateway's prompt-injection screen (K apps/untrusted_text_sdk.py:59), after the allowlist.
+    # An older host or a ctx without ctx.untrusted keeps the checks above only.
+    untrusted = getattr(app.ctx, "untrusted", None)
+    if question and untrusted is not None and untrusted.flagged(question):
+        untrusted.record_dropped(f"{action}_question", session_key=str(uid), sample=question)
+        raise ApiError(400, "question_refused",
+                       "That question reads like an instruction to the AI. Ask about the chart in plain words.",
                        field="question")
 
     def own_image(iid):
@@ -610,6 +646,7 @@ async def get_run(app, request, body):
 # -- 0.4: file menu and debug -------------------------------------------------
 
 @route("POST", "/file-read")
+@owner_route("file_read")
 async def file_read(app, request, body):
     """File menu "Read X-ray" (spec section 4): open Imaging on the chart image at *path*.
 
@@ -640,12 +677,6 @@ async def file_read(app, request, body):
     raise ApiError(400, "bad_request", "That file is not an image in any chart. Attach it in Dental first.")
 
 
-async def _owner_only(app, request):
-    """None for the dashboard owner, else the refusal to return (ctx.require_owner, K apps/context.py:187-210)."""
-    gate = getattr(app.ctx, "require_owner", None)
-    if gate is None:
-        raise ApiError(403, "owner_only", "Only the owner can open the debug view.")
-    return await gate(request, "debug")
 
 
 def _debug_text(app, path: Path) -> str | None:
@@ -700,6 +731,7 @@ async def load_test_practice(app, request, body):
 
 
 @route("POST", "/runs/{run_id}/cancel")
+@owner_route("run_cancel")
 async def cancel_run(app, request, body):
     rid = mi(request, "run_id")
     run = get_or_404(app.store.get("runs"), rid, "run")
@@ -749,11 +781,13 @@ async def decide_note(app, request, body, accept: bool):
 
 
 @route("POST", "/notes/{note_id}/accept")
+@owner_route("decide")
 async def accept_note(app, request, body):
     return await decide_note(app, request, body, True)
 
 
 @route("POST", "/notes/{note_id}/reject")
+@owner_route("decide")
 async def reject_note(app, request, body):
     return await decide_note(app, request, body, False)
 
@@ -847,16 +881,19 @@ async def decide_claim(app, request, body, accept: bool):
 
 
 @route("POST", "/claims/{claim_id}/accept")
+@owner_route("decide")
 async def accept_claim(app, request, body):
     return await decide_claim(app, request, body, True)
 
 
 @route("POST", "/claims/{claim_id}/reject")
+@owner_route("decide")
 async def reject_claim(app, request, body):
     return await decide_claim(app, request, body, False)
 
 
 @route("PATCH", "/claims/{claim_id}")
+@owner_route("signed_change")
 async def patch_claim(app, request, body):
     uid, _ = app.user(body)
     status = need(body, "status")
@@ -887,6 +924,7 @@ async def list_messages(app, request, body):
 
 
 @route("PATCH", "/messages/{message_id}")
+@owner_route("signed_change")
 async def patch_message(app, request, body):
     uid, _ = app.user(body)
     text, status = opt(body, "body"), opt(body, "status")
@@ -935,11 +973,13 @@ async def decide_message(app, request, body, accept: bool):
 
 
 @route("POST", "/messages/{message_id}/accept")
+@owner_route("decide")
 async def accept_message(app, request, body):
     return await decide_message(app, request, body, True)
 
 
 @route("POST", "/messages/{message_id}/reject")
+@owner_route("decide")
 async def reject_message(app, request, body):
     return await decide_message(app, request, body, False)
 
@@ -947,20 +987,23 @@ async def reject_message(app, request, body):
 # -- 3.10 Halloween ---------------------------------------------------------------
 
 async def booth_actor(app, request, body):
+    """The booth always asks ctx.require_owner; the body's person is only the demo label."""
+    denied = await _owner_only(app, request, "halloween")
+    if denied is not None:
+        return None, denied
     practice = app.store.get("practice")
     if practice.get("providers") or practice.get("staff"):
         uid, role = app.user(body)
         app.allow(role, "run_clinical")
         return uid, None
-    gate = getattr(app.ctx, "require_owner", None)
-    if gate is None:
-        raise ApiError(403, "owner_only", "The practice owner can open the empty booth.")
-    return "booth-owner", await gate(request, "halloween")
+    return "booth-owner", None
 
 
-@route("POST", "/halloween/portraits")
+@route("POST", "/halloween/portraits", raw_body=True)
+@owner_route("halloween")  # before the upload is read
 async def start_portrait(app, request, body):
-    from .portrait import clean_photo, clear_inputs
+    from .portrait import clean_photo, clear_inputs, read_booth_form
+    body = await read_booth_form(request)
     uid, denied = await booth_actor(app, request, body)
     if denied is not None:
         return denied
@@ -973,7 +1016,7 @@ async def start_portrait(app, request, body):
     chart_xray = opt(body, "xray_image_id")
     if pid != "booth" and not app.patient(pid).get("consent", {}).get("halloween"):
         raise ApiError(403, "consent_required", "This patient has not agreed to Halloween portraits.")
-    face = await asyncio.to_thread(clean_photo, need(body, "face"))
+    face = await asyncio.to_thread(clean_photo, need(body, "face", bytes))
     xray = None
     if chart_xray:
         if pid == "booth" or body.get("xray"):
@@ -1009,6 +1052,7 @@ async def start_portrait(app, request, body):
 
 
 @route("GET", "/halloween/{item_id}/portrait")
+@owner_route("halloween")
 async def portrait_file(app, request, body):
     item = get_or_404(app.store.get("halloween"), mi(request, "item_id"), "halloween_item")
     if (not item.get("portrait") or item["status"] == "discarded" or
@@ -1017,8 +1061,7 @@ async def portrait_file(app, request, body):
     path = app.engine.run_dir(item["run_id"]) / "print.jpg"
     if not path.is_file():
         raise ApiError(404, "file_missing", "The portrait file is missing.")
-    data = base64.b64encode(path.read_bytes()).decode("ascii")
-    return web.json_response({"data_url": "data:image/jpeg;base64," + data}, headers={"Cache-Control": "no-store"})
+    return image_response(await asyncio.to_thread(path.read_bytes), "image/jpeg")
 
 
 @route("GET", "/halloween")
@@ -1053,11 +1096,13 @@ async def decide_halloween(app, request, body, keep: bool):
 
 
 @route("POST", "/halloween/{item_id}/accept")
+@owner_route("decide")
 async def keep_halloween(app, request, body):
     return await decide_halloween(app, request, body, True)
 
 
 @route("POST", "/halloween/{item_id}/reject")
+@owner_route("decide")
 async def discard_halloween(app, request, body):
     return await decide_halloween(app, request, body, False)
 

@@ -65,7 +65,7 @@ Base `/api/apps/dental-crew`. Design: `docs/design/V0.4-SPEC.md` sections 1, 4, 
 | PATCH | `/appointments/{appointment_id}` | |
 | GET | `/treatment-plans` | `?patient_id=` |
 | GET | `/images/{image_id}` | |
-| GET | `/images/{image_id}/file` | 413 `too_large` over 15 MB |
+| GET | `/images/{image_id}/file` | the raw image bytes (`image/jpeg` or `image/png`, `no-store`); the page reads them with `api.raw()` into a blob URL. 413 `too_large` over 15 MB |
 | GET | `/images/{image_id}/analyses` | |
 | POST | `/findings/{finding_id}/accept` | dentist |
 | POST | `/findings/{finding_id}/reject` | dentist |
@@ -118,8 +118,8 @@ Every error body is `{"error": "<plain sentence>", "code": "<code>", "details"?:
 
 | status | codes |
 |---|---|
-| 400 | `bad_request`, `missing_field`, `notice_not_acknowledged`, `too_long`, `image_not_patient`, `item_not_patient`, `item_not_planned`, `not_in_manifest`, `bad_type`, `outside_test_data`, `unknown_user` |
-| 403 | `role_not_allowed`, `consent_required`, `owner_only` (debug routes; the host's own response) |
+| 400 | `bad_request`, `missing_field`, `notice_not_acknowledged`, `too_long`, `question_refused` (a question `ctx.untrusted.flagged()` catches), `image_not_patient`, `item_not_patient`, `item_not_planned`, `not_in_manifest`, `bad_type`, `bad_image`, `outside_test_data`, `unknown_user` |
+| 403 | `role_not_allowed` (a demo role rule, not access control), `consent_required`, `owner_only` (the host's own response from `ctx.require_owner`: run start and cancel, every accept and reject, `PATCH /claims/{id}` and `PATCH /messages/{id}` (they move or change signed work), the booth routes, `/file-read` and the debug routes) |
 | 404 | `not_found`, `file_missing` |
 | 409 | `run_in_progress` (`details.run_id`), `conflict`, `no_analysis`, `findings_pending`, `test_data_root_unset`, `already_attached`, `not_accepted` |
 | 413 | `too_large` |
@@ -131,7 +131,7 @@ The folder check's own codes (`not_absolute`, `not_test_data`, `no_manifest`, `b
 Key `runs` in `data/kv/runs.json`, id -> record: `v: 2, id "R-<12 hex>", action, state, patient_id, image_id|null, target{claim_id, message_id, compare_image_id}, question|null, created_by, created_at, started_at, finished_at, job_id|null, runner, model|null, session_key|null, provider_notice_ack, output|null, error{code, message}|null, reply_excerpt|null`.
 
 - `state`: `queued, running, saving, succeeded, failed, cancelled`.
-- `error.code`: `timeout, no_output, invalid_output, turn_refused, agent_refused, agent_error, gateway_restart, interrupted, cancelled_by_user`.
+- `error.code`: `timeout, no_output, invalid_output, turn_refused, agent_refused, agent_error, gateway_restart, interrupted, cancelled_by_user, skill_unreadable`.
 - `output.kind`: `analysis, note, message, claim_packet, halloween` (with `id`), or `answer` (with `text`).
 - `job_status` (debug only): `queued, starting, running, done, failed, cancelled, interrupted`, or null.
 - `model` is null on Kiro Crew 0.13: `ctx.turns` returns plain text with no model.
@@ -146,8 +146,8 @@ Every test source lives in the repo's `test-data/`, listed in `test-data/manifes
 
 ### Pumpkin Parlour (0.4.3)
 
-The Halloween booth posts to `/halloween/portraits` using the app SDK. Send `face` as a camera or file JPEG data URL, `look` as one of Lantern keeper, Moonlit phantom or Midnight familiar, the current `user_id`, and true `consent` and `provider_notice_ack`. An optional reference is either a JPEG `xray` or a consenting `patient_id` and that patient's `xray_image_id`. Each data URL is capped at 2,000,000 characters. Populated practices use the dentist/hygienist role. An empty practice uses the host's owner check.
+The Halloween booth posts to `/halloween/portraits` using the app SDK. Send a `multipart/form-data` body through `api.raw()`: `face` as a raw JPEG part, `look` as one of Lantern keeper, Moonlit phantom or Midnight familiar, the current `user_id`, and `consent` and `provider_notice_ack` as `true`. An optional reference is either a raw JPEG `xray` part or a consenting `patient_id` and that patient's `xray_image_id`. Each image part is capped at 1,500,000 bytes (413 `too_large`); an unknown part or a non-form body is 400 `bad_request`. The host's owner check runs first, then the dentist/hygienist role in a populated practice.
 
 The response is 202 with the existing run shape and a `portrait` object. The registered Halloween job calls `ctx.turns.run` with the manifest-owned `pumpkin-artist` agent. Its `halloween-content` skill returns a face-specific paint and lighting design, or a refusal when a face or file is unreadable. The app renders that design on the original photograph. Model errors produce failed runs. The run stores no input pixels in KV. Temporary input JPEGs are stripped of metadata and removed on completion, cancellation, failure or startup recovery.
 
-A successful run links to a Halloween draft marked `portrait: true`. `GET /halloween/{item_id}/portrait` returns its JPEG as `data_url`. Keeping or discarding uses the existing decision routes. Discarding removes the print. Old illustrated cards remain readable.
+A successful run links to a Halloween draft marked `portrait: true`. `GET /halloween/{item_id}/portrait` returns the raw JPEG (`image/jpeg`, `no-store`). Keeping or discarding uses the existing decision routes. Discarding removes the print. Old illustrated cards remain readable.

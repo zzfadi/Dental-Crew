@@ -6,7 +6,7 @@
 // Harness only: vite.config.ts swaps this module for mock-off.ts, so ui/dist holds no test data.
 import fixtureJson from '../../../test-data/practice/practice.json'
 import manifestJson from '../../../test-data/manifest.json'
-import { ApiError, flag, type Method, type Transport } from './api'
+import { ApiError, flag, type Method, type RawTransport, type Transport } from './api'
 import type * as T from './types'
 import { viewLabel } from './shared'
 const MAN = manifestJson as { path: string; type: string; license: string; author?: string; source_url: string; labels: string }[]
@@ -359,7 +359,11 @@ const routes: [Method, RegExp, H][] = [
       .sort((a, b) => b.t0 - a.t0).slice(0, limit)
     return { runs: runs.map(pub) }
   }],
-  ['GET', /^\/runs\/([^/]+)$/, m => ({ run: pub(tick(need(st().runs.get(m[1]), 'run'))) })],
+  ['GET', /^\/runs\/([^/]+)$/, m => {
+    const g = globalThis as unknown as { __runGets?: number }
+    g.__runGets = (g.__runGets ?? 0) + 1 // mock only: counts live-run polls
+    return { run: pub(tick(need(st().runs.get(m[1]), 'run'))) }
+  }],
   ['POST', /^\/runs\/([^/]+)\/cancel$/, m => {
     const r = tick(need(st().runs.get(m[1]), 'run'))
     if (['succeeded', 'failed', 'cancelled'].includes(r.state)) throw err(409, 'conflict', 'This run already finished.', { state: r.state })
@@ -461,4 +465,11 @@ export const mockTransport: Transport = async (method, path, body) => {
     if (m === method && mm) return structuredClone(h(mm, (body ?? {}) as B, new URLSearchParams(qs ?? '')))
   }
   throw err(404, 'not_found', 'This page does not exist in the mock.')
+}
+
+// api.raw() stand-in: an image route answers the image's bytes; a form body is read like JSON.
+export const mockRaw: RawTransport = async (method, path, body) => {
+  const b = body instanceof FormData ? Object.fromEntries([...body].map(([k, v]) => [k, v === 'true' ? true : v === 'false' ? false : v])) : undefined
+  const out = await mockTransport(method, path, b) as { data_url?: string }
+  return out?.data_url ? fetch(out.data_url) : new Response(JSON.stringify(out), { headers: { 'Content-Type': 'application/json' } })
 }

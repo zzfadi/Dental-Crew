@@ -56,6 +56,7 @@ MESSAGES = {
     "gateway_restart": "Kiro Crew restarted while this run was going. Start it again.",
     "interrupted": "Kiro Crew restarted or stopped the job while this run was going. Start it again.",
     "cancelled_by_user": "You cancelled this run.",
+    "skill_unreadable": "A skill file this app ships is missing or unreadable. Ask the owner to update the app.",
 }
 
 FENCE = re.compile(r"```json[ \t]*\r?\n(.*?)\r?\n[ \t]*```", re.S)
@@ -257,8 +258,13 @@ class Engine:
             run = await self._set(run_id, only_if=("queued",), state="running", started_at=now_iso())
             if run is None:
                 return  # cancelled while queued
+            from .prompts import SkillUnreadable
             try:
                 prompt = self.prepare(run)
+            except SkillUnreadable as exc:
+                self.app.ctx.logger.warning("run %s: skill unreadable: %s", run_id, exc)
+                await self._fail(run_id, "skill_unreadable")
+                return
             except Exception as exc:  # noqa: BLE001 - a missing file must fail the run, not the job
                 await self._fail(run_id, "agent_error", f"The run could not start: {exc}")
                 return

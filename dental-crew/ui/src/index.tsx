@@ -1,9 +1,9 @@
 // Dental Crew UI 0.4: app shell (banner, rail, header, Ask Kiro, footer), hash router and the app-level run store.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useAppApi, useNavBadge, useNotify, useTheme } from '@kirocrew/app-sdk'
+import { useAppApi, useAppInfo, useNavBadge, useNotify, useTheme } from '@kirocrew/app-sdk'
 import { Btn, PageHeader } from '@kirocrew/app-sdk/ui'
-import { flag, makeClient, realTransport, toApiError, ApiError, type Client } from './api'
-import { mockTransport } from './mock'
+import { flag, makeClient, realRaw, realTransport, toApiError, ApiError, type Client } from './api'
+import { mockRaw, mockTransport } from './mock'
 import { ACTION_LABEL, AppCtx, ErrorCard, FactLine, Loading, errText, isLive, type Ctx, type RunStore } from './shared'
 import { AskKiro } from './ask'
 import { DebugView } from './debug'
@@ -58,7 +58,7 @@ export default function DentalPage() {
     let off = false
     ;(async () => {
       const mock = flag('mock') === '1'
-      const api = mock ? makeClient(mockTransport) : makeClient(realTransport(appApi))
+      const api = mock ? makeClient(mockTransport, mockRaw) : makeClient(realTransport(appApi), realRaw(appApi))
       let health: T.Health | null = null
       try { health = await api.health() } catch (e) {
         const x = toApiError(e)
@@ -78,10 +78,21 @@ export default function DentalPage() {
   const user: T.Person = people.find(p => p.id === userId) ?? people[0] ?? { id: '', name: 'No staff yet', role: 'office_manager' }
   const notify = useCallback((m: string, type?: 'info' | 'success' | 'error') => { notifyHost(m, { type }); setLive(m) }, [notifyHost])
   const refreshBadge = useCallback(() => { ready?.api.counts().then(c => setBadge(c.findings_draft + c.claims_draft + c.messages_draft), () => undefined) }, [ready, setBadge])
-  useEffect(() => { refreshBadge(); const h = setInterval(refreshBadge, 30000); return () => clearInterval(h) }, [refreshBadge, hash])
+  // Polls run only while the host says the page is the active surface (useAppInfo().active; absent on older
+  // hosts = active) and the tab is visible. 0.13.1 has no host event path to the page, so polling stays.
+  const appActive = useAppInfo()?.active !== false
+  const [visible, setVisible] = useState(() => document.visibilityState !== 'hidden')
+  useEffect(() => { const f = () => setVisible(document.visibilityState !== 'hidden'); document.addEventListener('visibilitychange', f); return () => document.removeEventListener('visibilitychange', f) }, [])
+  const polling = appActive && visible
+  useEffect(() => {
+    if (!polling) return
+    refreshBadge(); const h = setInterval(refreshBadge, 30000); return () => clearInterval(h)
+  }, [refreshBadge, hash, polling])
 
-  // Run store (V0.4-SPEC section 2): GET /runs?limit=50 on mount, on window focus and on every route change;
-  // every 3 s while a run is queued, running or saving, else every 30 s while the page is visible.
+  // Run store (V0.4-SPEC section 2): GET /runs?limit=50 on mount, on window focus, on every route change and
+  // once when polling turns back on; every 30 s while polling. While a run is queued, running or saving, only
+  // those runs are asked for, every 3 s, by GET /runs/{id} (GET /runs filters by one state, so it would lose
+  // a run the moment it finishes).
   const [runList, setRunList] = useState<T.Run[]>([])
   const [runsLoaded, setRunsLoaded] = useState(false)
   const [runsErr, setRunsErr] = useState<ApiError | null>(null)
@@ -99,11 +110,23 @@ export default function DentalPage() {
   }, [ready])
   useEffect(() => { fetchRuns() }, [fetchRuns, hash])
   useEffect(() => { const f = () => { fetchRuns() }; window.addEventListener('focus', f); return () => window.removeEventListener('focus', f) }, [fetchRuns])
-  const anyLive = runList.some(isLive)
+  const liveIds = runList.filter(isLive).map(r => r.id).join(' ')
+  const fetchLive = useCallback(async () => {
+    if (!ready || !liveIds) return
+    const id = ++seq.current
+    try {
+      const got = await Promise.all(liveIds.split(' ').map(rid => ready.api.run(rid).then(x => x.run)))
+      if (id !== seq.current) return
+      setRunList(l => l.map(x => got.find(g => g.id === x.id) ?? x)); setRunsErr(null)
+    } catch (e) { if (id === seq.current) setRunsErr(toApiError(e)) }
+  }, [ready, liveIds])
+  const wasPolling = useRef(polling)
+  useEffect(() => { if (polling && !wasPolling.current) fetchRuns(); wasPolling.current = polling }, [polling, fetchRuns])
   useEffect(() => {
-    const h = setInterval(() => { if (anyLive || document.visibilityState === 'visible') fetchRuns() }, anyLive ? 3000 : 30000)
+    if (!polling) return
+    const h = setInterval(() => { if (liveIds) fetchLive(); else fetchRuns() }, liveIds ? 3000 : 30000)
     return () => clearInterval(h)
-  }, [anyLive, fetchRuns])
+  }, [polling, liveIds, fetchLive, fetchRuns])
   // Tell the person once when a run they watched live ends, whatever screen they are on.
   useEffect(() => {
     let changed = false

@@ -186,6 +186,18 @@ export function useLoad<R>(fn: () => Promise<R>, deps: unknown[]) {
   useEffect(reload, [reload])
   return { ...state, reload }
 }
+// A blob URL for an image the page shows, revoked when the image changes or the view goes.
+export function useObjectUrl(blob: Blob | null | undefined) {
+  const [url, setUrl] = useState<string | null>(null)
+  useEffect(() => {
+    if (!blob) { setUrl(null); return }
+    const u = URL.createObjectURL(blob)
+    setUrl(u)
+    return () => URL.revokeObjectURL(u)
+  }, [blob])
+  return url
+}
+
 export function Loaded<R>({ s, rows, image, children }: { s: { data?: R; error?: ApiError; loading: boolean; reload: () => void }; rows?: number; image?: boolean; children: (d: R) => ReactNode }) {
   if (s.error) return <ErrorCard e={s.error} retry={s.reload} />
   if (s.data === undefined) return <Loading rows={rows} image={image} />

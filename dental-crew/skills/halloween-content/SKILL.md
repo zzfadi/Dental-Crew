@@ -32,7 +32,7 @@ Never identify the person. Keep captions kind and nonclinical. Save nothing. The
 ## Steps
 1. Look at both images: attached to the message, or opened with the `read` tool by the full paths marked (open). If you cannot see them, stop, return no card, and say so. Do not guess from filenames.
 2. Take only fun inspiration: shapes, colors, the "skeleton" look of an X-ray (bright bones on dark), smile width, tooth count as "a full set of spooky piano keys". Nothing else.
-3. Write the output (shape below). Use the style file the message marks (open) for tone and banned words.
+3. Write the output (shape below). Use the style file given in the message for tone and banned words.
 4. Save nothing to disk. In an app run, return the card as the one json block the message asks for, at the end of your reply.
 5. Last line of the file and of your reply, exactly:
 

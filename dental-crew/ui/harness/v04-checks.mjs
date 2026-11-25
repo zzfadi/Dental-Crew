@@ -96,6 +96,22 @@ export async function v04Checks({ open, text, rec, OUT, results, UI, SCREENS, RU
     const c1 = await n(); await p.evaluate(() => { window.location.hash = '#/patients' }); await p.waitForTimeout(600)
     const c2 = await n(); await p.close()
     rec('run_store_refetch_on_focus_and_route_change', c0 >= 1 && c1 === c0 + 1 && c2 >= c1 + 1, `mount=${c0} after_focus=${c1} after_route=${c2}`) }
+  // Switch 6: polling pauses while useAppInfo().active is false or the tab is hidden, refetches once on return,
+  // asks only for live runs (GET /runs/{id}) while one is live, and keeps today's timing when active is absent.
+  const counts = p => p.evaluate(() => [window.__runsGets ?? 0, window.__runGets ?? 0])
+  const setHidden = (p, h) => p.evaluate(v => { Object.defineProperty(document, 'visibilityState', { value: v ? 'hidden' : 'visible', configurable: true }); document.dispatchEvent(new Event('visibilitychange')) }, h)
+  for (const [kind, off, on] of [['inactive', p => p.evaluate(() => window.__setActive(false)), p => p.evaluate(() => window.__setActive(true))],
+                                 ['hidden', p => setHidden(p, true), p => setHidden(p, false)]]) {
+    const p = await open('mock=1&runslow=1', 'imaging/IMG-001'); await startRead(p); await p.waitForTimeout(500)
+    const [l0, r0] = await counts(p); await p.waitForTimeout(3500); const [l1, r1] = await counts(p)
+    await off(p); await p.waitForTimeout(100); const [l2, r2] = await counts(p); await p.waitForTimeout(4000); const [l3, r3] = await counts(p)
+    await on(p); await p.waitForTimeout(400); const [l4] = await counts(p); await p.waitForTimeout(3300); const [, r5] = await counts(p); await p.close()
+    if (kind === 'inactive') rec('run_store_live_polls_only_live_runs', r1 > r0 && l1 === l0, `run_gets=${r1 - r0} list_gets=${l1 - l0} in 3.5 s`)
+    rec(`run_store_pauses_when_${kind}`, l3 === l2 && r3 === r2, `list_gets=${l3 - l2} run_gets=${r3 - r2} in 4 s ${kind}`)
+    rec(`run_store_refetches_once_when_${kind === 'inactive' ? 'active' : 'visible'}_again`, l4 === l3 + 1 && r5 > r3, `list_gets=${l4 - l3} run_gets_after=${r5 - r3}`) }
+  { const p = await open('mock=1&runslow=1&noactive=1', 'imaging/IMG-001'); await startRead(p); await p.waitForTimeout(500)
+    const [, r0] = await counts(p); await p.waitForTimeout(3500); const [, r1] = await counts(p); await p.close()
+    rec('run_store_polls_without_active_flag', r1 > r0, `run_gets=${r1 - r0} in 3.5 s, host gives no active`) }
   { const p = await open('mock=1', 'imaging/IMG-001')
     await startRead(p); await p.waitForTimeout(500)
     await p.evaluate(() => { window.location.hash = '#/today' }); await p.waitForTimeout(RUN_WAIT)

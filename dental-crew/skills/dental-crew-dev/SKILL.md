@@ -41,7 +41,7 @@ POST /runs -> run `queued` -> `ctx.job.start_async(action, dedupe_key, params={"
 3. A new AI action: add it to `engine.ACTIONS`, pick its agent in `AGENT_FOR` (add it to `LITE` for a short 180 s turn), write its turn text in `prompts._build` (it must end with `reply_rule(...)`), add its check, and store the result as a draft in `Engine._store_output`. A person must accept every draft.
 4. Store changes are additive. A change to stored records gets a one-time migration in `store.py` that first copies `data/kv/` into `data/backups/<name>/`, and a test on a copy of real records.
 5. Settings: add the field to `setup.configSchema` in `app.json`; read it with `app.settings()` on every use and validate it there (the gateway stores it unchecked).
-6. Agents: read tools only, `skill://~/.kiro/crew/skills/dental-crew/<skill>/SKILL.md` resources (never `{APP_ROOT}`), no MCP tools.
+6. Agents: read tools only (`read` only where a run opens an image or input file; reader-lite has none), no MCP tools. Backend readers have no `skill://` resources: `ctx.turns.run` injects no skills, so `backend/prompts.py` pastes the skill text into the message. Only dental-debug (a chat agent) maps `skill://~/.kiro/crew/skills/dental-crew/<skill>/SKILL.md` (never `{APP_ROOT}`).
 
 ## Run the tests
 
