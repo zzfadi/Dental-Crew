@@ -26,8 +26,20 @@ export interface ResultFinding extends ToothRef { finding: string; confidence: C
 export interface AnalysisResult { image_path: string; image_type: string; findings: ResultFinding[]; notes_considered: string[]; follow_ups: string[]; disclaimer: string }
 export interface Analysis { id: string; image_id: string; patient_id: string | null; source: string; run_id: string | null; created_at: string; result: AnalysisResult; finding_ids: string[]; review: string }
 export interface Finding extends ResultFinding { id: string; analysis_id: string; image_id: string; patient_id: string | null; index: number; state: 'draft' | 'accepted' | 'rejected'; decided_by: string | null; decided_at: string | null; reject_reason: string | null; seeded?: boolean }
-export type Action = 'analyze_image' | 'draft_claim_packet' | 'draft_note' | 'draft_post_op' | 'halloween'
-export interface Run { id: string; action: Action; state: 'queued' | 'running' | 'saving' | 'succeeded' | 'failed' | 'cancelled'; patient_id: string; image_id: string | null; created_at: string; output: { kind: string; id: string } | null; error: { code: string; message: string } | null }
+export type Action = 'analyze_image' | 'draft_claim_packet' | 'draft_note' | 'draft_post_op' | 'halloween' | 'ask'
+export type RunState = 'queued' | 'running' | 'saving' | 'succeeded' | 'failed' | 'cancelled'
+// Run record v2 (V0.4-SPEC section 1).
+export interface Run {
+  v?: 2; id: string; action: Action; state: RunState; patient_id: string; image_id: string | null
+  target?: { claim_id?: string | null; message_id?: string | null; compare_image_id?: string | null } | null
+  question?: string | null; created_by?: string; created_at: string; started_at?: string | null; finished_at?: string | null
+  job_id?: string | null; runner?: string; model?: string | null; session_key?: string | null; provider_notice_ack?: boolean
+  output: { kind: string; id: string } | { kind: 'answer'; text: string } | null
+  error: { code: string; message: string } | null; reply_excerpt?: string | null
+}
+export type DebugRun = Run & { job_status: string | null }
+export interface Health { ok: boolean; synthetic?: boolean; test_data_root_set?: boolean; test_data_root_ok?: boolean; jobs_ok?: boolean; store_version?: number; runs_active?: number; fixture_schema?: string; seeded_at?: string | null; degraded?: string | null }
+export interface AppConfig { test_data_root?: string }
 export interface Practice { practice: { name: string; closed_dates: string[] }; today: string; week: { start: string; end: string }; providers: Person[]; staff: Person[]; chairs: Chair[]; notice: string }
 export interface Huddle {
   date: string; closed: boolean
@@ -39,4 +51,3 @@ export interface PatientRow { id: string; name: string; preferred_name?: string;
 export interface ImageDetail { image: Img; patient_id: string | null; license: string | null; author: string | null; source_url: string | null; license_url?: string | null; view_label?: string; current_analysis: Analysis | null; findings: Finding[]; pair_note_paths: string[] }
 export interface Credit { author: string | null; license: string; license_url: string | null; source_url: string | null; images: number }
 export interface PatientFile { path: string; type: string; labels: string }
-export interface Settings { test_data_root: string; provider_notice_text: string }

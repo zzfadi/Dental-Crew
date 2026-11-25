@@ -93,7 +93,7 @@ export function Chart({ pid, tab = 'chart' }: { pid: string; tab?: Tab }) {
                 try { await api.addNote(pid, { user_id: user.id, kind: ['front_desk', 'office_manager'].includes(user.role) ? 'admin' : 'clinical', ...nt }); setNt({ title: '', text: '' }); notify('Note saved', 'success'); s.reload() } catch (e) { notify(toApiError(e).message, 'error') }
               }}>Save note</Btn></div>
             </Card>
-            {d.images[0]?.current_analysis_id && <RunFlow action="draft_note" label="Draft a chart note from the AI read" body={{ patient_id: pid, image_id: d.images[0].image.id }} sends={[`AI read of ${d.images[0].image.id} (result JSON)`]} askText={`Draft a short chart note from the AI read of ${d.images[0].image.id}.`} onDone={() => s.reload()} />}
+            {d.images[0]?.current_analysis_id && <RunFlow action="draft_note" label="Draft a chart note from the AI read" body={{ patient_id: pid, image_id: d.images[0].image.id }} sends={[`AI read of ${d.images[0].image.id} (result JSON)`]} onDone={() => s.reload()} />}
             <Toggle checked={showRej} onChange={setShowRej} label="Show rejected" />
             {pt.notes.filter(n => showRej || n.state !== 'rejected').map(n => (
               <Card key={n.id} className={`dc-card${n.state === 'draft' ? ' dc-draft' : ''}`}>
@@ -240,7 +240,7 @@ export function Imaging({ imageId }: { imageId: string }) {
         <Card className="dc-card dc-findings">
           <div className="dc-row-wrap"><h3 className="dc-h3">AI findings ({findings.length})</h3>{drafts > 0 && <Status s="draft" label={`${drafts} drafts`} />}</div>
           <FactLine compact />
-          {d.patient_id ? <RunFlow action="analyze_image" withQuestion label="Run AI read" body={{ patient_id: d.patient_id, image_id: imageId }} sends={[img.path, ...d.pair_note_paths]} askText={`Use the dental-image-analysis skill on ${img.path}. Findings for dentist review only.`} onDone={reloadAll} disabled={!['dentist', 'hygienist'].includes(user.role)} disabledReason="Only the dentist or hygienist can start a read." /> : <p className="dc-muted">Link this image to a patient to run a read.</p>}
+          {d.patient_id ? <RunFlow action="analyze_image" withQuestion label="Run AI read" body={{ patient_id: d.patient_id, image_id: imageId }} sends={[img.path, ...d.pair_note_paths]} onDone={reloadAll} disabled={!['dentist', 'hygienist'].includes(user.role)} disabledReason="Only the dentist or hygienist can start a read." /> : <p className="dc-muted">Link this image to a patient to run a read.</p>}
           {(hist.data?.analyses.length ?? 0) > 1 && <SegmentedControl ariaLabel="History" wrap segments={hist.data!.analyses.map((a, i) => ({ key: String(i), label: i === 0 ? 'Current' : fmtDate(a.analysis.created_at) }))} value={histIdx} onChange={v => setHistIdx(v as string)} />}
           {findings.length === 0 ? <Empty icon="🩻" title="No AI read yet." /> : <ol className="dc-flist">
             {findings.map(f => (
@@ -312,7 +312,7 @@ function ClaimDetail({ cid, onChange }: { cid: string; onChange: () => void }) {
         <div className="dc-meta">Accepted findings used: {d.accepted_findings.length} · Drafts left: {pending} {pending === 0 ? '✓' : ''}</div>
         {d.claim.status === 'draft' && (!d.packet || d.packet.state === 'rejected') && <>
           <RunFlow action="draft_claim_packet" label="Draft packet with Kiro" disabled={pending > 0} disabledReason={pending > 0 ? `The dentist must accept or reject ${pending} findings first.` : undefined}
-            body={{ patient_id: d.claim.patient_id, claim_id: cid }} sends={['Accepted findings only', 'The treatment plan rows for these items']} askText={`Use the claim-packet skill for claim ${cid}. Use only accepted findings.`} onDone={reload} />
+            body={{ patient_id: d.claim.patient_id, claim_id: cid }} sends={['Accepted findings only', 'The treatment plan rows for these items']} onDone={reload} />
           {pending > 0 && <Btn onClick={() => go(`#/patients/${d.claim.patient_id}/images`)}>Go to Imaging</Btn>}
         </>}
         {d.packet && <div className={`dc-packet${d.packet.state === 'draft' ? ' dc-draft' : ''}`}>
@@ -369,7 +369,7 @@ function MessageDetail({ mid, onChange }: { mid: string; onChange: () => void })
           {body !== null && body !== m.body && <Btn onClick={() => act(() => api.patchMessage(mid, { user_id: user.id, body: body! }), 'Saved')}>Save text</Btn>}
           {m.status === 'to_send' && <Btn primary onClick={() => act(() => api.patchMessage(mid, { user_id: user.id, status: 'sent' }), 'Marked sent (label only)')}>Mark sent</Btn>}
         </div>
-        {m.kind === 'post_op' && m.status === 'draft' && !m.body && <RunFlow action="draft_post_op" label="Draft with Kiro" body={{ patient_id: m.patient_id, message_id: mid }} sends={['Visit kind and the plan wording', 'Practice name']} askText={`Write a kind post-visit text for message ${mid}.`} onDone={reload} />}
+        {m.kind === 'post_op' && m.status === 'draft' && !m.body && <RunFlow action="draft_post_op" label="Draft with Kiro" body={{ patient_id: m.patient_id, message_id: mid }} sends={['Visit kind and the plan wording', 'Practice name']} onDone={reload} />}
         {aiDraft && <Decide who={['dentist', 'hygienist']} wait="Waiting for the dentist or hygienist" onAccept={() => act(() => api.acceptMessage(mid, user.id, body ?? undefined), 'Message accepted')} onReject={() => act(() => api.rejectMessage(mid, user.id), 'Draft cleared')} />}
       </>
     }}</Loaded>

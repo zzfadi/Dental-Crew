@@ -8,5 +8,5 @@ export default defineConfig({
   base: './',
   plugins: [react()],
   resolve: { alias: [{ find: '@kirocrew/app-sdk/ui', replacement: here('./ui-shim.tsx') }, { find: '@kirocrew/app-sdk', replacement: here('./sdk-shim.tsx') }] },
-  build: { outDir: '/tmp/dc-harness', emptyOutDir: true },
+  build: { outDir: process.env.HARNESS_OUT ?? '/tmp/v04-ui-harness', emptyOutDir: true },
 })

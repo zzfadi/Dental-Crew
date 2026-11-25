@@ -1,10 +1,12 @@
-// Dental Crew UI v2: app shell (banner, rail, header, assistant, footer) and hash router.
+// Dental Crew UI 0.4: app shell (banner, rail, header, Ask Kiro, footer), hash router and the app-level run store.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useAppApi, useChatLauncher, useNavBadge, useNotify, useTheme } from '@kirocrew/app-sdk'
-import { Btn, Card, Input, PageHeader } from '@kirocrew/app-sdk/ui'
+import { useAppApi, useNavBadge, useNotify, useTheme } from '@kirocrew/app-sdk'
+import { Btn, PageHeader } from '@kirocrew/app-sdk/ui'
 import { flag, makeClient, realTransport, toApiError, ApiError, type Client } from './api'
 import { mockTransport } from './mock'
-import { AGENT, AppCtx, ErrorCard, Loading, NOTICE, toothLabel, type Ctx } from './shared'
+import { ACTION_LABEL, AppCtx, ErrorCard, FactLine, Loading, errText, isLive, type Ctx, type RunStore } from './shared'
+import { AskKiro } from './ask'
+import { DebugView } from './debug'
 import { About, Patients, Picker, Plan, Schedule, Today } from './screens-front'
 import { Chart, Claims, Imaging, ImagingPick, Messages } from './screens-clinical'
 import { HalloweenCorner } from './halloween'
@@ -16,20 +18,8 @@ const NAV = [
   { key: 'imaging', label: 'Imaging', icon: '🩻' }, { key: 'plans', label: 'Plans', icon: '📋' }, { key: 'claims', label: 'Claims', icon: '📄' },
   { key: 'messages', label: 'Messages', icon: '✉' }, { key: 'about', label: 'About', icon: 'ⓘ' },
 ]
-const TITLE: Record<string, string> = { today: 'Today', schedule: 'Schedule', patients: 'Patients', chart: 'Patient chart', imaging: 'Imaging', plans: 'Treatment plan', claims: 'Claims', messages: 'Messages', halloween: 'Messages', about: 'About' }
-const SUBTITLE: Record<string, string> = { today: 'Morning huddle: who is coming and what needs you', schedule: 'Chairs by hour', patients: 'Find a chart', chart: 'Alerts, teeth, gums and notes', imaging: 'Look, run the AI read, decide each finding', plans: 'The plan in plain words', claims: 'Paperwork for planned work. No codes, no picking procedures.', messages: 'Recalls, confirmations and post-op notes', halloween: 'Just for fun', about: 'What this is, what it is not, and settings' }
-const QUESTIONS: Record<string, string[]> = {
-  today: ['Who needs extra care today?', 'Summarize the alerts for today', 'Which AI drafts should the dentist see first?'],
-  schedule: ['Which visits are not confirmed?', 'Where are the open chair hours?', 'Who has a medical alert this week?'],
-  patients: ['Which patients are due for a recall?', 'Who has the most AI drafts?', 'Who has a medical alert?'],
-  chart: ['Summarize this chart in plain words', 'What changed since the last visit?', 'Which teeth need a closer look?'],
-  imaging: ['Explain finding 2 in plain words', 'What should I look at next on this film?', 'Compare with the last image'],
-  plans: ['Explain this plan in plain words for the patient', 'What should be done first, and why?', 'What questions might the patient ask?'],
-  claims: ['What does this packet still need?', 'Explain the attachments checklist', 'Which findings were used?'],
-  messages: ['Make this message shorter and kinder', 'Write a recall reminder', 'What should a post-op text say?'],
-  halloween: ['Give me a fun costume idea', 'Write a short spooky smile poem', 'Make a not-scary caption'],
-  about: ['What does this app do?', 'What is the fact label?', 'Where do images go when I run a read?'],
-}
+const TITLE: Record<string, string> = { today: 'Today', schedule: 'Schedule', patients: 'Patients', chart: 'Patient chart', imaging: 'Imaging', plans: 'Treatment plan', claims: 'Claims', messages: 'Messages', halloween: 'Messages', about: 'About', debug: 'Debug view' }
+const SUBTITLE: Record<string, string> = { today: 'Morning huddle: who is coming and what needs you', schedule: 'Chairs by hour', patients: 'Find a chart', chart: 'Alerts, teeth, gums and notes', imaging: 'Look, run the AI read, decide each finding', plans: 'The plan in plain words', claims: 'Paperwork for planned work. No codes, no picking procedures.', messages: 'Recalls, confirmations and post-op notes', halloween: 'Just for fun', about: 'What this is, what it is not, and settings', debug: 'Owner only. Read-only list of AI runs.' }
 
 interface Route { screen: string; id: string | null; sub: string | null }
 function parse(hash: string): Route {
@@ -49,12 +39,11 @@ export default function DentalPage() {
   const theme = useTheme()
   const notifyHost = useNotify()
   const setBadge = useNavBadge()
-  const { openChat } = useChatLauncher()
   const hash = useHash()
   const route = parse(hash)
-  const [boot, setBoot] = useState<{ api: Client; mock: boolean; practice: T.Practice; health: { ok: boolean; test_data_root_ok?: boolean; degraded?: string | null } | null } | { error: ApiError } | null>(null)
+  const [boot, setBoot] = useState<{ api: Client; mock: boolean; practice: T.Practice; health: T.Health | null } | { error: ApiError } | null>(null)
   const [userId, setUserId] = useState(() => flag('as') ?? localStorage.getItem('dc-user') ?? 'prov-1')
-  const [focus, setFocusState] = useState<{ patient_id: string | null; image_id: string | null; age?: number; image_path?: string; findings?: T.Finding[] }>({ patient_id: null, image_id: null })
+  const [focus, setFocusState] = useState<{ patient_id: string | null; image_id: string | null }>({ patient_id: null, image_id: null })
   const [asst, setAsst] = useState(false)
   // Wide screens show the assistant panel, except on Imaging, where it starts collapsed (UX review point 3).
   const [asstOff, setAsstOff] = useState(false)
@@ -70,7 +59,7 @@ export default function DentalPage() {
     ;(async () => {
       const mock = flag('mock') === '1'
       const api = mock ? makeClient(mockTransport) : makeClient(realTransport(appApi))
-      let health: { ok: boolean; test_data_root_ok?: boolean; degraded?: string | null } | null = null
+      let health: T.Health | null = null
       try { health = await api.health() } catch (e) {
         const x = toApiError(e)
         if (!off) setBoot({ error: x.status === 404 ? new ApiError(404, 'The Dental backend did not answer. Ask the owner to update and enable the app in Apps > Library, then reload. (Add ?mock=1 to the address to see mock data.)', 'backend_missing') : x })
@@ -90,30 +79,55 @@ export default function DentalPage() {
   const refreshBadge = useCallback(() => { ready?.api.counts().then(c => setBadge(c.findings_draft + c.claims_draft + c.messages_draft), () => undefined) }, [ready, setBadge])
   useEffect(() => { refreshBadge(); const h = setInterval(refreshBadge, 30000); return () => clearInterval(h) }, [refreshBadge, hash])
 
-  const setFocus = useCallback<Ctx['setFocus']>(f => {
-    setFocusState(prev => prev.patient_id === f.patient_id && prev.image_id === f.image_id && prev.findings === f.findings ? prev : { ...prev, ...f })
-  }, [])
-  // Fill age and image path, and tell the Patient panel tab (PUT /context).
-  const lastCtx = useRef('')
-  useEffect(() => {
+  // Run store (V0.4-SPEC section 2): GET /runs?limit=50 on mount, on window focus and on every route change;
+  // every 3 s while a run is queued, running or saving, else every 30 s while the page is visible.
+  const [runList, setRunList] = useState<T.Run[]>([])
+  const [runsLoaded, setRunsLoaded] = useState(false)
+  const [runsErr, setRunsErr] = useState<ApiError | null>(null)
+  const [dismissed, setDismissed] = useState<Set<string>>(() => new Set(JSON.parse(sessionStorage.getItem('dc-dismissed') ?? '[]') as string[]))
+  const seq = useRef(0)
+  const seen = useRef(new Map<string, string>())
+  const fetchRuns = useCallback(async () => {
     if (!ready) return
-    const k = `${focus.patient_id}|${focus.image_id}|${route.screen}`
-    if (k === lastCtx.current) return
-    lastCtx.current = k
-    ready.api.putContext({ patient_id: focus.patient_id, image_id: focus.image_id, screen: route.screen }).catch(() => undefined)
-    if (focus.patient_id) ready.api.patient(focus.patient_id).then(d => setFocusState(f => ({ ...f, age: d.patient.age, image_path: d.images.find(i => i.image.id === f.image_id)?.image.path })), () => undefined)
-  }, [ready, focus.patient_id, focus.image_id, route.screen])
-  useEffect(() => { if (['today', 'schedule', 'patients', 'claims', 'messages', 'about', 'halloween'].includes(route.screen)) setFocus({ patient_id: null, image_id: null }) }, [route.screen, setFocus])
+    const id = ++seq.current
+    try {
+      const list = (await ready.api.runs(50)).runs
+      if (id !== seq.current) return
+      setRunList([...list].sort((a, b) => b.created_at.localeCompare(a.created_at))); setRunsErr(null); setRunsLoaded(true)
+    } catch (e) { if (id === seq.current) setRunsErr(toApiError(e)) }
+  }, [ready])
+  useEffect(() => { fetchRuns() }, [fetchRuns, hash])
+  useEffect(() => { const f = () => { fetchRuns() }; window.addEventListener('focus', f); return () => window.removeEventListener('focus', f) }, [fetchRuns])
+  const anyLive = runList.some(isLive)
+  useEffect(() => {
+    const h = setInterval(() => { if (anyLive || document.visibilityState === 'visible') fetchRuns() }, anyLive ? 3000 : 30000)
+    return () => clearInterval(h)
+  }, [anyLive, fetchRuns])
+  // Tell the person once when a run they watched live ends, whatever screen they are on.
+  useEffect(() => {
+    let changed = false
+    for (const r of runList) {
+      const was = seen.current.get(r.id)
+      if (was && was !== r.state && ['queued', 'running', 'saving'].includes(was)) {
+        changed = true
+        if (r.state === 'succeeded') notify(r.action === 'ask' ? 'Kiro answered your question.' : `${ACTION_LABEL[r.action]} saved as a draft. The dentist decides.`, 'success')
+        else if (r.state === 'failed') notify(`${ACTION_LABEL[r.action]}: ${errText(r.error?.code, r.error?.message)}`, 'error')
+      }
+      seen.current.set(r.id, r.state)
+    }
+    if (changed) refreshBadge()
+  }, [runList, notify, refreshBadge])
+  const putRun = useCallback((r: T.Run) => {
+    seq.current++ // a poll already in flight must not overwrite this newer record
+    setRunList(l => [r, ...l.filter(x => x.id !== r.id)].sort((a, b) => b.created_at.localeCompare(a.created_at)))
+  }, [])
+  const dismiss = useCallback((id: string) => setDismissed(d => { const x = new Set(d); x.add(id); sessionStorage.setItem('dc-dismissed', JSON.stringify([...x].slice(-200))); return x }), [])
+  const runs: RunStore = useMemo(() => ({ list: runList, loaded: runsLoaded, error: runsErr, refresh: () => { fetchRuns() }, put: putRun, dismissed, dismiss }), [runList, runsLoaded, runsErr, fetchRuns, putRun, dismissed, dismiss])
 
-  // Context block for chat: patient id, age, image path and finding states. No name, phone or birth year.
-  const ask = useCallback((question: string) => {
-    const lines = ['[Dental Crew context, SYNTHETIC demo]']
-    if (focus.patient_id) lines.push(`Patient: ${focus.patient_id} (synthetic)${focus.age ? `, age ${focus.age}` : ''}`)
-    if (focus.image_path) lines.push(`Image: ${focus.image_path}`)
-    if (focus.findings?.length) lines.push('Findings:', ...focus.findings.map((f, i) => `${i + 1}. ${toothLabel(f)} ${f.confidence}: ${f.finding} [${f.state}]`))
-    lines.push('Findings are for dentist review only.', '', question)
-    openChat({ agent: AGENT, message: lines.join('\n'), autoSend: false })
-  }, [focus, openChat])
+  const setFocus = useCallback<Ctx['setFocus']>(f => {
+    setFocusState(prev => prev.patient_id === f.patient_id && prev.image_id === f.image_id ? prev : { patient_id: f.patient_id, image_id: f.image_id })
+  }, [])
+  useEffect(() => { if (['today', 'schedule', 'patients', 'claims', 'messages', 'about', 'halloween', 'debug'].includes(route.screen)) setFocus({ patient_id: null, image_id: null }) }, [route.screen, setFocus])
 
   const go = useCallback((h: string) => { window.location.hash = h; setMore(false) }, [])
   const pickUser = (id: string) => { setUserId(id); localStorage.setItem('dc-user', id) }
@@ -121,13 +135,13 @@ export default function DentalPage() {
   useEffect(() => { setAsstOff(route.screen === 'imaging') }, [route.screen])
   const openAsst = () => { setAsst(true); setAsstOff(false); setMore(false) }
   const closeAsst = () => { setAsst(false); setAsstOff(true) }
-  const navKey = route.screen === 'chart' ? 'patients' : route.screen === 'halloween' ? 'messages' : route.screen
+  const navKey = route.screen === 'chart' ? 'patients' : route.screen === 'halloween' ? 'messages' : route.screen === 'debug' ? 'about' : route.screen
 
   if (!ready) return <div className={`dc-root${dark ? ' dc-dark' : ''}`}><style>{CSS}</style><Banner />
-    <div className="dc-boot">{boot && 'error' in boot ? <ErrorCard e={boot.error} retry={() => { setBoot(null); setN(n + 1) }} /> : <Loading rows={6} />}</div></div>
+    <div className="dc-boot">{boot && 'error' in boot ? <ErrorCard e={boot.error} retry={() => { setBoot(null); setN(n + 1) }} /> : <Loading rows={6} />}</div><FactLine compact /></div>
 
-  const recheckRoot = () => { ready.api.health().then(h => setRootOk(h.test_data_root_ok !== false), () => undefined) }
-  const ctx: Ctx = { api: ready.api, mock: ready.mock, practice: ready.practice, user, people, go, notify, setFocus, ask, refreshBadge, rootOk, recheckRoot }
+  const recheckRoot = () => ready.api.health().then(h => { setRootOk(h.test_data_root_ok !== false); return h }, () => null)
+  const ctx: Ctx = { api: ready.api, mock: ready.mock, practice: ready.practice, user, people, go, notify, setFocus, refreshBadge, rootOk, recheckRoot, focus, runs }
   return (
     <AppCtx.Provider value={ctx}>
       <div className={`dc-root${dark ? ' dc-dark' : ''}${asstOff ? ' dc-asst-off' : ''}`}>
@@ -156,6 +170,7 @@ export default function DentalPage() {
             </div>
             <div className="dc-screen"><Screen r={route} /></div>
             <footer className="dc-foot">
+              <FactLine compact />
               <a href="#/about">Fact label</a><a href="#/about">Data notice</a>
               {ready.mock && <span className="dc-mockchip">Mock data</span>}
               <span className="dc-meta">{ready.practice.practice.name}</span>
@@ -163,7 +178,7 @@ export default function DentalPage() {
           </main>
           <aside className={`dc-asst${asst ? ' open' : ''}`} aria-label="Assistant">
             <div className="dc-asst-h"><strong>Ask Kiro</strong><Btn className="dc-asst-x" aria-label="Close assistant" onClick={closeAsst}>✕</Btn></div>
-            <Assistant screen={route.screen} focus={focus} ask={ask} />
+            <AskKiro screen={route.screen} />
           </aside>
         </div>
         <button className="dc-fab" onClick={openAsst}>Ask Kiro</button>
@@ -190,20 +205,6 @@ function Banner() {
   return <div className="dc-synth" role="note"><strong>SYNTHETIC DEMO</strong> — made-up patients, public test images</div>
 }
 
-function Assistant({ screen, focus, ask }: { screen: string; focus: { patient_id: string | null; image_id: string | null }; ask: (q: string) => void }) {
-  const [q, setQ] = useState('')
-  return <div className="dc-asst-b">
-    <div className="dc-meta">{focus.patient_id ? `Patient ${focus.patient_id} (synthetic)` : 'No patient open'}{focus.image_id ? ` · ${focus.image_id}` : ''}</div>
-    <div className="dc-label">Try asking</div>
-    {(QUESTIONS[screen] ?? QUESTIONS.today).map(x => <button key={x} className="dc-sugg" onClick={() => setQ(x)}>{x}</button>)}
-    <Card className="dc-card dc-notice-card"><span aria-hidden="true">ⓘ</span> {NOTICE}</Card>
-    <Input aria-label="Your question" placeholder="Ask about this patient or image" value={q} onChange={e => setQ(e.target.value)} />
-    <Btn primary disabled={!q} onClick={() => ask(q)}>Ask in chat</Btn>
-    {!q && <div className="dc-meta dc-ask-hint">Type a question first.</div>}
-    <div className="dc-meta">Opens a chat with your question ready. You press send.</div>
-  </div>
-}
-
 function Screen({ r }: { r: Route }) {
   const [kind, setKind] = useState('recall')
   switch (r.screen) {
@@ -218,6 +219,7 @@ function Screen({ r }: { r: Route }) {
     case 'plans': return r.id ? <Plan pid={r.id} /> : <Picker title="Pick a patient to see their plan." onPick={pid => { window.location.hash = `#/plans/${pid}` }} />
     case 'claims': return <Claims cid={r.id} />
     case 'messages': case 'halloween': return <MessagesScreen r={r} kind={kind} setKind={setKind} />
+    case 'debug': return <DebugView />
     default: return <About />
   }
 }

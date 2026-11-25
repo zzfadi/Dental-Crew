@@ -1,5 +1,5 @@
-// API client for docs/API.md §3. Same functions for the real backend and the mock adapter (API §8):
-// only the transport differs.
+// API client for docs/API.md §3 and V0.4-SPEC section 4. Same functions for the real backend and the
+// mock adapter: only the transport differs.
 import type * as T from './types'
 
 export const BASE = '/api/apps/dental-crew'
@@ -10,14 +10,23 @@ export class ApiError extends Error {
   constructor(public status: number, message: string, public code: string, public details?: unknown) { super(message) }
 }
 
-// Turns an AppApiError (status + raw body) into the API's {error, code} shape.
+// Turns an AppApiError (status + raw body) into one shape. App routes answer {error:"text", code, details?}
+// (docs/CONTRACT.md 0.4, as 0.3.4); a nested {error:{code,message}} is read too. A 409 run_in_progress
+// carries run_id in details; a top-level run_id is read too.
 export function toApiError(e: unknown): ApiError {
   if (e instanceof ApiError) return e
   const any = e as { status?: number; body?: string; message?: string }
-  let msg = 'We could not reach Dental. Try again, or check About.', code = 'unknown'
-  try { const j = JSON.parse(any.body ?? ''); if (j.error) msg = j.error; if (j.code) code = j.code } catch { /* not JSON */ }
-  return new ApiError(any.status ?? 0, msg, code)
+  let msg = 'We could not reach Dental. Try again, or check About.', code = any.status === 413 ? 'too_large' : 'unknown'
+  let details: Record<string, unknown> | undefined
+  try {
+    const j = JSON.parse(any.body ?? '')
+    if (j.error && typeof j.error === 'object') { msg = j.error.message ?? msg; code = j.error.code ?? code; details = { ...j.error, ...j } }
+    else { if (typeof j.error === 'string') msg = j.error; if (j.code) code = j.code; details = j.details && typeof j.details === 'object' ? { ...j, ...j.details } : j }
+  } catch { /* not JSON */ }
+  return new ApiError(any.status ?? 0, msg, code, details)
 }
+// details.run_id first (contract), then a top-level run_id.
+export const runIdOf = (e: ApiError) => { const d = e.details as { run_id?: unknown } | undefined; return typeof d?.run_id === 'string' ? d.run_id : null }
 
 const q = (o: Record<string, string | boolean | undefined | null>) => {
   const s = Object.entries(o).filter(([, v]) => v !== undefined && v !== null && v !== '').map(([k, v]) => `${k}=${encodeURIComponent(String(v))}`).join('&')
@@ -28,12 +37,11 @@ export function makeClient(t: Transport) {
   const g = <R>(p: string) => t('GET', p) as Promise<R>
   const w = <R>(m: Method, p: string, b?: unknown) => t(m, p, b) as Promise<R>
   return {
-    health: () => g<{ ok: boolean; test_data_root_set: boolean; test_data_root_ok?: boolean; degraded?: string | null }>('/health'),
+    health: () => g<T.Health>('/health'),
     practice: () => g<T.Practice>('/practice'),
-    settings: () => g<T.Settings>('/settings'),
-    putSettings: (b: Partial<T.Settings> & { user_id: string }) => w<T.Settings>('PUT', '/settings', b),
-    putContext: (b: { patient_id: string | null; image_id: string | null; screen: string | null }) => w('PUT', '/context', b),
-    getContext: () => g<{ patient_id: string | null; image_id: string | null; screen: string | null }>('/context'),
+    // Gateway config route (V0.4-SPEC section 7): GET answers {} when nothing is saved; PUT replaces the whole object.
+    config: () => g<T.AppConfig>('/config'),
+    putConfig: (b: T.AppConfig) => w<{ ok: boolean }>('PUT', '/config', b),
     huddle: (date?: string) => g<T.Huddle>(`/huddle${q({ date })}`),
     counts: () => g<{ findings_draft: number; claims_draft: number; messages_draft: number; runs_active: number }>('/counts'),
     patients: (f: { q?: string; provider_id?: string; has_alert?: boolean }) => g<{ patients: T.PatientRow[] }>(`/patients${q({ q: f.q, provider_id: f.provider_id, has_alert: f.has_alert || undefined })}`),
@@ -49,7 +57,10 @@ export function makeClient(t: Transport) {
     acceptFinding: (id: string, user_id: string) => w<{ finding: T.Finding }>('POST', `/findings/${id}/accept`, { user_id }),
     rejectFinding: (id: string, user_id: string, reason?: string) => w<{ finding: T.Finding }>('POST', `/findings/${id}/reject`, { user_id, reason: reason || undefined }),
     startRun: (b: { user_id: string; action: T.Action; patient_id: string; image_id?: string | null; claim_id?: string | null; message_id?: string | null; compare_image_id?: string | null; question?: string | null; provider_notice_ack: true }) => w<{ run: T.Run }>('POST', '/runs', b),
+    runs: (limit = 50) => g<{ runs: T.Run[] }>(`/runs${q({ limit: String(limit) })}`),
     run: (id: string) => g<{ run: T.Run }>(`/runs/${id}`),
+    debugRuns: () => g<{ runs: T.DebugRun[] }>('/debug/runs'),
+    debugRun: (id: string) => g<{ run: T.DebugRun; reply: string | null; prompt: string | null }>(`/debug/runs/${id}`),
     cancelRun: (id: string, user_id: string) => w<{ run: T.Run }>('POST', `/runs/${id}/cancel`, { user_id }),
     acceptNote: (id: string, user_id: string, text?: string) => w<{ note: T.Note }>('POST', `/notes/${id}/accept`, { user_id, text }),
     rejectNote: (id: string, user_id: string) => w<{ note: T.Note }>('POST', `/notes/${id}/reject`, { user_id }),
@@ -71,11 +82,22 @@ export function makeClient(t: Transport) {
 }
 export type Client = ReturnType<typeof makeClient>
 
-// Real transport over useAppApi().
-export function realTransport(api: { request<R>(p: string, init?: RequestInit): Promise<R> }): Transport {
+// Real transport over useAppApi() get/post/put/patch/del (V0.4-SPEC section 8: no request()).
+export interface HostApi {
+  get<R>(p: string): Promise<R>; post<R>(p: string, b?: unknown): Promise<R>; put<R>(p: string, b?: unknown): Promise<R>
+  patch<R>(p: string, b?: unknown): Promise<R>; del<R>(p: string): Promise<R>
+}
+export function realTransport(api: HostApi): Transport {
   return async (method, path, body) => {
+    const url = BASE + path
     try {
-      return await api.request(BASE + path, { method, headers: body === undefined ? undefined : { 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) })
+      switch (method) {
+        case 'GET': return await api.get(url)
+        case 'POST': return await api.post(url, body)
+        case 'PUT': return await api.put(url, body)
+        case 'PATCH': return await api.patch(url, body)
+        default: return await api.del(url)
+      }
     } catch (e) { throw toApiError(e) }
   }
 }

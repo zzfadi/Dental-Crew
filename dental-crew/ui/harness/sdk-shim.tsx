@@ -1,16 +1,19 @@
 // Screenshot harness only: stand-ins for @kirocrew/app-sdk hooks. Every API call answers 404,
-// as when the backend is not installed, so the page switches to its mock adapter by itself.
+// as when the backend is not installed, so the page shows its "backend did not answer" card.
+// 0.4: the shim has get/post/put/patch/del and no request(), so a request() call in src fails the checks.
 const theme = new URLSearchParams(window.location.search).get('theme') === 'dark' ? 'dark' : 'light'
 // ?live=1: the page talks to harness/live_server.py on the same origin (the real backend on a temp data folder).
 const live = new URLSearchParams(window.location.search).get('live') === '1'
+const call = async (method: string, path: string, body?: unknown) => {
+  if (!live) throw Object.assign(new Error('Not Found'), { status: 404, body: '{"error":"Not found.","code":"not_found"}' })
+  const r = await fetch(path, { method, headers: body === undefined ? undefined : { 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) })
+  const text = await r.text()
+  if (!r.ok) throw Object.assign(new Error(r.statusText), { status: r.status, body: text })
+  return JSON.parse(text)
+}
 const api = {
-  request: async (path?: string, init?: RequestInit) => {
-    if (!live || !path) throw Object.assign(new Error('Not Found'), { status: 404, body: '{"error":"Not found.","code":"not_found"}' })
-    const r = await fetch(path, init); const body = await r.text()
-    if (!r.ok) throw Object.assign(new Error(r.statusText), { status: r.status, body })
-    return JSON.parse(body)
-  },
-  get: () => api.request(), post: () => api.request(), put: () => api.request(), patch: () => api.request(), del: () => api.request(),
+  get: (p: string) => call('GET', p), post: (p: string, b?: unknown) => call('POST', p, b), put: (p: string, b?: unknown) => call('PUT', p, b),
+  patch: (p: string, b?: unknown) => call('PATCH', p, b), del: (p: string) => call('DELETE', p),
 }
 const w = window as unknown as { __chat: unknown[]; __toasts: string[]; __badge: number }
 w.__chat = []; w.__toasts = []

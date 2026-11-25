@@ -247,5 +247,19 @@ export const CSS = `
  .dc-time{width:64px}
  button,.dc-nav,.dc-sugg{min-height:44px}
 }
+/* 0.4: Ask Kiro answers, run cards, debug view */
+.dc-ask-none{font-size:13px;color:var(--dc-muted);margin:4px 0}
+.dc-answer{display:flex;flex-direction:column;gap:6px}
+.dc-ask-q{font-size:13px}
+.dc-ask-a{font-size:13px;overflow-wrap:anywhere}
+.dc-run-keep{margin-top:6px}
+.dc-foot .dc-fact{flex-basis:100%}
+.dc-table-wrap{max-width:100%;overflow-x:auto;border:1px solid var(--dc-border);border-radius:8px}
+.dc-table{border-collapse:collapse;width:100%;font-size:12px}
+.dc-table th,.dc-table td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--dc-border);white-space:nowrap}
+.dc-table tr.on td{background:color-mix(in srgb,var(--dc-accent) 10%,transparent)}
+.dc-linkbtn{background:none;border:0;padding:0;font:inherit;color:var(--dc-accent);text-decoration:underline;cursor:pointer;font-family:var(--dc-mono)}
+.dc-debug-detail .dc-pre{font-family:var(--dc-mono);font-size:12px;background:var(--dc-soft);border-radius:6px;padding:8px;max-height:280px;overflow:auto;overflow-wrap:anywhere}
+.dc-debug-link{text-align:center;font-size:12px;margin:8px 0 0}
 @media (prefers-reduced-motion:reduce){.dc-viewer img{transition:none}.dc-progress span{animation:none}}
 `

@@ -53,7 +53,7 @@ function HwPatient({ pid, name, people, onDone }: { pid: string; name: string; p
       return <>
         <span className="dc-hw-meta"> · OK recorded by {nameOf(people, c.halloween_recorded_by)}{c.halloween_recorded_at ? ` on ${fmtDate(c.halloween_recorded_at)}` : ''}</span>
         {photo && xray ? <RunFlow action="halloween" primaryClass="dc-hw-primary" label="Make a card with Kiro" disabled={!c.halloween} disabledReason="Only with the patient's OK"
-          body={{ patient_id: pid, image_id: photo.id, compare_image_id: xray.id }} sends={[photo.path, xray.path]} askText="Use the halloween-content skill. First ask whether the patient agreed." onDone={onDone} />
+          body={{ patient_id: pid, image_id: photo.id, compare_image_id: xray.id }} sends={[photo.path, xray.path]} onDone={onDone} />
           : <span className="dc-hw-meta"> · needs one photo and one X-ray</span>}
       </>
     }}</Loaded>

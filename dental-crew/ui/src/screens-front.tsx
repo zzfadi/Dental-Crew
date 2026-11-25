@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Btn, Card, InfoTip, Input, MarkdownRenderer, SearchInput, SegmentedControl, StatCard, Toggle } from '@kirocrew/app-sdk/ui'
 import factLabelMd from '../../../docs/FACT-LABEL.md?raw'
 import manifestMd from '../../../test-data/MANIFEST.md?raw'
-import { plainPaths, DEMO_ROLES, authorOf, Empty, FactLine, Loaded, NOTICE, Status, Tooth, fmtDate, fmtTime, money, nameOf, toothLabel, useApp, useLoad } from './shared'
+import { plainPaths, DEMO_ROLES, authorOf, errText, Empty, FactLine, Loaded, NOTICE, Status, Tooth, fmtDate, fmtTime, money, nameOf, toothLabel, useApp, useLoad } from './shared'
 import { toApiError } from './api'
 import type * as T from './types'
 
@@ -224,13 +224,22 @@ const credits = manifestMd.slice(manifestMd.indexOf('Attribution (CC-BY):'), man
 
 export function About() {
   const { api, user, notify, mock, rootOk, recheckRoot } = useApp()
-  const s = useLoad(() => api.settings(), [])
+  // V0.4-SPEC section 7: the folder lives in the gateway config route; {} means not set.
+  const s = useLoad(() => api.config(), [])
   const cr = useLoad(() => rootOk ? api.credits() : Promise.resolve(null), [rootOk])
   const [root, setRoot] = useState<string | null>(null)
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null)
   const [confirm, setConfirm] = useState('')
-  const save = async (b: { test_data_root?: string }) => {
-    try { await api.putSettings({ user_id: user.id, ...b }); setMsg({ ok: true, t: 'Saved.' }); s.reload(); recheckRoot() } catch (e) { const x = toApiError(e); setMsg({ ok: false, t: `${x.message} (${x.code})` }) }
+  const save = async (value: string) => {
+    const v = value.trim()
+    if (!v) return setMsg({ ok: false, t: 'Paste the full path of the test-data folder first.' })
+    if (!v.startsWith('/')) return setMsg({ ok: false, t: 'Use a full path that starts with /.' })
+    try {
+      await api.putConfig({ test_data_root: v })
+      s.reload(); setRoot(null)
+      const h = await recheckRoot()
+      setMsg(h?.test_data_root_ok ? { ok: true, t: 'Saved. The folder passed the check.' } : { ok: false, t: 'Saved, but this folder did not pass the check. Pick the folder named test-data from this repo.' })
+    } catch (e) { const x = toApiError(e); setMsg({ ok: false, t: x.code === 'owner_only' || x.status === 403 ? 'Only the Kiro Crew owner can change settings.' : `${errText(x.code, x.message)} (${x.code})` }) }
   }
   return (
     <div className="dc-stack dc-about">
@@ -245,22 +254,24 @@ export function About() {
       <Card className="dc-card">
         <h3 className="dc-h3">Settings</h3>
         {mock && <p className="dc-meta">Mock data: changes stay in this browser tab.</p>}
-        <Loaded s={s} rows={3}>{st => <>
+        <Loaded s={s} rows={3}>{st => { const saved = typeof st.test_data_root === 'string' ? st.test_data_root : ''; return <>
           <label className="dc-field"><span>Test-data folder (full path)</span>
-            <div className="dc-row-wrap"><Input value={root ?? st.test_data_root} placeholder="/Users/you/Developer/kiroween2026/test-data" onChange={e => setRoot(e.target.value)} /><Btn onClick={() => save({ test_data_root: root ?? st.test_data_root })}>Check</Btn></div>
+            <div className="dc-row-wrap"><Input className="dc-root-input" value={root ?? saved} placeholder="/Users/you/Developer/kiroween2026/test-data" onChange={e => setRoot(e.target.value)} /><Btn onClick={() => save(root ?? saved)}>Save</Btn></div>
           </label>
           {msg && <div className={msg.ok ? 'dc-ok' : 'dc-inline-err'} role="status">{msg.t}</div>}
-          {!rootOk && <div className="dc-unset-note" role="note">Not set yet. Images and AI runs wait for this folder.</div>}
-          <p className="dc-meta dc-root-rule">Only a folder named test-data with this app's manifest.json is accepted. The app reads, attaches and sends only files inside it.</p>
+          {!saved ? <div className="dc-unset-note dc-root-unset" role="note">Not set yet. Images and AI runs wait for this folder.</div>
+            : !rootOk && <div className="dc-unset-note dc-root-bad" role="note">This folder did not pass the check. Images and AI runs wait for a good folder.</div>}
+          <p className="dc-meta dc-root-rule">Only a folder named test-data with this app's manifest.json is accepted. The app reads, attaches and sends only files inside it. Only the Kiro Crew owner can save this.</p>
           <label className="dc-field"><span>Reset demo data: type RESEED</span>
-            <div className="dc-row-wrap"><Input value={confirm} onChange={e => setConfirm(e.target.value)} aria-label="Type RESEED" /><Btn danger disabled={confirm !== 'RESEED'} onClick={async () => { try { await api.reseed(user.id); notify('Demo data reset', 'success'); setConfirm('') } catch (e) { notify(toApiError(e).message, 'error') } }}>Reset demo data</Btn></div>
+            <div className="dc-row-wrap"><Input value={confirm} onChange={e => setConfirm(e.target.value)} aria-label="Type RESEED" /><Btn danger disabled={confirm !== 'RESEED'} onClick={async () => { try { await api.reseed(user.id); notify('Demo data reset', 'success'); setConfirm('') } catch (e) { notify(errText(toApiError(e).code, toApiError(e).message), 'error') } }}>Reset demo data</Btn></div>
           </label>
-        </>}</Loaded>
+        </> }}</Loaded>
       </Card>
       {cr.data && <Card className="dc-card dc-credits"><h3 className="dc-h3">Credits</h3>
         <p className="dc-meta">From manifest.json in your test-data folder. {cr.data.note}</p>
         <ul className="dc-plain">{cr.data.credits.map(c => <li key={`${c.author}|${c.license}`}>{authorOf(c.author) || 'Author not given'} · {c.license_url ? <a href={c.license_url} target="_blank" rel="noreferrer">{c.license}</a> : c.license} · {c.images} {c.images === 1 ? 'image' : 'images'}</li>)}</ul></Card>}
       <Card className="dc-card"><h3 className="dc-h3">Test image credits</h3><MarkdownRenderer content={plainPaths(credits)} /><p className="dc-meta">Mock mode shows 480 px copies of these images.</p></Card>
+      <p className="dc-debug-link"><a href="#/debug">Debug view (owner only)</a></p>
     </div>
   )
 }

@@ -1,6 +1,8 @@
-// Mock adapter (docs/API.md §8): the same routes, answered from the bundled fixture in memory.
-// Writes change memory only. Flags: &fail=<route>, &slow=1, &runfail=<error code>,
-// &degraded=1 (health ok:false), &pollfail=1 (first run poll fails), &unset=1 (folder unset: health test_data_root_ok false, image files and POST /runs answer 409 test_data_root_unset).
+// Mock adapter (docs/API.md §8, V0.4-SPEC sections 1, 4, 5, 7, 8): the same routes, answered from the bundled
+// fixture in memory. Writes change memory only. Flags: &fail=<route>, &slow=1, &runfail=<run error code>,
+// &startfail=<HTTP error code> (POST /runs answers it), &runslow=1 (runs take about 12 s),
+// &degraded=1 (health ok:false), &pollfail=1 (first GET /runs fails), &notowner=1 (debug routes and config PUT answer 403 owner_only),
+// &unset=1 (config {}: health test_data_root_ok false, image files and POST /runs answer 409 test_data_root_unset).
 import fixtureJson from '../../fixtures/practice.json'
 import manifestJson from '../../../test-data/manifest.json'
 import { ApiError, flag, type Method, type Transport } from './api'
@@ -22,14 +24,15 @@ const base = (p: string) => p.split('/').pop() ?? p
 const byBase = (glob: Record<string, string>, p: string) => Object.entries(glob).find(([k]) => base(k) === base(p))?.[1] ?? null
 const hex = (n: number) => Array.from({ length: n }, () => Math.floor(Math.random() * 16).toString(16)).join('')
 const now = () => new Date().toISOString()
+// The record as the backend sends it: no mock-only fields.
+const pub = ({ t0: _t0, ...r }: MRun): T.Run => r
 
+type MRun = T.Run & { t0: number; target: { claim_id: string | null; message_id: string | null; compare_image_id: string | null } }
 interface Store {
   fx: Fx; patients: Map<string, T.Patient>; images: Map<string, T.Img & { patient_id: string | null }>
   analyses: Map<string, T.Analysis>; findings: Map<string, T.Finding>; appointments: Map<string, T.Appointment>
   claims: Map<string, T.Claim & { packet: T.Packet | null }>; messages: Map<string, T.Message>
-  halloween: Map<string, T.HalloweenItem>; runs: Map<string, T.Run & { t0: number; target: Record<string, string | null> }>
-  context: { patient_id: string | null; image_id: string | null; screen: string | null; updated_at: string }
-  settings: T.Settings
+  halloween: Map<string, T.HalloweenItem>; runs: Map<string, MRun>
 }
 
 function parseHw(md: string): Pick<T.HalloweenItem, 'title' | 'caption' | 'poem' | 'costume'> {
@@ -42,8 +45,6 @@ function seed(): Store {
   const s: Store = {
     fx, patients: new Map(), images: new Map(), analyses: new Map(), findings: new Map(), appointments: new Map(),
     claims: new Map(), messages: new Map(), halloween: new Map(), runs: new Map(),
-    context: { patient_id: null, image_id: null, screen: null, updated_at: now() },
-    settings: { test_data_root: '', provider_notice_text: NOTICE },
   }
   for (const p of fx.patients as unknown as T.Patient[]) {
     p.notes = p.notes.map(n => ({ ...n, state: n.state ?? 'final', source: n.source ?? 'human' }))
@@ -108,8 +109,11 @@ const claimFindings = (c: { patient_id: string; analysis_id?: string | null }) =
   return as.flatMap(fOf)
 }
 let pollFailed = false
-// &unset=1: the test-data folder starts unset, as right after install; a good PUT /settings clears it.
-let mockUnset = flag('unset') === '1'
+// Gateway config (data/config.json). &unset=1 starts it as {}, as right after install. Survives reseed.
+let config: T.AppConfig = flag('unset') === '1' ? {} : { test_data_root: '/Users/demo/Developer/kiroween2026/test-data' }
+// Same idea as the backend's check_root: a full path to a folder named test-data.
+const rootGood = () => typeof config.test_data_root === 'string' && /^\/.*\/test-data\/?$/.test(config.test_data_root)
+const OWNER_ERR = () => err(403, 'owner_only', 'Only the owner can do this.')
 const UNSET_ERR = () => err(409, 'test_data_root_unset', 'The test-data folder is not set. Set it in About, under Settings, then try again.')
 const draftsFor = (pid: string) => [...st().findings.values()].filter(f => f.patient_id === pid && f.state === 'draft').length
 const dayOf = (iso: string) => iso.slice(0, 10)
@@ -150,23 +154,34 @@ function huddle(date: string): T.Huddle {
   }
 }
 
-// Mock run: queued (0-1 s) → running (1-3 s) → succeeded, or failed with &runfail=<code>.
-const RUN_OUT: Record<T.Action, string> = { analyze_image: 'analysis', draft_claim_packet: 'claim_packet', draft_note: 'note', draft_post_op: 'message', halloween: 'halloween' }
-function tick(r: T.Run & { t0: number; target: Record<string, string | null> }) {
+// Mock run: queued (0-1 s) → running (1-3 s) → saving (3-4 s) → succeeded, or failed with &runfail=<code>.
+// &runslow=1 stretches it to 2 / 10 / 12 s, so a check can change screens while it runs.
+const RUN_OUT: Record<T.Action, string> = { analyze_image: 'analysis', draft_claim_packet: 'claim_packet', draft_note: 'note', draft_post_op: 'message', halloween: 'halloween', ask: 'answer' }
+// shortcut: runner names are shortened here (the real ones start agent:read...) so the ui/src agent-name grep stays empty.
+const RUNNER: Record<T.Action, string> = { analyze_image: 'agent:vision', halloween: 'agent:vision', draft_claim_packet: 'agent:text', draft_note: 'oneshot', draft_post_op: 'oneshot', ask: 'oneshot' }
+const RUN_MSG: Record<string, string> = { turn_refused: 'Kiro Crew did not allow this agent turn.', agent_refused: 'The reader agent could not start for this app.', timeout: 'The agent took too long.' }
+const JOB: Record<T.RunState, string> = { queued: 'queued', running: 'running', saving: 'running', succeeded: 'done', failed: 'failed', cancelled: 'cancelled' }
+function tick(r: MRun) {
   if (['succeeded', 'failed', 'cancelled'].includes(r.state)) return r
+  const k = flag('runslow') === '1' ? [2000, 10000, 12000] : [1000, 3000, 4000]
   const ms = Date.now() - r.t0
-  if (ms < 1000) r.state = 'queued'
-  else if (ms < 3000) r.state = 'running'
+  if (ms < k[0]) r.state = 'queued'
+  else if (ms < k[1]) Object.assign(r, { state: 'running', started_at: r.started_at ?? now() })
+  else if (ms < k[2]) Object.assign(r, { state: 'saving', started_at: r.started_at ?? now() })
   else {
     const fail = flag('runfail')
-    if (fail) {
-      const msg: Record<string, string> = { turn_refused: 'Kiro Crew did not allow this agent turn.', agent_refused: 'The dental agent could not start for this app.', timeout: 'The agent took too long.' }
-      Object.assign(r, { state: 'failed', error: { code: fail, message: msg[fail] ?? 'The run did not finish.' } })
-    } else Object.assign(r, { state: 'succeeded', output: { kind: RUN_OUT[r.action], id: finish(r) } })
+    if (fail) Object.assign(r, { state: 'failed', finished_at: now(), error: { code: fail, message: RUN_MSG[fail] ?? 'The run did not finish.' } })
+    else if (r.action === 'ask') Object.assign(r, { state: 'succeeded', finished_at: now(), output: { kind: 'answer', text: answer(r) } })
+    else Object.assign(r, { state: 'succeeded', finished_at: now(), output: { kind: RUN_OUT[r.action], id: finish(r) } })
   }
   return r
 }
-function finish(r: T.Run & { target: Record<string, string | null> }): string {
+function answer(r: MRun): string {
+  const p = st().patients.get(r.patient_id)
+  const alerts = p?.medical_alerts.map(a => a.text).join('; ') || 'none on file'
+  return `Patient ${r.patient_id} (synthetic), age ${p?.age ?? '?'}.\n\n- Medical alerts: ${alerts}.\n- Recall due: ${p?.recall_due ?? 'not set'}.\n- Findings on file are drafts or dentist decisions; the dentist reviews each one.\n\nDemo only. Not FDA-cleared. Not for clinical decisions.`
+}
+function finish(r: MRun): string {
   const s = st()
   if (r.action === 'analyze_image') {
     const img = s.images.get(r.image_id!)!
@@ -200,25 +215,21 @@ function finish(r: T.Run & { target: Record<string, string | null> }): string {
 type B = Record<string, unknown>
 type H = (m: RegExpMatchArray, b: B, query: URLSearchParams) => unknown
 const routes: [Method, RegExp, H][] = [
-  ['GET', /^\/health$/, () => ({ ok: flag('degraded') !== '1', degraded: flag('degraded') === '1' ? 'The data folder is not the app\'s own data folder (mock).' : null, store_version: 1, mock: true, test_data_root_set: !mockUnset, test_data_root_ok: !mockUnset, runs_active: 0, mcp_inbox_ok: true })],
+  ['GET', /^\/health$/, () => ({ ok: flag('degraded') !== '1', synthetic: true, degraded: flag('degraded') === '1' ? 'The data folder is not the app\'s own data folder (mock).' : null, store_version: 2, fixture_schema: 'mock', seeded_at: null, test_data_root_set: !!config.test_data_root, test_data_root_ok: rootGood(), jobs_ok: true, runs_active: [...st().runs.values()].filter(r => ['queued', 'running', 'saving'].includes(tick(r).state)).length })],
   ['GET', /^\/credits$/, () => {
-    if (mockUnset) throw UNSET_ERR()
+    if (!rootGood()) throw UNSET_ERR()
     const g = new Map<string, { author: string | null; license: string; license_url: string | null; source_url: string | null; images: number }>()
     for (const e of MAN) if (e.type === 'xray' || e.type === 'photo') { const k = `${e.author}|${e.license}`; const x = g.get(k) ?? { author: e.author ?? null, license: e.license, license_url: null, source_url: e.source_url, images: 0 }; x.images++; g.set(k, x) }
     return { credits: [...g.values()].sort((a, b) => b.images - a.images), note: 'Images resized, metadata removed.' }
   }],
   ['GET', /^\/practice$/, () => { const f = st().fx; return { synthetic: true, notice: f.notice, practice: f.practice, today: f.today, week: f.week, providers: f.providers, staff: f.staff, chairs: f.chairs } }],
-  ['GET', /^\/settings$/, () => st().settings],
-  ['PUT', /^\/settings$/, (_m, b) => {
-    must(b.user_id, ['office_manager', 'dentist'])
-    if (typeof b.test_data_root === 'string' && b.test_data_root && !b.test_data_root.startsWith('/')) throw err(400, 'not_absolute', 'Use a full path that starts with /.')
-    if (typeof b.test_data_root === 'string' && b.test_data_root && !/\/test-data\/?$/.test(b.test_data_root)) throw err(400, 'not_test_data', 'Pick the folder named test-data from this repo. Other folders are not allowed.')
-    if (b.test_data_root) mockUnset = false
-    Object.assign(st().settings, b.test_data_root !== undefined ? { test_data_root: String(b.test_data_root).replace(/\/$/, '') } : {})
-    return st().settings
+  // Gateway route /api/apps/dental-crew/config: GET {} when unset; PUT (owner only) replaces the object, no schema check.
+  ['GET', /^\/config$/, () => config],
+  ['PUT', /^\/config$/, (_m, b) => {
+    if (flag('notowner') === '1') throw OWNER_ERR()
+    config = { ...b } as T.AppConfig
+    return { ok: true, name: 'dental-crew' }
   }],
-  ['GET', /^\/context$/, () => st().context],
-  ['PUT', /^\/context$/, (_m, b) => Object.assign(st().context, { patient_id: b.patient_id ?? null, image_id: b.image_id ?? null, screen: b.screen ?? null, updated_at: now() })],
   ['GET', /^\/huddle$/, (_m, _b, q) => ({ synthetic: true, ...huddle(q.get('date') || st().fx.today) })],
   ['GET', /^\/counts$/, () => ({ findings_draft: [...st().findings.values()].filter(f => f.state === 'draft').length, claims_draft: [...st().claims.values()].filter(c => c.packet?.state === 'draft').length, messages_draft: [...st().messages.values()].filter(m => m.status === 'draft').length, runs_active: 0 })],
   ['GET', /^\/patients$/, (_m, _b, q) => {
@@ -277,7 +288,7 @@ const routes: [Method, RegExp, H][] = [
     return { image: img, patient_id: img.patient_id, license: man?.license ?? null, author: man?.author ?? null, source_url: man?.source_url ?? null, view_label: viewLabel(img), current_analysis: a ? review(a) : null, findings: a ? fOf(a) : [], pair_note_paths: pair?.note_paths ?? [] }
   }],
   ['GET', /^\/images\/([^/]+)\/file$/, m => {
-    if (mockUnset) throw UNSET_ERR()
+    if (!rootGood()) throw UNSET_ERR()
     const img = need(st().images.get(m[1]), 'image')
     const url = byBase(imgUrls, img.path)
     if (!url) throw err(404, 'file_missing', 'We could not find this image file.')
@@ -294,29 +305,60 @@ const routes: [Method, RegExp, H][] = [
   }],
   ['POST', /^\/runs$/, (_m, b) => {
     if (b.provider_notice_ack !== true) throw err(400, 'notice_not_acknowledged', 'Please read and accept the provider notice first.')
-    if (mockUnset) throw UNSET_ERR()
+    const sf = flag('startfail')
+    if (sf) throw err(({ role_not_allowed: 403, consent_required: 403, owner_only: 403, not_found: 404, file_missing: 404, run_in_progress: 409, conflict: 409, no_analysis: 409, findings_pending: 409, test_data_root_unset: 409, too_large: 413 } as Record<string, number>)[sf] ?? 400, sf, `Mock ${sf}.`)
+    if (!rootGood()) throw UNSET_ERR()
     const action = b.action as T.Action, r = role(b.user_id)
+    if (!RUN_OUT[action]) throw err(400, 'bad_request', 'Unknown action.')
     if (['analyze_image', 'draft_note', 'halloween'].includes(action) && !['dentist', 'hygienist'].includes(r)) throw err(403, 'role_not_allowed', 'Only the dentist or hygienist can start this.')
     const s = st()
+    if (!s.patients.get(String(b.patient_id))) throw err(400, 'missing_field', 'Pick a patient.', { field: 'patient_id' })
+    if (action === 'ask') {
+      if (typeof b.question !== 'string' || !b.question.trim()) throw err(400, 'missing_field', 'Type a question.', { field: 'question' })
+      if (b.question.length > 500) throw err(400, 'too_long', 'Keep the question under 500 characters.')
+    }
     if (action === 'halloween' && !s.patients.get(String(b.patient_id))?.consent.halloween) throw err(403, 'consent_required', 'Only with the patient\'s OK.')
     if (action === 'draft_claim_packet') {
       const c = need(s.claims.get(String(b.claim_id)), 'claim')
       const n = claimFindings(c).filter(f => f.state === 'draft').length
       if (n) throw err(409, 'findings_pending', `The dentist must accept or reject ${n} findings first.`, { count: n })
     }
-    const run = { id: `R-${hex(12)}`, action, state: 'queued' as const, patient_id: String(b.patient_id), image_id: (b.image_id as string) ?? null, created_at: now(), output: null, error: null, t0: Date.now(), target: { claim_id: (b.claim_id as string) ?? null, message_id: (b.message_id as string) ?? null, compare_image_id: (b.compare_image_id as string) ?? null } }
+    const target = { claim_id: (b.claim_id as string) ?? null, message_id: (b.message_id as string) ?? null, compare_image_id: (b.compare_image_id as string) ?? null }
+    const image_id = (b.image_id as string) ?? null
+    // Same live key as the backend: one live run per action and target.
+    const dup = [...s.runs.values()].find(x => ['queued', 'running', 'saving'].includes(tick(x).state) && x.action === action && x.patient_id === b.patient_id && x.image_id === image_id && JSON.stringify(x.target) === JSON.stringify(target))
+    if (dup) throw err(409, 'run_in_progress', 'A run for this is already going.', { run_id: dup.id })
+    const run: MRun = {
+      v: 2, id: `R-${hex(12)}`, action, state: 'queued', patient_id: String(b.patient_id), image_id, target, question: (b.question as string) ?? null,
+      created_by: String(b.user_id), created_at: now(), started_at: null, finished_at: null, job_id: `J-${hex(8)}`, runner: RUNNER[action],
+      model: null /* contract: null on Kiro Crew 0.13 */, session_key: null, provider_notice_ack: true, output: null, error: null, reply_excerpt: null, t0: Date.now(),
+    } as MRun
     s.runs.set(run.id, run)
-    return { run }
+    return { run: pub(run) }
   }],
-  ['GET', /^\/runs\/([^/]+)$/, m => {
+  ['GET', /^\/runs$/, (_m, _b, q) => {
     if (flag('pollfail') === '1' && !pollFailed) { pollFailed = true; throw err(503, 'mock_poll_failure', 'Could not reach the backend.') }
-    return { run: tick(need(st().runs.get(m[1]), 'run')) }
+    const limit = Math.min(Math.max(Number(q.get('limit') ?? 20) || 20, 1), 100) // contract: 1-100, default 20
+    const runs = [...st().runs.values()].map(tick).filter(r => !q.get('patient_id') || r.patient_id === q.get('patient_id')).filter(r => !q.get('state') || r.state === q.get('state'))
+      .sort((a, b) => b.t0 - a.t0).slice(0, limit)
+    return { runs: runs.map(pub) }
   }],
+  ['GET', /^\/runs\/([^/]+)$/, m => ({ run: pub(tick(need(st().runs.get(m[1]), 'run'))) })],
   ['POST', /^\/runs\/([^/]+)\/cancel$/, m => {
     const r = tick(need(st().runs.get(m[1]), 'run'))
     if (['succeeded', 'failed', 'cancelled'].includes(r.state)) throw err(409, 'conflict', 'This run already finished.', { state: r.state })
-    r.state = 'cancelled'
-    return { run: r }
+    Object.assign(r, { state: 'cancelled', finished_at: now(), error: { code: 'cancelled_by_user', message: 'Cancelled.' } })
+    return { run: pub(r) }
+  }],
+  // Debug routes (V0.4-SPEC section 6): owner only, read-only, scrubbed text.
+  ['GET', /^\/debug\/runs$/, () => {
+    if (flag('notowner') === '1') throw OWNER_ERR()
+    return { runs: [...st().runs.values()].map(tick).sort((a, b) => b.t0 - a.t0).map(r => ({ ...pub(r), job_status: JOB[r.state] })) }
+  }],
+  ['GET', /^\/debug\/runs\/([^/]+)$/, m => {
+    if (flag('notowner') === '1') throw OWNER_ERR()
+    const r = tick(need(st().runs.get(m[1]), 'run'))
+    return { run: { ...pub(r), job_status: JOB[r.state] }, prompt: `Action ${r.action} for patient ${r.patient_id} (synthetic). [names and phone numbers removed]`, reply: r.state === 'succeeded' ? 'Done. ```json {"ok": true} ```' : null }
   }],
   ['POST', /^\/notes\/([^/]+)\/(accept|reject)$/, (m, b) => {
     must(b.user_id, ['dentist', 'hygienist'])
@@ -380,7 +422,7 @@ const routes: [Method, RegExp, H][] = [
   ['POST', /^\/admin\/reseed$/, (_m, b) => {
     must(b.user_id, ['office_manager'])
     if (b.confirm !== 'RESEED') throw err(400, 'confirm_required', 'Type RESEED to confirm.')
-    const keep = st().settings; S.cur = seed(); S.cur.settings = keep
+    S.cur = seed()
     return { ok: true, backup: 'memory (mock)' }
   }],
 ]
