@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { toApiError, runIdOf } from './api'
 import { BoothCamera, readPhoto } from './booth-camera'
-import { ErrorCard, Loaded, Loading, STATE_TEXT, isLive, useApp, useLoad } from './shared'
+import { ErrorCard, Loaded, Loading, STATE_TEXT, isLive, useApp, useLoad, useObjectUrl } from './shared'
 import type { HalloweenItem, PatientRow } from './types'
 import parlourArt from './art/pumpkin-parlour.jpg'
 
@@ -53,6 +53,14 @@ function ChartXray({ pid, select, value }: { pid: string; select: (id: string) =
   }}</Loaded>
 }
 
+// The booth keeps its preview as a local JPEG data URL; it is sent as raw bytes, never as text.
+function jpegBlob(dataUrl: string) {
+  const bin = atob(dataUrl.split(',', 2)[1] ?? '')
+  const bytes = new Uint8Array(bin.length)
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i)
+  return new Blob([bytes], { type: 'image/jpeg' })
+}
+
 function Booth({ patients, done }: { patients: PatientRow[]; done: () => void }) {
   const { api, user, runs } = useApp()
   const [face, setFace] = useState(''), [xray, setXray] = useState('')
@@ -71,8 +79,8 @@ function Booth({ patients, done }: { patients: PatientRow[]; done: () => void })
     if (!face || !ok || busy) return
     setError(''); setPending(true)
     try {
-      const result = await api.startPortrait({ user_id: user.id, face, look, consent: ok, provider_notice_ack: ok,
-        ...(xray && !pid ? { xray } : {}), ...(pid ? { patient_id: pid, xray_image_id: film } : {}) })
+      const result = await api.startPortrait({ user_id: user.id, face: jpegBlob(face), look, consent: ok, provider_notice_ack: ok,
+        ...(xray && !pid ? { xray: jpegBlob(xray) } : {}), ...(pid ? { patient_id: pid, xray_image_id: film } : {}) })
       runs.put(result.run)
     } catch (e) {
       const problem = toApiError(e)
@@ -113,9 +121,10 @@ function Booth({ patients, done }: { patients: PatientRow[]; done: () => void })
 function Print({ item }: { item: HalloweenItem }) {
   const { api } = useApp()
   const image = useLoad(() => api.portraitFile(item.id), [item.id])
-  return <Loaded s={image} rows={1}>{file => <>
-    <img src={file.data_url} alt={item.title || 'Halloween portrait'} />
-    <a download="pumpkin-parlour.jpg" href={file.data_url}>Download portrait</a>
+  const url = useObjectUrl(image.data)
+  return <Loaded s={image} rows={1}>{() => url && <>
+    <img src={url} alt={item.title || 'Halloween portrait'} />
+    <a download="pumpkin-parlour.jpg" href={url}>Download portrait</a>
   </>}</Loaded>
 }
 

@@ -11,7 +11,15 @@ const call = async (method: string, path: string, body?: unknown) => {
   if (!r.ok) throw Object.assign(new Error(r.statusText), { status: r.status, body: text })
   return JSON.parse(text)
 }
+// api.raw(): the unparsed Response (images, form uploads); HTTP failures throw like the host's AppApiError.
+const raw = async (path: string, init?: RequestInit) => {
+  if (!live) throw Object.assign(new Error('Not Found'), { status: 404, body: '{"error":"Not found.","code":"not_found"}' })
+  const r = await fetch(path, init)
+  if (!r.ok) throw Object.assign(new Error(r.statusText), { status: r.status, body: await r.text() })
+  return r
+}
 const api = {
+  raw,
   get: (p: string) => call('GET', p), post: (p: string, b?: unknown) => call('POST', p, b), put: (p: string, b?: unknown) => call('PUT', p, b),
   patch: (p: string, b?: unknown) => call('PATCH', p, b), del: (p: string) => call('DELETE', p),
 }

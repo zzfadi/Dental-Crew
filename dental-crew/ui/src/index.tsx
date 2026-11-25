@@ -2,8 +2,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useAppApi, useNavBadge, useNotify, useTheme } from '@kirocrew/app-sdk'
 import { Btn, PageHeader } from '@kirocrew/app-sdk/ui'
-import { flag, makeClient, realTransport, toApiError, ApiError, type Client } from './api'
-import { mockTransport } from './mock'
+import { flag, makeClient, realRaw, realTransport, toApiError, ApiError, type Client } from './api'
+import { mockRaw, mockTransport } from './mock'
 import { ACTION_LABEL, AppCtx, ErrorCard, FactLine, Loading, errText, isLive, type Ctx, type RunStore } from './shared'
 import { AskKiro } from './ask'
 import { DebugView } from './debug'
@@ -58,7 +58,7 @@ export default function DentalPage() {
     let off = false
     ;(async () => {
       const mock = flag('mock') === '1'
-      const api = mock ? makeClient(mockTransport) : makeClient(realTransport(appApi))
+      const api = mock ? makeClient(mockTransport, mockRaw) : makeClient(realTransport(appApi), realRaw(appApi))
       let health: T.Health | null = null
       try { health = await api.health() } catch (e) {
         const x = toApiError(e)

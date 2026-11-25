@@ -7,7 +7,6 @@ method, path and handler attributes (kiro_crew/apps/route_registry.py:43-66,
 from __future__ import annotations
 
 import asyncio
-import base64
 import re
 import secrets
 from dataclasses import dataclass
@@ -35,13 +34,14 @@ class Route:
 _TABLE: list[tuple[str, str, Callable]] = []
 
 
-def route(method: str, path: str):
+def route(method: str, path: str, raw_body: bool = False):
+    """raw_body: the handler reads the request body itself (a binary upload), so none is parsed here."""
     def deco(fn):
         async def handler(request: web.Request, ctx) -> web.Response:
             app = get_app(ctx)
             try:
                 body: dict = {}
-                if method in ("POST", "PUT", "PATCH"):
+                if method in ("POST", "PUT", "PATCH") and not raw_body:
                     try:
                         body = await request.json() if request.can_read_body else {}
                     except (ValueError, UnicodeDecodeError):
@@ -440,9 +440,13 @@ async def get_image_file(app, request, body):
     if size > MAX_IMAGE_BYTES:
         raise ApiError(413, "too_large", "That image is over 15 MB.")
     mime = "image/png" if real.suffix.lower() == ".png" else "image/jpeg"
-    data = real.read_bytes()
-    return 200, {"mime": mime, "bytes": len(data),
-                 "data_url": f"data:{mime};base64," + base64.b64encode(data).decode()}
+    return image_response(await asyncio.to_thread(real.read_bytes), mime)
+
+
+def image_response(data: bytes, mime: str) -> web.Response:
+    """The raw image bytes for api.raw() and a blob URL in the page (no base64 in JSON)."""
+    return web.Response(body=data, content_type=mime,
+                        headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"})
 
 
 @route("GET", "/images/{image_id}/analyses")
@@ -993,9 +997,11 @@ async def booth_actor(app, request, body):
     return "booth-owner", None
 
 
-@route("POST", "/halloween/portraits")
+@route("POST", "/halloween/portraits", raw_body=True)
+@owner_route("halloween")  # before the upload is read
 async def start_portrait(app, request, body):
-    from .portrait import clean_photo, clear_inputs
+    from .portrait import clean_photo, clear_inputs, read_booth_form
+    body = await read_booth_form(request)
     uid, denied = await booth_actor(app, request, body)
     if denied is not None:
         return denied
@@ -1008,7 +1014,7 @@ async def start_portrait(app, request, body):
     chart_xray = opt(body, "xray_image_id")
     if pid != "booth" and not app.patient(pid).get("consent", {}).get("halloween"):
         raise ApiError(403, "consent_required", "This patient has not agreed to Halloween portraits.")
-    face = await asyncio.to_thread(clean_photo, need(body, "face"))
+    face = await asyncio.to_thread(clean_photo, need(body, "face", bytes))
     xray = None
     if chart_xray:
         if pid == "booth" or body.get("xray"):
@@ -1053,8 +1059,7 @@ async def portrait_file(app, request, body):
     path = app.engine.run_dir(item["run_id"]) / "print.jpg"
     if not path.is_file():
         raise ApiError(404, "file_missing", "The portrait file is missing.")
-    data = base64.b64encode(path.read_bytes()).decode("ascii")
-    return web.json_response({"data_url": "data:image/jpeg;base64," + data}, headers={"Cache-Control": "no-store"})
+    return image_response(await asyncio.to_thread(path.read_bytes), "image/jpeg")
 
 
 @route("GET", "/halloween")

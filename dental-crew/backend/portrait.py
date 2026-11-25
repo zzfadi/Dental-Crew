@@ -1,6 +1,4 @@
 """Render a bounded, model-authored face-paint design onto the submitted photograph."""
-import base64
-import binascii
 import io
 import math
 import re
@@ -11,13 +9,53 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps, Unidentifie
 from .core import ApiError
 
 
+#: Bytes per uploaded image: the old 2,000,000-character base64 cap, as raw bytes.
+MAX_UPLOAD = 1_500_000
+_FORM_FIELDS = ("user_id", "look", "patient_id", "xray_image_id", "consent", "provider_notice_ack")
+_MAX_FIELD = 1000
+
+
+async def _read_part(part, cap: int, message: str) -> bytes:
+    data = bytearray()
+    while chunk := await part.read_chunk(65536):
+        data += chunk
+        if len(data) > cap:
+            raise ApiError(413, "too_large", message)
+    return bytes(data)
+
+
+async def read_booth_form(request) -> dict:
+    """The booth upload: multipart/form-data with raw JPEG parts face and xray (optional) and short
+    text fields. Each part is capped while it streams (the reader is not held to client_max_size)."""
+    if request.content_type != "multipart/form-data":
+        raise ApiError(400, "bad_request", "Send the booth photos as a form upload.")
+    if (request.content_length or 0) > 2 * MAX_UPLOAD + 64_000:
+        raise ApiError(413, "too_large", "Choose a smaller photo and try again.")
+    body: dict = {}
+    try:
+        reader = await request.multipart()
+        while (part := await reader.next()) is not None:
+            if not hasattr(part, "read_chunk") or part.name in body:
+                raise ApiError(400, "bad_request", "The booth form is not right.")
+            if part.name in ("face", "xray"):
+                body[part.name] = await _read_part(part, MAX_UPLOAD, "Choose a smaller photo and try again.")
+            elif part.name in _FORM_FIELDS:
+                body[part.name] = (await _read_part(part, _MAX_FIELD, "A form field is too long.")).decode("utf-8")
+            else:
+                raise ApiError(400, "bad_request", "The booth form is not right.")
+    except (ValueError, UnicodeDecodeError, AssertionError):
+        raise ApiError(400, "bad_request", "The booth form is not right.")
+    for flag in ("consent", "provider_notice_ack"):
+        body[flag] = body.get(flag) == "true"
+    return body
+
+
 def clean_photo(value):
-    if not isinstance(value, str) or len(value) > 2_000_000 or not value.startswith("data:image/jpeg;base64,"):
+    if not isinstance(value, bytes) or not value or len(value) > MAX_UPLOAD:
         raise ApiError(400, "bad_image", "Choose a smaller photo and try again.")
     try:
-        raw = base64.b64decode(value.split(",", 1)[1], validate=True)
-        return raster_photo(io.BytesIO(raw), ["JPEG"])
-    except (ValueError, OSError, binascii.Error, UnidentifiedImageError, Image.DecompressionBombError):
+        return raster_photo(io.BytesIO(value), ["JPEG"])
+    except (ValueError, OSError, UnidentifiedImageError, Image.DecompressionBombError):
         raise ApiError(400, "bad_image", "This image could not open. Choose another photo.")
 
 

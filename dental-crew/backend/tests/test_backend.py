@@ -3,7 +3,6 @@ gateway's python (skills/dental-crew-dev/SKILL.md):  <gateway python> -s -m unit
 from __future__ import annotations
 
 import asyncio
-import base64
 import copy
 import json
 import re
@@ -79,6 +78,21 @@ class Base(unittest.IsolatedAsyncioTestCase):
         kw = {"data": raw, "headers": {"Content-Type": "application/json"}} if raw is not None else (
             {"json": body} if body is not None else {})
         resp = await self.client.request(method, BASE + path, **kw)
+        if resp.content_type.startswith("image/"):  # a raw image route (api.raw in the page)
+            return resp.status, {"bytes": await resp.read(), "type": resp.content_type,
+                                 "cache": resp.headers.get("Cache-Control")}
+        return resp.status, await resp.json()
+
+    async def form(self, path, fields):
+        """A multipart upload, as the booth sends it: bytes go as JPEG file parts."""
+        from aiohttp import FormData
+        data = FormData()
+        for k, v in fields.items():
+            if isinstance(v, bytes):
+                data.add_field(k, v, filename=f"{k}.jpg", content_type="image/jpeg")
+            else:
+                data.add_field(k, "true" if v is True else "false" if v is False else str(v))
+        resp = await self.client.post(BASE + path, data=data)
         return resp.status, await resp.json()
 
     async def get(self, path):
@@ -223,7 +237,7 @@ class TestRoutes(Base):
         _, img = await self.get("/images/IMG-001")
         self.assertEqual(img["license"], "CC-BY-3.0")
         _, f = await self.get("/images/IMG-001/file")
-        self.assertTrue(f["data_url"].startswith("data:image/jpeg;base64,"))
+        self.assertEqual((f["type"], f["bytes"][:3], f["cache"]), ("image/jpeg", b"\xff\xd8\xff", "no-store"))
         _, hw = await self.get("/halloween")
         self.assertTrue(hw["items"][0]["svg"].lstrip().startswith("<"))
         self.assertEqual(hw["consent_patients"], ["P-002", "P-009"])
@@ -862,9 +876,8 @@ class TestImageFiles(Base):
             self.assertIn(kind if kind != "photo" else "photo/", img["image"]["path"])
             s, f = await self.get(f"/images/{iid}/file")
             self.assertEqual(s, 200, (iid, f))
-            raw = base64.b64decode(f["data_url"].split(",", 1)[1])
             want = (TEST_DATA / img["image"]["path"][len("test-data/"):]).read_bytes()
-            self.assertEqual((f["mime"], raw[:3], raw), ("image/jpeg", b"\xff\xd8\xff", want), iid)
+            self.assertEqual((f["type"], f["bytes"]), ("image/jpeg", want), iid)
 
 
 class TestDWire(Base):

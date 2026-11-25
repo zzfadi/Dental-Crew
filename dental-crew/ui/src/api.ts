@@ -5,6 +5,8 @@ import type * as T from './types'
 export const BASE = '/api/apps/dental-crew'
 export type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
 export type Transport = (method: Method, path: string, body?: unknown) => Promise<unknown>
+// Binary answers and bodies (images): api.raw() in the dashboard, so no image goes through JSON.
+export type RawTransport = (method: Method, path: string, body?: BodyInit) => Promise<Response>
 
 export class ApiError extends Error {
   constructor(public status: number, message: string, public code: string, public details?: unknown) { super(message) }
@@ -33,8 +35,9 @@ const q = (o: Record<string, string | boolean | undefined | null>) => {
   return s ? `?${s}` : ''
 }
 
-export function makeClient(t: Transport) {
+export function makeClient(t: Transport, raw: RawTransport) {
   const g = <R>(p: string) => t('GET', p) as Promise<R>
+  const blob = (p: string) => raw('GET', p).then(r => r.blob())
   const w = <R>(m: Method, p: string, b?: unknown) => t(m, p, b) as Promise<R>
   return {
     health: () => g<T.Health>('/health'),
@@ -52,7 +55,7 @@ export function makeClient(t: Transport) {
     patchAppointment: (id: string, b: { user_id: string; status: string }) => w<{ appointment: T.Appointment }>('PATCH', `/appointments/${id}`, b),
     plans: (patient_id: string) => g<{ treatment_plans: T.Plan[]; estimate_note: string }>(`/treatment-plans${q({ patient_id })}`),
     image: (id: string) => g<T.ImageDetail>(`/images/${id}`),
-    imageFile: (id: string) => g<{ mime: string; bytes: number | null; data_url: string }>(`/images/${id}/file`),
+    imageFile: (id: string) => blob(`/images/${id}/file`),
     analyses: (id: string) => g<{ analyses: { analysis: T.Analysis; findings: T.Finding[] }[] }>(`/images/${id}/analyses`),
     acceptFinding: (id: string, user_id: string) => w<{ finding: T.Finding }>('POST', `/findings/${id}/accept`, { user_id }),
     rejectFinding: (id: string, user_id: string, reason?: string) => w<{ finding: T.Finding }>('POST', `/findings/${id}/reject`, { user_id, reason: reason || undefined }),
@@ -77,9 +80,13 @@ export function makeClient(t: Transport) {
     acceptMessage: (id: string, user_id: string, body?: string) => w<{ message: T.Message }>('POST', `/messages/${id}/accept`, { user_id, body }),
     rejectMessage: (id: string, user_id: string) => w<{ message: T.Message }>('POST', `/messages/${id}/reject`, { user_id }),
     halloween: () => g<{ items: T.HalloweenItem[]; consent_patients: string[] }>('/halloween'),
-    startPortrait: (body: { user_id: string; face: string; xray?: string; patient_id?: string; xray_image_id?: string; look: string; consent: boolean; provider_notice_ack: boolean }) =>
-      w<{ run: T.Run }>('POST', '/halloween/portraits', body),
-    portraitFile: (id: string) => g<{ data_url: string }>(`/halloween/${id}/portrait`),
+    // The booth upload: a multipart form with the JPEGs as raw parts (backend portrait.read_booth_form).
+    startPortrait: (body: { user_id: string; face: Blob; xray?: Blob; patient_id?: string; xray_image_id?: string; look: string; consent: boolean; provider_notice_ack: boolean }) => {
+      const form = new FormData()
+      for (const [k, v] of Object.entries(body)) if (v !== undefined) v instanceof Blob ? form.append(k, v, `${k}.jpg`) : form.append(k, String(v))
+      return raw('POST', '/halloween/portraits', form).then(r => r.json() as Promise<{ run: T.Run }>)
+    },
+    portraitFile: (id: string) => blob(`/halloween/${id}/portrait`),
     keepHalloween: (id: string, user_id: string) => w('POST', `/halloween/${id}/accept`, { user_id }),
     discardHalloween: (id: string, user_id: string) => w('POST', `/halloween/${id}/reject`, { user_id }),
     reseed: (user_id: string) => w<{ ok: boolean; backup: string }>('POST', '/admin/reseed', { user_id, confirm: 'RESEED' }),
@@ -90,7 +97,12 @@ export type Client = ReturnType<typeof makeClient>
 // Real transport over useAppApi() get/post/put/patch/del (V0.4-SPEC section 8: no request()).
 export interface HostApi {
   get<R>(p: string): Promise<R>; post<R>(p: string, b?: unknown): Promise<R>; put<R>(p: string, b?: unknown): Promise<R>
-  patch<R>(p: string, b?: unknown): Promise<R>; del<R>(p: string): Promise<R>
+  patch<R>(p: string, b?: unknown): Promise<R>; del<R>(p: string): Promise<R>; raw(p: string, init?: RequestInit): Promise<Response>
+}
+export function realRaw(api: HostApi): RawTransport {
+  return async (method, path, body) => {
+    try { return await api.raw(BASE + path, { method, body }) } catch (e) { throw toApiError(e) }
+  }
 }
 export function realTransport(api: HostApi): Transport {
   return async (method, path, body) => {
