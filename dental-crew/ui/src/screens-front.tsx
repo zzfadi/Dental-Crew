@@ -245,7 +245,7 @@ export function About() {
     <div className="dc-stack dc-about">
       <Card className="dc-card">
         <h3 className="dc-h3">What this is</h3>
-        <p>A demo front office for a made-up dental practice. Kiro's agent reads images and drafts notes. People decide. The app only shows, asks and records who accepted what.</p>
+        <p>A front office demo that holds your practice's data. It starts empty; any test data is synthetic. Kiro reads images and drafts notes. People decide. The app only shows, asks and records who accepted what.</p>
         <FactLine />
         <p className="dc-demo-roles-p"><strong>{DEMO_ROLES}.</strong> “You are” in the header is a picker for the demo. Anyone can pick any person. There is no login.</p>
       </Card>

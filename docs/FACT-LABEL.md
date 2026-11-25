@@ -54,7 +54,7 @@ Image licenses: CC-BY-4.0 135, CC0-1.0 7, CC-BY-3.0 2, CC-BY-2.0 2. Source boxes
 
 ## Results
 
-From `dental-crew/reports/batch/SUMMARY.md` (one run, 15 images):
+From `test-data/practice/batch/SUMMARY.md` (one 0.3 run, 15 images; the saved reads are now test data):
 
 | check | result | how strong |
 |---|---|---|

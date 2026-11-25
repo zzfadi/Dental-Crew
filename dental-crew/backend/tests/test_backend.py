@@ -1215,7 +1215,7 @@ class TestFix034(Base):
         self.assertNotIn("dependencies", m)
         self.assertEqual(set(m["contributes"]), {"fileMenuItems"})
         self.assertNotIn("events", m["permissions"])
-        self.assertEqual((m["permissions"]["network"], m["permissions"]["jobs"], m["version"]), (False, True, "0.4.0"))
+        self.assertEqual((m["permissions"]["network"], m["permissions"]["jobs"], m["version"]), (False, True, "0.4.1"))
         self.assertFalse(AppManifest.from_json_file(APP_ROOT / "app.json").contributes.commands)
         self.assertEqual(set(engine.AGENT_FOR.values()), {"reader-vision", "reader-text"})
         self.assertFalse((APP_ROOT / "backend" / "mcp_server.py").exists())
