@@ -1,4 +1,4 @@
-// Mock adapter (docs/API.md §8, V0.4-SPEC sections 1, 4, 5, 7, 8): the same routes, answered from the bundled
+// Mock adapter (docs/CONTRACT.md, V0.4-SPEC sections 1, 4, 5, 7, 8): the same routes, answered from the bundled
 // fixture in memory. Writes change memory only. Flags: &fail=<route>, &slow=1, &runfail=<run error code>,
 // &startfail=<HTTP error code> (POST /runs answers it), &runslow=1 (runs take about 12 s),
 // &degraded=1 (health ok:false), &pollfail=1 (first GET /runs fails), &notowner=1 (debug routes and config PUT answer 403 owner_only),
@@ -337,6 +337,8 @@ const routes: [Method, RegExp, H][] = [
     return { run: pub(run) }
   }],
   ['GET', /^\/runs$/, (_m, _b, q) => {
+    const g = globalThis as unknown as { __runsGets?: number }
+    g.__runsGets = (g.__runsGets ?? 0) + 1 // mock only: lets the harness count run-store fetches
     if (flag('pollfail') === '1' && !pollFailed) { pollFailed = true; throw err(503, 'mock_poll_failure', 'Could not reach the backend.') }
     const limit = Math.min(Math.max(Number(q.get('limit') ?? 20) || 20, 1), 100) // contract: 1-100, default 20
     const runs = [...st().runs.values()].map(tick).filter(r => !q.get('patient_id') || r.patient_id === q.get('patient_id')).filter(r => !q.get('state') || r.state === q.get('state'))

@@ -20,11 +20,11 @@ Source: [FDA Digital Health Policy Navigator, Step 6](https://www.fda.gov/medica
 ## How it works
 
 - There is no model of its own. There is no trained dental model.
-- The Crew agent `dental-analyst` opens the image with its `read` tool.
+- The app's backend runs a hidden AI turn on a backend-only agent. The model gets the image by its full path.
 - The agent's own vision model looks at the image.
 - The skill `dental-image-analysis` tells the model what to write.
 - The output is one JSON result (see `docs/CONTRACT.md`) and a short summary.
-- Images go to the model provider your Crew agent uses. They leave this machine.
+- Images go to the model provider Kiro Crew uses for that turn. They leave this machine.
 - Check which provider that is before you use any real image.
 
 ## Test data

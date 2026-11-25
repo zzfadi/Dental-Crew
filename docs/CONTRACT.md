@@ -48,7 +48,7 @@ Wording: "findings for dentist review", never "diagnosis". Halloween/fun content
 
 ## App routes (0.4)
 
-Base `/api/apps/dental-crew`. Design: `docs/design/V0.4-SPEC.md` sections 1, 4, 5 and 8. `docs/API.md` still describes 0.3.4; where it differs, this file and the spec win.
+Base `/api/apps/dental-crew`. Design: `docs/design/V0.4-SPEC.md` sections 1, 4, 5 and 8. `docs/API.md` now only points here.
 
 | method | path | note |
 |---|---|---|

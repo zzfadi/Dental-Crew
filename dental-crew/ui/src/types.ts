@@ -1,4 +1,4 @@
-// Shapes from docs/API.md §1. Only the fields the UI reads are typed.
+// Shapes from docs/CONTRACT.md (0.3.4 shapes: git show de4d2e0:docs/API.md). Only the fields the UI reads are typed.
 export type Conf = 'low' | 'medium' | 'high'
 export interface ToothRef { tooth: string | null; tooth_universal?: string | null }
 export interface Alert { kind: string; text: string; severity: string }

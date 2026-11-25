@@ -89,6 +89,13 @@ export async function v04Checks({ open, text, rec, OUT, results, UI, SCREENS, RU
     rec('run_store_survives_screen_change', !!id && back[0] === id && live(back[1]), `id=${id} back=${back}`)
     rec('run_store_survives_leaving_page', away && again[0] === id && live(again[1]), `again=${again}`)
     rec('run_store_run_finishes_after_coming_back', end === 'succeeded' && t.includes('Done') && t.includes('Current'), `end=${end}`) }
+  // Join: a window focus and a route change each refetch GET /runs (no live run, so the 30 s poll is not the cause).
+  { const p = await open('mock=1', 'today'); await p.waitForTimeout(600)
+    const n = () => p.evaluate(() => window.__runsGets ?? 0)
+    const c0 = await n(); await p.evaluate(() => window.dispatchEvent(new Event('focus'))); await p.waitForTimeout(400)
+    const c1 = await n(); await p.evaluate(() => { window.location.hash = '#/patients' }); await p.waitForTimeout(600)
+    const c2 = await n(); await p.close()
+    rec('run_store_refetch_on_focus_and_route_change', c0 >= 1 && c1 === c0 + 1 && c2 >= c1 + 1, `mount=${c0} after_focus=${c1} after_route=${c2}`) }
   { const p = await open('mock=1', 'imaging/IMG-001')
     await startRead(p); await p.waitForTimeout(500)
     await p.evaluate(() => { window.location.hash = '#/today' }); await p.waitForTimeout(RUN_WAIT)

@@ -120,7 +120,8 @@ def set_root(ctx, root) -> None:
     p.write_text(json.dumps({"test_data_root": str(root)}, indent=2) + "\n")
 
 
-def build_http_app(routes, ctx) -> web.Application:
+def build_http_app(routes, ctx, before=()) -> web.Application:
+    """*before*: (method, path, handler) routes added first, e.g. a stand-in for a gateway route."""
     table = []
     for r in routes:
         fields = _route_fields(r)
@@ -145,6 +146,8 @@ def build_http_app(routes, ctx) -> web.Application:
         return web.json_response({"error": "not found"}, status=404)
 
     http = web.Application()
+    for method, path, handler in before:
+        http.router.add_route(method, path, handler)
     http.router.add_route("*", "/api/apps/dental-crew/{path:.*}", dispatch)
     return http
 

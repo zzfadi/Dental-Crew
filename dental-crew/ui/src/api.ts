@@ -1,4 +1,4 @@
-// API client for docs/API.md §3 and V0.4-SPEC section 4. Same functions for the real backend and the
+// API client for docs/CONTRACT.md (App routes) and V0.4-SPEC section 4. Same functions for the real backend and the
 // mock adapter: only the transport differs.
 import type * as T from './types'
 
