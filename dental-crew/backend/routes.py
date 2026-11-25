@@ -532,6 +532,14 @@ async def start_run(app, request, body):
         raise ApiError(400, "bad_request",
                        "Ask in plain words: letters, numbers, spaces and . , ? ! ' - # ( ) : % & +, no file names or paths.",
                        field="question")
+    # The gateway's prompt-injection screen (K apps/untrusted_text_sdk.py:59), after the allowlist.
+    # An older host or a ctx without ctx.untrusted keeps the checks above only.
+    untrusted = getattr(app.ctx, "untrusted", None)
+    if question and untrusted is not None and untrusted.flagged(question):
+        untrusted.record_dropped(f"{action}_question", session_key=str(uid), sample=question)
+        raise ApiError(400, "question_refused",
+                       "That question reads like an instruction to the AI. Ask about the chart in plain words.",
+                       field="question")
 
     def own_image(iid):
         ipid, img = app.find_image(iid)

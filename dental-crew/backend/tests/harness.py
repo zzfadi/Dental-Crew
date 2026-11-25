@@ -104,15 +104,37 @@ class FakeOwner:
         return web.json_response({"error": "owner only", "code": "owner_only"}, status=403)
 
 
-def make_ctx(data_dir: Path, jobs: bool = True):
-    """A fake ctx with the host's real JobSDK on its own data folder (as /tmp/v04-probe/p1)."""
+def fake_untrusted():
+    """ctx.untrusted with the host's real screen, neutralizer and fence; record_dropped only lists,
+    so a test never writes the owner's security event log."""
+    from kiro_crew.apps.untrusted_text_sdk import UntrustedTextSDK
+
+    class FakeUntrusted(UntrustedTextSDK):
+        __slots__ = ("dropped",)
+
+        def __init__(self):
+            super().__init__("dental-crew")
+            self.dropped: list[dict] = []
+
+        def record_dropped(self, surface, *, session_key="", sample=""):
+            self.dropped.append({"surface": surface, "session_key": session_key, "sample": sample})
+
+    return FakeUntrusted()
+
+
+def make_ctx(data_dir: Path, jobs: bool = True, untrusted: bool = True):
+    """A fake ctx with the host's real JobSDK on its own data folder (as /tmp/v04-probe/p1).
+    untrusted=False is an older host with no ctx.untrusted."""
     from kiro_crew.apps.job_sdk import JobSDK
 
     data_dir = Path(data_dir)
-    return SimpleNamespace(name="dental-crew", data_dir=data_dir, storage=FakeStorage(data_dir),
-                           audit=FakeAudit(), scrub=FakeScrub(), health=FakeHealth(), turns=FakeTurns(),
-                           job=JobSDK("dental-crew", data_dir) if jobs else None, require_owner=FakeOwner(),
-                           logger=logging.getLogger("test.dental-crew"), config={})
+    ctx = SimpleNamespace(name="dental-crew", data_dir=data_dir, storage=FakeStorage(data_dir),
+                          audit=FakeAudit(), scrub=FakeScrub(), health=FakeHealth(), turns=FakeTurns(),
+                          job=JobSDK("dental-crew", data_dir) if jobs else None, require_owner=FakeOwner(),
+                          logger=logging.getLogger("test.dental-crew"), config={})
+    if untrusted:
+        ctx.untrusted = fake_untrusted()
+    return ctx
 
 
 def set_root(ctx, root) -> None:
