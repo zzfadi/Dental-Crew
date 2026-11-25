@@ -359,7 +359,11 @@ const routes: [Method, RegExp, H][] = [
       .sort((a, b) => b.t0 - a.t0).slice(0, limit)
     return { runs: runs.map(pub) }
   }],
-  ['GET', /^\/runs\/([^/]+)$/, m => ({ run: pub(tick(need(st().runs.get(m[1]), 'run'))) })],
+  ['GET', /^\/runs\/([^/]+)$/, m => {
+    const g = globalThis as unknown as { __runGets?: number }
+    g.__runGets = (g.__runGets ?? 0) + 1 // mock only: counts live-run polls
+    return { run: pub(tick(need(st().runs.get(m[1]), 'run'))) }
+  }],
   ['POST', /^\/runs\/([^/]+)\/cancel$/, m => {
     const r = tick(need(st().runs.get(m[1]), 'run'))
     if (['succeeded', 'failed', 'cancelled'].includes(r.state)) throw err(409, 'conflict', 'This run already finished.', { state: r.state })

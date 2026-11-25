@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react"
 // Screenshot harness only: stand-ins for @kirocrew/app-sdk hooks. Every API call answers 404,
 // as when the backend is not installed, so the page shows its "backend did not answer" card.
 // 0.4: the shim has get/post/put/patch/del and no request(), so a request() call in src fails the checks.
@@ -25,6 +26,15 @@ const api = {
 }
 const w = window as unknown as { __chat: unknown[]; __toasts: string[]; __badge: number }
 w.__chat = []; w.__toasts = []
+// useAppInfo().active: ?noactive=1 is an older host (no flag); window.__setActive(false) hides the app surface.
+const listeners = new Set<() => void>()
+let active: boolean | undefined = new URLSearchParams(window.location.search).get('noactive') === '1' ? undefined : true
+;(window as unknown as { __setActive: (v: boolean) => void }).__setActive = v => { active = v; listeners.forEach(f => f()) }
+export const useAppInfo = () => {
+  const [, force] = useState(0)
+  useEffect(() => { const f = () => force(n => n + 1); listeners.add(f); return () => { listeners.delete(f) } }, [])
+  return { name: 'dental-crew', version: 'harness', permissions: {}, active }
+}
 export const useAppApi = () => api
 export const useTheme = () => ({ mode: theme, accent: '', colorTheme: 'default' })
 export const useNotify = () => (m: string) => { w.__toasts.push(m) }
