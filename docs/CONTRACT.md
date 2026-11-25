@@ -119,7 +119,7 @@ Every error body is `{"error": "<plain sentence>", "code": "<code>", "details"?:
 | status | codes |
 |---|---|
 | 400 | `bad_request`, `missing_field`, `notice_not_acknowledged`, `too_long`, `question_refused` (a question `ctx.untrusted.flagged()` catches), `image_not_patient`, `item_not_patient`, `item_not_planned`, `not_in_manifest`, `bad_type`, `bad_image`, `outside_test_data`, `unknown_user` |
-| 403 | `role_not_allowed` (a demo role rule, not access control), `consent_required`, `owner_only` (the host's own response from `ctx.require_owner`: run start and cancel, every accept and reject, the booth routes, `/file-read` and the debug routes) |
+| 403 | `role_not_allowed` (a demo role rule, not access control), `consent_required`, `owner_only` (the host's own response from `ctx.require_owner`: run start and cancel, every accept and reject, `PATCH /claims/{id}` and `PATCH /messages/{id}` (they move or change signed work), the booth routes, `/file-read` and the debug routes) |
 | 404 | `not_found`, `file_missing` |
 | 409 | `run_in_progress` (`details.run_id`), `conflict`, `no_analysis`, `findings_pending`, `test_data_root_unset`, `already_attached`, `not_accepted` |
 | 413 | `too_large` |

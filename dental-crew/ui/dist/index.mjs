@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from "react";
-import { useAppApi, useChatLauncher, useNavBadge, useNotify, useTheme } from "@kirocrew/app-sdk";
+import { useAppApi, useAppInfo, useChatLauncher, useNavBadge, useNotify, useTheme } from "@kirocrew/app-sdk";
 import { Btn, Card, EmptyState, InfoTip, Input, MarkdownRenderer, PageHeader, SearchInput, SegmentedControl, Skeleton, StatCard, Toggle } from "@kirocrew/app-sdk/ui";
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 // src/api.ts
@@ -48,8 +48,9 @@ var q = (o) => {
 	const s = Object.entries(o).filter(([, v]) => v !== void 0 && v !== null && v !== "").map(([k, v]) => `${k}=${encodeURIComponent(String(v))}`).join("&");
 	return s ? `?${s}` : "";
 };
-function makeClient(t) {
+function makeClient(t, raw) {
 	const g = (p) => t("GET", p);
+	const blob = (p) => raw("GET", p).then((r) => r.blob());
 	const w = (m, p, b) => t(m, p, b);
 	return {
 		health: () => g("/health"),
@@ -73,7 +74,7 @@ function makeClient(t) {
 		patchAppointment: (id, b) => w("PATCH", `/appointments/${id}`, b),
 		plans: (patient_id) => g(`/treatment-plans${q({ patient_id })}`),
 		image: (id) => g(`/images/${id}`),
-		imageFile: (id) => g(`/images/${id}/file`),
+		imageFile: (id) => blob(`/images/${id}/file`),
 		analyses: (id) => g(`/images/${id}/analyses`),
 		acceptFinding: (id, user_id) => w("POST", `/findings/${id}/accept`, { user_id }),
 		rejectFinding: (id, user_id, reason) => w("POST", `/findings/${id}/reject`, {
@@ -109,14 +110,30 @@ function makeClient(t) {
 		}),
 		rejectMessage: (id, user_id) => w("POST", `/messages/${id}/reject`, { user_id }),
 		halloween: () => g("/halloween"),
-		startPortrait: (body) => w("POST", "/halloween/portraits", body),
-		portraitFile: (id) => g(`/halloween/${id}/portrait`),
+		startPortrait: (body) => {
+			const form = new FormData();
+			for (const [k, v] of Object.entries(body)) if (v !== void 0) v instanceof Blob ? form.append(k, v, `${k}.jpg`) : form.append(k, String(v));
+			return raw("POST", "/halloween/portraits", form).then((r) => r.json());
+		},
+		portraitFile: (id) => blob(`/halloween/${id}/portrait`),
 		keepHalloween: (id, user_id) => w("POST", `/halloween/${id}/accept`, { user_id }),
 		discardHalloween: (id, user_id) => w("POST", `/halloween/${id}/reject`, { user_id }),
 		reseed: (user_id) => w("POST", "/admin/reseed", {
 			user_id,
 			confirm: "RESEED"
 		})
+	};
+}
+function realRaw(api) {
+	return async (method, path, body) => {
+		try {
+			return await api.raw(BASE + path, {
+				method,
+				body
+			});
+		} catch (e) {
+			throw toApiError(e);
+		}
 	};
 }
 function realTransport(api) {
@@ -143,6 +160,9 @@ function flag(name) {
 }
 // src/mock-off.ts
 var mockTransport = async () => {
+	throw new ApiError(404, "Mock data is only in the test harness.", "not_found");
+};
+var mockRaw = async () => {
 	throw new ApiError(404, "Mock data is only in the test harness.", "not_found");
 };
 // src/shared.tsx
@@ -421,6 +441,19 @@ function useLoad(fn, deps) {
 		...state,
 		reload
 	};
+}
+function useObjectUrl(blob) {
+	const [url, setUrl] = useState(null);
+	useEffect(() => {
+		if (!blob) {
+			setUrl(null);
+			return;
+		}
+		const u = URL.createObjectURL(blob);
+		setUrl(u);
+		return () => URL.revokeObjectURL(u);
+	}, [blob]);
+	return url;
 }
 function Loaded({ s, rows, image, children }) {
 	if (s.error) return /* @__PURE__ */ jsx(ErrorCard, {
@@ -2462,7 +2495,12 @@ function Perio({ pc, people }) {
 }
 function useImageUrl(id) {
 	const { api } = useApp();
-	return useLoad(() => id ? api.imageFile(id) : Promise.resolve(null), [id]);
+	const s = useLoad(() => id ? api.imageFile(id) : Promise.resolve(null), [id]);
+	const url = useObjectUrl(s.data);
+	return {
+		...s,
+		data: url ? { url } : null
+	};
 }
 var altOf = (img, pid) => `${viewLabel(img)}, ${fmtDate(img.taken_on)}, ${pid ?? "unassigned"}`;
 function Thumb({ img, drafts, onOpen }) {
@@ -2474,7 +2512,7 @@ function Thumb({ img, drafts, onOpen }) {
 		onClick: onOpen,
 		children: [
 			f.data ? /* @__PURE__ */ jsx("img", {
-				src: f.data.data_url,
+				src: f.data.url,
 				alt: altOf(img, null)
 			}) : /* @__PURE__ */ jsx("span", {
 				className: "dc-thumb-ph",
@@ -2794,7 +2832,7 @@ function Imaging({ imageId }) {
 										})
 									]
 								}) : /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx(Viewer, {
-									url: file.data?.data_url ?? null,
+									url: file.data?.url ?? null,
 									alt: altOf(img, d.patient_id),
 									view,
 									setView,
@@ -2814,7 +2852,7 @@ function Imaging({ imageId }) {
 								}),
 								compare && !cmpFile.error && /* @__PURE__ */ jsxs("div", { children: [
 									/* @__PURE__ */ jsx(Viewer, {
-										url: cmpFile.data?.data_url ?? null,
+										url: cmpFile.data?.url ?? null,
 										alt: `Compare: ${compare}`,
 										view,
 										setView,
@@ -2940,7 +2978,7 @@ function Imaging({ imageId }) {
 												label: "Draft · AI"
 											}) : /* @__PURE__ */ jsx(Status, {
 												s: f.state,
-												label: `${f.state === "accepted" ? "Accepted" : "Rejected"} by ${nameOf(people, f.decided_by)}${f.decided_at ? ` ${fmtDate(f.decided_at)} ${fmtTime(f.decided_at)}` : ""}`
+												label: `${f.state === "accepted" ? "Accepted" : "Rejected"} by ${nameOf(people, f.decided_by)}${f.decided_at ? ` ${fmtDate(f.decided_at)} ${fmtTime(f.decided_at)}` : ""} · demo identity`
 											}),
 											f.seeded && /* @__PURE__ */ jsx("span", {
 												className: "dc-chip dc-seed",
@@ -3615,6 +3653,12 @@ function ChartXray({ pid, select, value }) {
 		}
 	});
 }
+function jpegBlob(dataUrl) {
+	const bin = atob(dataUrl.split(",", 2)[1] ?? "");
+	const bytes = new Uint8Array(bin.length);
+	for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+	return new Blob([bytes], { type: "image/jpeg" });
+}
 function Booth({ patients, done }) {
 	const { api, user, runs } = useApp();
 	const [face, setFace] = useState(""), [xray, setXray] = useState("");
@@ -3642,11 +3686,11 @@ function Booth({ patients, done }) {
 		try {
 			const result = await api.startPortrait({
 				user_id: user.id,
-				face,
+				face: jpegBlob(face),
 				look,
 				consent: ok,
 				provider_notice_ack: ok,
-				...xray && !pid ? { xray } : {},
+				...xray && !pid ? { xray: jpegBlob(xray) } : {},
 				...pid ? {
 					patient_id: pid,
 					xray_image_id: film
@@ -3779,15 +3823,16 @@ function Booth({ patients, done }) {
 function Print({ item }) {
 	const { api } = useApp();
 	const image = useLoad(() => api.portraitFile(item.id), [item.id]);
+	const url = useObjectUrl(image.data);
 	return /* @__PURE__ */ jsx(Loaded, {
 		s: image,
 		rows: 1,
-		children: (file) => /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsx("img", {
-			src: file.data_url,
+		children: () => url && /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsx("img", {
+			src: url,
 			alt: item.title || "Halloween portrait"
 		}), /* @__PURE__ */ jsx("a", {
 			download: "pumpkin-parlour.jpg",
-			href: file.data_url,
+			href: url,
 			children: "Download portrait"
 		})] })
 	});
@@ -4292,7 +4337,7 @@ function DentalPage() {
 		let off = false;
 		(async () => {
 			const mock = flag("mock") === "1";
-			const api = mock ? makeClient(mockTransport) : makeClient(realTransport(appApi));
+			const api = mock ? makeClient(mockTransport, mockRaw) : makeClient(realTransport(appApi), realRaw(appApi));
 			let health = null;
 			try {
 				health = await api.health();
@@ -4334,11 +4379,24 @@ function DentalPage() {
 	const refreshBadge = useCallback(() => {
 		ready?.api.counts().then((c) => setBadge(c.findings_draft + c.claims_draft + c.messages_draft), () => void 0);
 	}, [ready, setBadge]);
+	const appActive = useAppInfo()?.active !== false;
+	const [visible, setVisible] = useState(() => document.visibilityState !== "hidden");
 	useEffect(() => {
+		const f = () => setVisible(document.visibilityState !== "hidden");
+		document.addEventListener("visibilitychange", f);
+		return () => document.removeEventListener("visibilitychange", f);
+	}, []);
+	const polling = appActive && visible;
+	useEffect(() => {
+		if (!polling) return;
 		refreshBadge();
 		const h = setInterval(refreshBadge, 3e4);
 		return () => clearInterval(h);
-	}, [refreshBadge, hash]);
+	}, [
+		refreshBadge,
+		hash,
+		polling
+	]);
 	const [runList, setRunList] = useState([]);
 	const [runsLoaded, setRunsLoaded] = useState(false);
 	const [runsErr, setRunsErr] = useState(null);
@@ -4368,13 +4426,37 @@ function DentalPage() {
 		window.addEventListener("focus", f);
 		return () => window.removeEventListener("focus", f);
 	}, [fetchRuns]);
-	const anyLive = runList.some(isLive);
+	const liveIds = runList.filter(isLive).map((r) => r.id).join(" ");
+	const fetchLive = useCallback(async () => {
+		if (!ready || !liveIds) return;
+		const id = ++seq.current;
+		try {
+			const got = await Promise.all(liveIds.split(" ").map((rid) => ready.api.run(rid).then((x) => x.run)));
+			if (id !== seq.current) return;
+			setRunList((l) => l.map((x) => got.find((g) => g.id === x.id) ?? x));
+			setRunsErr(null);
+		} catch (e) {
+			if (id === seq.current) setRunsErr(toApiError(e));
+		}
+	}, [ready, liveIds]);
+	const wasPolling = useRef(polling);
 	useEffect(() => {
+		if (polling && !wasPolling.current) fetchRuns();
+		wasPolling.current = polling;
+	}, [polling, fetchRuns]);
+	useEffect(() => {
+		if (!polling) return;
 		const h = setInterval(() => {
-			if (anyLive || document.visibilityState === "visible") fetchRuns();
-		}, anyLive ? 3e3 : 3e4);
+			if (liveIds) fetchLive();
+			else fetchRuns();
+		}, liveIds ? 3e3 : 3e4);
 		return () => clearInterval(h);
-	}, [anyLive, fetchRuns]);
+	}, [
+		polling,
+		liveIds,
+		fetchLive,
+		fetchRuns
+	]);
 	useEffect(() => {
 		let changed = false;
 		for (const r of runList) {

@@ -893,6 +893,7 @@ async def reject_claim(app, request, body):
 
 
 @route("PATCH", "/claims/{claim_id}")
+@owner_route("signed_change")
 async def patch_claim(app, request, body):
     uid, _ = app.user(body)
     status = need(body, "status")
@@ -923,6 +924,7 @@ async def list_messages(app, request, body):
 
 
 @route("PATCH", "/messages/{message_id}")
+@owner_route("signed_change")
 async def patch_message(app, request, body):
     uid, _ = app.user(body)
     text, status = opt(body, "body"), opt(body, "status")

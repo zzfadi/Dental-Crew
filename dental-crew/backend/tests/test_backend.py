@@ -1533,6 +1533,8 @@ class TestOwnerGate(Base):
           for kind in ("findings", "notes", "claims", "messages", "halloween") for verb in ("accept", "reject")],
         ("POST", "/halloween/portraits", {"look": "Lantern keeper"}, "halloween"),
         ("GET", "/halloween/X-none/portrait", None, "halloween"),
+        ("PATCH", "/claims/X-none", {"status": "sent"}, "signed_change"),  # moves a signed claim
+        ("PATCH", "/messages/X-none", {"status": "sent"}, "signed_change"),  # sends or edits a signed message
     ]
 
     async def each(self):
