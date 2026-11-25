@@ -21,7 +21,7 @@ export interface Plan { id: string; patient_id: string; status: string; created_
 export interface Claim { id: string; patient_id: string; plan_item_ids: string[]; carrier: string; status: string; packet_path?: string | null; updated_on: string; patient_name?: string; packet_state?: string | null; payer_note?: string; amount_billed?: number }
 export interface Packet { state: string; markdown: string; run_id: string | null; created_at: string; accepted_by: string | null; accepted_at: string | null }
 export interface Message { id: string; patient_id: string; kind: string; channel: string; status: string; due: string; body: string; draft_from?: string | null; patient_name?: string; state?: string }
-export interface HalloweenItem { id: string; patient_id: string; status: string; title: string | null; caption: string | null; poem: string | null; costume: string | null; svg: string | null; content_path?: string | null; svg_path?: string | null }
+export interface HalloweenItem { portrait?: boolean; run_id?: string; id: string; patient_id: string; status: string; title: string | null; caption: string | null; poem: string | null; costume: string | null; svg: string | null; content_path?: string | null; svg_path?: string | null }
 export interface ResultFinding extends ToothRef { finding: string; confidence: Conf; location_note?: string }
 export interface AnalysisResult { image_path: string; image_type: string; findings: ResultFinding[]; notes_considered: string[]; follow_ups: string[]; disclaimer: string }
 export interface Analysis { id: string; image_id: string; patient_id: string | null; source: string; run_id: string | null; created_at: string; result: AnalysisResult; finding_ids: string[]; review: string }
@@ -30,7 +30,7 @@ export type Action = 'analyze_image' | 'draft_claim_packet' | 'draft_note' | 'dr
 export type RunState = 'queued' | 'running' | 'saving' | 'succeeded' | 'failed' | 'cancelled'
 // Run record v2 (V0.4-SPEC section 1).
 export interface Run {
-  v?: 2; id: string; action: Action; state: RunState; patient_id: string; image_id: string | null
+  portrait?: { look: string; xray: boolean }; v?: 2; id: string; action: Action; state: RunState; patient_id: string; image_id: string | null
   target?: { claim_id?: string | null; message_id?: string | null; compare_image_id?: string | null } | null
   question?: string | null; created_by?: string; created_at: string; started_at?: string | null; finished_at?: string | null
   job_id?: string | null; runner?: string; model?: string | null; session_key?: string | null; provider_notice_ack?: boolean

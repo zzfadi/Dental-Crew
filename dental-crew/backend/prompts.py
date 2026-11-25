@@ -110,6 +110,13 @@ def build_prompt(app, run: dict, run_dir: Path) -> str:
 
 def _build(app, run: dict, run_dir: Path) -> str:
     a, rid = run["action"], run["id"]
+    if a == "halloween" and run.get("portrait"):
+        lines = [f"Run id: {rid}. Use the halloween-content skill, Portrait booth mode. Consent and provider notice confirmed.",
+                 opened("Face photograph", run_dir / "face.jpg")]
+        if run["portrait"]["xray"]:
+            lines.append(opened("X-ray reference", run_dir / "xray.jpg"))
+        return "\n".join([*lines, SEE_RULE, "Design this look: " + run["portrait"]["look"] + ".",
+                          reply_rule("the portrait paint-layer object from the skill, or its issue object")])
     if a == "analyze_image":
         _, img = app.find_image(run["image_id"])
         patient = app.patient(run["patient_id"])

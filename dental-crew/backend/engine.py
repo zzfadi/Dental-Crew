@@ -25,7 +25,7 @@ from .store import make_findings, now_iso, review_of
 # (K apps/agent_turn_sdk.py:114-139), so the turn follows the gateway's approval mode.
 # 0.4.2: note, post-op and ask run on reader-lite, whose agent file pins claude-haiku-5.5. ctx.turns
 # reads no apps.<name>.model (its sessions carry no app_name), so the pin is how the backend picks it.
-AGENT_FOR = {"analyze_image": "reader-vision", "halloween": "reader-vision",
+AGENT_FOR = {"analyze_image": "reader-vision", "halloween": "pumpkin-artist",
              "draft_claim_packet": "reader-text",
              "draft_note": "reader-lite", "draft_post_op": "reader-lite", "ask": "reader-lite"}
 LITE = ("draft_note", "draft_post_op", "ask")  # short text turns: everything is inline in the message
@@ -98,6 +98,8 @@ def runner_for(action: str) -> str:
 
 def live_key(run: dict) -> str:
     """One live run per (target, action): the claim, message, image or (ask) patient."""
+    if run.get("portrait"):
+        return f"portrait-{run['created_by']}"
     t = run.get("target") or {}
     target = t.get("claim_id") or t.get("message_id") or run.get("image_id") or run.get("patient_id")
     return f"{target}-{run['action']}"
@@ -239,6 +241,9 @@ class Engine:
             if run is None or run["state"] not in only_if:
                 return None
             run.update(fields)
+            if run.get("portrait") and run["state"] not in LIVE:
+                from .portrait import clear_inputs
+                clear_inputs(self.run_dir(run_id))
             self.store.put("runs", runs)
             return run
 
@@ -306,7 +311,21 @@ class Engine:
             await self._fail(run_id, "no_output")
             return
         action = run["action"]
-        if action == "ask":
+        print_bytes = None
+        if run.get("portrait"):
+            from .portrait import check_design, render
+            problem = check_design(block)
+            if problem:
+                await self._fail(run_id, "invalid_output", problem)
+                return
+            try:
+                print_bytes = await asyncio.to_thread(render, self.run_dir(run_id), block)
+            except (OSError, ValueError):
+                await self._fail(run_id, "invalid_output", "The portrait could not be printed. Try again.")
+                return
+            payload = dict(title=block["title"], caption=block["caption"], poem=None, costume=None, svg=None)
+            bad = None
+        elif action == "ask":
             bad = check_answer(block)
             payload = block
         else:
@@ -321,6 +340,19 @@ class Engine:
             runs = self.store.get("runs")
             if runs[run_id]["state"] != "saving":
                 return
+            if print_bytes is not None:
+                directory = self.run_dir(run_id)
+                try:
+                    tmp = directory / "print.part"
+                    tmp.write_bytes(print_bytes)
+                    tmp.replace(directory / "print.jpg")
+                except OSError:
+                    from .portrait import clear_inputs
+                    clear_inputs(directory)
+                    runs[run_id].update(state="failed", finished_at=now_iso(),
+                                        error={"code": "storage_error", "message": "Could not save the portrait."})
+                    self.store.put("runs", runs)
+                    return
             if action == "ask":
                 text = payload["answer"].rstrip()
                 output = {"kind": "answer", "text": text if text.endswith(DEMO_LINE) else f"{text}\n\n{DEMO_LINE}"}
@@ -328,6 +360,9 @@ class Engine:
                 output = self._store_output(runs[run_id], payload)
             runs[run_id].update(state="succeeded", finished_at=now_iso(), output=output)
             self.store.put("runs", runs)
+            if run.get("portrait"):
+                from .portrait import clear_inputs
+                clear_inputs(self.run_dir(run_id))
 
     def _store_output(self, run: dict, payload: dict) -> dict:
         """Every output is a draft; a person accepts it (findings, notes, messages, packets, cards)."""
@@ -383,6 +418,8 @@ class Engine:
                       "content_path": None, "svg_path": None,
                       **{k: payload[k] for k in ("title", "caption", "poem", "costume", "svg")},
                       "run_id": run["id"], "decided_by": None, "decided_at": None}
+        if run.get("portrait"):
+            items[hid]["portrait"] = True
         s.put("halloween", items)
         return {"kind": "halloween", "id": hid}
 
@@ -411,6 +448,9 @@ class Engine:
             runs = self.store.get("runs")
             flipped = dropped = 0
             for run in list(runs.values()):
+                if run.get("portrait"):
+                    from .portrait import clear_inputs
+                    clear_inputs(self.run_dir(run["id"]))
                 if run["state"] in LIVE:
                     run.update(state="failed", finished_at=now_iso(),
                                error={"code": "interrupted", "message": MESSAGES["interrupted"]})

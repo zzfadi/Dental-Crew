@@ -1,6 +1,6 @@
 {
   "name": "dental-crew",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "displayName": "Dental Crew",
   "description": "Reads dental X-rays and photos, together with dentist notes and test results, and returns structured findings for dentist review. It never gives a diagnosis.",
   "author": "zzfadi",
@@ -29,6 +29,7 @@
   ],
   "agents": [
     "agents/reader-vision.json",
+    "agents/pumpkin-artist.json",
     "agents/reader-text.json",
     "agents/reader-lite.json",
     "agents/dental-debug.json"

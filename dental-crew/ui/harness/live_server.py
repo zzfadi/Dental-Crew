@@ -47,6 +47,10 @@ def fake_reply(text: str) -> str:
                       "follow_ups": ["Harness reply: a dentist reads the real image"], "disclaimer": checks.DISCLAIMER})
     if "Use the claim-packet skill" in text:
         return block({"markdown": PACKET})
+    if "Portrait booth mode" in text:
+        return block({"title": "Harness moonlight", "caption": "Scripted lighting for the browser test.",
+                      "layers": [{"shape": "ellipse", "points": [[90 + 40*i, 200], [320 + 70*i, 760]],
+                                  "color": "#ffc645", "opacity": .65, "blur": 12, "blend": "screen"} for i in range(4)]})
     if "Use the halloween-content skill" in text:
         return block({"title": "Moon Grin", "caption": "A grin for the moon.", "poem": "Bats fly by,\nstars up high.",
                       "costume": "A white suit with a big smile.", "svg": SVG, "footer": checks.HALLOWEEN_FOOTER})

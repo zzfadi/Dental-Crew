@@ -77,6 +77,9 @@ export function makeClient(t: Transport) {
     acceptMessage: (id: string, user_id: string, body?: string) => w<{ message: T.Message }>('POST', `/messages/${id}/accept`, { user_id, body }),
     rejectMessage: (id: string, user_id: string) => w<{ message: T.Message }>('POST', `/messages/${id}/reject`, { user_id }),
     halloween: () => g<{ items: T.HalloweenItem[]; consent_patients: string[] }>('/halloween'),
+    startPortrait: (body: { user_id: string; face: string; xray?: string; patient_id?: string; xray_image_id?: string; look: string; consent: boolean; provider_notice_ack: boolean }) =>
+      w<{ run: T.Run }>('POST', '/halloween/portraits', body),
+    portraitFile: (id: string) => g<{ data_url: string }>(`/halloween/${id}/portrait`),
     keepHalloween: (id: string, user_id: string) => w('POST', `/halloween/${id}/accept`, { user_id }),
     discardHalloween: (id: string, user_id: string) => w('POST', `/halloween/${id}/reject`, { user_id }),
     reseed: (user_id: string) => w<{ ok: boolean; backup: string }>('POST', '/admin/reseed', { user_id, confirm: 'RESEED' }),

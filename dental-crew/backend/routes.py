@@ -6,6 +6,7 @@ method, path and handler attributes (kiro_crew/apps/route_registry.py:43-66,
 """
 from __future__ import annotations
 
+import asyncio
 import base64
 import re
 import secrets
@@ -700,9 +701,14 @@ async def load_test_practice(app, request, body):
 
 @route("POST", "/runs/{run_id}/cancel")
 async def cancel_run(app, request, body):
-    uid, _ = app.user(body)
     rid = mi(request, "run_id")
     run = get_or_404(app.store.get("runs"), rid, "run")
+    if run.get("portrait"):
+        _, denied = await booth_actor(app, request, body)
+        if denied is not None:
+            return denied
+    else:
+        app.user(body)
     done = await app.engine.cancel(rid)
     if done is None:
         raise ApiError(409, "conflict", "That run has already finished.", state=run["state"])
@@ -940,6 +946,81 @@ async def reject_message(app, request, body):
 
 # -- 3.10 Halloween ---------------------------------------------------------------
 
+async def booth_actor(app, request, body):
+    practice = app.store.get("practice")
+    if practice.get("providers") or practice.get("staff"):
+        uid, role = app.user(body)
+        app.allow(role, "run_clinical")
+        return uid, None
+    gate = getattr(app.ctx, "require_owner", None)
+    if gate is None:
+        raise ApiError(403, "owner_only", "The practice owner can open the empty booth.")
+    return "booth-owner", await gate(request, "halloween")
+
+
+@route("POST", "/halloween/portraits")
+async def start_portrait(app, request, body):
+    from .portrait import clean_photo, clear_inputs
+    uid, denied = await booth_actor(app, request, body)
+    if denied is not None:
+        return denied
+    if body.get("consent") is not True or body.get("provider_notice_ack") is not True:
+        raise ApiError(403, "consent_required", "Get permission to send the images and save the portrait first.")
+    look = need(body, "look")
+    if look not in ("Lantern keeper", "Moonlit phantom", "Midnight familiar"):
+        raise ApiError(400, "bad_request", "Choose one of the booth costumes.")
+    pid = opt(body, "patient_id") or "booth"
+    chart_xray = opt(body, "xray_image_id")
+    if pid != "booth" and not app.patient(pid).get("consent", {}).get("halloween"):
+        raise ApiError(403, "consent_required", "This patient has not agreed to Halloween portraits.")
+    face = await asyncio.to_thread(clean_photo, need(body, "face"))
+    xray = None
+    if chart_xray:
+        if pid == "booth" or body.get("xray"):
+            raise ApiError(400, "bad_request", "Choose one X-ray for this person.")
+        owner, img = app.find_image(chart_xray)
+        if owner != pid or img["type"] != "xray":
+            raise ApiError(400, "image_not_patient", "Choose an X-ray from this person's chart.")
+        from .portrait import chart_photo
+        xray = await asyncio.to_thread(chart_photo, app.resolve_image_file(img["path"]))
+    elif body.get("xray") is not None:
+        xray = await asyncio.to_thread(clean_photo, body["xray"])
+    run = app.engine.new_run("halloween", uid, pid, None, {"compare_image_id": chart_xray}, True, None)
+    run["portrait"] = {"look": look, "xray": xray is not None}
+    directory = app.engine.run_dir(run["id"])
+    async with app.store.lock:
+        conflict = app.engine.live_conflict(run)
+        if conflict:
+            raise ApiError(409, "run_in_progress", "Your portrait is already in progress.", run_id=conflict)
+        directory.mkdir(parents=True, exist_ok=False)
+        try:
+            (directory / "face.jpg").write_bytes(face)
+            if xray is not None:
+                (directory / "xray.jpg").write_bytes(xray)
+            runs = app.store.get("runs")
+            runs[run["id"]] = run
+            app.store.put("runs", runs)
+        except OSError:
+            clear_inputs(directory)
+            raise ApiError(500, "storage_error", "Could not store the images for this turn.")
+    await app.engine.launch(run["id"])
+    app.audit("portrait_start", "started", run["id"])
+    return 202, {"run": app.store.get("runs")[run["id"]]}
+
+
+@route("GET", "/halloween/{item_id}/portrait")
+async def portrait_file(app, request, body):
+    item = get_or_404(app.store.get("halloween"), mi(request, "item_id"), "halloween_item")
+    if (not item.get("portrait") or item["status"] == "discarded" or
+            (item["patient_id"] != "booth" and not app.patient(item["patient_id"]).get("consent", {}).get("halloween"))):
+        raise ApiError(404, "not_found", "This portrait is unavailable.")
+    path = app.engine.run_dir(item["run_id"]) / "print.jpg"
+    if not path.is_file():
+        raise ApiError(404, "file_missing", "The portrait file is missing.")
+    data = base64.b64encode(path.read_bytes()).decode("ascii")
+    return web.json_response({"data_url": "data:image/jpeg;base64," + data}, headers={"Cache-Control": "no-store"})
+
+
 @route("GET", "/halloween")
 async def list_halloween(app, request, body):
     items = list(app.store.get("halloween").values())
@@ -948,15 +1029,25 @@ async def list_halloween(app, request, body):
 
 
 async def decide_halloween(app, request, body, keep: bool):
-    uid, role = app.user(body)
     hid = mi(request, "item_id")
+    item = get_or_404(app.store.get("halloween"), hid, "halloween_item")
     op = f"halloween_{'keep' if keep else 'discard'}"
-    app.allow(role, "accept_draft", op, hid)
+    if item.get("portrait"):
+        uid, denied = await booth_actor(app, request, body)
+        if denied is not None:
+            return denied
+    else:
+        uid, role = app.user(body)
+        app.allow(role, "accept_draft", op, hid)
     async with app.store.lock:
         items = app.store.get("halloween")
         h = get_or_404(items, hid, "halloween_item")
+        if h.get("portrait") and h["status"] == "discarded":
+            raise ApiError(409, "conflict", "This print was discarded.")
         h.update(status="kept" if keep else "discarded", decided_by=uid, decided_at=now_iso())
         app.store.put("halloween", items)
+        if h.get("portrait") and not keep:
+            (app.engine.run_dir(h["run_id"]) / "print.jpg").unlink(missing_ok=True)
     app.audit(op, "completed", hid)
     return 200, {"item": h}
 

@@ -162,7 +162,7 @@ function huddle(date: string): T.Huddle {
 // &runslow=1 stretches it to 2 / 10 / 12 s, so a check can change screens while it runs.
 const RUN_OUT: Record<T.Action, string> = { analyze_image: 'analysis', draft_claim_packet: 'claim_packet', draft_note: 'note', draft_post_op: 'message', halloween: 'halloween', ask: 'answer' }
 // shortcut: runner names are shortened here (the real ones start agent:read...) so the ui/src agent-name grep stays empty.
-const RUNNER: Record<T.Action, string> = { analyze_image: 'agent:vision', halloween: 'agent:vision', draft_claim_packet: 'agent:text', draft_note: 'agent:lite', draft_post_op: 'agent:lite', ask: 'agent:lite' }
+const RUNNER: Record<T.Action, string> = { analyze_image: 'agent:vision', halloween: 'agent:pumpkin-artist', draft_claim_packet: 'agent:text', draft_note: 'agent:lite', draft_post_op: 'agent:lite', ask: 'agent:lite' }
 const RUN_MSG: Record<string, string> = { turn_refused: 'Kiro Crew did not allow this agent turn.', agent_refused: 'The reader agent could not start for this app.', timeout: 'The agent took too long.' }
 const JOB: Record<T.RunState, string> = { queued: 'queued', running: 'running', saving: 'running', succeeded: 'done', failed: 'failed', cancelled: 'cancelled' }
 function tick(r: MRun) {
@@ -212,6 +212,7 @@ function finish(r: MRun): string {
   }
   const sample = [...s.halloween.values()][0]
   const h: T.HalloweenItem = { ...sample, id: `H-${hex(8)}`, patient_id: r.patient_id, status: 'draft', content_path: null, svg_path: null }
+  if (r.portrait) Object.assign(h, {portrait: true, title: 'Harness portrait', caption: 'Scripted test print.', svg: null, costume: null, poem: null})
   s.halloween.set(h.id, h)
   return h.id
 }
@@ -307,21 +308,26 @@ const routes: [Method, RegExp, H][] = [
     if (prev) (f as T.Finding & { history?: unknown[] }).history = [...((f as T.Finding & { history?: unknown[] }).history ?? []), prev]
     return { finding: f }
   }],
-  ['POST', /^\/runs$/, (_m, b) => {
+  ['POST', /^\/(runs|halloween\/portraits)$/, (match, b) => {
+    const booth = match[1] === 'halloween/portraits'
+    if (booth) {
+      if (!b.face || b.consent !== true) throw err(403, 'consent_required', 'Get permission first.')
+      b = { ...b, action: 'halloween', patient_id: b.patient_id || 'booth' }
+    }
     if (b.provider_notice_ack !== true) throw err(400, 'notice_not_acknowledged', 'Please read and accept the provider notice first.')
     const sf = flag('startfail')
     if (sf) throw err(({ role_not_allowed: 403, consent_required: 403, owner_only: 403, not_found: 404, file_missing: 404, run_in_progress: 409, conflict: 409, no_analysis: 409, findings_pending: 409, test_data_root_unset: 409, too_large: 413 } as Record<string, number>)[sf] ?? 400, sf, `Mock ${sf}.`)
-    if (!rootGood()) throw UNSET_ERR()
+    if (!booth && !rootGood()) throw UNSET_ERR()
     const action = b.action as T.Action, r = role(b.user_id)
     if (!RUN_OUT[action]) throw err(400, 'bad_request', 'Unknown action.')
-    if (['analyze_image', 'draft_note', 'halloween'].includes(action) && !['dentist', 'hygienist'].includes(r)) throw err(403, 'role_not_allowed', 'Only the dentist or hygienist can start this.')
+    if ((!booth || b.user_id) && ['analyze_image', 'draft_note', 'halloween'].includes(action) && !['dentist', 'hygienist'].includes(r)) throw err(403, 'role_not_allowed', 'Only the dentist or hygienist can start this.')
     const s = st()
-    if (!s.patients.get(String(b.patient_id))) throw err(400, 'missing_field', 'Pick a patient.', { field: 'patient_id' })
+    if (!booth && !s.patients.get(String(b.patient_id))) throw err(400, 'missing_field', 'Pick a patient.', { field: 'patient_id' })
     if (action === 'ask') {
       if (typeof b.question !== 'string' || !b.question.trim()) throw err(400, 'missing_field', 'Type a question.', { field: 'question' })
       if (b.question.length > 500) throw err(400, 'too_long', 'Keep the question under 500 characters.')
     }
-    if (action === 'halloween' && !s.patients.get(String(b.patient_id))?.consent.halloween) throw err(403, 'consent_required', 'Only with the patient\'s OK.')
+    if (action === 'halloween' && b.patient_id !== 'booth' && !s.patients.get(String(b.patient_id))?.consent.halloween) throw err(403, 'consent_required', 'Only with the patient\'s OK.')
     if (action === 'draft_claim_packet') {
       const c = need(s.claims.get(String(b.claim_id)), 'claim')
       const n = claimFindings(c).filter(f => f.state === 'draft').length
@@ -337,6 +343,10 @@ const routes: [Method, RegExp, H][] = [
       created_by: String(b.user_id), created_at: now(), started_at: null, finished_at: null, job_id: `J-${hex(8)}`, runner: RUNNER[action],
       model: null /* contract: null on Kiro Crew 0.13 */, session_key: null, provider_notice_ack: true, output: null, error: null, reply_excerpt: null, t0: Date.now(),
     } as MRun
+    if (booth) {
+      run.portrait = { look: String(b.look), xray: Boolean(b.xray || b.xray_image_id) }
+      run.created_by = String(b.user_id || 'booth-owner')
+    }
     s.runs.set(run.id, run)
     return { run: pub(run) }
   }],
@@ -429,6 +439,7 @@ const routes: [Method, RegExp, H][] = [
     if (m[2] === 'accept') { must(b.user_id, ['dentist', 'hygienist']); Object.assign(msg, { status: 'to_send', body: (b.body as string) || msg.body, state: undefined }) } else Object.assign(msg, { body: '', status: 'draft', draft_from: null, state: undefined })
     return { message: msg }
   }],
+  ['GET', /^\/halloween\/([^/]+)\/portrait$/, () => ({data_url: Object.values(imgUrls)[0]})],
   ['GET', /^\/halloween$/, () => ({ items: [...st().halloween.values()], consent_patients: [...st().patients.values()].filter(p => p.consent.halloween).map(p => p.id) })],
   ['POST', /^\/halloween\/([^/]+)\/(accept|reject)$/, (m, b) => { must(b.user_id, ['dentist', 'hygienist']); const h = need(st().halloween.get(m[1]), 'card'); h.status = m[2] === 'accept' ? 'kept' : 'discarded'; return { item: h } }],
   ['POST', /^\/admin\/reseed$/, (_m, b) => {

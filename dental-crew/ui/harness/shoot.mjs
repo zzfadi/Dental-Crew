@@ -4,6 +4,7 @@
 // Writes PNGs and checks.json to OUT (default /tmp/v04-reports/ui-shots/). Exits 1 if any check fails.
 import { createRequire } from 'node:module'
 import { mkdirSync, writeFileSync } from 'node:fs'
+import { checkPortrait } from './portrait-checks.mjs'
 import { v04Checks } from './v04-checks.mjs'
 const require = createRequire(import.meta.url)
 const { chromium } = require(process.env.PW ?? '/tmp/pw/node_modules/playwright-core')
@@ -100,7 +101,7 @@ rec('fda_demo_label_every_screen', noFact.length === 0 && Object.values(allText)
   rec('run_imaging_notice_then_success', notice && t.includes('Done') && t.includes('Current'), `notice=${notice}`)
   await p.close() }
 { const notices = []
-  const flows = [['patients/P-001/notes', 'Draft a chart note from the AI read'], ['messages/M-006', 'Draft with Kiro'], ['halloween', 'Make a card with Kiro']]
+  const flows = [['patients/P-001/notes', 'Draft a chart note from the AI read'], ['messages/M-006', 'Draft with Kiro']]
   for (const [hash, label] of flows) {
     const p = await open('mock=1', hash); await p.click(`button:has-text("${label}")`)
     notices.push(`${label}=${(await text(p)).includes('They leave this machine.')}`)
@@ -163,9 +164,6 @@ rec('fda_demo_label_every_screen', noFact.length === 0 && Object.values(allText)
   await p.screenshot({ path: OUT + 'v04-run-unset-1280.png' }); results.shots.push('v04-run-unset-1280.png'); await p.close()
   const p2 = await open('mock=1&unset=1', 'patients/P-002/images'); const thumbs = (await p2.$$('.dc-thumb .dc-unset-note')).length; await p2.close()
   rec('run_409_test_data_root_unset_points_to_about_settings', run && !!link && spot && thumbs === 4 && t.includes('The test-data folder is not set.'), `run_disabled=${run} viewer_note=${spot} thumb_notes=${thumbs}`) }
-{ const p = await open('mock=1&as=prov-1', 'halloween'); await p.click('button:has-text("Make a card with Kiro")'); await p.click('button:has-text("Send to Kiro")'); await p.waitForTimeout(RUN_WAIT)
-  const keep = (await p.$$('button:has-text("Keep")')).length; await p.close()
-  rec('halloween_keep_for_dentist_or_hygienist', keep > 0, `keep buttons for dentist=${keep}; front desk gets 403 in the backend test`) }
 rec('r3_6_about_has_no_uploads_toggle', !/Allow images outside|uploads/i.test(allText.about) && allText.about.includes('Only a folder named test-data'), '')
 // 9. UX review fixes (docs/reviews/ux-review-mock.md).
 const contrast = (fg, bg) => { const L = c => { const v = c.match(/\d+(\.\d+)?/g).slice(0, 3).map(Number).map(x => x / 255).map(x => x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2] }; const a = L(fg), b = L(bg); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) }
@@ -209,7 +207,7 @@ const contrast = (fg, bg) => { const L = c => { const v = c.match(/\d+(\.\d+)?/g
   await p.click('.dc-bottom-ask'); await p.waitForTimeout(300); const open1 = !!(await p.$('.dc-asst.open')); await p.close()
   const p2 = await open('mock=1', 'today', 800); const pad = await p2.$eval('.dc-main', e => getComputedStyle(e).paddingBottom); await p2.close()
   rec('ux5_phone_ask_kiro_in_bottom_bar_covers_nothing', fab === 'none' && vis && open1 && pad === '80px', `fab=${fab} bottom_ask=${vis} opens=${open1} tablet_padding=${pad}`) }
-{ const p = await open('mock=1&theme=light', 'halloween'); const btn = await p.$('.dc-hw-primary')
+{ const p = await open('mock=1&theme=light', 'halloween'); const btn = await p.$('.dc-booth-shutter')
   const [fg, bg] = await btn.evaluate(e => [getComputedStyle(e).color, getComputedStyle(e).backgroundColor]); const r = contrast(fg, bg)
   await p.close()
   rec('ux6_halloween_primary_contrast_light', r >= 4.5, `${fg} on ${bg} = ${r.toFixed(2)}:1`) }
@@ -231,6 +229,11 @@ const contrast = (fg, bg) => { const L = c => { const v = c.match(/\d+(\.\d+)?/g
 { const p = await open('mock=1', 'about'); const t = await p.evaluate(() => document.body.innerText); await p.close()
   rec('fix034_about_shows_paths_as_plain_text', !/docs\/CONTRACT|test-data\/manifest|dental-crew\/reports\/batch/.test(t) && t.includes('CONTRACT.md') && t.includes('SUMMARY.md'), '') }
 
+{ const p = await open('mock=1', 'halloween', 390)
+  try { await checkPortrait(p); rec('halloween_portrait', true) }
+  catch (e) { rec('halloween_portrait', false, String(e)) }
+  finally { await p.close() }
+}
 await v04Checks({ open, text, rec, OUT, results, UI, SCREENS, RUN_WAIT })
 const fails = Object.entries(results.checks).filter(([, v]) => !v.ok).map(([k]) => k)
 results.summary = { checks: Object.keys(results.checks).length, failed: fails, shots: results.shots.length }

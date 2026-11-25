@@ -90,6 +90,8 @@ Base `/api/apps/dental-crew`. Design: `docs/design/V0.4-SPEC.md` sections 1, 4, 
 | POST | `/messages/{message_id}/accept` | |
 | POST | `/messages/{message_id}/reject` | |
 | GET | `/halloween` | |
+| POST | `/halloween/portraits` | Start a consented portrait job. |
+| GET | `/halloween/{item_id}/portrait` | Read the finished JPEG as a data URL. |
 | POST | `/halloween/{item_id}/accept` | |
 | POST | `/halloween/{item_id}/reject` | |
 
@@ -102,7 +104,7 @@ Removed in 0.4: `GET/PUT /settings`, `GET/PUT /context` and `POST /admin/reseed`
 | action | fields | runner | saves |
 |---|---|---|---|
 | `analyze_image` | `image_id`, `question?` | `agent:reader-vision` | analysis + findings, draft |
-| `halloween` | `image_id` (photo), `compare_image_id` (X-ray) | `agent:reader-vision` | Halloween card, draft |
+| `halloween` | `image_id` (photo), `compare_image_id` (X-ray) | `agent:pumpkin-artist` | Halloween card, draft |
 | `draft_claim_packet` | `claim_id` | `agent:reader-text` | claim packet, draft |
 | `draft_note` | `image_id` | `agent:reader-lite` | chart note, draft |
 | `draft_post_op` | `message_id` | `agent:reader-lite` | message, draft |
@@ -141,3 +143,11 @@ Key `runs` in `data/kv/runs.json`, id -> record: `v: 2, id "R-<12 hex>", action,
 The app ships no data: a fresh store has no patients, visits, claims, messages, drafts, runs or Halloween cards, and `/practice` answers no people. The first 0.4 start on an older install moves `data/kv/`, `data/runs/` and `data/inbox/` into `data/backups/pre-0.4-<time>/` and starts empty; `data/config.json` stays (a 0.3 `settings` folder is copied into it first). `meta.store_version` is 2.
 
 Every test source lives in the repo's `test-data/`, listed in `test-data/manifest.json`. Entry type `fixture` marks `practice/`: the fake practice (`practice/practice.json`), its saved AI reads (`practice/batch/`), claim packet and Halloween samples, the UI mock images and backend test fixtures. Tests, the harness and `POST /debug/load-test-practice` load from there.
+
+### Pumpkin Parlour (0.4.3)
+
+The Halloween booth posts to `/halloween/portraits` using the app SDK. Send `face` as a camera or file JPEG data URL, `look` as one of Lantern keeper, Moonlit phantom or Midnight familiar, the current `user_id`, and true `consent` and `provider_notice_ack`. An optional reference is either a JPEG `xray` or a consenting `patient_id` and that patient's `xray_image_id`. Each data URL is capped at 2,000,000 characters. Populated practices use the dentist/hygienist role. An empty practice uses the host's owner check.
+
+The response is 202 with the existing run shape and a `portrait` object. The registered Halloween job calls `ctx.turns.run` with the manifest-owned `pumpkin-artist` agent. Its `halloween-content` skill returns a face-specific paint and lighting design, or a refusal when a face or file is unreadable. The app renders that design on the original photograph. Model errors produce failed runs. The run stores no input pixels in KV. Temporary input JPEGs are stripped of metadata and removed on completion, cancellation, failure or startup recovery.
+
+A successful run links to a Halloween draft marked `portrait: true`. `GET /halloween/{item_id}/portrait` returns its JPEG as `data_url`. Keeping or discarding uses the existing decision routes. Discarding removes the print. Old illustrated cards remain readable.
