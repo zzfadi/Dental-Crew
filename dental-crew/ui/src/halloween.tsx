@@ -1,14 +1,14 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { toApiError, runIdOf } from './api'
-import { BoothCamera, readPhoto } from './booth-camera'
+import { BoothCamera, cameraBlocked, readPhoto } from './booth-camera'
 import { ErrorCard, Loaded, Loading, STATE_TEXT, isLive, useApp, useLoad, useObjectUrl } from './shared'
 import type { HalloweenItem, PatientRow } from './types'
 import parlourArt from './art/pumpkin-parlour.jpg'
 
 const looks = ['Lantern keeper', 'Moonlit phantom', 'Midnight familiar']
 
-function PhotoSlot({ title, src, change, disabled, camera }: {
-  title: string; src: string; change: (s: string) => void; disabled: boolean; camera?: () => void
+function PhotoSlot({ title, src, change, disabled, camera, cameraNote }: {
+  title: string; src: string; change: (s: string) => void; disabled: boolean; camera?: () => void; cameraNote?: string
 }) {
   const id = useId()
   const seq = useRef(0)
@@ -19,10 +19,9 @@ function PhotoSlot({ title, src, change, disabled, camera }: {
     <h4>{title}</h4>
     {src ? <img alt={title + ' preview'} src={src} /> :
       <div className="dc-booth-negative" aria-hidden="true">
-        <span className={camera ? 'dc-booth-silhouette' : 'dc-booth-film'} />
+        <span className={camera || cameraNote ? 'dc-booth-silhouette' : 'dc-booth-film'} />
       </div>}
     <div className="dc-booth-actions">
-      {camera && <button disabled={disabled || loading} onClick={camera}>Use camera</button>}
       <label className="dc-booth-file" htmlFor={id}>{src ? 'Replace file' : 'Choose file'}
         <input type="file" id={id} aria-label={title} accept="image/jpeg,image/png,image/webp" disabled={disabled} onChange={async e => {
           const file = e.currentTarget.files?.[0]
@@ -35,8 +34,10 @@ function PhotoSlot({ title, src, change, disabled, camera }: {
           finally { if (n === seq.current) setLoading(false) }
         }} />
       </label>
+      {camera && <button disabled={disabled || loading} onClick={camera}>Use camera</button>}
       {src && <button disabled={disabled} onClick={() => change('')} aria-label={'Remove ' + title}>Remove</button>}
     </div>
+    {cameraNote && <small role="note" className="dc-booth-camnote">{cameraNote}</small>}
     {loading && <small role="status">Opening image…</small>}{error && <small role="alert">{error}</small>}
   </section>
 }
@@ -67,6 +68,8 @@ function Booth({ patients, done }: { patients: PatientRow[]; done: () => void })
   const [pid, setPid] = useState(''), [film, setFilm] = useState('')
   const [look, setLook] = useState(looks[0]), [ok, setOk] = useState(false)
   const [camera, setCamera] = useState(false), [pending, setPending] = useState(false)
+  const [camOff, setCamOff] = useState('')
+  useEffect(() => { let off = false; cameraBlocked().then(w => { if (!off && w) setCamOff(w) }); return () => { off = true } }, [])
   const [error, setError] = useState('')
   const latest = runs.list.find(r => r.portrait && r.created_by === (user.id || 'booth-owner'))
   const run = latest && !runs.dismissed.has(latest.id) ? latest : undefined
@@ -90,7 +93,7 @@ function Booth({ patients, done }: { patients: PatientRow[]; done: () => void })
   }
   return <section className="dc-booth-work" aria-label="Portrait booth">
     <fieldset disabled={busy}><div className="dc-booth-pair">
-      <PhotoSlot title="Face photo" src={face} disabled={busy} change={v => reset(setFace, v)} camera={() => setCamera(true)} />
+      <PhotoSlot title="Face photo" src={face} disabled={busy} change={v => reset(setFace, v)} camera={camOff ? undefined : () => setCamera(true)} cameraNote={camOff} />
       <div className="dc-booth-reference">
         {pid ? <section className="dc-booth-slot"><h4>X-ray reference</h4><ChartXray key={pid} pid={pid} value={film} select={v => reset(setFilm, v)} /></section> :
           <PhotoSlot title="X-ray (optional)" src={xray} disabled={busy} change={v => reset(setXray, v)} />}
@@ -114,7 +117,7 @@ function Booth({ patients, done }: { patients: PatientRow[]; done: () => void })
     {error && <p role="alert">{error}</p>}
     <button className="dc-booth-shutter" disabled={busy || !ok || !face || !allowed || (!!pid && !film)}
       onClick={start}>{busy ? 'Making portrait…' : 'Make portrait with Kiro'}</button>
-    {camera && <BoothCamera close={() => setCamera(false)} take={data => { reset(setFace, data); setCamera(false) }} />}
+    {camera && <BoothCamera close={() => setCamera(false)} refused={w => { setCamOff(w); setCamera(false) }} take={data => { reset(setFace, data); setCamera(false) }} />}
   </section>
 }
 
