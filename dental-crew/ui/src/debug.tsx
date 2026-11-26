@@ -86,7 +86,7 @@ function RunDetail({ id }: { id: string }) {
   return <Card className="dc-card dc-debug-detail">
     <h3 className="dc-h3">Run {run.id}</h3>
     {run.error && <p className="dc-inline-err">{errText(run.error.code, run.error.message)} <code className="dc-code">{run.error.code}</code></p>}
-    <p className="dc-meta dc-run-cost">Agent {run.agent ?? '—'} · model {run.model ?? '—'} · queued {ms(run.timing?.queued_ms)} · turn {ms(run.timing?.turn_ms)} · save {ms(run.timing?.save_ms)} · total {ms(run.timing?.total_ms)} · sent {chars(run.size?.message_chars)} chars · reply {chars(run.size?.result_chars)} chars{run.error_class ? ` · error class ${run.error_class}` : ''}</p>
+    <p className="dc-meta dc-run-cost">Agent {run.agent ?? '—'} · model {run.model ?? '—'} · queued {ms(run.timing?.queued_ms)} · turn {ms(run.timing?.turn_ms)} · save {ms(run.timing?.save_ms)} · total {ms(run.timing?.total_ms)} · sent {chars(run.size?.message_chars)} chars · reply {chars(run.size?.result_chars)} chars{run.repaired ? ' · repaired' : ''}{run.error_class ? ` · error class ${run.error_class}` : ''}</p>
     <div className="dc-label">Prompt</div>
     <pre className="dc-pre" tabIndex={0}>{prompt ?? '(none stored)'}</pre>
     <div className="dc-label">Reply</div>

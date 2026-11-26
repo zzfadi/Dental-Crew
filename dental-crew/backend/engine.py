@@ -166,6 +166,7 @@ class Engine:
         self.slots = asyncio.Semaphore(MAX_ACTIVE)
         self.loop: asyncio.AbstractEventLoop | None = None
         self.futures: dict[str, cf.Future] = {}
+        self.notes: set[asyncio.Task] = set()  # owner notes in flight (held so they are not collected)
 
     @property
     def store(self):
@@ -199,11 +200,11 @@ class Engine:
             "target": {"claim_id": None, "message_id": None, "compare_image_id": None, **(target or {})},
             "question": question, "created_by": user_id, "created_at": now_iso(),
             "started_at": None, "finished_at": None, "job_id": None, "runner": runner_for(action),
-            "model": None, "session_key": None, "provider_notice_ack": ack,
+            "model": pinned_model(AGENT_FOR[action]), "session_key": None, "provider_notice_ack": ack,
             "output": None, "error": None, "reply_excerpt": None,
-            # 0.4.5: which agent served the run and the model its file pins; `model` stays what the
-            # turn itself reports (None on 0.13, model_of). Cost: timing, size and error_class.
-            "agent": AGENT_FOR[action], "agent_model": pinned_model(AGENT_FOR[action]),
+            # 0.4.5: which agent served the run; `model` is its file's pin (None for auto) unless
+            # the turn itself reports one (model_of). Cost: timing, size and error_class.
+            "agent": AGENT_FOR[action],
             "timing": {"queued_ms": None, "turn_ms": None, "save_ms": None, "total_ms": None},
             "size": {"message_chars": None, "result_chars": None}, "error_class": None, "scrub": None,
         }
@@ -300,6 +301,17 @@ class Engine:
         if isinstance(t, dict):
             t["total_ms"] = ms_between(run.get("created_at"), run.get("finished_at"))
         self.app.audit("run_end", run["state"], run["id"], (run.get("error") or {}).get("code", ""))
+        self._tell_owner(copy.deepcopy(run))
+
+    def _tell_owner(self, run: dict) -> None:
+        """Ring the owner's bell for a finished run, off the store lock. Best effort (notify.py)."""
+        from .notify import tell_owner
+        try:
+            task = asyncio.get_running_loop().create_task(tell_owner(self.app.ctx, run))
+        except RuntimeError:
+            return  # no loop (a sync caller): no note
+        self.notes.add(task)
+        task.add_done_callback(self.notes.discard)
 
     async def body(self, run_id: str) -> None:
         """queued -> running -> turn -> reply.txt -> saving -> check -> stored draft -> succeeded."""
@@ -353,7 +365,7 @@ class Engine:
         (d / "reply.txt").write_text(text.encode("utf-8")[:REPLY_MAX].decode("utf-8", "ignore"), encoding="utf-8")
         timing = {**(run.get("timing") or {}), "queued_ms": ms_between(run["created_at"], run["started_at"]), "turn_ms": turn_ms}
         if await self._set(run_id, only_if=("running",), state="saving", reply_excerpt=text[:400],
-                           model=model_of(reply), scrub=scrub, timing=timing,
+                           model=model_of(reply) or run.get("model"), scrub=scrub, timing=timing,
                            size={"message_chars": len(prompt), "result_chars": len(text)}) is None:
             return
         t0 = time.monotonic()

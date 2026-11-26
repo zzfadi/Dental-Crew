@@ -23,6 +23,15 @@
     "jobs": true,
     "network": false
   },
+  "notifications": {
+    "channels": [
+      {
+        "id": "runs",
+        "name": "AI run finished",
+        "icon": "Stethoscope"
+      }
+    ]
+  },
   "agentReadOnlyDirs": [
     "kv",
     "runs",

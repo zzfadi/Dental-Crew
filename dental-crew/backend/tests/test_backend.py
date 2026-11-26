@@ -336,7 +336,7 @@ class TestRuns(Base):
         rid = b["run"]["id"]
         run = await self.finished(rid)
         self.assertEqual(self.ctx.storage.run_states[rid], ["queued", "running", "saving", "succeeded"])
-        self.assertEqual((run["session_key"], run["runner"], run["model"]), (f"dental-crew-{rid}", "agent:reader-vision", None))
+        self.assertEqual((run["session_key"], run["runner"], run["model"]), (f"dental-crew-{rid}", "agent:reader-vision", engine.pinned_model("reader-vision")))
         call = self.ctx.turns.calls[0]
         self.assertIn(f"Use only this run id ({rid})", call["text"])
         self.assertEqual((call["agent"], call["timeout_secs"]), ("reader-vision", 600))
@@ -1884,10 +1884,39 @@ NETWORK = re.compile(
     re.M)
 
 
+def enclosing_function(text: str, offset: int) -> str | None:
+    """Name of the innermost def holding *offset* in *text*, or None at module level."""
+    import ast
+    line = text.count("\n", 0, offset) + 1
+    best = None
+    for node in ast.walk(ast.parse(text)):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.lineno <= line <= node.end_lineno:
+            if best is None or node.lineno >= best.lineno:
+                best = node
+    return best.name if best else None
+
+
 class TestStaticRules(unittest.TestCase):
     def test_no_network_imports(self):
+        allowed = []
         for f in (APP_ROOT / "backend").glob("*.py"):
-            self.assertIsNone(NETWORK.search(f.read_text()), f)
+            text = f.read_text()
+            for m in NETWORK.finditer(text):
+                # The one allowed way out: the owner bell note, notify.post_note (loopback gateway only).
+                where = (f.name, enclosing_function(text, m.start()), m.group(0))
+                self.assertEqual(where, ("notify.py", "post_note", "ClientSession"), f"{f.name}: {m.group(0)!r}")
+                allowed.append(where)
+        self.assertEqual(len(allowed), 1, allowed)
+
+    async def _refuses(self, origin):
+        from backend import notify
+        with self.assertRaises(ValueError):
+            await notify.post_note(origin, "tok", {"channel": "runs", "title": "t", "body": ""})
+
+    def test_post_note_refuses_any_other_host(self):
+        for origin in ("https://example.com", "http://127.0.0.1.evil.com:80", "http://10.0.0.1:8080",
+                       "http://localhost:8080", "http://127.0.0.1:8080/x", ""):
+            asyncio.run(self._refuses(origin))
 
     def test_the_network_pattern_catches_each_way_out(self):
         for line in ("import socket", "from urllib.request import urlopen", "import subprocess",

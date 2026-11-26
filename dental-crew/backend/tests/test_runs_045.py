@@ -111,7 +111,7 @@ class TestRuns045(RunBase):
         self.scripted(lambda: GOOD)
         run = await self.run_ask()
         pin = json.loads((APP_ROOT / "agents" / "reader-lite.json").read_text())["model"]
-        self.assertEqual((run["agent"], run["agent_model"]), ("reader-lite", pin))
+        self.assertEqual((run["agent"], run["model"]), ("reader-lite", pin))
         for action, agent in engine.AGENT_FOR.items():
             self.assertTrue((APP_ROOT / "agents" / f"{agent}.json").is_file(), action)
         self.assertIsNone(engine.pinned_model("no-such-agent"))
@@ -131,6 +131,82 @@ class TestRuns045(RunBase):
         self.assertTrue(await wait_for(lambda: self.app.store.get("runs")[rid]["state"] == "running"))
         await hooks.on_shutdown(make_ctx(self.ctx.data_dir))  # the host's shutdown ctx is a new object
         self.assertTrue(await wait_for(stopped.is_set))
+
+
+class TestTellOwner(RunBase):
+    """Row 8: a bell note when a run ends, best effort, loopback gateway only."""
+
+    def wire(self, origin="http://127.0.0.1:7777", token="tok", status=None):
+        from backend import notify
+        sent = []
+
+        async def fake_post(o, t, note):
+            sent.append((o, t, note))
+            if status is not None:
+                raise status
+            return True
+
+        async def app_token():
+            return token
+
+        self.ctx.gateway_origin = lambda: origin
+        self.ctx.app_token = app_token
+        real, notify.post_note = notify.post_note, fake_post
+        self.addCleanup(setattr, notify, "post_note", real)
+        return sent
+
+    async def drain(self):
+        await asyncio.gather(*list(self.app.engine.notes))
+
+    async def test_success_and_failure_ring_once(self):
+        sent = self.wire()
+        self.scripted(lambda: GOOD)
+        run = await self.run_ask()
+        await self.drain()
+        self.assertEqual(len(sent), 1)
+        origin, token, note = sent[0]
+        self.assertEqual((origin, token, note["channel"], note["url"]), ("http://127.0.0.1:7777", "tok", "runs", "/apps/dental-crew"))
+        self.assertIn(run["id"], note["body"])
+        self.assertIn("ready", note["title"])
+
+        async def nothing(*a):
+            return "no block"
+        self.ctx.turns.script = nothing
+        run = await self.run_ask()
+        await self.drain()
+        self.assertEqual(len(sent), 2)
+        self.assertIn("failed", sent[1][2]["title"])
+        self.assertIn(run["error"]["code"], sent[1][2]["body"])
+
+    async def test_no_origin_or_token_skips_silently(self):
+        for origin, token in (("", "tok"), ("http://example.com:80", "tok"), ("http://127.0.0.1:7777", "")):
+            sent = self.wire(origin, token)
+            self.scripted(lambda: GOOD)
+            self.assertEqual((await self.run_ask())["state"], "succeeded")
+            await self.drain()
+            self.assertEqual(sent, [], origin)
+
+    async def test_push_error_never_fails_the_run(self):
+        sent = self.wire(status=OSError("refused"))
+        self.scripted(lambda: GOOD)
+        run = await self.run_ask()
+        await self.drain()
+        self.assertEqual((run["state"], len(sent)), ("succeeded", 1))
+        self.assertEqual(self.store_run(run["id"])["state"], "succeeded")
+
+    def store_run(self, rid):
+        return self.app.store.get("runs")[rid]
+
+    def test_cancel_and_restart_ends_get_no_note(self):
+        from backend.notify import note_for
+        self.assertIsNone(note_for({"state": "cancelled", "error": {"code": "cancelled_by_user"}}))
+        self.assertIsNone(note_for({"state": "failed", "error": {"code": "interrupted"}}))
+        self.assertIsNotNone(note_for({"state": "failed", "action": "ask", "id": "R-1", "error": {"code": "timeout"}}))
+
+    def test_channel_is_declared(self):
+        from backend.notify import CHANNEL
+        manifest = json.loads((APP_ROOT / "app.json").read_text())
+        self.assertEqual([c["id"] for c in manifest["notifications"]["channels"]], [CHANNEL])
 
 
 class TestPrune(unittest.IsolatedAsyncioTestCase):

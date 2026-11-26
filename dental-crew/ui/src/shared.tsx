@@ -70,13 +70,14 @@ export function Status({ s, label }: { s: string; label?: string }) {
 export function healthNotes(h: T.Health | null | undefined): string[] {
   if (!h) return []
   const out: string[] = []
-  const p = h.pillow as unknown
+  // /health (0.4.5 backend) sends pillow_ok, pillow_error and agent_backends; the older shapes still read.
+  const p = (h.pillow ?? (typeof h.pillow_ok === 'boolean' ? { ok: h.pillow_ok, error: h.pillow_error ?? undefined } : undefined)) as unknown
   const pOk = typeof p === 'boolean' ? p : p && typeof p === 'object' && 'ok' in p ? (p as { ok: unknown }).ok !== false : undefined
   if (pOk === false) {
     const why = p && typeof p === 'object' && typeof (p as { error?: unknown }).error === 'string' ? ` (${(p as { error: string }).error})` : ''
     out.push(`Pumpkin portraits are off: this gateway has no Pillow image library${why}.`)
   }
-  const b = h.backends as unknown
+  const b = (h.backends ?? h.agent_backends) as unknown
   const list = Array.isArray(b) ? b.filter(x => typeof x === 'string') : b && typeof b === 'object' && Array.isArray((b as { supported?: unknown }).supported) ? ((b as { supported: unknown[] }).supported).filter(x => typeof x === 'string') : []
   const now = b && typeof b === 'object' && typeof (b as { current?: unknown }).current === 'string' ? (b as { current: string }).current : null
   if (now && list.length && !list.includes(now)) out.push(`The agent backend is ${now}. Dental Crew supports ${list.join(' and ')}, so model pins and tool limits may not apply.`)
