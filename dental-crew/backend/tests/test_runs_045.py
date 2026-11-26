@@ -110,8 +110,8 @@ class TestRuns045(RunBase):
     async def test_agent_and_model(self):
         self.scripted(lambda: GOOD)
         run = await self.run_ask()
-        pin = json.loads((APP_ROOT / "agents" / "reader-lite.json").read_text())["model"]
-        self.assertEqual((run["agent"], run["model"]), ("reader-lite", pin))
+        pin = json.loads((APP_ROOT / "agents" / "quick-writer.json").read_text())["model"]
+        self.assertEqual((run["agent"], run["model"]), ("quick-writer", pin))
         for action, agent in engine.AGENT_FOR.items():
             self.assertTrue((APP_ROOT / "agents" / f"{agent}.json").is_file(), action)
         self.assertIsNone(engine.pinned_model("no-such-agent"))

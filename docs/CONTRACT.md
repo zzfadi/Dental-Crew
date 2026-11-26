@@ -103,12 +103,12 @@ Removed in 0.4: `GET/PUT /settings`, `GET/PUT /context` and `POST /admin/reseed`
 
 | action | fields | runner | saves |
 |---|---|---|---|
-| `analyze_image` | `image_id`, `question?` | `agent:reader-vision` | analysis + findings, draft |
+| `analyze_image` | `image_id`, `question?` | `agent:image-reader` | analysis + findings, draft |
 | `halloween` | `image_id` (photo), `compare_image_id` (X-ray) | `agent:pumpkin-artist` | Halloween card, draft |
-| `draft_claim_packet` | `claim_id` | `agent:reader-text` | claim packet, draft |
-| `draft_note` | `image_id` | `agent:reader-lite` | chart note, draft |
-| `draft_post_op` | `message_id` | `agent:reader-lite` | message, draft |
-| `ask` | `question` (required, 500 chars, plain words) | `agent:reader-lite` | `run.output = {kind:"answer", text}` only |
+| `draft_claim_packet` | `claim_id` | `agent:claim-writer` | claim packet, draft |
+| `draft_note` | `image_id` | `agent:quick-writer` | chart note, draft |
+| `draft_post_op` | `message_id` | `agent:quick-writer` | message, draft |
+| `ask` | `question` (required, 500 chars, plain words) | `agent:quick-writer` | `run.output = {kind:"answer", text}` only |
 
 Every reply ends with one fenced `json` block. The backend parses the last one and runs the 0.3.4 checks on it. Nothing an AI writes is final: a person accepts each draft.
 
