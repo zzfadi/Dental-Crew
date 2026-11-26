@@ -14,7 +14,8 @@
   HOW TO KEEP IT CURRENT
   1. Everything on the page is drawn from the DATA block near the bottom of this file. Edit DATA only.
   2. After a release: bump DATA.meta (appVersion, commit, reviewed), add one DATA.timeline entry,
-     and move tracker rows forward (status: open -> planned -> doing -> done, or skip; owner = waits on the owner).
+     with 3-5 `highlights` on a release (the newest release fills "New in"), and move tracker rows forward
+     (status: open -> planned -> doing -> done, or skip; owner = waits on the owner, with a one-line `need` for "Needs you").
   3. When a platform feature changes hands (we start using it, or stop): change that row's `status`
      in DATA.manifest / DATA.sdk (kiro | part | ours | none | na). Every count on the page is computed.
   4. Each row carries its evidence in `app` (our file), `src` (gateway source) and `docs` (public docs).
@@ -61,10 +62,11 @@ button{font:inherit;color:inherit}
 .bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:18px;min-height:var(--bar-h);padding:0 24px;background:color-mix(in oklab,var(--plane) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .brand{font-weight:700;white-space:nowrap;display:flex;align-items:center;gap:8px}
 .brand i{inline-size:10px;block-size:10px;border-radius:3px;background:var(--ours);box-shadow:7px 7px 0 -1px var(--kiro);margin-right:6px}
-#toc{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1;scroll-target-group:auto}
-#toc a{flex:none;padding:6px 10px;border-radius:8px;color:var(--ink2);text-decoration:none;font-size:13.5px;border-bottom:2px solid transparent}
-#toc a:hover{color:var(--ink);background:var(--raise)}
-#toc a:is(:target-current,.target-current){color:var(--ink);font-weight:650;border-bottom-color:var(--accent);border-radius:8px 8px 0 0}
+#toc{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1}
+#toc [role=tab]{flex:none;padding:6px 10px;border:0;border-radius:8px 8px 0 0;background:none;color:var(--ink2);font-size:13.5px;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+#toc [role=tab]:hover{color:var(--ink);background:var(--raise)}
+#toc [role=tab][aria-selected=true]{color:var(--ink);font-weight:650;border-bottom-color:var(--accent)}
+.bar>nav{flex:1;min-width:0}
 .stamp{font-size:12.5px;color:var(--ink2);white-space:nowrap}
 @media (max-width:900px){.stamp{display:none}.bar{padding:0 12px;gap:10px}}
 
@@ -102,12 +104,15 @@ h3{font-size:15.5px;line-height:1.3}
 
 /* hero */
 .hero{padding-top:36px}
-.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:22px}
-.kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
-.kpi .v{font-size:30px;font-weight:650;line-height:1.1;letter-spacing:-.02em}
-.kpi .l{font-size:13px;color:var(--ink2);margin-top:2px}
-.kpi .s{font-size:12px;color:var(--ink2);margin-top:6px;display:flex;align-items:center;gap:6px}
-@media (max-width:980px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.now{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}
+@media (max-width:760px){.now{grid-template-columns:1fr}}
+.now ul{display:grid;gap:8px;margin-top:10px;font-size:14px;list-style:disc;padding-left:18px}
+.now .need{border-color:var(--serious)}
+/* folded groups */
+details.fold{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-top:10px}
+details.fold>summary{cursor:pointer;padding:10px 14px;font-weight:650;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+details.fold>summary small{font-weight:400;color:var(--ink2);font-size:12.5px}
+details.fold>.in{padding:0 14px 14px}
 .two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;margin-top:14px}
 @media (max-width:980px){.two{grid-template-columns:1fr}}
 .cov{display:grid;grid-template-columns:auto minmax(80px,1fr) auto;gap:10px 14px;align-items:center;margin-top:12px}
@@ -326,20 +331,21 @@ table.drift th[scope=row]{white-space:nowrap}
 table.drift td{min-inline-size:150px}
 table.drift td:last-child,.trk td:last-child{min-inline-size:236px}
 .tile .tl{overflow-wrap:normal;word-break:normal}
-#toc a{white-space:nowrap}
 @media (forced-colors:active){
   .mk{border:2px solid CanvasText;background:none;forced-color-adjust:none}
   .mk-kiro,.mk-app{background:CanvasText}
   .mk-ours{background:CanvasText}
   .mk-part{background:linear-gradient(90deg,CanvasText 50%,transparent 50%)}
   .segbar i,.meter i{border:1px solid CanvasText}
-  .node,.tile,.card,.kpi{border-color:CanvasText}
+  .node,.tile,.card,details.fold{border-color:CanvasText}
+  #toc [role=tab][aria-selected=true]{border-bottom-color:Highlight}
   .verdict{border-color:CanvasText}
   .verdict::before{background:CanvasText;forced-color-adjust:none}
   .v-switched::before{border-radius:0}
 }
 @media print{
   .bar,.skip,.seq-ctl,.maptools,.inspect{display:none!important}
+  [role=tabpanel][hidden]{display:block!important}
   .explore{grid-template-columns:1fr}
   body{background:#fff}
   .sec{padding-top:18px;break-inside:avoid-page}
@@ -350,7 +356,7 @@ table.drift td:last-child,.trk td:last-child{min-inline-size:236px}
 <a class="skip visually-hidden" href="#h-top">Skip to content</a>
 <header class="bar">
   <div class="brand"><i aria-hidden="true"></i>Dental Crew · platform map</div>
-  <nav id="toc" aria-label="Sections"></nav>
+  <nav aria-label="Page"><div id="toc" role="tablist" aria-label="Page sections"></div></nav>
   <div class="stamp" id="stamp"></div>
 </header>
 <main id="main">
@@ -372,7 +378,8 @@ const DATA = {};
 DATA.meta = {
   title: 'How Dental Crew sits on Kiro Crew',
   lead: 'One page for the big picture. It shows what Kiro Crew does for us, what we wrote ourselves, and what we have not used yet. It is checked against the five Apps pages of the Kiro Crew docs and against the gateway we run.',
-  appVersion: '0.4.5', commit: '1b3b0c5', gateway: '0.13.1', sdkLevel: 9, reviewed: '2026-11-25',
+  appVersion: '0.4.5', commit: 'e8d6800', gateway: '0.13.1', sdkLevel: 9, reviewed: '2026-11-26',
+  needsTitle: 'Needs you', newTitle: 'New in 0.4.5',
   newsLabel: 'New in 0.4.3',
   breath: [
     'app.json tells Kiro Crew what we ship: one page, 45 routes, 5 agents and 4 skills.',
@@ -455,8 +462,8 @@ DATA.arch = {
       what: 'Plain instruction files. The backend pastes the skill and its reference files into each run message, so no agent opens a skill file. Only dental-debug, a chat agent, maps them as skill://.',
       app: ['skills/', 'backend/prompts.py:41-80'], docs: ['B|5. Write the skill|5-write-the-skill'] },
     model: { label: 'Models', sub: 'sonnet 5.5 · haiku 4.5 · haiku 5.5', kind: 'out',
-      what: 'Each agent file pins one model. That pin is the only way to choose a model per action, because ctx.turns takes no model. We cannot yet see which model really answered.',
-      app: ['agents/dental-image-reader.json:8', 'agents/dental-claim-writer.json:8', 'agents/dental-quick-writer.json:8'] },
+      what: 'Each agent file picks its model. The agent backend decides whether that pick applies: on kas it does; on claude only a Claude Code model id does. apps.dental-crew.model is not read by app turns.',
+      app: ['agents/dental-image-reader.json:8', 'agents/dental-claim-writer.json:8', 'agents/dental-quick-writer.json:8', 'backend/engine.py:29-30'], src: ['agent_sdk/spec_builtin_tools.py:1-11', 'model_registry.py'] },
     config: { label: 'data/config.json', sub: 'the one saved setting', kind: 'kiro',
       what: 'Written by the gateway config route, and only the owner may save. It holds the test-data folder. We read it again on every use and check it again.',
       app: ['backend/store.py:285-297'], src: ['apps/routes_listing.py:459-531'] },
@@ -1203,7 +1210,8 @@ DATA.rebuilt = {
 /* ---------- 8. tracker ---------- */
 DATA.trackerMeta = {
   title: 'Ideas, in the order we would do them',
-  lead: 'P1 rows are small and guard against a real failure. P2 rows are worth doing. P3 rows are polish. Six done rows are what 0.4 already took from an earlier comparison like this one. Nine more were done in 0.4.4 by the switch line. 0.4.5 closed 27 of the 32 open rows; the other 5 are built as far as code goes and wait on a step only the owner can take.',
+  lead: 'P1 rows are small and guard against a real failure. P2 rows are worth doing. P3 rows are polish. Six done rows are what 0.4 already took from an earlier comparison like this one. Nine more were done in 0.4.4 by the switch line. 0.4.5 closed 27 of the 32 open rows. On 2026-11-26 the owner ran the traces and other-backend checks, which closed 2 more; 3 still wait on a step only the owner can take.',
+  doneTitle: 'Done in', earlier: '0.4.0', skipTitle: 'Skipped', liveTitle: 'Open and waiting on the owner',
   caption: 'To move a row, change its status in DATA.tracker: open, planned, doing, owner, done or skip.',
 };
 DATA.tracker = [
@@ -1233,8 +1241,9 @@ DATA.tracker = [
     how: 'Done in 0.4.5 (4fb003a, 0ea4c3d, 1a617ee): a dropped run record or a discard deletes the run folder; the read route refuses a bad run id or a symlink and answers portrait_expired after the sweep; the README says agents can read data/runs. Delete the run folder with its record and when a print is discarded. Put a check on GET /halloween/{id}/portrait. Say in the README that agents can read prints.',
     app: ['backend/routes.py:1011-1021', 'backend/routes.py:995-999', 'backend/engine.py:442-463'] },
   { prio: 'high', title: 'Sync only from a release checkout', area: 'Release', effort: 'S', status: 'owner',
+    need: 'Sync once from a clean checkout of tag v0.4.5 (on origin at e8d6800).',
     why: 'Sync copies whatever is checked out. 0.4.3 went live from a feature branch four minutes before it was committed, with no pre-check and no live check.',
-    how: 'Built in 0.4.5 (c6415c2): The steps are in the README and the dev skill. Needs owner: Tag the release, then run once: kirocrew app update dental-crew --source /tmp/dental-release-0.4.5/dental-crew (a clean checkout of the tag). Tag each release. Point the install at a clean checkout of the tag with kirocrew app update dental-crew --source, run once by the owner.',
+    how: 'Built in 0.4.5 (c6415c2): The steps are in the README and the dev skill. Needs owner: Tag the release, then run once: kirocrew app update dental-crew --source /tmp/dental-release-0.4.5/dental-crew (a clean checkout of the tag). Tag each release. Point the install at a clean checkout of the tag with kirocrew app update dental-crew --source, run once by the owner. 2026-11-26: tag v0.4.5 is on origin at e8d6800. A Sync from that checkout is not confirmed yet.',
     app: 'README.md:26', src: 'apps/routes_install.py:288-386', docs: 'P|7. Updates|7-updates' },
 
   /* P2: worth doing */
@@ -1246,10 +1255,10 @@ DATA.tracker = [
     why: 'A run record has no durations, no sizes and no model. The debug view has no totals.',
     how: 'Done in 0.4.5 (e4be962, d3460c2): timing, size and error_class on each run; the debug view has a cost strip and a per-run line. Store queue, turn and save times, prompt and reply sizes, the pinned model and the error class. Add a summary strip to the debug view.',
     app: ['backend/engine.py:167-178', 'ui/src/debug.tsx:40-46'] },
-  { prio: 'med', title: 'Name the supported agent backends', area: 'Agents', effort: 'S', status: 'owner',
+  { prio: 'med', title: 'Name the supported agent backends', area: 'Agents', effort: 'S', status: 'done', doneIn: '0.4.5',
     why: 'By source reading, on claude, codex or copilot our model pins drop, the tools limit is not applied and the agent prompt may not arrive. Nothing stops a run there. The backend set now is claude, whose mirror reads no agent spec, and two app runs succeeded there: whether they got our tools and model is unproven.',
-    how: 'Built in 0.4.5 (6a92e12, 9a8b607): Setup text and /health name kas and kiro. Needs owner: Run one AI read on another backend (claude, codex or copilot) and say if the pin and tool list held. Say kas and kiro in the setup text and the debug view. Keep every safety rule in the run message too. Confirm with one run on another backend.',
-    src: ['agent_sdk/spec_builtin_tools.py:4-21', 'model_scope.py:91-122'] },
+    how: 'Built in 0.4.5 (6a92e12, 9a8b607): Setup text and /health name kas and kiro. Needs owner: Run one AI read on another backend (claude, codex or copilot) and say if the pin and tool list held. Say kas and kiro in the setup text and the debug view. Keep every safety rule in the run message too. Confirm with one run on another backend. Done by the owner 2026-11-26: on claude the Sonnet 5.5 picks applied (the trace shows sonnet), but the claude-haiku-5.5 pick of dental-quick-writer did not apply and the turn ran on the default agent.model claude-opus-5.5 (the trace shows opus). On kas the same agent ran claude-haiku-5.5. A pin applies on claude only when it is a Claude Code id, and the claude_code index has no claude-haiku-5.5.',
+    src: ['agent_sdk/spec_builtin_tools.py:1-11', 'model_registry.py', 'model_scope.py:91-122'] },
   { prio: 'med', title: 'Guard the Pillow import', area: 'Booth', effort: 'S', status: 'done', checked: true,
     why: 'The booth uses Pillow from the gateway bundle, and nothing declares it. On a gateway without it, booth calls fail with a bare 502.',
     how: 'Done in 0.4.5 (6a92e12): portrait.py imports Pillow in a try; booth routes answer 503 pillow_missing; /health has pillow_ok. Catch the import error, report it in /health and answer a clear message. Do not add a requirements file.',
@@ -1310,11 +1319,12 @@ DATA.tracker = [
     why: 'A toast shows only while the Dental page is open. A run that ends later tells nobody.',
     how: 'Done in 0.4.5 (a76410f): notify.py pushes one bell note (POST /api/notifications/push, app token, channel runs); best effort, skipped with no origin or token. The bell on a real gateway is not checked yet. Declare one notification channel and push a bell note with the app token. Try it on one run first: no built-in app does it this way.',
     src: ['dashboard/handlers/notifications_push.py:1-18', 'apps/context.py:157-185'] },
-  { prio: 'med', title: 'Turn on traces for one test run', area: 'Telemetry', effort: 'S', status: 'owner',
+  { prio: 'med', title: 'Turn on traces for one test run', area: 'Telemetry', effort: 'S', status: 'done', doneIn: '0.4.5',
     why: 'Traces are the only place where Kiro Crew can show the model and cost of one of our runs.',
-    how: 'Built in 0.4.5 (c6415c2): The how-to is in the README and the dev skill. Needs owner: Set telemetry.traces_enabled, start one run, then run kirocrew trace show dental-crew-R-<run id>. The owner sets telemetry.traces_enabled, starts one run, then runs kirocrew trace show dental-crew-R-<run id>.',
+    how: 'Built in 0.4.5 (c6415c2): The how-to is in the README and the dev skill. Needs owner: Set telemetry.traces_enabled, start one run, then run kirocrew trace show dental-crew-R-<run id>. Done by the owner 2026-11-26: kirocrew trace show worked for four runs: dental-image-reader 14.19 s, dental-quick-writer 4.07 s and 4.21 s, pumpkin-artist 31.91 s.',
     src: 'tracing/turns.py:1-33' },
   { prio: 'med', title: 'One smoke run with the scripted test model', area: 'Release', effort: 'L', status: 'owner',
+    need: 'Run one read on a throwaway gateway with the scripted test model.',
     why: 'Nothing tests the real path without a live model. 0.4.1, 0.4.2 and 0.4.3 shipped with no live check.',
     how: 'Built in 0.4.5 (e4be962): A test checks the scripted reply; DENTAL_SMOKE_DIR writes the replies, a launcher and the env lines. Needs owner: Start a throwaway gateway with the scripted model, install and enable the app, and run one read. A throwaway home, the gateway test model, install, enable, start each run kind.',
     app: 'backend/tests/harness.py', src: 'testing/__init__.py:1-44' },
@@ -1345,6 +1355,7 @@ DATA.tracker = [
     how: 'Done in 0.4.5 (4fb003a): patients.<id> and runs.<id> keys; old whole-collection keys split on first read. Do it before the import flow. ctx.storage has list_keys() for this.',
     app: 'backend/store.py:185-209' },
   { prio: 'low', title: 'Icon, screenshots and a README inside the app', area: 'Listing', effort: 'S', status: 'owner',
+    need: 'Take real screenshots of the Dental page for app.json.',
     why: 'The app detail page shows no icon, no shots and no highlights. The README is not installed.',
     how: 'Built in 0.4.5 (9a8b607): README and an svg icon ship in the app. Needs owner: Take real screenshots of the Dental page and add them to app.json. Add the files under dental-crew/ and set iconPath, screenshots and highlights.',
     docs: 'P|Image assets|image-assets' },
@@ -1399,9 +1410,8 @@ DATA.tracker = [
 
 /* ---------- 9. history ---------- */
 DATA.history = {
-  title: 'Four days, twelve versions',
+  title: 'Five days, twelve versions',
   lead: '66 commits from Sunday to Wednesday. Each release went through a pre-check by someone who did not write it, then the owner pressed Sync, then an install check. Most of what we know about Kiro Crew came from a failed run. Press a step to see what it changed and what it taught us.',
-  start: '0.4.0',
   shiftsTitle: 'How the design changed', shiftsCaption: 'The big moves, most of them in 0.4.0',
   lessonsTitle: 'What the platform taught us',
 };
@@ -1511,8 +1521,12 @@ DATA.timeline = [
     changed: 'Three lines (data, runs, page) and one join closed 27 of 32 open rows: a repair turn, save_failed, run cost fields, a run_end log row, a bell note when a run ends, one store key per patient and run, run folders deleted with their record, a guarded Pillow import, a folder import row, dental- reader names, and tests and the harness moved to dental-dev/.',
     why: 'Fix the real failure paths before real data, and keep dev files out of the install.',
     broke: 'Nothing known. No live Kiro turn and no Sync were run; 5 rows wait on the owner.',
+    highlights: ['A run that fails to save says save_failed, and a bad reply gets one repair turn.', 'Each run records its time, sizes and error class; the debug view sums them.', 'A bell note rings when a run ends.', 'Run folders are deleted with their record.', 'Readers are named dental-*, and tests moved to dental-dev/.'],
     lesson: 'The only way to ring the bell from an app on 0.13.1 is an HTTP call to the gateway itself, so the no-network test now names one allowed call.',
     commits: 'e26535f, e4be962, 4fb003a, 6a92e12, 9a8b607, d3460c2, a76410f, 7bb79c8, 1b3b0c5', app: ['backend/engine.py', 'backend/notify.py', 'backend/store.py', '../dental-dev/'] },
+  { day: 'Thu Nov 26', time: '04:30', version: 'docs', title: 'Page shows now first', type: 'docs',
+    changed: 'This page opens on what matters now: what needs the owner, what is new, then the charts. Detail moved into tabs, and history into folded groups. The number tiles are gone. The owner trace and backend checks closed 2 tracker rows.',
+    why: 'The page had grown too long, and the counts said little.' },
 ];
 DATA.shifts = [
   { part: 'Run tracking', before: 'One asyncio task per run, in our own table.', after: 'One host job per run through ctx.job, plus our run record.', why: 'A run must outlive the page.' },
@@ -1560,10 +1574,9 @@ DATA.sources = {
     'Paths under "Ours" are inside dental-crew/ unless they start with docs/ or README. Paths under "Kiro source" are inside the kiro_crew package of the installed gateway. Line numbers are as of dfa2868 and 0.13.1.',
   ],
   unknowns: [
-    'Which model really answers a run. Nothing returns it to the app.',
+    'Which model really answers a run, without a trace. Nothing returns it to the app; a trace shows it (checked 2026-11-26).',
     'Which approval mode and which agent backend this gateway runs. Its config file was not read.',
     'Whether a reader still gets its image with no tools at all. That needs one live run.',
-    'Whether traces include our turns. Traces are off on this machine.',
     'Whether a bell push works from in-gateway code with an app token. No built-in app does it that way.',
     'Whether the camera opens in a plain browser. The desktop app verdict comes from reading its code, not from trying.',
     'How long an idle run session lives, and what it costs in memory.',
@@ -1705,20 +1718,27 @@ function featureDetails(it) {
 /* ---------- sections ---------- */
 const main = document.getElementById('main');
 const toc = document.getElementById('toc');
-const sections = [];
+const tabs = [], panels = [];
+let pane = null;
+/* a tab and its panel; sections drawn after this land in it */
+function tab(id, label) {
+  const t = h('button', { type: 'button', role: 'tab', id: 'tab-' + id, 'aria-controls': 'pane-' + id, 'aria-selected': 'false', tabindex: '-1' }, label);
+  pane = h('div', { role: 'tabpanel', id: 'pane-' + id, 'aria-labelledby': 'tab-' + id, hidden: true });
+  toc.append(t); main.append(pane); tabs.push(t); panels.push(pane);
+}
 function section(id, nav, eyebrow, title, lead) {
   const s = h('section', { class: 'sec', id, tabindex: '-1' },
     h('p', { class: 'eyebrow' }, eyebrow),
     h(id === 'top' ? 'h1' : 'h2', { id: 'h-' + id }, title),
     lead ? h('p', { class: 'lead' }, lead) : null);
-  main.append(s);
-  toc.append(h('a', { href: '#' + id }, nav));
-  sections.push(s);
+  pane.append(s);
   return s;
 }
+const fold = (title, note, open, ...kids) => h('details', { class: 'fold', open }, h('summary', null, title, note ? h('small', null, note) : null), h('div', { class: 'in' }, kids));
 const legend = keys => h('div', { class: 'legend' }, keys.map(k => h('span', null, mark(ST[k].mk), ST[k].label)), h('span', null, h('span', { class: 'pr pr-high' }, 'P1'), h('span', { class: 'pr pr-med' }, 'P2'), h('span', { class: 'pr pr-low' }, 'P3'), 'idea, by priority'));
 
-/* 1. overview */
+/* 1. overview: where things stand now */
+const newest = () => [...D.timeline].reverse().find(t => t.type === 'release');
 function overview() {
   const m = D.meta;
   const s = section('top', 'Overview', 'Dental Crew ' + m.appVersion + ' on Kiro Crew ' + m.gateway, m.title, m.lead);
@@ -1728,15 +1748,18 @@ function overview() {
     m.wip ? h('span', { class: 'chip' }, 'In progress ', h('b', null, m.wip)) : null,
     h('span', { class: 'chip' }, 'Kiro Crew ', h('b', null, m.gateway), ' · SDK level ', h('b', null, m.sdkLevel)),
     h('span', { class: 'chip' }, 'Reviewed ', h('b', null, m.reviewed))));
-  const all = [...D.manifest, ...D.sdk];
-  const open = D.tracker.filter(t => ['open', 'planned', 'doing'].includes(t.status));
-  const kpi = (v, l, sub) => h('div', { class: 'kpi' }, h('div', { class: 'v' }, v), h('div', { class: 'l' }, l), sub ? h('div', { class: 's' }, sub) : null);
-  s.append(h('div', { class: 'kpis' },
-    kpi(all.length, 'platform features checked', [D.manifest.length + ' manifest · ' + D.sdk.length + ' SDK']),
-    kpi(count(all, x => x.status === 'kiro') + count(all, x => x.status === 'part'), 'used from Kiro Crew', [mark('mk-kiro'), count(all, x => x.status === 'kiro') + ' fully', mark('mk-part'), count(all, x => x.status === 'part') + ' partly']),
-    kpi(count(all, x => x.status === 'ours'), 'rebuilt by us', [mark('mk-ours'), 'Kiro Crew has a way; we wrote our own']),
-    kpi(count(all, x => x.status === 'none'), 'not used yet', [mark('mk-none'), count(all, x => x.status === 'none' && x.prio) + ' with an idea attached']),
-    kpi(open.length, 'open ideas to track', [h('span', { class: 'pr pr-high' }, 'P1'), count(open, x => x.prio === 'high') + ' to do first'])));
+  const owner = D.tracker.filter(t => t.status === 'owner');
+  const rel = newest();
+  s.append(h('div', { class: 'now' },
+    h('div', { class: 'card need' }, h('h2', { css: 'font-size:17px' }, m.needsTitle),
+      h('ul', null, owner.map(t => h('li', null, prBadge(t.prio), ' ', t.need || t.title)))),
+    h('div', { class: 'card' }, h('h2', { css: 'font-size:17px' }, m.newTitle),
+      h('ul', null, arr(rel && rel.highlights).map(x => h('li', null, x))))));
+}
+function coverBreath() {
+  const m = D.meta;
+  const s = h('section', { class: 'sec', id: 'coverage', tabindex: '-1' });
+  pane.append(s);
   const areas = [['Manifest (app.json)', D.manifest], ...[...new Set(D.sdk.map(x => x.area))].map(a => [a, D.sdk.filter(x => x.area === a)])];
   const cov = h('div', { class: 'cov' });
   areas.forEach(([name, list]) => {
@@ -1964,7 +1987,7 @@ function rebuilt() {
     citeList(r)))));
 }
 
-/* 8. tracker */
+/* 8. tracker: live rows first, done rows folded by version, skipped rows folded */
 function tracker() {
   const T = D.trackerMeta;
   const s = section('tracker', 'Ideas', 'Tracker', T.title, T.lead);
@@ -1972,33 +1995,31 @@ function tracker() {
   const SL = { open: 'Open', planned: 'Planned', doing: 'Doing', owner: 'Needs owner', done: 'Done', skip: 'Skipped' };
   const n = k => count(rows, r => r.status === k);
   const meter = h('div', { class: 'meter', role: 'img', 'aria-label': Object.keys(SL).map(k => n(k) + ' ' + SL[k].toLowerCase()).join(', ') }, ['done', 'owner', 'doing', 'planned', 'open', 'skip'].map(k => n(k) ? h('i', { class: 'm-' + k, css: 'flex:' + n(k) }) : null));
-  const trs = rows.map(r => {
-    const tr = h('tr', null,
-      h('th', { scope: 'row' }, prBadge(r.prio) || ''),
-      h('td', null, h('div', { class: 'ti' }, r.title), h('div', { class: 'de' }, r.why), r.how ? h('div', { class: 'de' }, h('b', null, 'How: '), r.how) : null, r.checked ? h('div', { class: 'de' }, checkedChip()) : null),
-      h('td', null, r.area), h('td', null, r.effort || ''),
-      h('td', null, h('span', { class: 'stt' }, h('i', { class: 'm-' + r.status, css: 'display:inline-block;inline-size:8px;block-size:8px;border-radius:50%' }), SL[r.status])),
-      h('td', null, citeList(r) || ''));
-    tr._r = r; return tr;
-  });
-  let fp = 'all', fs = 'live';
-  const apply = () => { trs.forEach(tr => tr.classList.toggle('hide', !((fp === 'all' || tr._r.prio === fp) && (fs === 'all' || (fs === 'live' ? ['open', 'planned', 'doing', 'owner'].includes(tr._r.status) : tr._r.status === fs))))); say(count(trs, t => !t.classList.contains('hide')) + ' ideas shown.'); };
-  const group = (label, opts, get, set) => { const bs = opts.map(([k, l]) => h('button', { type: 'button', class: 'btn', 'aria-pressed': String(get() === k), onclick: e => { bs.forEach(b => b.setAttribute('aria-pressed', 'false')); e.currentTarget.setAttribute('aria-pressed', 'true'); set(k); apply(); } }, l)); return h('div', { class: 'flt', role: 'group', 'aria-label': label }, h('span', { class: 'eyebrow' }, label), bs); };
+  const tr = r => h('tr', null,
+    h('th', { scope: 'row' }, prBadge(r.prio) || ''),
+    h('td', null, h('div', { class: 'ti' }, r.title), h('div', { class: 'de' }, r.why), r.how ? h('div', { class: 'de' }, h('b', null, 'How: '), r.how) : null, r.checked ? h('div', { class: 'de' }, checkedChip()) : null),
+    h('td', null, r.area), h('td', null, r.effort || ''),
+    h('td', null, h('span', { class: 'stt' }, h('i', { class: 'm-' + r.status, css: 'display:inline-block;inline-size:8px;block-size:8px;border-radius:50%' }), SL[r.status])),
+    h('td', null, citeList(r) || ''));
+  const table = (caption, list) => h('div', { class: 'tablewrap' }, h('table', { class: 'trk' }, h('caption', null, caption),
+    h('thead', null, h('tr', null, ['Priority', 'Idea', 'Area', 'Effort', 'Status', 'Where'].map(c => h('th', { scope: 'col' }, c)))),
+    h('tbody', null, list.map(tr))));
+  const live = rows.filter(r => !['done', 'skip'].includes(r.status)).sort((a, b) => (a.status === 'owner') - (b.status === 'owner'));
+  const ver = r => r.doneIn || (/^Done in (\d+(?:\.\d+)+)/.exec(r.how || '') || [])[1] || T.earlier;
+  const done = rows.filter(r => r.status === 'done');
+  const vers = [...new Set(done.map(ver))].sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
+  const skip = rows.filter(r => r.status === 'skip');
   s.append(h('div', { class: 'card mt' }, h('h3', null, n('done') + ' of ' + rows.length + ' done'), meter,
       h('div', { class: 'legend mt' }, ['done', 'owner', 'doing', 'planned', 'open', 'skip'].map(k => h('span', null, h('i', { class: 'm-' + k, css: 'display:inline-block;inline-size:14px;block-size:8px;border-radius:99px' }), SL[k] + ' ' + n(k))))),
-    h('div', { class: 'maptools' },
-      group('Priority', [['all', 'All'], ['high', 'P1'], ['med', 'P2'], ['low', 'P3']], () => fp, v => { fp = v; }),
-      group('Status', [['live', 'Not done yet'], ['owner', 'Needs owner'], ['done', 'Done'], ['skip', 'Skipped'], ['all', 'All']], () => fs, v => { fs = v; })),
-    h('div', { class: 'tablewrap' }, h('table', { class: 'trk' }, h('caption', null, T.caption),
-      h('thead', null, h('tr', null, ['Priority', 'Idea', 'Area', 'Effort', 'Status', 'Where'].map(c => h('th', { scope: 'col' }, c)))),
-      h('tbody', null, trs))));
-  apply();
+    h('h3', { class: 'mt2' }, T.liveTitle + ' (' + live.length + ')'), table(T.caption, live),
+    ...vers.map(v => { const list = done.filter(r => ver(r) === v); return fold(T.doneTitle + ' ' + v, list.length + ' rows', false, table(T.doneTitle + ' ' + v, list)); }),
+    skip.length ? fold(T.skipTitle, skip.length + ' rows', false, table(T.skipTitle, skip)) : null);
 }
 
-/* 9. history */
-function history() {
+/* 9a. release journey: day columns with a details card */
+function journey() {
   const H = D.history;
-  const s = section('history', 'History', 'History', H.title, H.lead);
+  const s = section('journey', 'Journey', 'Release journey', H.title, H.lead);
   const insp = inspector('Press a release to see what changed, what broke and what it taught us about Kiro Crew.');
   const days = [...new Set(D.timeline.map(t => t.day))];
   const btns = [];
@@ -2007,53 +2028,86 @@ function history() {
     return h('div', { class: 'day' }, h('h3', null, d, h('small', null, list.length + (list.length === 1 ? ' step' : ' steps'))),
       h('div', { class: 'rel' }, list.map(t => { const b = h('button', { type: 'button', class: 'relb t-' + t.type }, h('i', { 'aria-hidden': 'true' }), h('span', null, h('b', null, t.version), h('span', null, t.time + ' · ' + t.title))); b._t = t; btns.push(b); return b; })));
   });
-  const sel = selectable(btns, insp, b => { const t = b._t; return [
-    h('h3', null, t.version + ' · ' + t.title), h('div', { class: 'row' }, h('span', { class: 'chip' }, t.day + ' ', h('b', null, t.time))),
-    dlist([['What changed', t.changed], ['Why', t.why], ['What broke', t.broke], ['What it taught us', t.lesson, 'idea'], ['Commits', t.commits ? h('span', { class: 'cite' }, t.commits) : null], ['Where to look', citeList(t)]])]; }, b => b._t.version);
-  const TL = { release: 'Release', fix: 'Fix release', docs: 'Docs or data', wip: 'In progress' };
+  const sel = selectable(btns, insp, b => relDetails(b._t, true), b => b._t.version);
   const swatch = k => h('span', null, h('span', { class: 'relb t-' + k, css: 'display:inline-grid;padding:0;inline-size:auto' }, h('i')), TL[k]);
   s.append(h('div', { class: 'legend mt' }, Object.keys(TL).filter(k => D.timeline.some(t => t.type === k)).map(swatch)),
     h('div', { class: 'explore' }, h('div', { class: 'days' }, cols), insp.el));
-  if (H.start) { const b = btns.find(x => x._t.version === H.start); if (b) sel.pin(b, true); }
-  s.append(h('h3', { class: 'mt2' }, H.shiftsTitle), h('div', { class: 'tablewrap' }, h('table', null, h('caption', null, H.shiftsCaption),
+  const start = newest();
+  if (start) { const b = btns.find(x => x._t === start); if (b) sel.pin(b, true); }
+}
+const TL = { release: 'Release', fix: 'Fix release', docs: 'Docs or data', wip: 'In progress' };
+function relDetails(t, head) {
+  return [
+    head ? h('h3', null, t.version + ' · ' + t.title) : null, head ? h('div', { class: 'row' }, h('span', { class: 'chip' }, t.day + ' ', h('b', null, t.time))) : null,
+    dlist([['What changed', t.changed], ['Why', t.why], ['What broke', t.broke], ['What it taught us', t.lesson, 'idea'], ['Commits', t.commits ? h('span', { class: 'cite' }, t.commits) : null], ['Where to look', citeList(t)]])];
+}
+/* 9b. history: one folded group per step, newest open */
+function historyTab() {
+  const H = D.history;
+  const s = section('history', 'History', 'History', H.title, H.lead);
+  const list = [...D.timeline].reverse();
+  s.append(h('div', { class: 'mt' }, list.map(t => fold(t.version + ' · ' + t.title, t.day + ' ' + t.time + ' · ' + TL[t.type], t === newest(), relDetails(t, false)))));
+  s.append(fold(H.shiftsTitle, D.shifts.length + ' rows', false, h('div', { class: 'tablewrap' }, h('table', null, h('caption', null, H.shiftsCaption),
     h('thead', null, h('tr', null, ['Part', 'Before', 'Now', 'Why'].map(c => h('th', { scope: 'col' }, c)))),
-    h('tbody', null, D.shifts.map(r => h('tr', null, h('th', { scope: 'row' }, r.part), h('td', null, r.before), h('td', null, r.after), h('td', null, r.why)))))));
-  s.append(h('h3', { class: 'mt2' }, H.lessonsTitle), h('div', { class: 'lessons' }, D.lessons.map(l => h('article', { class: 'lesson' }, h('b', null, l.title),
+    h('tbody', null, D.shifts.map(r => h('tr', null, h('th', { scope: 'row' }, r.part), h('td', null, r.before), h('td', null, r.after), h('td', null, r.why))))))));
+  s.append(fold(H.lessonsTitle, D.lessons.length + ' lessons', false, h('div', { class: 'lessons' }, D.lessons.map(l => h('article', { class: 'lesson' }, h('b', null, l.title),
     h('div', { class: 'lr' }, h('i', null, 'Saw'), h('span', null, l.symptom)), h('div', { class: 'lr' }, h('i', null, 'Cause'), h('span', null, l.cause)), h('div', { class: 'lr' }, h('i', null, 'Fix'), h('span', null, l.fix)),
-    h('span', { class: 'cite' }, l.version + (l.cite ? ' · ' + l.cite : ''))))));
+    h('span', { class: 'cite' }, l.version + (l.cite ? ' · ' + l.cite : '')))))));
 }
 
 /* 10. sources */
 function sources() {
   const S = D.sources;
   const s = section('sources', 'Sources', 'How this page was checked', S.title, S.lead);
-  s.append(h('div', { class: 'two' },
-    h('div', { class: 'card' }, h('h3', null, 'What was read'), h('ul', { class: 'plain' }, S.read.map(r => h('li', null, r)),
+  s.append(fold('What was read', S.read.length + Object.keys(D.meta.docs).length + ' items', false, h('ul', { class: 'plain' }, S.read.map(r => h('li', null, r)),
       Object.values(D.meta.docs).map(d => h('li', null, h('a', { href: d.url, rel: 'noreferrer' }, d.name), h('span', { class: 'cite' }, '  ' + d.url))))),
-    h('div', { class: 'card' }, h('h3', null, 'Not known yet'), h('ul', { class: 'plain dots' }, S.unknowns.map(u => h('li', null, u))))));
+    fold('Not known yet', S.unknowns.length + ' items', false, h('ul', { class: 'plain dots' }, S.unknowns.map(u => h('li', null, u)))));
   const F = D.drift;
-  if (F && F.rows.length) s.append(h('h3', { class: 'mt2', id: 'drift' }, F.title), h('div', { class: 'tablewrap' }, h('table', { class: 'drift' }, h('caption', null, F.caption),
+  if (F && F.rows.length) s.append(h('details', { class: 'fold', id: 'drift' }, h('summary', null, F.title, h('small', null, F.rows.length + ' rows')), h('div', { class: 'in tablewrap' }, h('table', { class: 'drift' }, h('caption', null, F.caption),
     h('thead', null, h('tr', null, ['Topic', 'The docs say', 'The gateway does', 'What it means for us', 'Where'].map(c => h('th', { scope: 'col' }, c)))),
     h('tbody', null, F.rows.map(r => h('tr', null, h('th', { scope: 'row' }, r.topic), h('td', null, r.docs), h('td', null, r.gateway), h('td', null, r.effect),
-      h('td', null, h('span', { class: 'cite' }, r.cite || ''), r.ok ? h('div', { class: 'de' }, checkedChip()) : null)))))));
+      h('td', null, h('span', { class: 'cite' }, r.cite || ''), r.ok ? h('div', { class: 'de' }, checkedChip()) : null))))))));
 }
 
-overview(); picture(); wiring(); run();
+tab('overview', 'Overview'); overview(); run(); journey(); picture(); coverBreath(); wiring();
+tab('platform', 'Platform map');
 coverage('manifest', 'Manifest map', 'Coverage', D.manifestMeta, D.manifest);
 coverage('sdk', 'SDK map', 'Coverage', D.sdkMeta, D.sdk);
-rebuilt(); tracker(); history(); sources();
+tab('code', 'Our code'); rebuilt();
+tab('tracker', 'Tracker'); tracker();
+tab('history', 'History'); historyTab();
+tab('sources', 'Sources'); sources();
 document.getElementById('stamp').textContent = 'Reviewed ' + D.meta.reviewed + ' · ' + D.meta.commit;
 
-/* section nav: highlight where you are */
-const links = [...toc.querySelectorAll('a')];
-if (CSS.supports('scroll-target-group: auto')) {
-  const sync = () => { const cur = toc.querySelector('a:target-current'); links.forEach(a => a.setAttribute('aria-current', a === cur ? 'true' : 'false')); };
-  sync(); document.addEventListener('scrollend', sync);
-} else {
-  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(a => { const on = a.getAttribute('href') === '#' + e.target.id; a.classList.toggle('target-current', on); a.setAttribute('aria-current', on ? 'true' : 'false'); }); }), { rootMargin: '-45% 0px -50% 0px', threshold: 0 });
-  sections.forEach(x => io.observe(x));
+/* tabs (WAI-ARIA tabs pattern); the URL hash picks the tab, and any old anchor lands in its tab */
+function select(i, focus) {
+  tabs.forEach((t, k) => { const on = k === i; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; panels[k].hidden = !on; });
+  if (focus) tabs[i].focus();
+  dispatchEvent(new Event('resize'));
 }
-addEventListener('beforeprint', () => document.querySelectorAll('details.tv').forEach(d => { d.open = true; }));
+function route(scroll) {
+  const id = decodeURIComponent(location.hash.slice(1));
+  const el = id && (document.getElementById(id) || document.getElementById('pane-' + id));
+  const p = el ? el.closest('[role=tabpanel]') : null;
+  select(p ? panels.indexOf(p) : 0);
+  if (!el || !scroll) return;
+  for (let d = el.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
+  requestAnimationFrame(() => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
+}
+tabs.forEach((t, i) => {
+  t.addEventListener('click', () => { history.replaceState(null, '', '#' + panels[i].id.slice(5)); select(i); scrollTo(0, 0); });
+  t.addEventListener('keydown', e => {
+    const last = tabs.length - 1, cur = tabs.indexOf(e.currentTarget);
+    const k = { ArrowRight: cur === last ? 0 : cur + 1, ArrowLeft: cur === 0 ? last : cur - 1, Home: 0, End: last }[e.key];
+    if (k == null) return;
+    e.preventDefault(); history.replaceState(null, '', '#' + panels[k].id.slice(5)); select(k, true);
+  });
+});
+addEventListener('hashchange', () => route(true));
+route(true);
+let printOpen = [];
+addEventListener('beforeprint', () => { printOpen = [...document.querySelectorAll('details:not([open])')]; printOpen.forEach(d => { d.open = true; }); });
+addEventListener('afterprint', () => { printOpen.forEach(d => { d.open = false; }); printOpen = []; });
 })();
 </script>
 </body>
