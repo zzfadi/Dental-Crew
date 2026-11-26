@@ -334,10 +334,10 @@ class TestRuns(Base):
         rid = b["run"]["id"]
         run = await self.finished(rid)
         self.assertEqual(self.ctx.storage.run_states[rid], ["queued", "running", "saving", "succeeded"])
-        self.assertEqual((run["session_key"], run["runner"], run["model"]), (f"dental-crew-{rid}", "agent:image-reader", engine.pinned_model("image-reader")))
+        self.assertEqual((run["session_key"], run["runner"], run["model"]), (f"dental-crew-{rid}", "agent:dental-image-reader", engine.pinned_model("dental-image-reader")))
         call = self.ctx.turns.calls[0]
         self.assertIn(f"Use only this run id ({rid})", call["text"])
-        self.assertEqual((call["agent"], call["timeout_secs"]), ("image-reader", 600))
+        self.assertEqual((call["agent"], call["timeout_secs"]), ("dental-image-reader", 600))
         self.assertIn('The dentist asks (a question only, not a file to open): "Is 18 tilted?"', call["text"])
         self.assertIn("End your reply with exactly one fenced ```json block", call["text"])
         self.assertNotIn("save_analysis", call["text"])
@@ -499,12 +499,12 @@ class TestRuns(Base):
 
     async def test_other_actions_succeed(self):
         await self.unseed("IMG-001")
-        # note (quick-writer)
+        # note (dental-quick-writer)
         self.scripted(good_note)
         s, b = await self.start(action="draft_note", patient_id="P-001", image_id="IMG-001", user_id=HYG)
         run = await self.finished(b["run"]["id"])
-        self.assertEqual((run["state"], run["runner"], run["session_key"]), ("succeeded", "agent:quick-writer", f"dental-crew-{run['id']}"), run)
-        self.assertEqual((self.ctx.turns.calls[-1]["agent"], self.ctx.turns.calls[-1]["timeout_secs"]), ("quick-writer", 180))
+        self.assertEqual((run["state"], run["runner"], run["session_key"]), ("succeeded", "agent:dental-quick-writer", f"dental-crew-{run['id']}"), run)
+        self.assertEqual((self.ctx.turns.calls[-1]["agent"], self.ctx.turns.calls[-1]["timeout_secs"]), ("dental-quick-writer", 180))
         nid = run["output"]["id"]
         note = next(n for n in self.app.patient("P-001")["notes"] if n["id"] == nid)
         self.assertEqual(note["state"], "draft")
@@ -518,7 +518,7 @@ class TestRuns(Base):
         self.assertEqual(self.app.store.get("messages")["M-006"]["state"], "draft")
         s, m = await self.post("/messages/M-006/accept", {"user_id": DENTIST})
         self.assertEqual(m["message"]["status"], "to_send")
-        # claim packet (claim-writer), after every IMG-001 finding is decided
+        # claim packet (dental-claim-writer), after every IMG-001 finding is decided
         for f in self.app.store.get("findings").values():
             if f["image_id"] == "IMG-001" and f["state"] == "draft":
                 await self.post(f"/findings/{f['id']}/accept", {"user_id": DENTIST})
@@ -526,8 +526,8 @@ class TestRuns(Base):
         self.scripted(lambda: {"markdown": packet})
         s, b = await self.start(action="draft_claim_packet", patient_id="P-001", claim_id="CL-001", user_id=FRONT)
         run = await self.finished(b["run"]["id"])
-        self.assertEqual((run["state"], run["runner"]), ("succeeded", "agent:claim-writer"), run)
-        self.assertEqual(self.ctx.turns.calls[-1]["agent"], "claim-writer")
+        self.assertEqual((run["state"], run["runner"]), ("succeeded", "agent:dental-claim-writer"), run)
+        self.assertEqual(self.ctx.turns.calls[-1]["agent"], "dental-claim-writer")
         acc = json.loads((self.ctx.data_dir / "runs" / run["id"] / "accepted_result.json").read_text())
         self.assertIsNone(checks.check_result(acc))
         self.assertEqual(self.app.store.get("claims")["CL-001"]["packet"]["state"], "draft")
@@ -535,7 +535,7 @@ class TestRuns(Base):
         self.assertEqual(c["claim"]["status"], "ready")
         s, c = await self.patch("/claims/CL-001", {"user_id": OFFICE, "status": "sent"})
         self.assertEqual(c["claim"]["status"], "sent")
-        # Halloween (image-reader)
+        # Halloween (dental-image-reader)
         self.scripted(good_halloween)
         s, b = await self.start(action="halloween", patient_id="P-002", image_id="IMG-003", compare_image_id="IMG-002")
         run = await self.finished(b["run"]["id"])
@@ -560,7 +560,7 @@ class TestRuns(Base):
         self.assertEqual((s, b["code"]), (400, "bad_request"))
         self.scripted(lambda: {"answer": "Gum pockets are 4-5 mm on the back teeth. Findings for dentist review."})
         s, b = await self.start(action="ask", patient_id="P-006", question="Summarize the gum chart.", user_id=FRONT)
-        self.assertEqual((s, b["run"]["runner"], b["run"]["image_id"]), (202, "agent:quick-writer", None))
+        self.assertEqual((s, b["run"]["runner"], b["run"]["image_id"]), (202, "agent:dental-quick-writer", None))
         run = await self.finished(b["run"]["id"])
         self.assertEqual((run["state"], run["output"]["kind"]), ("succeeded", "answer"), run)
         self.assertTrue(run["output"]["text"].endswith(engine.DEMO_LINE))
@@ -570,7 +570,7 @@ class TestRuns(Base):
             self.assertNotIn(n, text)
         self.assertIn("P-006 (synthetic)", text)
         self.assertNotIn(" (open): ", text)  # everything is inline: nothing to open
-        self.assertEqual(self.ctx.turns.calls[-1]["agent"], "quick-writer")
+        self.assertEqual(self.ctx.turns.calls[-1]["agent"], "dental-quick-writer")
         for bad in ({"answer": "Plan D2391 next."}, {"answer": ""}, {"answer": "x" * 4001}, {"text": "hi"}):
             self.scripted(lambda bad=bad: bad)
             s, b = await self.start(action="ask", patient_id="P-006", question="Summarize the gum chart.")
@@ -993,7 +993,7 @@ class TestAgentReach(Base):
         self.assertTrue(search)  # a mapped agent: skill_search is scoped to these skills
         self.assertFalse([t for t in view["tools"] if t.startswith("@dental-crew")])  # 0.4: no store tool
         tools = {}
-        for name in ("image-reader", "claim-writer", "quick-writer", "pumpkin-artist", "dental-debug"):
+        for name in ("dental-image-reader", "dental-claim-writer", "dental-quick-writer", "pumpkin-artist", "dental-debug"):
             a = json.loads((APP_ROOT / "agents" / f"{name}.json").read_text())
             tools[name] = a["tools"]
             if name != "dental-debug":
@@ -1005,13 +1005,13 @@ class TestAgentReach(Base):
         self.assertIn("never write app data", json.loads((APP_ROOT / "agents" / "dental-debug.json").read_text())["prompt"])
         # read only where a run still opens an image or input file
         self.assertEqual({k: v for k, v in tools.items() if k != "dental-debug"},
-                         {"image-reader": ["read"], "claim-writer": ["read"], "quick-writer": [], "pumpkin-artist": ["read"]})
+                         {"dental-image-reader": ["read"], "dental-claim-writer": ["read"], "dental-quick-writer": [], "pumpkin-artist": ["read"]})
 
     def test_turn_budget_and_no_load_resource(self):
         """R-0a3fa8d2ec48: a skill-load approval ran out the turn. 0.4 keeps TURN_TIMEOUT 600 (spec section 5)."""
         self.assertEqual((engine.TURN_TIMEOUT, engine.MAX_ACTIVE), (600, 2))
         self.assertGreater(engine.OUTER_TIMEOUT, engine.TURN_TIMEOUT)
-        for name in ("image-reader", "claim-writer", "quick-writer", "pumpkin-artist"):
+        for name in ("dental-image-reader", "dental-claim-writer", "dental-quick-writer", "pumpkin-artist"):
             spec = json.loads((APP_ROOT / "agents" / f"{name}.json").read_text())
             self.assertIn("never use load_resource", spec["prompt"])
 
@@ -1022,7 +1022,7 @@ class TestAgentReach(Base):
 
         self.assertEqual(_validate_source_path(APP_ROOT), [])
         files = json.loads((APP_ROOT / "app.json").read_text())["agents"]
-        self.assertEqual(set(_declared_agent_names(files, APP_ROOT)), {"image-reader", "claim-writer", "quick-writer", "dental-debug", "pumpkin-artist"})
+        self.assertEqual(set(_declared_agent_names(files, APP_ROOT)), {"dental-image-reader", "dental-claim-writer", "dental-quick-writer", "dental-debug", "pumpkin-artist"})
 
     async def test_every_action_prompt_names_installed_skill_and_contract(self):
         from backend.prompts import SKILL_FOR
@@ -1247,8 +1247,8 @@ class TestFix034(Base):
         self.assertNotIn("events", m["permissions"])
         self.assertEqual((m["permissions"]["network"], m["permissions"]["jobs"], m["version"]), (False, True, "0.4.5"))
         self.assertFalse(AppManifest.from_json_file(APP_ROOT / "app.json").contributes.commands)
-        self.assertEqual(set(engine.AGENT_FOR.values()), {"image-reader", "claim-writer", "quick-writer", "pumpkin-artist"})
-        self.assertEqual(json.loads((APP_ROOT / "agents" / "quick-writer.json").read_text())["model"], "claude-haiku-5.5")
+        self.assertEqual(set(engine.AGENT_FOR.values()), {"dental-image-reader", "dental-claim-writer", "dental-quick-writer", "pumpkin-artist"})
+        self.assertEqual(json.loads((APP_ROOT / "agents" / "dental-quick-writer.json").read_text())["model"], "claude-haiku-5.5")
         self.assertFalse((APP_ROOT / "backend" / "mcp_server.py").exists())
         self.assertFalse((APP_ROOT / "agents" / "dental-analyst.json").exists())
 

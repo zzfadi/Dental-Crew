@@ -26,11 +26,11 @@ from .store import make_findings, now_iso, review_of
 
 # Short agent names: the SDK judges <app>--<name>.json as the app's own agent
 # (K apps/agent_turn_sdk.py:114-139), so the turn follows the gateway's approval mode.
-# 0.4.2: note, post-op and ask run on quick-writer, whose agent file pins claude-haiku-5.5. ctx.turns
+# 0.4.2: note, post-op and ask run on dental-quick-writer, whose agent file pins claude-haiku-5.5. ctx.turns
 # reads no apps.<name>.model (its sessions carry no app_name), so the pin is how the backend picks it.
-AGENT_FOR = {"analyze_image": "image-reader", "halloween": "pumpkin-artist",
-             "draft_claim_packet": "claim-writer",
-             "draft_note": "quick-writer", "draft_post_op": "quick-writer", "ask": "quick-writer"}
+AGENT_FOR = {"analyze_image": "dental-image-reader", "halloween": "pumpkin-artist",
+             "draft_claim_packet": "dental-claim-writer",
+             "draft_note": "dental-quick-writer", "draft_post_op": "dental-quick-writer", "ask": "dental-quick-writer"}
 LITE = ("draft_note", "draft_post_op", "ask")  # short text turns: everything is inline in the message
 ACTIONS = ("analyze_image", "draft_claim_packet", "draft_note", "draft_post_op", "halloween", "ask")
 TURN_TIMEOUT = 600

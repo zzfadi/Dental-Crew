@@ -102,7 +102,7 @@ let readId = null
   rec('live_409_run_in_progress_details_run_id', dup.status === 409 && dup.body.code === 'run_in_progress' && dup.body.details?.run_id === id, `${dup.status} ${dup.body.code} details.run_id=${dup.body.details?.run_id}`)
   rec('live_run_kept_across_screen_change', !!id && isLive(s0) && backId === id && isLive(backState), `id=${id} start=${s0} cards_on_today=${away} back=${backId}/${backState}`)
   rec('live_run_finishes_after_coming_back', end === 'succeeded' && t.includes('Done'), `end=${end}`)
-  rec('live_run_record_v2', r.v === 2 && r.state === 'succeeded' && r.runner === 'agent:image-reader' && r.model === 'claude-sonnet-5.5' && !!r.job_id && r.output?.kind === 'analysis' && list.body.runs[0].id === id,
+  rec('live_run_record_v2', r.v === 2 && r.state === 'succeeded' && r.runner === 'agent:dental-image-reader' && r.model === 'claude-sonnet-5.5' && !!r.job_id && r.output?.kind === 'analysis' && list.body.runs[0].id === id,
     `v=${r.v} runner=${r.runner} job_id=${!!r.job_id} output=${JSON.stringify(r.output)}`)
   const img = await (async () => { const q = await open('imaging/IMG-014'); const b = await call(q, 'GET', '/images/IMG-014'); await q.close(); return b.body })()
   rec('live_run_saved_as_draft_findings', img.current_analysis?.source === 'run' && img.findings.length > 0 && img.findings.every(f => f.state === 'draft'), `findings=${img.findings.length}`) }
@@ -115,7 +115,7 @@ let readId = null
   // the run card gives way to the draft text once the message has a body
   const shown = await until(async () => (await p.$$eval('textarea', ts => ts.map(t => t.value).join('\n'))).includes('Rest today. Call the office if worried.'))
   const m = await call(p, 'GET', '/runs/' + id); await shot(p, 'live-post-op-draft-1280.png'); await p.close()
-  rec('live_post_op_lite_draft', !!id && shown && m.body.run.state === 'succeeded' && m.body.run.runner === 'agent:quick-writer' && m.body.run.output?.kind === 'message', `run=${id} draft_shown=${shown}`) }
+  rec('live_post_op_lite_draft', !!id && shown && m.body.run.state === 'succeeded' && m.body.run.runner === 'agent:dental-quick-writer' && m.body.run.output?.kind === 'message', `run=${id} draft_shown=${shown}`) }
 
 // 7. Ask Kiro: an in-page ask run; then a failed run (reply with no json block) shows its plain message.
 { const p = await open('patients/P-001')

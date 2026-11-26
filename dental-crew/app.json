@@ -39,10 +39,10 @@
     "backups"
   ],
   "agents": [
-    "agents/image-reader.json",
+    "agents/dental-image-reader.json",
     "agents/pumpkin-artist.json",
-    "agents/claim-writer.json",
-    "agents/quick-writer.json",
+    "agents/dental-claim-writer.json",
+    "agents/dental-quick-writer.json",
     "agents/dental-debug.json"
   ],
   "skills": [

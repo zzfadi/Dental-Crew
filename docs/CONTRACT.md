@@ -106,12 +106,12 @@ Removed in 0.4: `GET/PUT /settings`, `GET/PUT /context` and `POST /admin/reseed`
 
 | action | fields | runner | saves |
 |---|---|---|---|
-| `analyze_image` | `image_id`, `question?` | `agent:image-reader` | analysis + findings, draft |
+| `analyze_image` | `image_id`, `question?` | `agent:dental-image-reader` | analysis + findings, draft |
 | `halloween` | `image_id` (photo), `compare_image_id` (X-ray) | `agent:pumpkin-artist` | Halloween card, draft |
-| `draft_claim_packet` | `claim_id` | `agent:claim-writer` | claim packet, draft |
-| `draft_note` | `image_id` | `agent:quick-writer` | chart note, draft |
-| `draft_post_op` | `message_id` | `agent:quick-writer` | message, draft |
-| `ask` | `question` (required, 500 chars, plain words) | `agent:quick-writer` | `run.output = {kind:"answer", text}` only |
+| `draft_claim_packet` | `claim_id` | `agent:dental-claim-writer` | claim packet, draft |
+| `draft_note` | `image_id` | `agent:dental-quick-writer` | chart note, draft |
+| `draft_post_op` | `message_id` | `agent:dental-quick-writer` | message, draft |
+| `ask` | `question` (required, 500 chars, plain words) | `agent:dental-quick-writer` | `run.output = {kind:"answer", text}` only |
 
 Every reply ends with one fenced `json` block. The backend parses the last one and runs the 0.3.4 checks on it. Nothing an AI writes is final: a person accepts each draft.
 
@@ -138,7 +138,7 @@ Key `runs` in `data/kv/runs.json`, id -> record: `v: 2, id "R-<12 hex>", action,
 - `error.code`: `timeout, no_output, invalid_output, turn_refused, agent_refused, agent_error, gateway_restart, interrupted, cancelled_by_user, skill_unreadable, save_failed` (0.4.5: the AI replied but a step after the turn threw). A failed run fails its host job with the same code.
 - `output.kind`: `analysis, note, message, claim_packet, halloween` (with `id`), or `answer` (with `text`).
 - `job_status` (debug only): `queued, starting, running, done, failed, cancelled, interrupted`, or null.
-- `model` (0.4.5) is the model the run's agent file pins (null for `auto`), unless the turn reports one itself. `agent` is the agent name (`image-reader`, `claim-writer`, `quick-writer`, `pumpkin-artist`).
+- `model` (0.4.5) is the model the run's agent file pins (null for `auto`), unless the turn reports one itself. `agent` is the agent name (`dental-image-reader`, `dental-claim-writer`, `dental-quick-writer`, `pumpkin-artist`).
 - 0.4.5 cost fields, null on older runs: `timing{queued_ms, turn_ms, save_ms, total_ms}`, `size{message_chars, result_chars}`, `error_class` (exception class name), `scrub{credentials_removed, urls_removed}`, `repaired: true` when one repair turn fixed a missing or bad json block.
 - Every end writes one `run_end` audit row. A succeeded or failed run (not cancelled or interrupted) also pushes one bell note on channel `runs` (`POST /api/notifications/push` to the gateway's loopback origin with the app token), best effort.
 - Run folders `data/runs/<id>/` go with their record; the 30-day sweep removes both.
