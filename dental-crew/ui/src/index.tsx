@@ -1,46 +1,53 @@
-// Dental Crew UI 0.4: app shell (banner, rail, header, Ask Kiro, footer), hash router and the app-level run store.
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+// Dental Crew UI 0.5: app shell (demo strip, header with screen links, Ask Kiro drawer, phone bar), hash router
+// and the app-level run store. Screens live in their own modules; each exports its component(s) and a css string.
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent as RKeyboardEvent } from 'react'
 import { useAppApi, useAppInfo, useNavBadge, useNotify, useTheme } from '@kirocrew/app-sdk'
-import { Btn, PageHeader } from '@kirocrew/app-sdk/ui'
 import { flag, makeClient, realRaw, realTransport, toApiError, ApiError, type Client } from './api'
 import { mockRaw, mockTransport } from './mock'
-import { ACTION_LABEL, AppCtx, ErrorCard, FactLine, LibraryButton, Loading, errText, isLive, type Ctx, type RunStore } from './shared'
-import { AskKiro } from './ask'
-import { DebugView } from './debug'
-import { About, Patients, Picker, Plan, Schedule, Today } from './screens-front'
-import { Chart, Claims, Imaging, ImagingPick, Messages } from './screens-clinical'
-import { HalloweenCorner } from './halloween'
-import { CSS } from './styles'
+import { ACTION_LABEL, AppCtx, DEMO_ROLES, ErrorCard, FactLine, LibraryButton, Loading, cleanName, errText, isLive, roleLabel, type Counts, type Ctx, type RunStore } from './shared'
+import { Icon, type IconName } from './icons'
+import { Avatar, Button, IconButton, cx } from './ui'
+import { CORE_CSS } from './styles'
+import { FONT_CSS } from './fonts'
+import { AskKiro, css as askCss } from './ask'
+import { Today, css as todayCss } from './today'
+import { Schedule, css as scheduleCss } from './schedule'
+import { PatientPicker, Patients, css as patientsCss } from './patients'
+import { Chart, type Section, css as chartCss } from './chart'
+import { Imaging, ImagingHome, ImagingPatient, css as imagingCss } from './imaging'
+import { Claims, css as claimsCss } from './claims'
+import { Messages, css as messagesCss } from './messages'
+import { HalloweenCorner, css as halloweenCss } from './halloween'
+import { About, css as aboutCss } from './about'
+import { DebugView, css as debugCss } from './debug'
 import type * as T from './types'
 
-// Rail icons: line icons in the Lucide style, drawn inline. The SDK ships no icon set and the page adds no
-// dependency. shortcut: hand-drawn paths, swap for the kit's icons if the SDK starts exporting them.
-const ICON: Record<string, string> = {
-  today: 'M12 3v2M12 19v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M3 12h2M19 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8',
-  schedule: 'M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2',
-  patients: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 3a4 4 0 1 0 0 8a4 4 0 1 0 0-8M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',
-  imaging: 'M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM8 7v10M12 7v10M16 7v10',
-  plans: 'M9 2h6v4H9zM16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 12h6M9 16h6',
-  claims: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h8',
-  messages: 'M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2M22 6l-10 7L2 6',
-  about: 'M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20M12 16v-4M12 8h.01',
-}
-const NavIcon = ({ k }: { k: string }) => <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICON[k]} /></svg>
-const NAV = [
-  { key: 'today', label: 'Today' }, { key: 'schedule', label: 'Schedule' }, { key: 'patients', label: 'Patients' },
-  { key: 'imaging', label: 'Imaging' }, { key: 'plans', label: 'Plans' }, { key: 'claims', label: 'Claims' },
-  { key: 'messages', label: 'Messages' }, { key: 'about', label: 'About' },
+const ALL_CSS = FONT_CSS + CORE_CSS + askCss + todayCss + scheduleCss + patientsCss + chartCss + imagingCss + claimsCss + messagesCss + halloweenCss + aboutCss + debugCss
+
+interface NavItem { key: string; label: string; icon: IconName; count?: keyof Counts; href?: string }
+const NAV: NavItem[] = [
+  { key: 'today', label: 'Today', icon: 'today' },
+  { key: 'schedule', label: 'Schedule', icon: 'calendar' },
+  { key: 'patients', label: 'Patients', icon: 'users' },
+  { key: 'imaging', label: 'Imaging', icon: 'scan', count: 'findings_draft' },
+  { key: 'claims', label: 'Claims', icon: 'claim', count: 'claims_draft' },
+  { key: 'messages', label: 'Messages', icon: 'message', count: 'messages_draft' },
 ]
-const TITLE: Record<string, string> = { today: 'Today', schedule: 'Schedule', patients: 'Patients', chart: 'Patient chart', imaging: 'Imaging', plans: 'Treatment plan', claims: 'Claims', messages: 'Messages', halloween: 'Messages', about: 'About', debug: 'Debug view' }
-const SUBTITLE: Record<string, string> = { today: 'Morning huddle: who is coming and what needs you', schedule: 'Chairs by hour', patients: 'Find a chart', chart: 'Alerts, teeth, gums and notes', imaging: 'Look, run the AI read, decide each finding', plans: 'The plan in plain words', claims: 'Paperwork for planned work. No codes, no picking procedures.', messages: 'Recalls, confirmations and post-op notes', halloween: 'Just for fun', about: 'What this is, what it is not, and settings', debug: 'Owner only. Read-only list of AI runs.' }
+// Phones: three screens in the bar, the rest in More.
+const BAR = NAV.slice(0, 3)
+const MORE: NavItem[] = [...NAV.slice(3), { key: 'halloween', label: 'Halloween corner', icon: 'pumpkin' }, { key: 'about', label: 'About and settings', icon: 'info' }]
+const COUNT_LABEL: Record<keyof Counts, string> = { findings_draft: 'AI findings to review', claims_draft: 'claim drafts', messages_draft: 'message drafts', runs_active: 'runs' }
+const SECTIONS: Section[] = ['chart', 'perio', 'notes', 'images', 'plan']
+const SCREENS = ['today', 'schedule', 'patients', 'imaging', 'plans', 'claims', 'messages', 'halloween', 'about', 'debug']
 
 interface Route { screen: string; id: string | null; sub: string | null }
 function parse(hash: string): Route {
   const [path] = hash.replace(/^#\/?/, '').split('?')
   const [a = 'today', b = null, c = null] = path.split('/').filter(Boolean)
   if (a === 'patients' && b) return { screen: 'chart', id: b, sub: c }
-  return { screen: TITLE[a] ? a : 'today', id: b, sub: c }
+  return { screen: SCREENS.includes(a) ? a : 'today', id: b, sub: c }
 }
+const navKeyOf = (screen: string) => screen === 'chart' || screen === 'plans' ? 'patients' : screen === 'halloween' ? 'messages' : screen === 'debug' ? 'about' : screen
 const useHash = () => {
   const [h, setH] = useState(window.location.hash)
   useEffect(() => { const f = () => setH(window.location.hash); window.addEventListener('hashchange', f); return () => window.removeEventListener('hashchange', f) }, [])
@@ -58,12 +65,11 @@ export default function DentalPage() {
   const [userId, setUserId] = useState(() => flag('as') ?? localStorage.getItem('dc-user') ?? 'prov-1')
   const [focus, setFocusState] = useState<{ patient_id: string | null; image_id: string | null }>({ patient_id: null, image_id: null })
   const [asst, setAsst] = useState(false)
-  // Wide screens show the assistant panel, except on Imaging, where it starts collapsed (UX review point 3).
-  const [asstOff, setAsstOff] = useState(false)
   const [more, setMore] = useState(false)
   const [live, setLive] = useState('')
   const [n, setN] = useState(0)
   const [rootOk, setRootOk] = useState(true)
+  const [counts, setCounts] = useState<Counts | null>(null)
 
   // Mock only with ?mock=1 (build review point 2). A 404 on /health means the backend routes
   // did not load (the gateway answers 404 for every path then), so say that instead of faking data.
@@ -90,7 +96,9 @@ export default function DentalPage() {
   // 0.4 empty start: no staff yet, so a stand-in person (every write needs a real one and is refused).
   const user: T.Person = people.find(p => p.id === userId) ?? people[0] ?? { id: '', name: 'No staff yet', role: 'office_manager' }
   const notify = useCallback((m: string, type?: 'info' | 'success' | 'error') => { notifyHost(m, { type }); setLive(m) }, [notifyHost])
-  const refreshBadge = useCallback(() => { ready?.api.counts().then(c => setBadge(c.findings_draft + c.claims_draft + c.messages_draft), () => undefined) }, [ready, setBadge])
+  const refreshBadge = useCallback(() => {
+    ready?.api.counts().then(c => { setCounts(c); setBadge(c.findings_draft + c.claims_draft + c.messages_draft) }, () => undefined)
+  }, [ready, setBadge])
   // Polls run only while the host says the page is the active surface (useAppInfo().active; absent on older
   // hosts = active) and the tab is visible. 0.13.1 has no host event path to the page, so polling stays.
   const appActive = useAppInfo()?.active !== false
@@ -164,113 +172,195 @@ export default function DentalPage() {
   const setFocus = useCallback<Ctx['setFocus']>(f => {
     setFocusState(prev => prev.patient_id === f.patient_id && prev.image_id === f.image_id ? prev : { patient_id: f.patient_id, image_id: f.image_id })
   }, [])
-  useEffect(() => { if (['today', 'schedule', 'patients', 'claims', 'messages', 'about', 'halloween', 'debug'].includes(route.screen)) setFocus({ patient_id: null, image_id: null }) }, [route.screen, setFocus])
+  // Screens without one patient clear the focus, so Ask Kiro never answers about a chart that is not open.
+  const patientScreen = route.screen === 'chart' || ((route.screen === 'imaging' || route.screen === 'plans') && !!route.id)
+  useEffect(() => { if (!patientScreen) setFocus({ patient_id: null, image_id: null }) }, [patientScreen, route.screen, setFocus])
 
   const go = useCallback((h: string) => { window.location.hash = h; setMore(false) }, [])
   const pickUser = (id: string) => { setUserId(id); localStorage.setItem('dc-user', id) }
   const dark = theme.mode === 'dark'
-  useEffect(() => { setAsstOff(route.screen === 'imaging') }, [route.screen])
-  const openAsst = () => { setAsst(true); setAsstOff(false); setMore(false) }
-  const closeAsst = () => { setAsst(false); setAsstOff(true) }
-  const navKey = route.screen === 'chart' ? 'patients' : route.screen === 'halloween' ? 'messages' : route.screen === 'debug' ? 'about' : route.screen
+  const askBtn = useRef<HTMLButtonElement | null>(null)
+  const asstRef = useRef<HTMLElement>(null)
+  const openAsk = useCallback(() => {
+    setAsst(true); setMore(false)
+    requestAnimationFrame(() => asstRef.current?.querySelector<HTMLElement>('input, textarea')?.focus())
+  }, [])
+  const closeAsk = () => { setAsst(false); askBtn.current?.focus() }
+  const navKey = navKeyOf(route.screen)
 
-  if (!ready) return <div className={`dc-root${dark ? ' dc-dark' : ''}`}><style>{CSS}</style><Banner />
-    <div className="dc-boot">{boot && 'error' in boot ? <><ErrorCard e={boot.error} retry={() => { setBoot(null); setN(n + 1) }} />{boot.error.code === 'backend_missing' && <LibraryButton />}</> : <Loading rows={6} />}</div><FactLine compact /></div>
+  // The demo strip and header stick together; the drawer sits below them, so it needs their height.
+  const topRef = useRef<HTMLDivElement>(null)
+  const rootRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = topRef.current, root = rootRef.current
+    if (!el || !root || typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(() => root.style.setProperty('--dc-top-h', `${Math.round(el.getBoundingClientRect().height)}px`))
+    ro.observe(el); return () => ro.disconnect()
+  }, [!!ready])
+
+  if (!ready) return <div ref={rootRef} className={cx('dc-root', dark && 'dc-dark')}><style>{ALL_CSS}</style>
+    <div className="dc-top" ref={topRef}><DemoStrip /><header className="dc-head"><div className="dc-head-in"><Brand /></div></header></div>
+    <main className="dc-main dc-boot">{boot && 'error' in boot ? <><ErrorCard e={boot.error} retry={() => { setBoot(null); setN(n + 1) }} title={boot.error.code === 'backend_missing' ? 'Dental is not reachable' : undefined} />{boot.error.code === 'backend_missing' && <LibraryButton />}</> : <Loading rows={6} />}</main>
+  </div>
 
   const recheckRoot = () => ready.api.health().then(h => { setRootOk(h.test_data_root_ok !== false); return h }, () => null)
   // Run the boot again (same as the error card's retry) instead of reloading the dashboard window.
   const reboot = () => { setBoot(null); setN(x => x + 1) }
-  const ctx: Ctx = { api: ready.api, mock: ready.mock, practice: ready.practice, user, people, go, notify, setFocus, refreshBadge, rootOk, recheckRoot, focus, runs, health: ready.health, reboot }
+  const ctx: Ctx = { api: ready.api, mock: ready.mock, practice: ready.practice, user, people, go, notify, setFocus, refreshBadge, rootOk, recheckRoot, focus, runs, health: ready.health, reboot, counts, openAsk }
+  const countOf = (k?: keyof Counts) => (k && counts ? counts[k] : 0)
+  const asstKey = (e: RKeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); closeAsk() } }
   return (
     <AppCtx.Provider value={ctx}>
-      <div className={`dc-root${dark ? ' dc-dark' : ''}${asstOff ? ' dc-asst-off' : ''}`}>
-        <style>{CSS}</style>
-        <Banner booth={route.screen === 'halloween'} />
+      <div ref={rootRef} className={cx('dc-root', dark && 'dc-dark', asst && 'dc-asst-on')}>
+        <style>{ALL_CSS}</style>
+        <div className="dc-top" ref={topRef}>
+          <DemoStrip booth={route.screen === 'halloween'} />
+          <header className="dc-head">
+            <div className="dc-head-in">
+              <Brand practice={ready.practice.practice.name} />
+              <nav className="dc-nav" aria-label="Dental screens">
+                {NAV.map(x => { const c = countOf(x.count); return (
+                  <a key={x.key} href={`#/${x.key}`} aria-current={navKey === x.key ? 'page' : undefined} title={x.label}>
+                    <Icon name={x.icon} size={18} /><span className="dc-nav-l">{x.label}</span>
+                    {c > 0 && <span className="dc-count dc-tone-ai" aria-label={`${c} ${COUNT_LABEL[x.count!]}`}>{c}</span>}
+                  </a>) })}
+              </nav>
+              <div className="dc-head-tools">
+                <Button ref={askBtn} variant="ghost" className={cx('dc-ask-head', asst && 'is-on')} icon="sparkle" aria-expanded={asst} aria-controls="dc-asst" onClick={() => asst ? closeAsk() : openAsk()}>Ask Kiro</Button>
+                <UserMenu user={user} people={people} pick={pickUser} />
+              </div>
+            </div>
+          </header>
+        </div>
         {ready.health && !ready.health.ok && <div className="dc-degraded" role="alert">
-          <strong>The Dental backend is not fully ready.</strong> {ready.health.degraded ?? 'The demo data is not loaded yet.'} AI runs may fail. <a href="#/about">See the reason in About</a>.
+          <Icon name="alert" size={18} />
+          <div><strong>The Dental backend is not fully ready.</strong> {ready.health.degraded ?? 'The demo data is not loaded yet.'} AI runs may fail. <a href="#/about">See the reason in About</a>.</div>
         </div>}
         <div className="dc-body">
-          <nav className="dc-rail" aria-label="Dental screens">
-            <div className="dc-brand" aria-hidden="true">🦷<span> Dental</span></div>
-            {NAV.map(x => <a key={x.key} href={`#/${x.key}`} className={`dc-nav${navKey === x.key ? ' on' : ''}`} aria-current={navKey === x.key ? 'page' : undefined}><span className="dc-nav-i" aria-hidden="true"><NavIcon k={x.key} /></span><span className="dc-nav-l">{x.label}</span></a>)}
-          </nav>
-          <main className="dc-main">
-            <div className="dc-header">
-              <PageHeader title={TITLE[route.screen]} subtitle={SUBTITLE[route.screen]} actions={
-                <div className="dc-head-actions">
-                  {focus.patient_id && <a className="dc-pchip" href={`#/patients/${focus.patient_id}`}>{focus.patient_id} (synthetic)</a>}
-                  <label className="dc-you dc-you-head"><span>You are</span>
-                    <select value={user.id} onChange={e => pickUser(e.target.value)} aria-describedby="dc-demo-roles">
-                      {people.length ? people.map(p => <option key={p.id} value={p.id}>{p.name.replace(' (SYNTHETIC)', '')} · {p.role.replace('_', ' ')}</option>) : <option value="">No staff yet</option>}
-                    </select>
-                  </label>
-                  <span id="dc-demo-roles" className="dc-demo-roles">Demo roles, not access control</span>
-                </div>} />
+          <main className="dc-main" id="dc-main"><Screen r={route} /></main>
+          {asst && <button type="button" className="dc-asst-scrim" aria-label="Close Ask Kiro" tabIndex={-1} onClick={closeAsk} />}
+          <aside ref={asstRef} id="dc-asst" className={cx('dc-asst', asst && 'open')} aria-label="Ask Kiro" onKeyDown={asstKey}>
+            <div className="dc-asst-h">
+              <h2 className="dc-h2"><Icon name="sparkle" size={18} />Ask Kiro</h2>
+              <IconButton icon="x" label="Close Ask Kiro" size="sm" onClick={closeAsk} />
             </div>
-            <div className="dc-screen"><Screen r={route} /></div>
-            <footer className="dc-foot">
-              <FactLine compact />
-              <a href="#/about">Fact label</a><a href="#/about">Data notice</a>
-              {ready.mock && <span className="dc-mockchip">Mock data</span>}
-              <span className="dc-meta">{ready.practice.practice.name}</span>
-            </footer>
-          </main>
-          <aside className={`dc-asst${asst ? ' open' : ''}`} aria-label="Assistant">
-            <div className="dc-asst-h"><strong>Ask Kiro</strong><Btn className="dc-asst-x" aria-label="Close assistant" onClick={closeAsst}>✕</Btn></div>
-            <AskKiro screen={route.screen} />
+            <div className="dc-asst-b"><AskKiro screen={route.screen} /></div>
           </aside>
         </div>
-        <button className="dc-fab" onClick={openAsst}>Ask Kiro</button>
+        <footer className="dc-foot">
+          <span className="dc-foot-b"><b>Dental Crew</b> · {ready.practice.practice.name}</span>
+          <a href="#/about">Fact label</a>
+          <a href="#/about">Data notice</a>
+          <a href="#/about">About and settings</a>
+          {ready.mock && <span className="dc-mockchip">Mock data</span>}
+        </footer>
         <nav className="dc-bottom" aria-label="Dental screens">
-          {NAV.slice(0, 4).map(x => <a key={x.key} href={`#/${x.key}`} className={`dc-nav${navKey === x.key ? ' on' : ''}`}><span aria-hidden="true"><NavIcon k={x.key} /></span><span>{x.label}</span></a>)}
-          <button className={`dc-nav${more ? ' on' : ''}`} aria-expanded={more} onClick={() => setMore(!more)}><span aria-hidden="true">⋯</span><span>More</span></button>
-          <button className="dc-nav dc-bottom-ask" onClick={openAsst}><span aria-hidden="true">💬</span><span>Ask Kiro</span></button>
+          {BAR.map(x => <a key={x.key} href={`#/${x.key}`} aria-current={navKey === x.key ? 'page' : undefined} onClick={() => setMore(false)}><Icon name={x.icon} size={20} /><span>{x.label}</span></a>)}
+          <button type="button" aria-expanded={more} aria-controls="dc-sheet" onClick={() => setMore(!more)} className={cx(MORE.some(x => x.key === navKey) && 'is-here')}>
+            <span className="dc-bottom-i"><Icon name="menu" size={20} />{MORE.reduce((s, x) => s + countOf(x.count), 0) > 0 && <span className="dc-bottom-dot" aria-hidden="true" />}</span><span>More</span>
+          </button>
+          <button type="button" className="dc-bottom-ask" onClick={openAsk}><Icon name="sparkle" size={20} /><span>Ask Kiro</span></button>
         </nav>
-        {more && <div className="dc-sheet" role="dialog" aria-label="More screens">{NAV.slice(4).map(x => <a key={x.key} href={`#/${x.key}`} onClick={() => setMore(false)} className="dc-nav"><NavIcon k={x.key} /> {x.label}</a>)}
-          <label className="dc-you dc-you-sheet"><span>You are</span>
-            <select value={user.id} onChange={e => pickUser(e.target.value)}>
-              {people.length ? people.map(p => <option key={p.id} value={p.id}>{p.name.replace(' (SYNTHETIC)', '')} · {p.role.replace('_', ' ')}</option>) : <option value="">No staff yet</option>}
-            </select>
-          </label>
-          <span className="dc-demo-roles">Demo roles, not access control</span>
-        </div>}
+        {more && <>
+          <button type="button" className="dc-sheet-bg" aria-label="Close menu" tabIndex={-1} onClick={() => setMore(false)} />
+          <div className="dc-sheet" id="dc-sheet" role="group" aria-label="More screens" onKeyDown={e => { if (e.key === 'Escape') setMore(false) }}>
+            {MORE.map(x => { const c = countOf(x.count); return (
+              <a key={x.key} href={`#/${x.key}`} className="dc-menu-i" aria-current={navKey === x.key ? 'page' : undefined} onClick={() => setMore(false)}>
+                <Icon name={x.icon} size={19} /><span>{x.label}</span>{c > 0 && <span className="dc-count dc-tone-ai">{c}</span>}
+              </a>) })}
+            <div className="dc-menu-sep" />
+            <label className="dc-field dc-you dc-you-sheet"><span className="dc-field-l">You are</span>
+              <span className="dc-select"><select value={user.id} onChange={e => pickUser(e.target.value)}>
+                {people.length ? people.map(p => <option key={p.id} value={p.id}>{cleanName(p.name)} · {roleLabel(p.role)}</option>) : <option value="">No staff yet</option>}
+              </select><Icon name="down" size={15} /></span>
+            </label>
+            <span className="dc-demo-roles">{DEMO_ROLES}</span>
+          </div>
+        </>}
         <div className="dc-sr" aria-live="polite">{live}</div>
       </div>
     </AppCtx.Provider>
   )
 }
 
-function Banner({ booth = false }: { booth?: boolean }) {
-  if (booth) return <div className="dc-synth" role="note"><strong>Demo practice</strong> · The booth uses the photos you choose.</div>
-  return <div className="dc-synth" role="note"><strong>SYNTHETIC DEMO</strong> — made-up patients, public test images</div>
+function DemoStrip({ booth = false }: { booth?: boolean }) {
+  return (
+    <div className="dc-demo">
+      {booth
+        ? <div className="dc-synth" role="note"><Icon name="pumpkin" size={14} /><strong>DEMO PRACTICE</strong><span>The booth uses the photos you choose.</span></div>
+        : <div className="dc-synth" role="note"><Icon name="flag" size={14} /><strong>SYNTHETIC DEMO</strong><span>Made-up patients, public test images</span></div>}
+      <FactLine compact />
+    </div>
+  )
+}
+
+function Brand({ practice }: { practice?: string }) {
+  return (
+    <a className="dc-brand" href="#/today" aria-label="Dental Crew, Today">
+      <span className="dc-brand-mark" aria-hidden="true"><Icon name="tooth" size={18} /></span>
+      <span className="dc-brand-t"><b>Dental Crew</b>{practice && <span>{practice}</span>}</span>
+    </a>
+  )
+}
+
+// "You are" picker: demo roles decide which buttons show (dentist-only Accept and so on). Not access control.
+function UserMenu({ user, people, pick }: { user: T.Person; people: T.Person[]; pick: (id: string) => void }) {
+  const [open, setOpen] = useState(false)
+  const id = useId()
+  const btn = useRef<HTMLButtonElement>(null)
+  const box = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!open) return
+    const down = (e: PointerEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false) }
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOpen(false); btn.current?.focus() } }
+    document.addEventListener('pointerdown', down); document.addEventListener('keydown', key)
+    requestAnimationFrame(() => box.current?.querySelector<HTMLInputElement>('input:checked, input')?.focus())
+    return () => { document.removeEventListener('pointerdown', down); document.removeEventListener('keydown', key) }
+  }, [open])
+  const done = () => { setOpen(false); btn.current?.focus() }
+  return (
+    <div className="dc-me dc-you-head" ref={box}>
+      <button ref={btn} type="button" className="dc-me-b" aria-expanded={open} aria-controls={id} title={`You are ${cleanName(user.name)}. ${DEMO_ROLES}.`} onClick={() => setOpen(!open)}>
+        <Avatar name={cleanName(user.name)} tone={user.color} size="sm" />
+        <span className="dc-me-t"><b>{cleanName(user.name)}</b><span>{roleLabel(user.role)}</span></span>
+        <Icon name="down" size={15} />
+      </button>
+      {open && <div className="dc-menu" id={id}>
+        <fieldset className="dc-menu-set">
+          <legend className="dc-menu-h">You are</legend>
+          {people.length === 0 && <p className="dc-menu-note">No staff yet. Load the test practice from the debug view.</p>}
+          {people.map(p => (
+            <label key={p.id} className="dc-menu-i" onClick={e => { if (e.detail > 0) requestAnimationFrame(done) }}>
+              <input type="radio" name={`${id}-you`} checked={p.id === user.id} onChange={() => pick(p.id)} onKeyDown={e => { if (e.key === 'Enter') done() }} />
+              <Avatar name={cleanName(p.name)} tone={p.color} size="sm" />
+              <span>{cleanName(p.name)}<small>{roleLabel(p.role)}</small></span>
+            </label>
+          ))}
+        </fieldset>
+        <p className="dc-menu-note dc-demo-roles">{DEMO_ROLES}. The role only decides which buttons show.</p>
+        <div className="dc-menu-sep" />
+        <a className="dc-menu-i" href="#/about" onClick={() => setOpen(false)}><Icon name="info" size={17} />About and settings</a>
+      </div>}
+    </div>
+  )
 }
 
 function Screen({ r }: { r: Route }) {
-  const [kind, setKind] = useState('recall')
   switch (r.screen) {
     case 'today': return <Today />
     case 'schedule': return <Schedule />
     case 'patients': return <Patients />
-    case 'chart': return <Chart pid={r.id!} tab={(r.sub as 'chart') ?? 'chart'} />
+    case 'chart': return <Chart pid={r.id!} section={SECTIONS.includes(r.sub as Section) ? r.sub as Section : 'chart'} />
+    case 'plans': return r.id ? <Chart pid={r.id} section="plan" /> : <PatientPicker title="Treatment plans" sub="Pick a patient to see their plan." to={pid => `#/patients/${pid}/plan`} />
     case 'imaging':
       if (r.id?.startsWith('IMG-')) return <Imaging imageId={r.id} />
-      if (r.id) return <ImagingPick pid={r.id} />
-      return <Picker title="Pick a patient to see their images." onPick={pid => { window.location.hash = `#/imaging/${pid}` }} />
-    case 'plans': return r.id ? <Plan pid={r.id} /> : <Picker title="Pick a patient to see their plan." onPick={pid => { window.location.hash = `#/plans/${pid}` }} />
+      if (r.id) return <ImagingPatient pid={r.id} />
+      return <ImagingHome />
     case 'claims': return <Claims cid={r.id} />
-    case 'messages': case 'halloween': return <MessagesScreen r={r} kind={kind} setKind={setKind} />
+    case 'messages': return <Messages mid={r.id} />
+    case 'halloween': return <HalloweenCorner />
     case 'debug': return <DebugView />
-    default: return <About />
+    case 'about': return <About />
+    default: return <Today />
   }
-}
-
-function MessagesScreen({ r, kind, setKind }: { r: Route; kind: string; setKind: (k: string) => void }) {
-  const tab = r.screen === 'halloween' ? 'halloween' : kind
-  const tabs = [['recall', 'Recalls'], ['confirm', 'Confirmations'], ['post_op', 'Post-op'], ['halloween', '🎃 Halloween corner']]
-  return <>
-    <div className="dc-tabs-scroll" role="tablist" aria-label="Message kind">
-      {tabs.map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} className={`dc-tab${tab === k ? ' on' : ''}`} onClick={() => { if (k === 'halloween') window.location.hash = '#/halloween'; else { setKind(k); window.location.hash = '#/messages' } }}>{l}</button>)}
-    </div>
-    {tab === 'halloween' ? <HalloweenCorner /> : <Messages mid={r.id} kind={kind} setKind={setKind} />}
-  </>
 }

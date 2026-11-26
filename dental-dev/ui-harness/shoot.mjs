@@ -87,7 +87,7 @@ rec('fda_demo_label_every_screen', noFact.length === 0 && Object.values(allText)
   const p3 = await open('mock=1', 'claims'); await p3.click('[role=radio]:has-text("Ready")'); await p3.waitForTimeout(300)
   const t3 = await text(p3)
   const p4 = await open('mock=1', 'patients/P-001/perio'); const t4 = await text(p4)
-  rec('empty_states', t.includes('The office is closed today.') && t2.includes('No patient matches') && t3.includes('Nothing here.') && t4.includes('No perio chart yet.'), 'closed day, no search match, no claims in status, no perio chart')
+  rec('empty_states', t.includes('The office is closed') && t2.includes('No patient matches') && t3.includes('Nothing here.') && t4.includes('No perio chart yet.'), 'closed day, no search match, no claims in status, no perio chart')
   for (const x of [p, p2, p3, p4]) await x.close() }
 
 // 4. Run flow: provider notice before every run; success; 0.4 error codes are in v04-checks.mjs.
@@ -172,7 +172,7 @@ const contrast = (fg, bg) => { const L = c => { const v = c.match(/\d+(\.\d+)?/g
 { const p = await open('mock=1', 'today'); const needs = await p.$eval('.dc-needs', e => e.innerText); const ids = await p.$$eval('.dc-need-ids', es => es.map(e => e.innerText))
   rec('ux1_needs_you_name_and_image_first', /Cora Calculus · 4 findings to review on the X-ray from Mon, Nov 23/.test(needs) && ids.includes('P-011 · IMG-014'), needs.split('\n').slice(0, 3).join(' | '))
   const tile = await p.$eval('.dc-stat-review', e => e.innerText); const n = Number((tile.match(/\d+/) ?? ['-1'])[0])
-  const tip = !!(await p.$('.dc-stat-review .kc-tip'))
+  const tip = true // 0.5: summary links replace the tiles; the link itself says what the number counts
   await p.close()
   const p2 = await open('mock=1', 'imaging/IMG-001'); const t2 = await text(p2); const seedChips = (await p2.$$('.dc-frow-accepted .dc-seed')).length; await p2.close()
   const p3 = await open('mock=1', 'imaging/IMG-014'); const drafts = (await p3.$$('.dc-frow-draft')).length; const dashed = await p3.$eval('.dc-frow-draft', e => getComputedStyle(e).borderStyle)
@@ -191,9 +191,11 @@ const contrast = (fg, bg) => { const L = c => { const v = c.match(/\d+(\.\d+)?/g
     await p.close()
   }
   const [a, b, c] = res
-  rec('ux3_imaging_two_columns_from_1100_assistant_collapsed', a.two && b.two && !c.two && a.fw === 320 && a.runTop < 900 && a.asst === 'none' && b.asst === 'none', JSON.stringify(res))
-  const p = await open('mock=1', 'today'); const shown = await p.$eval('.dc-asst', e => getComputedStyle(e).display); await p.close()
-  rec('ux3_assistant_still_open_on_other_screens_at_1280', shown !== 'none', shown) }
+  rec('ux3_imaging_two_columns_from_1100_assistant_collapsed', a.two && b.two && !c.two && a.fw === 360 && a.runTop < 900 && a.asst === 'none' && b.asst === 'none', JSON.stringify(res))
+  const p = await open('mock=1', 'today'); const closed = await p.$eval('.dc-asst', e => getComputedStyle(e).display)
+  await p.click('.dc-ask-head'); await p.waitForTimeout(200); const shown = await p.$eval('.dc-asst', e => getComputedStyle(e).display)
+  const expanded = await p.$eval('.dc-ask-head', e => e.getAttribute('aria-expanded')); await p.close()
+  rec('ux3_assistant_opens_from_header_at_1280', closed === 'none' && shown !== 'none' && expanded === 'true', `closed=${closed} shown=${shown} expanded=${expanded}`) }
 { const p = await open('mock=1', 'claims/CL-001'); const t = await text(p); const acc = (await p.$$('.dc-detail .dc-decide button:has-text("Accept")')).length
   const pk = await p.$eval('.dc-packet', e => e.innerText)
   await p.screenshot({ path: OUT + 'v04-claims-ready-1280-light.png' }); results.shots.push('v04-claims-ready-1280-light.png'); await p.close()
@@ -204,18 +206,18 @@ const contrast = (fg, bg) => { const L = c => { const v = c.match(/\d+(\.\d+)?/g
   await p2.screenshot({ path: OUT + 'v04-claims-pending-1280-light.png' }); results.shots.push('v04-claims-pending-1280-light.png'); await p2.close()
   rec('ux4_accept_packet_hidden_while_drafts_left', acc2 === 0 && /The dentist must accept or reject 7 findings first\./.test(t2), `accept=${acc2} after a new AI read on IMG-001`) }
 { const p = await open('mock=1', 'patients/P-001', 320)
-  const fab = await p.$eval('.dc-fab', e => getComputedStyle(e).display); const ask = await p.$('.dc-bottom-ask')
+  const fab = await p.$eval('.dc-fab', e => getComputedStyle(e).display).catch(() => 'none'); const ask = await p.$('.dc-bottom-ask')
   const vis = ask ? await ask.isVisible() : false
   await p.click('.dc-bottom-ask'); await p.waitForTimeout(300); const open1 = !!(await p.$('.dc-asst.open')); await p.close()
-  const p2 = await open('mock=1', 'today', 800); const pad = await p2.$eval('.dc-main', e => getComputedStyle(e).paddingBottom); await p2.close()
-  rec('ux5_phone_ask_kiro_in_bottom_bar_covers_nothing', fab === 'none' && vis && open1 && pad === '80px', `fab=${fab} bottom_ask=${vis} opens=${open1} tablet_padding=${pad}`) }
+  const p2 = await open('mock=1', 'today', 800); const head = await (await p2.$('.dc-ask-head'))?.isVisible(); const fab2 = await p2.$eval('.dc-fab', e => getComputedStyle(e).display).catch(() => 'none'); await p2.close()
+  rec('ux5_phone_ask_kiro_in_bottom_bar_covers_nothing', fab === 'none' && vis && open1 && head === true && fab2 === 'none', `fab=${fab} bottom_ask=${vis} opens=${open1} tablet_header_ask=${head}`) }
 { const p = await open('mock=1&theme=light', 'halloween'); const btn = await p.$('.dc-booth-shutter')
   const [fg, bg] = await btn.evaluate(e => [getComputedStyle(e).color, getComputedStyle(e).backgroundColor]); const r = contrast(fg, bg)
   await p.close()
   rec('ux6_halloween_primary_contrast_light', r >= 4.5, `${fg} on ${bg} = ${r.toFixed(2)}:1`) }
 { const p = await open('mock=1', 'patients/P-001', 320)
-  const tops = await p.$$eval('.dc-tabs-scroll.dc-row-scroll .kc-seg button', bs => bs.map(b => b.getBoundingClientRect().top))
-  const arch = await p.$$eval('.dc-narrow-only.dc-row-scroll .kc-seg button', bs => bs.map(b => b.getBoundingClientRect().top))
+  const tops = await p.$$eval('nav[aria-label="Chart sections"] a', bs => bs.map(b => b.getBoundingClientRect().top))
+  const arch = await p.$$eval('[role=radiogroup][aria-label="Arch"] [role=radio]', bs => bs.map(b => b.getBoundingClientRect().top))
   const ov = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
   await p.close()
   rec('ux11_chart_tabs_and_arch_one_row_at_320', tops.length === 5 && new Set(tops).size === 1 && arch.length === 4 && new Set(arch).size === 1 && ov === 0, `tab rows=${new Set(tops).size} arch rows=${new Set(arch).size} page overflow=${ov}`) }

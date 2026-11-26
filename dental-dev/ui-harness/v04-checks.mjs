@@ -56,7 +56,7 @@ export async function v04Checks({ open, text, rec, OUT, results, UI, SCREENS, RU
     rec('run_card_says_run_keeps_going_no_save_prompt', t.includes('The run keeps going') && !t.includes('approve the save') && !t.includes('notification bell'), '') }
 
   // Step 4: settings read and write the gateway config route; {} reads as unset.
-  { const p = await open('mock=1&unset=1', 'about'); await (await p.$('h3:has-text("Settings")')).scrollIntoViewIfNeeded()
+  { const p = await open('mock=1&unset=1', 'about'); await (await p.$(':is(h2,h3):has-text("Settings")')).scrollIntoViewIfNeeded()
     const t0 = await text(p); const v0 = await p.$eval('.dc-root-input', e => e.value)
     await shot(p, 'v04-about-settings-unset-1280-light.png')
     await p.fill('.dc-root-input', '/Users/someone'); await p.click('button:has-text("Save")'); await p.waitForTimeout(400); const t1 = await text(p)
@@ -127,6 +127,7 @@ export async function v04Checks({ open, text, rec, OUT, results, UI, SCREENS, RU
     rec('run_store_matches_by_action_and_target', !!p1 && other === 0 && mine === p1, `post-op run ${p1}; cards on IMG-001=${other}; back on M-006=${mine}`) }
   // Step 3: Ask Kiro runs in the page (action ask) and shows run.output.text; no chat opens.
   { const p = await open('mock=1', 'patients/P-001')
+    await p.click('.dc-ask-head'); await p.waitForTimeout(200)
     const hint = (await p.$eval('.dc-asst', e => e.innerText)).includes('Type a question first.')
     await p.fill('.dc-asst input', 'Summarize this chart in plain words'); await p.click('.dc-asst button:has-text("Ask Kiro")'); await p.waitForTimeout(600)
     const live = await p.$eval('.dc-answer', e => e.getAttribute('data-state')).catch(() => null)
@@ -138,13 +139,13 @@ export async function v04Checks({ open, text, rec, OUT, results, UI, SCREENS, RU
     rec('ask_kiro_fda_label_and_banner', fact && banner, '')
     for (const theme of ['light', 'dark']) for (const w of [1280, 390]) {
       const q = await open(`mock=1&theme=${theme}`, 'patients/P-001', w)
-      if (w === 390) await q.click('.dc-bottom-ask')
+      await q.click(w === 390 ? '.dc-bottom-ask' : '.dc-ask-head'); await q.waitForTimeout(200)
       await q.fill('.dc-asst input', 'What changed since the last visit?'); await q.click('.dc-asst button:has-text("Ask Kiro")'); await q.waitForTimeout(RUN_WAIT)
       await shot(q, `v04-ask-${w}-${theme}.png`); await q.close()
     }
     const p2 = await open('mock=1', 'today'); const t2 = await p2.$eval('.dc-asst', e => e.innerText); await p2.close()
     rec('ask_kiro_needs_open_patient', t2.includes('Open a patient chart first.') && !t2.includes('Try asking'), '')
-    const p3 = await open('mock=1&startfail=too_long', 'patients/P-001'); await p3.fill('.dc-asst input', 'x'); await p3.click('.dc-asst button:has-text("Ask Kiro")'); await p3.waitForTimeout(400)
+    const p3 = await open('mock=1&startfail=too_long', 'patients/P-001'); await p3.click('.dc-ask-head'); await p3.fill('.dc-asst input', 'x'); await p3.click('.dc-asst button:has-text("Ask Kiro")'); await p3.waitForTimeout(400)
     const t3 = await p3.$eval('.dc-asst', e => e.innerText); await p3.close()
     rec('ask_kiro_http_error_plain', t3.includes('That text is too long.'), '') }
 

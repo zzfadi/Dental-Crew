@@ -54,7 +54,7 @@ const DENTIST = { user_id: 'prov-1', provider_notice_ack: true }
   rec('unset_every_image_spot_and_ai_button_says_so', spot && run && note && broken === 0, `viewer_note=${spot} run_disabled=${run} run_note=${note} broken_imgs=${broken}`) }
 
 // 2. Settings: a bad folder saves (the gateway does not check) but fails the backend check; then the real folder passes.
-{ const p = await open('about'); await (await p.$('h3:has-text("Settings")')).scrollIntoViewIfNeeded()
+{ const p = await open('about'); await (await p.$(':is(h2,h3):has-text("Settings")')).scrollIntoViewIfNeeded()
   await p.fill('.dc-root-input', '/etc'); await p.click('button:has-text("Save")'); await p.waitForTimeout(900); const t1 = await text(p)
   await p.fill('.dc-root-input', ROOT); await p.click('button:has-text("Save")'); await p.waitForTimeout(900); const t2 = await text(p)
   const cfg = await call(p, 'GET', '/config'); const h = await call(p, 'GET', '/health')
@@ -72,7 +72,7 @@ for (const [id, kind] of [['IMG-001', 'panoramic'], ['IMG-014', 'periapical'], [
   rec(`live_${kind}_served_drawn_fit_zoom`, w.length === 1 && w[0] > 0 && !run && /scale\(1\.5625\)/.test(z) && /scale\(1\)/.test(fit), `${id} naturalWidth=${w} zoom="${z}" run_enabled=${!run}`)
 }
 { const p = await open('about'); const t = await p.$eval('.dc-credits', e => e.innerText).catch(() => ''); await p.close()
-  rec('credits_from_manifest', t.includes('Credits') && t.includes('resized, metadata removed'), t.split('\n').length + ' lines') }
+  rec('credits_from_manifest', /credits/i.test(t) && t.includes('resized, metadata removed'), t.split('\n').length + ' lines') }
 { const p = await open('patients/P-006/notes'); const t = await text(p); await p.close()
   rec('patient_files_named_on_chart', t.includes('Synthetic files on record') && t.includes('synthetic_perio_chart_002.json'), '') }
 
@@ -119,7 +119,7 @@ let readId = null
 
 // 7. Ask Kiro: an in-page ask run; then a failed run (reply with no json block) shows its plain message.
 { const p = await open('patients/P-001')
-  await p.fill('.dc-asst input', 'Summarize this chart in plain words'); await p.click('.dc-asst button:has-text("Ask Kiro")')
+  await p.click('.dc-ask-head'); await p.fill('.dc-asst input', 'Summarize this chart in plain words'); await p.click('.dc-asst button:has-text("Ask Kiro")')
   const a = await until(async () => { const t = await p.$eval('.dc-asst', e => e.innerText).catch(() => ''); return t.includes('Harness answer') ? t : null })
   await shot(p, 'live-ask-answer-1280.png')
   await p.fill('.dc-asst input', 'harness fail now'); await p.click('.dc-asst button:has-text("Ask Kiro")')
