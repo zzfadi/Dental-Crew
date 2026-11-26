@@ -1,13 +1,13 @@
 """Harness only (not shipped): the real 0.4 backend on a temp data folder plus the harness page, on one origin.
 
 The backend runs as installed, through hooks.on_startup and register_routes, on the fake ctx of
-backend/tests/harness.py: the host's real JobSDK, a fake ctx.turns that answers each action with a
+dental-dev/tests/harness.py: the host's real JobSDK, a fake ctx.turns that answers each action with a
 fixed reply after LIVE_TURN_SECS (default 4) seconds, and a fake ctx.require_owner. No AI turn runs and
 no gateway is called. GET/PUT /api/apps/dental-crew/config stands in for the gateway's config route
 (K apps/routes_listing.py:459-530): it reads and writes data/config.json, answers {} when unset, and
 does no schema check.
 
-Run from dental-crew/ with the gateway Python:  <gateway python3.12> -s ui/harness/live_server.py 8766
+Run from dental-crew/ with the gateway Python:  <gateway python3.12> -s ../dental-dev/ui-harness/live_server.py 8766
 Harness-only switches: POST /__harness/owner {"owner": false} makes the debug routes and the config PUT
 answer 403 owner_only.
 """
@@ -21,10 +21,11 @@ from pathlib import Path
 
 from aiohttp import web
 
-APP = Path(__file__).resolve().parents[2]
+APP = Path(__file__).resolve().parents[2] / "dental-crew"
 sys.path.insert(0, str(APP))
+sys.path.insert(0, str(APP.parent / "dental-dev"))
 from backend import checks, core, hooks, routes  # noqa: E402
-from backend.tests.harness import build_http_app, make_ctx  # noqa: E402
+from tests.harness import build_http_app, make_ctx  # noqa: E402
 
 TURN_SECS = float(os.environ.get("LIVE_TURN_SECS", "4"))
 STATIC = os.environ.get("HARNESS_OUT", "/tmp/v04-ui-harness")
@@ -63,8 +64,15 @@ def fake_reply(text: str) -> str:
     return block({"answer": "Harness answer, not a model. Findings are for dentist review."})
 
 
+FAILING = set()  # session keys whose first ask said "harness fail": the 0.4.5 repair turn fails too
+
+
 async def script(key, text, run_id):
     await asyncio.sleep(TURN_SECS)
+    if "harness fail" in text:
+        FAILING.add(key)
+    if key in FAILING:
+        return "Harness reply with no result block."
     return fake_reply(text)
 
 

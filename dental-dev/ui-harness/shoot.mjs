@@ -1,6 +1,6 @@
 // Screenshot + check runner for the harness build (not shipped).
-// Run: npx vite build --config harness/vite.harness.config.ts && (cd /tmp/v04-ui-harness && python3 -m http.server 8775 &)
-//      node harness/shoot.mjs        (PW, CHROME, PORT and OUT override the defaults)
+// Run: npx vite build --config vite.harness.config.ts   (from dental-crew/ui) && (cd /tmp/v04-ui-harness && python3 -m http.server 8775 &)
+//      node dental-dev/ui-harness/shoot.mjs        (PW, CHROME, PORT and OUT override the defaults)
 // Writes PNGs and checks.json to OUT (default /tmp/v04-reports/ui-shots/). Exits 1 if any check fails.
 import { createRequire } from 'node:module'
 import { mkdirSync, writeFileSync } from 'node:fs'
@@ -12,7 +12,7 @@ const { chromium } = require(process.env.PW ?? '/tmp/pw/node_modules/playwright-
 const OUT = process.env.OUT ?? '/tmp/v04-reports/ui-shots/'
 mkdirSync(OUT, { recursive: true })
 const BASE = `http://localhost:${process.env.PORT ?? 8775}/index.html`
-const UI = new URL('../', import.meta.url).pathname
+const UI = new URL('../../dental-crew/ui/', import.meta.url).pathname
 const RUN_WAIT = 7500 // mock run ends at 4 s; the store polls every 3 s while a run is live
 const SCREENS = [
   ['today', 'today', '/huddle'], ['schedule', 'schedule', '/appointments'], ['patients', 'patients', '/patients'],

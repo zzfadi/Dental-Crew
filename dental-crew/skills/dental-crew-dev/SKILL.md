@@ -48,10 +48,12 @@ POST /runs -> run `queued` -> `ctx.job.start_async(action, dedupe_key, params={"
 From `dental-crew/`, with the gateway's own Python (it has `aiohttp` and `kiro_crew`):
 
 ```
-/Applications/KiroCrew.app/Contents/Resources/backend-dist/kirocrew-backend-arm64/bin/python3.12 -s -m unittest discover -s backend/tests -t .
+/Applications/KiroCrew.app/Contents/Resources/backend-dist/kirocrew-backend-arm64/bin/python3.12 -s -m unittest discover -s ../dental-dev/tests -t ../dental-dev
 ```
 
-The fake ctx (`backend/tests/harness.py`) uses the host's real `JobSDK`, a scripted `ctx.turns`, and writes only to a temp folder. `set_root(ctx, path)` writes `data/config.json` as the gateway would. `discover` runs every `test_*.py` (backend and portrait; naming only `test_backend` skips the portrait tests). All tests must pass before a commit.
+The fake ctx (`dental-dev/tests/harness.py`) uses the host's real `JobSDK`, a scripted `ctx.turns`, and writes only to a temp folder. `set_root(ctx, path)` writes `data/config.json` as the gateway would. `discover` runs every `test_*.py` (backend and portrait; naming only `test_backend` skips the portrait tests). All tests must pass before a commit.
+
+Tests and the UI harness live in `dental-dev/` beside `dental-crew/`, so install does not copy them. UI harness, from `dental-crew/ui/`: `npx vite build --config vite.harness.config.ts`, serve `/tmp/v04-ui-harness` (`python3 -m http.server 8775`), then `node ../../dental-dev/ui-harness/shoot.mjs`. Live check: see the top of `dental-dev/ui-harness/live.mjs`.
 
 ## Check the app as it grows
 

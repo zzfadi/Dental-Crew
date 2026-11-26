@@ -2,14 +2,14 @@
 import assert from 'node:assert/strict'
 import { fileURLToPath } from 'node:url'
 
-export async function checkPortrait(page, photoPath = fileURLToPath(new URL('../src/art/pumpkin-parlour.jpg', import.meta.url))) {
+export async function checkPortrait(page, photoPath = fileURLToPath(new URL('../../dental-crew/ui/src/art/pumpkin-parlour.jpg', import.meta.url))) {
   const booth = page.getByRole('region', { name: 'Portrait booth' })
   const start = booth.getByRole('button', { name: 'Make portrait with Kiro' })
   assert(await start.isDisabled())
   await booth.getByLabel('Face photo', {exact: true}).setInputFiles(photoPath)
   await booth.getByRole('img', {name: 'Face photo preview'}).waitFor()
   assert(await start.isDisabled())
-  await booth.getByLabel('X-ray (optional)', {exact: true}).setInputFiles(fileURLToPath(new URL('../../../test-data/practice/mock-images/commons_basic_panoramic_radiograph.jpg', import.meta.url)))
+  await booth.getByLabel('X-ray (optional)', {exact: true}).setInputFiles(fileURLToPath(new URL('../../test-data/practice/mock-images/commons_basic_panoramic_radiograph.jpg', import.meta.url)))
   await booth.getByRole('img', {name: 'X-ray (optional) preview'}).waitFor()
   await booth.getByRole('radio', {name:'Moonlit phantom'}).check()
   await booth.getByRole('checkbox').check()

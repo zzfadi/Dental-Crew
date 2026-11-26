@@ -14,8 +14,8 @@ from aiohttp.test_utils import TestClient, TestServer
 
 from kiro_crew.apps.route_registry import _compile_pattern, _has_params, _route_fields
 
-APP_ROOT = Path(__file__).resolve().parents[2]
-REPO = APP_ROOT.parent
+REPO = Path(__file__).resolve().parents[2]
+APP_ROOT = REPO / "dental-crew"  # 0.4.5: the tests live outside the app folder, so install does not copy them
 TEST_DATA = REPO / "test-data"
 
 

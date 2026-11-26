@@ -1,5 +1,5 @@
 """Backend tests against a fake ctx with the host's real JobSDK. Run from dental-crew/ with the
-gateway's python (skills/dental-crew-dev/SKILL.md):  <gateway python> -s -m unittest backend.tests.test_backend"""
+gateway's python (skills/dental-crew-dev/SKILL.md):  <gateway python> -s -m unittest tests.test_backend"""
 from __future__ import annotations
 
 import asyncio
@@ -15,7 +15,7 @@ from pathlib import Path
 from backend import checks, core, engine, hooks, routes
 from backend.engine import error_code_for
 from backend.store import build_seed, now_iso
-from backend.tests.harness import APP_ROOT, REPO, TEST_DATA, make_client, make_ctx, set_root, wait_for
+from tests.harness import APP_ROOT, REPO, TEST_DATA, make_client, make_ctx, set_root, wait_for
 
 BASE = "/api/apps/dental-crew"
 DENTIST, HYG, FRONT, OFFICE = "prov-1", "prov-3", "staff-1", "staff-2"
@@ -1247,7 +1247,7 @@ class TestFix034(Base):
         self.assertNotIn("dependencies", m)
         self.assertEqual(set(m["contributes"]), {"fileMenuItems"})
         self.assertNotIn("events", m["permissions"])
-        self.assertEqual((m["permissions"]["network"], m["permissions"]["jobs"], m["version"]), (False, True, "0.4.4"))
+        self.assertEqual((m["permissions"]["network"], m["permissions"]["jobs"], m["version"]), (False, True, "0.4.5"))
         self.assertFalse(AppManifest.from_json_file(APP_ROOT / "app.json").contributes.commands)
         self.assertEqual(set(engine.AGENT_FOR.values()), {"image-reader", "claim-writer", "quick-writer", "pumpkin-artist"})
         self.assertEqual(json.loads((APP_ROOT / "agents" / "quick-writer.json").read_text())["model"], "claude-haiku-5.5")
@@ -1322,7 +1322,7 @@ class TestSaveCaps(unittest.TestCase):
         self.assertEqual(self.code(r), "too_long")  # 64 KB total cap
 
     def test_halloween_strings_cdt_checked(self):
-        from backend.tests.test_backend import good_halloween
+        from tests.test_backend import good_halloween
         bad = dict(good_halloween(), poem="Ask for D1110 tonight")
         self.assertEqual(checks.check_payload("save_halloween", "halloween", bad, {})[0], "cdt_code_found")
 
@@ -1926,6 +1926,12 @@ class TestStaticRules(unittest.TestCase):
             self.assertIsNotNone(NETWORK.search(line), line)
         for line in ("from aiohttp import web", "import asyncio", "from .store import Store"):
             self.assertIsNone(NETWORK.search(line), line)
+
+    def test_tests_and_harness_stay_out_of_the_install(self):
+        # Install copies the whole app folder (K apps/manager_tree.py:133), so dev files live in dental-dev/.
+        for rel in ("backend/tests", "ui/harness", "tests"):
+            self.assertFalse((APP_ROOT / rel).exists(), rel)
+        self.assertFalse([p for p in APP_ROOT.rglob("test_*.py") if "node_modules" not in p.parts])
 
     def test_checks_is_stdlib_only(self):
         import sys

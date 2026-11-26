@@ -40,5 +40,5 @@ routes all ask the Kiro Crew owner (`ctx.require_owner`).
 From `dental-crew/`, with the gateway's Python:
 
 ```
-/Applications/KiroCrew.app/Contents/Resources/backend-dist/kirocrew-backend-arm64/bin/python3.12 -s -m unittest discover -s backend/tests -t .
+/Applications/KiroCrew.app/Contents/Resources/backend-dist/kirocrew-backend-arm64/bin/python3.12 -s -m unittest discover -s ../dental-dev/tests -t ../dental-dev
 ```

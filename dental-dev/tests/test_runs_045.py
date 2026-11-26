@@ -11,8 +11,8 @@ import unittest
 from pathlib import Path
 
 from backend import core, engine, hooks
-from backend.tests.harness import APP_ROOT, make_ctx, wait_for
-from backend.tests.test_backend import Base, reply
+from tests.harness import APP_ROOT, make_ctx, wait_for
+from tests.test_backend import Base, reply
 
 ASK = {"action": "ask", "patient_id": "P-006", "question": "Summarize the gum chart."}
 GOOD = {"answer": "Gum pockets are 4-5 mm on the back teeth. Findings for dentist review."}
@@ -48,7 +48,7 @@ class TestRuns045(RunBase):
         self.assertEqual((run["state"], run["error"]["code"]), ("failed", "save_failed"))
 
     def result_block(self):
-        from backend.tests.test_backend import BATCH
+        from tests.test_backend import BATCH
         return json.loads((BATCH / "commons_basic_panoramic_radiograph.json").read_text())
 
     async def test_failed_run_fails_its_job_and_success_is_done(self):
