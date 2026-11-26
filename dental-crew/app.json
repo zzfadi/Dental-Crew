@@ -1,10 +1,18 @@
 {
   "name": "dental-crew",
-  "version": "0.4.5",
+  "version": "0.4.6",
   "displayName": "Dental Crew",
   "description": "A demo app. Reads dental X-rays and photos, together with dentist notes and test results, and returns structured findings for dentist review. Demo only: not FDA-cleared, and it never gives a diagnosis.",
   "author": "zzfadi",
   "iconPath": "assets/icon.svg",
+  "screenshots": [
+    "assets/screenshots/01-today.png",
+    "assets/screenshots/02-imaging-findings.png",
+    "assets/screenshots/03-imaging-gallery.png",
+    "assets/screenshots/04-patients.png",
+    "assets/screenshots/05-schedule.png",
+    "assets/screenshots/06-pumpkin-parlour.png"
+  ],
   "license": "MIT",
   "tags": [
     "dental",
