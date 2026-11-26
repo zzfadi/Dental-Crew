@@ -220,11 +220,9 @@ class TestRoutes(Base):
         table = md.split("## App routes (0.4)", 1)[1].split("\n## ", 1)[0]
         want = set(re.findall(r"^\| (GET|POST|PUT|PATCH|DELETE) \| `([^`]+)` \|", table, re.M))
         have = {(r.method, r.path) for r in routes.register_routes(self.ctx)}
-        self.assertEqual(len(want), 42)  # Includes the two 0.4.3 portrait routes.
+        self.assertEqual(len(want), 45)  # 0.4.5 adds /file-import, /imports, /debug/prune-backups.
         self.assertEqual(want - have, set())
-        # shortcut: 0.4.5 L2 routes, until L3 adds them to docs/CONTRACT.md; then drop this set.
-        pending_doc = {("POST", "/file-import"), ("GET", "/imports"), ("POST", "/debug/prune-backups")}
-        self.assertEqual(have - want - pending_doc, set())
+        self.assertEqual(have - want, set())
 
     async def test_reads_return_200(self):
         for path in ["/health", "/practice", "/debug/runs", "/huddle", "/huddle?date=2026-11-28",

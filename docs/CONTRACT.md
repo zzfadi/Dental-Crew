@@ -52,7 +52,7 @@ Base `/api/apps/dental-crew`. Design: `docs/design/V0.4-SPEC.md` sections 1, 4, 
 
 | method | path | note |
 |---|---|---|
-| GET | `/health` | `ok, synthetic, test_data_root_set, test_data_root_ok, jobs_ok` bool; `store_version, runs_active` int; `fixture_schema` str; `seeded_at, degraded` str or null |
+| GET | `/health` | `ok, synthetic, test_data_root_set, test_data_root_ok, jobs_ok` bool; `store_version, runs_active` int; `fixture_schema` str; `seeded_at, degraded` str or null; 0.4.5: `pillow_ok` bool, `pillow_error` str or null, `agent_backends` str list (`kas`, `kiro`) |
 | GET | `/practice` | |
 | GET | `/huddle` | `?date=` |
 | GET | `/counts` | |
@@ -76,6 +76,9 @@ Base `/api/apps/dental-crew`. Design: `docs/design/V0.4-SPEC.md` sections 1, 4, 
 | POST | `/file-read` | file menu "Read X-ray": `{item_id, surface, path, kind}` -> `{message, url:"/apps/dental-crew#/imaging/<image_id>"}` |
 | GET | `/debug/runs` | owner only (`ctx.require_owner`); `?limit=` -> `{runs:[run + job_status]}` |
 | GET | `/debug/runs/{run_id}` | owner only -> `{run (+ job_status), reply, prompt}`, scrubbed text |
+| POST | `/file-import` | owner only (operation `import`); file menu "Import into Dental" on a folder: `{item_id, surface, path, kind:"dir"}` -> 202 `{import, message}`; starts a `folder_scan` job that counts files by type (names only) |
+| GET | `/imports` | owner only -> `{imports}`, newest 20 |
+| POST | `/debug/prune-backups` | owner only; `{keep}` 0-10, default 1 -> `{removed, kept}`; deletes older `data/backups/pre-0.4-*` folders |
 | POST | `/debug/load-test-practice` | owner only; loads `<test-data folder>/practice/practice.json` into an empty store -> `{ok, patients, images}`; 409 `conflict` (`details.state: has_patients`) when the store holds patients; 409 `test_data_root_unset`; 400 `bad_request` when the practice files fail the folder check |
 | POST | `/notes/{note_id}/accept` | |
 | POST | `/notes/{note_id}/reject` | |
@@ -91,7 +94,7 @@ Base `/api/apps/dental-crew`. Design: `docs/design/V0.4-SPEC.md` sections 1, 4, 
 | POST | `/messages/{message_id}/reject` | |
 | GET | `/halloween` | |
 | POST | `/halloween/portraits` | Start a consented portrait job. |
-| GET | `/halloween/{item_id}/portrait` | Read the finished JPEG as a data URL. |
+| GET | `/halloween/{item_id}/portrait` | Read the finished JPEG as a data URL. 404 `portrait_expired` once the 30-day sweep removed the run and its print. |
 | POST | `/halloween/{item_id}/accept` | |
 | POST | `/halloween/{item_id}/reject` | |
 
@@ -118,11 +121,12 @@ Every error body is `{"error": "<plain sentence>", "code": "<code>", "details"?:
 
 | status | codes |
 |---|---|
-| 400 | `bad_request`, `missing_field`, `notice_not_acknowledged`, `too_long`, `question_refused` (a question `ctx.untrusted.flagged()` catches), `image_not_patient`, `item_not_patient`, `item_not_planned`, `not_in_manifest`, `bad_type`, `bad_image`, `outside_test_data`, `unknown_user` |
+| 400 | `bad_request`, `missing_field`, `notice_not_acknowledged`, `too_long`, `question_refused` (a question `ctx.untrusted.flagged()` catches), `image_not_patient`, `item_not_patient`, `item_not_planned`, `not_in_manifest`, `bad_type`, `bad_image`, `outside_test_data`, `unknown_user`, `not_a_folder` (`/file-import` with a file, relative or bad path) |
 | 403 | `role_not_allowed` (a demo role rule, not access control), `consent_required`, `owner_only` (the host's own response from `ctx.require_owner`: run start and cancel, every accept and reject, `PATCH /claims/{id}` and `PATCH /messages/{id}` (they move or change signed work), the booth routes, `/file-read` and the debug routes) |
-| 404 | `not_found`, `file_missing` |
+| 404 | `not_found`, `file_missing`, `portrait_expired` (the 30-day sweep took the print), `folder_missing` (`/file-import` path is not a folder, or a symlink) |
 | 409 | `run_in_progress` (`details.run_id`), `conflict`, `no_analysis`, `findings_pending`, `test_data_root_unset`, `already_attached`, `not_accepted` |
 | 413 | `too_large` |
+| 503 | `pillow_missing` (booth upload or render on a gateway without Pillow), `jobs_off` (`/file-import` with no `ctx.job`) |
 
 The folder check's own codes (`not_absolute`, `not_test_data`, `no_manifest`, `bad_manifest`) no longer reach HTTP: the gateway stores the folder unchecked, and a bad one answers 409 `test_data_root_unset` on use.
 
@@ -131,10 +135,13 @@ The folder check's own codes (`not_absolute`, `not_test_data`, `no_manifest`, `b
 Key `runs` in `data/kv/runs.json`, id -> record: `v: 2, id "R-<12 hex>", action, state, patient_id, image_id|null, target{claim_id, message_id, compare_image_id}, question|null, created_by, created_at, started_at, finished_at, job_id|null, runner, model|null, session_key|null, provider_notice_ack, output|null, error{code, message}|null, reply_excerpt|null`.
 
 - `state`: `queued, running, saving, succeeded, failed, cancelled`.
-- `error.code`: `timeout, no_output, invalid_output, turn_refused, agent_refused, agent_error, gateway_restart, interrupted, cancelled_by_user, skill_unreadable`.
+- `error.code`: `timeout, no_output, invalid_output, turn_refused, agent_refused, agent_error, gateway_restart, interrupted, cancelled_by_user, skill_unreadable, save_failed` (0.4.5: the AI replied but a step after the turn threw). A failed run fails its host job with the same code.
 - `output.kind`: `analysis, note, message, claim_packet, halloween` (with `id`), or `answer` (with `text`).
 - `job_status` (debug only): `queued, starting, running, done, failed, cancelled, interrupted`, or null.
-- `model` is null on Kiro Crew 0.13: `ctx.turns` returns plain text with no model.
+- `model` (0.4.5) is the model the run's agent file pins (null for `auto`), unless the turn reports one itself. `agent` is the agent name (`image-reader`, `claim-writer`, `quick-writer`, `pumpkin-artist`).
+- 0.4.5 cost fields, null on older runs: `timing{queued_ms, turn_ms, save_ms, total_ms}`, `size{message_chars, result_chars}`, `error_class` (exception class name), `scrub{credentials_removed, urls_removed}`, `repaired: true` when one repair turn fixed a missing or bad json block.
+- Every end writes one `run_end` audit row. A succeeded or failed run (not cancelled or interrupted) also pushes one bell note on channel `runs` (`POST /api/notifications/push` to the gateway's loopback origin with the app token), best effort.
+- Run folders `data/runs/<id>/` go with their record; the 30-day sweep removes both.
 - One live run per target and action (per patient for `ask`); at most 2 run at once.
 - A run live at gateway start becomes `failed/interrupted`.
 
