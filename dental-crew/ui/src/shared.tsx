@@ -87,7 +87,7 @@ export const SUPPORTED_BACKENDS = 'kas and kiro'
 // Sends the owner to Apps > Library in the dashboard instead of telling them where it is.
 export function LibraryButton({ label = 'Open Apps > Library' }: { label?: string }) {
   const nav = useNavigate()
-  return <Btn onClick={() => nav('/apps/library')}>{label}</Btn>
+  return <div className="dc-row-wrap"><Btn onClick={() => nav('/apps/library')}>{label}</Btn></div>
 }
 
 export function FactLine({ compact }: { compact?: boolean }) {
