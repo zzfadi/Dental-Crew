@@ -1518,7 +1518,9 @@ class TestV04(Base):
     async def test_health_shape(self):
         _, h = await self.get("/health")
         self.assertEqual(set(h), {"ok", "synthetic", "store_version", "seeded_at", "fixture_schema", "test_data_root_set",
-                                  "test_data_root_ok", "runs_active", "jobs_ok", "degraded"})
+                                  "test_data_root_ok", "runs_active", "jobs_ok", "degraded",
+                                  "pillow_ok", "pillow_error", "agent_backends"})
+        self.assertEqual(h["agent_backends"], ["kas", "kiro"])
         self.assertEqual((h["synthetic"], h["jobs_ok"]), (True, True))
 
 
@@ -1761,6 +1763,16 @@ class TestStoreKeys(Base):
             self.app.store.put("halloween", items)
         code, r = await self.get("/halloween/H-odd/portrait")
         self.assertEqual((code, r["code"]), (404, "not_found"))
+
+    async def test_no_pillow_reports_in_health_and_refuses_the_booth(self):
+        from unittest import mock
+        from backend import portrait
+        self.assertIs((await self.get("/health"))[1]["pillow_ok"], True)
+        with mock.patch.object(portrait, "PILLOW_ERROR", "ImportError: No module named 'PIL'"):
+            h = (await self.get("/health"))[1]
+            self.assertEqual((h["pillow_ok"], h["pillow_error"]), (False, "ImportError: No module named 'PIL'"))
+            code, r = await self.form("/halloween/portraits", {"user_id": DENTIST, "look": "Lantern keeper"})
+        self.assertEqual((code, r["code"]), (503, "pillow_missing"))
 
     def test_remove_run_dir_refuses_odd_ids(self):
         from backend.store import remove_run_dir

@@ -22,6 +22,10 @@ from .store import RUN_ID, STORE_VERSION, SeedError, remove_run_dir, norm_test_p
 
 MAX_IMAGE_BYTES = 15 * 1024 * 1024
 FACT_LABEL = "Demo only. Not FDA-cleared. Not for clinical decisions."
+#: The agent backends that apply our agent files (model pin, tools list, prompt). By source reading,
+#: claude, codex and copilot drop them (K agent_sdk/spec_builtin_tools.py:4-21, model_scope.py:91-122).
+#: shortcut: not yet confirmed by a live run on another backend; the owner runs that check.
+AGENT_BACKENDS = ("kas", "kiro")
 
 
 @dataclass(frozen=True)
@@ -145,6 +149,7 @@ def parse_date(value: str | None, default: str) -> str:
 
 @route("GET", "/health")
 async def health(app, request, body):
+    from .portrait import PILLOW_ERROR
     meta, s = app.store.get("meta"), app.settings()
     root = s.get("test_data_root") or ""
     try:  # pre-check #4: the same check_root every file read uses
@@ -155,7 +160,9 @@ async def health(app, request, body):
                  "store_version": meta.get("store_version"), "seeded_at": meta.get("seeded_at"),
                  "fixture_schema": meta.get("fixture_schema"), "test_data_root_set": bool(root),
                  "test_data_root_ok": root_ok, "runs_active": app.engine.active_count(),
-                 "jobs_ok": app.engine.jobs is not None, "degraded": app.degraded}
+                 "jobs_ok": app.engine.jobs is not None, "degraded": app.degraded,
+                 "pillow_ok": PILLOW_ERROR is None, "pillow_error": PILLOW_ERROR,
+                 "agent_backends": list(AGENT_BACKENDS)}
 
 
 @route("GET", "/practice")
