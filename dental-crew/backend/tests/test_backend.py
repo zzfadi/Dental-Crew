@@ -1370,7 +1370,7 @@ class TestV04(Base):
     async def old_install(self):
         """A 0.3.4 data folder: the fake practice and the 16 runs the owner's 0.3.4 holds, store_version 1."""
         async with self.app.store.lock:
-            self.app.store.put("runs", json.loads(self.OLD.read_text()))
+            self.ctx.storage.set("runs", json.loads(self.OLD.read_text()))  # 0.3.4 kept one runs key
             meta = self.app.store.get("meta")
             self.app.store.put("meta", {**meta, "store_version": 1})
             self.app.store.put("settings", {"test_data_root": str(TEST_DATA)})
@@ -1701,6 +1701,63 @@ class TestSkillText(Base):
         opened = [ln for ln in text.split("\n") if " (open): " in ln]
         self.assertTrue(opened)
         self.assertFalse([ln for ln in opened if "/skills/" in ln or ln.startswith(("Skill", "Result contract", "FDI", "Style"))])
+
+
+class TestStoreKeys(Base):
+    """0.4.5: one storage key per patient and per run."""
+
+    async def test_one_key_per_patient_and_run(self):
+        keys = self.ctx.storage.list_keys()
+        self.assertNotIn("patients", keys)
+        pids = self.app.store.get("patients")
+        self.assertTrue(pids)
+        self.assertLessEqual({f"patients.{p}" for p in pids}, set(keys))
+
+    async def test_a_change_writes_one_patient(self):
+        pid = next(iter(self.app.store.get("patients")))
+        before = len(self.ctx.storage.writes)
+        async with self.app.store.lock:
+            ps = self.app.store.get("patients")
+            ps[pid]["first_name"] = "Changed"
+            self.app.store.put("patients", ps)
+        self.assertEqual(self.ctx.storage.writes[before:], [str(self.ctx.storage.kv / f"patients.{pid}.json")])
+
+    async def test_old_whole_collection_keys_are_split(self):
+        from backend.store import Store
+        st = self.ctx.storage
+        for k in [k for k in st.list_keys() if k.startswith(("patients.", "runs."))]:
+            st.delete(k)
+        st.set("patients", {"P-1": {"id": "P-1"}, "P-2": {"id": "P-2"}})
+        st.set("runs", {"R-aaaaaaaaaaaa": {"id": "R-aaaaaaaaaaaa", "state": "succeeded"}})
+        fresh = Store(st, self.ctx.data_dir)
+        self.assertEqual(set(fresh.get("patients")), {"P-1", "P-2"})
+        self.assertEqual(set(fresh.get("runs")), {"R-aaaaaaaaaaaa"})
+        keys = st.list_keys()
+        self.assertNotIn("patients", keys)
+        self.assertNotIn("runs", keys)
+        self.assertIn("patients.P-2", keys)
+        self.assertEqual(Store(st, self.ctx.data_dir).get("patients")["P-1"], {"id": "P-1"})
+
+    async def test_dropping_a_run_deletes_its_folder(self):
+        rid = "R-0123456789ab"
+        d = self.ctx.data_dir / "runs" / rid
+        d.mkdir(parents=True)
+        (d / "face.jpg").write_bytes(b"x")
+        async with self.app.store.lock:
+            runs = self.app.store.get("runs")
+            runs[rid] = {"id": rid, "state": "succeeded"}
+            self.app.store.put("runs", runs)
+            self.assertTrue(d.is_dir())
+            del runs[rid]
+            self.app.store.put("runs", runs)
+        self.assertFalse(d.exists())
+        self.assertNotIn(f"runs.{rid}", self.ctx.storage.list_keys())
+
+    def test_remove_run_dir_refuses_odd_ids(self):
+        from backend.store import remove_run_dir
+        self.assertFalse(remove_run_dir(self.ctx.data_dir, "../kv"))
+        self.assertFalse(remove_run_dir(self.ctx.data_dir, ""))
+        self.assertTrue((self.ctx.data_dir / "kv").is_dir())
 
 
 class TestStaticRules(unittest.TestCase):
