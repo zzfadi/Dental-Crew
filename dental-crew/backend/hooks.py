@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from .core import drop_app, get_app
+from .core import drop_app, get_app, stored_app
 from .store import empty_start, migrate_settings_to_config, now_iso
 
 
@@ -38,6 +38,6 @@ async def on_startup(ctx) -> None:
 
 
 async def on_shutdown(ctx) -> None:
-    app = get_app(ctx)
+    app = stored_app(ctx)  # not get_app: a fresh shutdown ctx would build an App with no live turns
     await app.engine.shutdown()
     drop_app(ctx)
