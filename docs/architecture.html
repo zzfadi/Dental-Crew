@@ -378,8 +378,8 @@ const DATA = {};
 DATA.meta = {
   title: 'How Dental Crew sits on Kiro Crew',
   lead: 'One page for the big picture. It shows what Kiro Crew does for us, what we wrote ourselves, and what we have not used yet. It is checked against the five Apps pages of the Kiro Crew docs and against the gateway we run.',
-  appVersion: '0.4.5', commit: 'e8d6800', gateway: '0.13.1', sdkLevel: 9, reviewed: '2026-11-26',
-  needsTitle: 'Needs you', newTitle: 'New in 0.4.5',
+  appVersion: '0.4.6', commit: '550b50b', gateway: '0.13.1', sdkLevel: 9, reviewed: '2026-11-26',
+  needsTitle: 'Needs you', newTitle: 'New in 0.4.6',
   newsLabel: 'New in 0.4.3',
   breath: [
     'app.json tells Kiro Crew what we ship: one page, 45 routes, 5 agents and 4 skills.',
@@ -644,9 +644,9 @@ DATA.manifest = [
     app: 'docs/design/V0.4-SPEC.md:67', src: 'apps/bridges_mcp.py:1071-1090', docs: 'M|Resources|resources', doc: 'both' },
 
   /* Store listing */
-  { group: 'Store listing', label: 'Listing art', code: false, status: 'none', prio: 'low', effort: 'S',
+  { group: 'Store listing', label: 'Listing art', code: false, status: 'part', prio: 'low', effort: 'S',
     what: 'iconPath, screenshots, highlights and hero images for the app detail page.',
-    how: 'None set. The detail page shows a plain gradient with no icon.',
+    how: 'Since 0.4.6: an svg icon and six real screenshots of the Dental page (assets/screenshots/). No highlights or hero image.',
     idea: 'Add an icon, two or three screenshots and a few highlights inside dental-crew/. Art paths resolve from the app folder, so the shots under docs/ cannot be used as they are.',
     app: 'app.json:1-13', src: 'apps/registry_pipeline/store_art.py:224-234', docs: ['M|Store listing|store-listing', 'P|Image assets|image-assets'], doc: 'both' },
 
@@ -1112,7 +1112,7 @@ DATA.sdk = [
     app: 'app.json:3', docs: ['P|Versioning|versioning', 'O|Version compatibility|version-compatibility'], doc: 'both' },
   { area: 'Build and ship', group: 'Build, test and ship', label: 'Publishing checklist', code: false, status: 'part', prio: 'low', effort: 'M',
     what: 'What an app needs before it can be listed.',
-    how: 'Present: name, semver, description, author, license, tags, narrow permissions and a committed bundle. Missing: icon, screenshots, highlights and a README inside dental-crew/.',
+    how: 'Present: name, semver, description, author, license, tags, narrow permissions and a committed bundle. Since 0.4.6 an icon, six screenshots and a README ship inside dental-crew/. Missing: highlights.',
     idea: 'Only needed if we ever list the app. See Listing art in the manifest map.',
     app: 'app.json:2-23', docs: 'P|Checklist|checklist', doc: 'both' },
   { area: 'Build and ship', group: 'Build, test and ship', label: 'App registry entry', code: false, status: 'na',
@@ -1240,10 +1240,9 @@ DATA.tracker = [
     why: 'Since 0.4.3 real face photos and prints sit in data/runs. Kept prints are never deleted, run folders are never pruned, the read route checks no user, and any agent on this host can read the folder.',
     how: 'Done in 0.4.5 (4fb003a, 0ea4c3d, 1a617ee): a dropped run record or a discard deletes the run folder; the read route refuses a bad run id or a symlink and answers portrait_expired after the sweep; the README says agents can read data/runs. Delete the run folder with its record and when a print is discarded. Put a check on GET /halloween/{id}/portrait. Say in the README that agents can read prints.',
     app: ['backend/routes.py:1011-1021', 'backend/routes.py:995-999', 'backend/engine.py:442-463'] },
-  { prio: 'high', title: 'Sync only from a release checkout', area: 'Release', effort: 'S', status: 'owner',
-    need: 'Sync once from a clean checkout of tag v0.4.5 (on origin at e8d6800).',
+  { prio: 'high', title: 'Sync only from a release checkout', area: 'Release', effort: 'S', status: 'done', doneIn: '0.4.5',
     why: 'Sync copies whatever is checked out. 0.4.3 went live from a feature branch four minutes before it was committed, with no pre-check and no live check.',
-    how: 'Built in 0.4.5 (c6415c2): The steps are in the README and the dev skill. Needs owner: Tag the release, then run once: kirocrew app update dental-crew --source /tmp/dental-release-0.4.5/dental-crew (a clean checkout of the tag). Tag each release. Point the install at a clean checkout of the tag with kirocrew app update dental-crew --source, run once by the owner. 2026-11-26: tag v0.4.5 is on origin at e8d6800. A Sync from that checkout is not confirmed yet.',
+    how: 'Built in 0.4.5 (c6415c2): The steps are in the README and the dev skill. Needs owner: Tag the release, then run once: kirocrew app update dental-crew --source /tmp/dental-release-0.4.5/dental-crew (a clean checkout of the tag). Tag each release. Point the install at a clean checkout of the tag with kirocrew app update dental-crew --source, run once by the owner. 2026-11-26: tag v0.4.5 is on origin at e8d6800. Done 2026-11-26: the installed app matched tag v0.4.5 byte for byte, 48 of 48 files by git blob hash (conductor check). The steps stay in the README for later releases.',
     app: 'README.md:26', src: 'apps/routes_install.py:288-386', docs: 'P|7. Updates|7-updates' },
 
   /* P2: worth doing */
@@ -1324,7 +1323,7 @@ DATA.tracker = [
     how: 'Built in 0.4.5 (c6415c2): The how-to is in the README and the dev skill. Needs owner: Set telemetry.traces_enabled, start one run, then run kirocrew trace show dental-crew-R-<run id>. Done by the owner 2026-11-26: kirocrew trace show worked for four runs: dental-image-reader 14.19 s, dental-quick-writer 4.07 s and 4.21 s, pumpkin-artist 31.91 s.',
     src: 'tracing/turns.py:1-33' },
   { prio: 'med', title: 'One smoke run with the scripted test model', area: 'Release', effort: 'L', status: 'owner',
-    need: 'Run one read on a throwaway gateway with the scripted test model.',
+    need: 'Optional: the owner\'s real runs on 2026-11-26 already covered 0.4.5. Run one read on a throwaway gateway with the scripted test model.',
     why: 'Nothing tests the real path without a live model. 0.4.1, 0.4.2 and 0.4.3 shipped with no live check.',
     how: 'Built in 0.4.5 (e4be962): A test checks the scripted reply; DENTAL_SMOKE_DIR writes the replies, a launcher and the env lines. Needs owner: Start a throwaway gateway with the scripted model, install and enable the app, and run one read. A throwaway home, the gateway test model, install, enable, start each run kind.',
     app: 'backend/tests/harness.py', src: 'testing/__init__.py:1-44' },
@@ -1354,10 +1353,9 @@ DATA.tracker = [
     why: 'Each key holds a whole collection, so each click rewrites all of it. That will not hold at real practice size.',
     how: 'Done in 0.4.5 (4fb003a): patients.<id> and runs.<id> keys; old whole-collection keys split on first read. Do it before the import flow. ctx.storage has list_keys() for this.',
     app: 'backend/store.py:185-209' },
-  { prio: 'low', title: 'Icon, screenshots and a README inside the app', area: 'Listing', effort: 'S', status: 'owner',
-    need: 'Take real screenshots of the Dental page for app.json.',
+  { prio: 'low', title: 'Icon, screenshots and a README inside the app', area: 'Listing', effort: 'S', status: 'done', doneIn: '0.4.6',
     why: 'The app detail page shows no icon, no shots and no highlights. The README is not installed.',
-    how: 'Built in 0.4.5 (9a8b607): README and an svg icon ship in the app. Needs owner: Take real screenshots of the Dental page and add them to app.json. Add the files under dental-crew/ and set iconPath, screenshots and highlights.',
+    how: 'Built in 0.4.5 (9a8b607): README and an svg icon ship in the app. Needs owner: Take real screenshots of the Dental page and add them to app.json. Add the files under dental-crew/ and set iconPath, screenshots and highlights. Done in 0.4.6 (550b50b): six crops of the owner\'s screenshots in dental-crew/assets/screenshots/, listed in app.json screenshots.',
     docs: 'P|Image assets|image-assets' },
   { prio: 'low', title: 'Show the version and a link to the Library', area: 'Page', effort: 'S', status: 'done',
     why: 'About shows no version, and two error cards send the owner to Apps > Library in words.',
@@ -1527,6 +1525,12 @@ DATA.timeline = [
   { day: 'Thu Nov 26', time: '04:30', version: 'docs', title: 'Page shows now first', type: 'docs',
     changed: 'This page opens on what matters now: what needs the owner, what is new, then the charts. Detail moved into tabs, and history into folded groups. The number tiles are gone. The owner trace and backend checks closed 2 tracker rows.',
     why: 'The page had grown too long, and the counts said little.' },
+  { day: 'Thu Nov 26', time: '04:45', version: '0.4.6', title: 'Real screenshots on the Library page', type: 'release',
+    changed: 'Six crops of the owner\'s own screenshots of the Dental page (Today, Imaging findings, Imaging gallery, Patients, Schedule, Pumpkin Parlour) ship in assets/screenshots/ and are listed in app.json screenshots.',
+    why: 'The app detail page in Apps > Library showed no screenshots.',
+    broke: 'Nothing known. No code changed; 128 backend tests pass.',
+    highlights: ['Real screenshots of the Dental page show on the app\'s Library page.'],
+    commits: '550b50b', app: ['app.json', 'assets/screenshots/'] },
 ];
 DATA.shifts = [
   { part: 'Run tracking', before: 'One asyncio task per run, in our own table.', after: 'One host job per run through ctx.job, plus our run record.', why: 'A run must outlive the page.' },
