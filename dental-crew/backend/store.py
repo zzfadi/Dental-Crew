@@ -338,6 +338,19 @@ def empty_start(store: "Store", at: str) -> str | None:
     return moved
 
 
+def prune_backups(data_dir: Path, keep: int = 1) -> dict:
+    """Delete all but the newest *keep* data/backups/pre-0.4-* folders (names sort by time).
+    Only real folders directly under data/backups are touched."""
+    import shutil
+
+    root = Path(data_dir) / "backups"
+    found = sorted(p for p in root.glob("pre-0.4-*") if p.is_dir() and not p.is_symlink()) if root.is_dir() else []
+    old = found[:-keep] if keep else found
+    for p in old:
+        shutil.rmtree(p, ignore_errors=True)
+    return {"removed": [p.name for p in old if not p.exists()], "kept": [p.name for p in found if p.exists()]}
+
+
 CONFIG_MAX_BYTES = 64 * 1024
 
 

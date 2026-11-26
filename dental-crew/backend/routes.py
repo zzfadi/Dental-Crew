@@ -684,6 +684,101 @@ async def file_read(app, request, body):
     raise ApiError(400, "bad_request", "That file is not an image in any chart. Attach it in Dental first.")
 
 
+IMPORT_KIND = "folder_scan"
+IMPORT_MAX_FILES = 20000
+IMPORT_KEEP = 20
+IMPORT_IMAGE = {".jpg", ".jpeg", ".png", ".tif", ".tiff", ".dcm", ".bmp"}
+
+
+def _scan_folder(handle, root: Path) -> dict:
+    """Count the files under *root* by type: names only, no file is opened. Hidden entries and
+    symlinks are skipped. shortcut: counts only; reading charts is the import flow still to plan."""
+    import os
+
+    counts = {"images": 0, "pdf": 0, "json": 0, "other": 0}
+    seen = 0
+    for top, dirs, files in os.walk(root, followlinks=False):
+        dirs[:] = [d for d in dirs if not d.startswith(".")]
+        for name in files:
+            if name.startswith(".") or os.path.islink(os.path.join(top, name)):
+                continue
+            ext = os.path.splitext(name)[1].lower()
+            kind = "images" if ext in IMPORT_IMAGE else "pdf" if ext == ".pdf" else "json" if ext == ".json" else "other"
+            counts[kind] += 1
+            seen += 1
+            if seen % 500 == 0:
+                handle.checkpoint()
+            if seen >= IMPORT_MAX_FILES:
+                return {"files": seen, "counts": counts, "truncated": True}
+    return {"files": seen, "counts": counts, "truncated": False}
+
+
+async def _set_import(app, iid: str, **fields) -> None:
+    async with app.store.lock:
+        imports = app.store.get("imports")
+        if iid in imports:
+            imports[iid].update(fields)
+            app.store.put("imports", imports)
+
+
+def _import_runner(app):
+    def run(handle) -> None:
+        iid = handle.params["import_id"]
+        loop = app.engine.loop
+
+        def save(**fields):
+            asyncio.run_coroutine_threadsafe(_set_import(app, iid, **fields), loop).result(timeout=10)
+
+        save(state="running")
+        try:
+            out = _scan_folder(handle, Path(handle.params["path"]))
+        except Exception as exc:  # noqa: BLE001 - the record says failed; a cancel re-raises to the SDK
+            save(state="failed", finished_at=now_iso(), error=type(exc).__name__)
+            raise
+        save(state="succeeded", finished_at=now_iso(), **out)
+    return run
+
+
+@route("POST", "/file-import")
+@owner_route("import")
+async def file_import(app, request, body):
+    """File menu "Import into Dental" on a folder: start a host job that counts what the folder
+    holds. The host posts {item_id, surface, path, kind}; *path* is untrusted (owner-only route)."""
+    path = need(body, "path")
+    for f in ("item_id", "surface", "kind"):
+        opt(body, f)
+    if body.get("kind") not in (None, "dir") or "\x00" in path or len(path) > 4096 or not path.startswith("/"):
+        raise ApiError(400, "not_a_folder", "Choose a folder to import.")
+    folder = Path(path)
+    if folder.is_symlink() or not await asyncio.to_thread(folder.is_dir):
+        raise ApiError(404, "folder_missing", "That folder is not there.")
+    jobs = app.engine.jobs
+    if jobs is None or app.engine.loop is None:
+        raise ApiError(503, "jobs_off", "This app has no job runner (the jobs permission is off).")
+    if IMPORT_KIND not in jobs.kinds():
+        jobs.register(IMPORT_KIND, _import_runner(app), cancellable=True, retention=IMPORT_KEEP)
+    iid = "IM-" + secrets.token_hex(6)
+    rec = {"id": iid, "path": str(folder.resolve()), "state": "queued", "created_at": now_iso(),
+           "finished_at": None, "job_id": None, "files": None, "counts": None, "truncated": None, "error": None}
+    async with app.store.lock:
+        imports = app.store.get("imports")
+        imports[iid] = rec
+        for old in sorted(imports.values(), key=lambda r: r["created_at"])[:-IMPORT_KEEP]:
+            del imports[old["id"]]
+        app.store.put("imports", imports)
+    rec["job_id"] = await jobs.start_async(IMPORT_KIND, params={"import_id": iid, "path": rec["path"]})
+    await _set_import(app, iid, job_id=rec["job_id"])
+    app.audit("import_scan", "started", iid)
+    return 202, {"import": rec, "message": f"Counting the files in {folder.name}."}
+
+
+@route("GET", "/imports")
+@owner_route("import")
+async def list_imports(app, request, body):
+    items = sorted(app.store.get("imports").values(), key=lambda r: r["created_at"], reverse=True)
+    return 200, {"imports": items}
+
+
 
 
 def _debug_text(app, path: Path) -> str | None:
@@ -711,6 +806,20 @@ async def debug_run(app, request, body):
     d = app.engine.run_dir(run["id"])
     return 200, {"run": {**run, "job_status": app.engine.job_status(run)},
                  "reply": _debug_text(app, d / "reply.txt"), "prompt": _debug_text(app, d / "prompt.txt")}
+
+
+@route("POST", "/debug/prune-backups")
+@owner_route("debug")
+async def prune_old_backups(app, request, body):
+    """Owner only: delete the older pre-0.4 backups in data/backups, keeping the newest *keep* (default 1)."""
+    from .store import prune_backups
+
+    keep = body.get("keep", 1)
+    if not isinstance(keep, int) or isinstance(keep, bool) or not 0 <= keep <= 10:
+        raise ApiError(400, "bad_request", "keep is a number from 0 to 10.", field="keep")
+    out = await asyncio.to_thread(prune_backups, app.data_dir, keep)
+    app.audit("prune_backups", "completed", ",".join(out["removed"]))
+    return 200, out
 
 
 @route("POST", "/debug/load-test-practice")
