@@ -133,6 +133,7 @@ export const ERR_TEXT: Record<string, string> = {
   owner_only: 'Only the Kiro Crew owner can do this.',
   not_found: 'We could not find that. It may be gone.',
   file_missing: 'The file is missing from the test-data folder.',
+  portrait_expired: 'This portrait was cleared after 30 days. Make a new one in the booth.',
   run_in_progress: 'Kiro is already working on this. The run is shown here.',
   conflict: 'This already changed. Reload to see the latest.',
   no_analysis: 'Run an AI read on this image first.',

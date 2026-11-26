@@ -1177,6 +1177,8 @@ async def portrait_file(app, request, body):
     if not RUN_ID.fullmatch(item.get("run_id") or ""):
         raise ApiError(404, "not_found", "This portrait is unavailable.")
     path = app.engine.run_dir(item["run_id"]) / "print.jpg"
+    if item["run_id"] not in app.store.get("runs"):  # the 30-day sweep took the run and its print
+        raise ApiError(404, "portrait_expired", "This portrait was cleared after 30 days. Make a new one in the booth.")
     if path.is_symlink() or not path.is_file():
         raise ApiError(404, "file_missing", "The portrait file is missing.")
     return image_response(await asyncio.to_thread(path.read_bytes), "image/jpeg")
