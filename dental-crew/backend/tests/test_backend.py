@@ -1781,12 +1781,26 @@ class TestStoreKeys(Base):
         self.assertTrue((self.ctx.data_dir / "kv").is_dir())
 
 
+# permissions.network is display only (K apps/manifest_sections.py:711-712), so this is the only guard.
+NETWORK = re.compile(
+    r"^\s*(?:import|from)\s+(?:socket|urllib|http\b|requests|httpx|smtplib|ftplib|subprocess)"
+    r"|\bClientSession\b|\bopen_connection\b|\bcreate_subprocess_\w+|\bos\.(?:system|popen|exec\w*|spawn\w*)\b",
+    re.M)
+
+
 class TestStaticRules(unittest.TestCase):
     def test_no_network_imports(self):
-        banned = re.compile(r"^\s*(?:import|from)\s+(socket|urllib|http\b|requests|httpx|smtplib|ftplib)", re.M)
         for f in (APP_ROOT / "backend").glob("*.py"):
-            self.assertIsNone(banned.search(f.read_text()), f)
-        self.assertNotIn("aiohttp.ClientSession", (APP_ROOT / "backend" / "routes.py").read_text())
+            self.assertIsNone(NETWORK.search(f.read_text()), f)
+
+    def test_the_network_pattern_catches_each_way_out(self):
+        for line in ("import socket", "from urllib.request import urlopen", "import subprocess",
+                     "from subprocess import run", "async with aiohttp.ClientSession() as s:",
+                     "from aiohttp import ClientSession", "await asyncio.open_connection(host, 443)",
+                     "await asyncio.create_subprocess_exec('curl')", "os.system('curl x')"):
+            self.assertIsNotNone(NETWORK.search(line), line)
+        for line in ("from aiohttp import web", "import asyncio", "from .store import Store"):
+            self.assertIsNone(NETWORK.search(line), line)
 
     def test_checks_is_stdlib_only(self):
         import sys
