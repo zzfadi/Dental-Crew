@@ -137,8 +137,10 @@ rec('fda_demo_label_every_screen', noFact.length === 0 && Object.values(allText)
   const clinical = Object.entries(allText).filter(([k]) => k !== 'halloween')
   const hwLeak = clinical.filter(([, t]) => /Skeleton Smile|Candy Corn Grin|Tiny Monster|Costume idea|Just for fun/.test(t)).map(([k]) => k)
   rec('no_halloween_on_clinical', hwLeak.length === 0, hwLeak.join(' '))
-  const hwText = allText.halloween.split('Halloween corner')[1] ?? ''
-  rec('no_clinical_in_halloween', !/confidence|finding|Draft · AI|FACT LABEL|Penicillin|perio/i.test(hwText), '')
+  // The demo fact label (FactLine) and the footer's Fact label link are on every screen by rule, so they are cut first.
+  const hwText = (allText.halloween.split('Halloween corner')[1] ?? '').replace(/FACT LABEL\s*Demo only\. Not FDA-cleared\. Not for clinical decisions\./g, '').replace(/^Fact label$/gm, '')
+  const hwHit = hwText.match(/.{0,30}(confidence|finding|Draft · AI|FACT LABEL|Penicillin|perio).{0,30}/i)
+  rec('no_clinical_in_halloween', !hwHit, hwHit?.[0] ?? '')
   const fact = ['imaging', 'claims'].filter(k => !allText[k].includes('FACT LABEL'))
   rec('fact_label_imaging_and_claims', fact.length === 0, fact.join(' ')) }
 { const p = await open('mock=1', 'imaging/IMG-001'); const cards = await p.$$eval('.dc-findings', els => els.map(e => !!e.querySelector('.dc-fact')))
