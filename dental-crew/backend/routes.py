@@ -18,7 +18,7 @@ from aiohttp import web
 
 from .core import LICENSE_URLS, PATIENT_TAG, ApiError, check_root, get_app, safe_url, view_label
 from .engine import ACTIONS, LIVE
-from .store import STORE_VERSION, SeedError, norm_test_path, build_seed, now_iso, review_of
+from .store import RUN_ID, STORE_VERSION, SeedError, remove_run_dir, norm_test_path, build_seed, now_iso, review_of
 
 MAX_IMAGE_BYTES = 15 * 1024 * 1024
 FACT_LABEL = "Demo only. Not FDA-cleared. Not for clinical decisions."
@@ -1058,8 +1058,10 @@ async def portrait_file(app, request, body):
     if (not item.get("portrait") or item["status"] == "discarded" or
             (item["patient_id"] != "booth" and not app.patient(item["patient_id"]).get("consent", {}).get("halloween"))):
         raise ApiError(404, "not_found", "This portrait is unavailable.")
+    if not RUN_ID.fullmatch(item.get("run_id") or ""):
+        raise ApiError(404, "not_found", "This portrait is unavailable.")
     path = app.engine.run_dir(item["run_id"]) / "print.jpg"
-    if not path.is_file():
+    if path.is_symlink() or not path.is_file():
         raise ApiError(404, "file_missing", "The portrait file is missing.")
     return image_response(await asyncio.to_thread(path.read_bytes), "image/jpeg")
 
@@ -1089,8 +1091,8 @@ async def decide_halloween(app, request, body, keep: bool):
             raise ApiError(409, "conflict", "This print was discarded.")
         h.update(status="kept" if keep else "discarded", decided_by=uid, decided_at=now_iso())
         app.store.put("halloween", items)
-        if h.get("portrait") and not keep:
-            (app.engine.run_dir(h["run_id"]) / "print.jpg").unlink(missing_ok=True)
+        if h.get("portrait") and not keep:  # the whole run folder: print, prompt, reply, any input left
+            await asyncio.to_thread(remove_run_dir, app.data_dir, h["run_id"])
     app.audit(op, "completed", hid)
     return 200, {"item": h}
 

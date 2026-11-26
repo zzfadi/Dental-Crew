@@ -1753,6 +1753,15 @@ class TestStoreKeys(Base):
         self.assertFalse(d.exists())
         self.assertNotIn(f"runs.{rid}", self.ctx.storage.list_keys())
 
+    async def test_portrait_read_refuses_an_odd_run_id(self):
+        async with self.app.store.lock:
+            items = self.app.store.get("halloween")
+            items["H-odd"] = {"id": "H-odd", "portrait": {"look": "x"}, "status": "kept",
+                              "patient_id": "booth", "run_id": "../kv"}
+            self.app.store.put("halloween", items)
+        code, r = await self.get("/halloween/H-odd/portrait")
+        self.assertEqual((code, r["code"]), (404, "not_found"))
+
     def test_remove_run_dir_refuses_odd_ids(self):
         from backend.store import remove_run_dir
         self.assertFalse(remove_run_dir(self.ctx.data_dir, "../kv"))
