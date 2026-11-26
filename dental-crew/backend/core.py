@@ -230,5 +230,12 @@ def get_app(ctx) -> App:
     return app
 
 
+def stored_app(ctx) -> App:
+    """The App stored for ctx's data folder, whatever ctx it was built with. Shutdown gets a
+    fresh ctx (K apps/hooks_integration.py:801-809), and only the stored App holds the live turns."""
+    return _apps.get(str(Path(ctx.data_dir).resolve())) or get_app(ctx)
+
+
 def drop_app(ctx) -> None:
+    """Forget the App for ctx's data folder (on_shutdown, and test teardown)."""
     _apps.pop(str(Path(ctx.data_dir).resolve()), None)
