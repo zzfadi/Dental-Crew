@@ -1,9 +1,10 @@
 // Front-office screens: Today, Schedule, Patients, Treatment plan, About.
 import { useState } from 'react'
+import { useAppInfo } from '@kirocrew/app-sdk'
 import { Btn, Card, InfoTip, Input, MarkdownRenderer, SearchInput, SegmentedControl, StatCard, Toggle } from '@kirocrew/app-sdk/ui'
 import factLabelMd from '../../../docs/FACT-LABEL.md?raw'
 import manifestMd from '../../../test-data/MANIFEST.md?raw'
-import { plainPaths, DEMO_ROLES, authorOf, errText, Empty, FactLine, Loaded, NOTICE, Status, Tooth, fmtDate, fmtTime, money, nameOf, toothLabel, useApp, useLoad } from './shared'
+import { plainPaths, DEMO_ROLES, LibraryButton, SUPPORTED_BACKENDS, healthNotes, authorOf, errText, Empty, FactLine, Loaded, NOTICE, Status, Tooth, fmtDate, fmtTime, money, nameOf, toothLabel, useApp, useLoad } from './shared'
 import { toApiError } from './api'
 import type * as T from './types'
 
@@ -223,7 +224,9 @@ export function Plan({ pid }: { pid: string }) {
 const credits = manifestMd.slice(manifestMd.indexOf('Attribution (CC-BY):'), manifestMd.indexOf('## Not downloaded'))
 
 export function About() {
-  const { api, user, notify, mock, rootOk, recheckRoot } = useApp()
+  const { api, user, notify, mock, rootOk, recheckRoot, health } = useApp()
+  const info = useAppInfo()
+  const notes = healthNotes(health)
   // V0.4-SPEC section 7: the folder lives in the gateway config route; {} means not set.
   const s = useLoad(() => api.config(), [])
   const cr = useLoad(() => rootOk ? api.credits() : Promise.resolve(null), [rootOk])
@@ -249,8 +252,16 @@ export function About() {
         <FactLine />
         <p className="dc-demo-roles-p"><strong>{DEMO_ROLES}.</strong> “You are” in the header is a picker for the demo. Anyone can pick any person. There is no login.</p>
       </Card>
-      <Card className="dc-card"><h3 className="dc-h3">Fact label</h3><MarkdownRenderer content={plainPaths(factLabelMd)} /></Card>
-      <Card className="dc-card"><h3 className="dc-h3">Data notice</h3><p>{NOTICE}</p><p>Every patient here is SYNTHETIC. Images are public test images. No message is ever really sent.</p></Card>
+      <Card className="dc-card dc-version">
+        <h3 className="dc-h3">Version</h3>
+        <p>Dental Crew {info?.version ?? '—'}{info?.update?.available ? ` · version ${info.update.latestVersion} is ready in Apps > Library` : ''}</p>
+        {health && !health.ok && <p className="dc-inline-err" role="status">Backend not fully ready: {health.degraded ?? 'the demo data is not loaded yet.'}</p>}
+        {notes.map(t => <p key={t} className="dc-inline-err" role="status">{t}</p>)}
+        <p className="dc-meta">AI runs are built for the {SUPPORTED_BACKENDS} agent backends.</p>
+        <LibraryButton />
+      </Card>
+      <Card className="dc-card"><h3 className="dc-h3">Fact label</h3><MarkdownRenderer readOnlyCode content={plainPaths(factLabelMd)} /></Card>
+      <Card className="dc-card"><h3 className="dc-h3">Data notice</h3><p>{NOTICE}</p><p>Every patient here is SYNTHETIC. Test images are public test images. A face photo you add in the Halloween corner is your own. No message is ever really sent.</p></Card>
       <Card className="dc-card">
         <h3 className="dc-h3">Settings</h3>
         {mock && <p className="dc-meta">Mock data: changes stay in this browser tab.</p>}
@@ -270,7 +281,7 @@ export function About() {
       {cr.data && <Card className="dc-card dc-credits"><h3 className="dc-h3">Credits</h3>
         <p className="dc-meta">From manifest.json in your test-data folder. {cr.data.note}</p>
         <ul className="dc-plain">{cr.data.credits.map(c => <li key={`${c.author}|${c.license}`}>{authorOf(c.author) || 'Author not given'} · {c.license_url ? <a href={c.license_url} target="_blank" rel="noreferrer">{c.license}</a> : c.license} · {c.images} {c.images === 1 ? 'image' : 'images'}</li>)}</ul></Card>}
-      <Card className="dc-card"><h3 className="dc-h3">Test image credits</h3><MarkdownRenderer content={plainPaths(credits)} /><p className="dc-meta">Mock mode shows 480 px copies of these images.</p></Card>
+      <Card className="dc-card"><h3 className="dc-h3">Test image credits</h3><MarkdownRenderer readOnlyCode content={plainPaths(credits)} /><p className="dc-meta">Mock mode shows 480 px copies of these images.</p></Card>
       <p className="dc-debug-link"><a href="#/debug">Debug view (owner only)</a></p>
     </div>
   )

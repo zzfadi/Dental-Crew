@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-const src = readFileSync(new URL('../src/shared.tsx', import.meta.url), 'utf8')
+const src = readFileSync(new URL('../../dental-crew/ui/src/shared.tsx', import.meta.url), 'utf8')
 const body = src.slice(src.indexOf('const base = '), src.indexOf('export function ErrText('))
 const fn = new Function(body.replace(/: string/g, '').replace('export function', 'function') + '; return plainPaths')()
 const cases = [['From `test-data/manifest.json` x', 'From manifest.json x'], ['see `docs/CONTRACT.md`', 'see CONTRACT.md'],

@@ -28,7 +28,18 @@ export async function readPhoto(file: File) {
   } finally { URL.revokeObjectURL(src) }
 }
 
-export function BoothCamera({ take, close }: { take: (src: string) => void; close: () => void }) {
+// File choice is the main path: the desktop app may never grant the camera, and the person cannot change that.
+const NO_CAMERA = 'The camera is not available here. Choose a photo file instead.'
+export async function cameraBlocked(): Promise<string | null> {
+  if (!navigator.mediaDevices?.getUserMedia) return NO_CAMERA
+  try {
+    const st = await navigator.permissions?.query({ name: 'camera' as PermissionName })
+    if (st?.state === 'denied') return NO_CAMERA
+  } catch { /* the Permissions API may not know 'camera'; the open attempt decides */ }
+  return null
+}
+
+export function BoothCamera({ take, close, refused }: { take: (src: string) => void; close: () => void; refused: (why: string) => void }) {
   const video = useRef<HTMLVideoElement>(null)
   const dialog = useRef<HTMLDialogElement>(null)
   const [ready, setReady] = useState(false)
@@ -44,7 +55,7 @@ export function BoothCamera({ take, close }: { take: (src: string) => void; clos
         stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false })
         if (closed) { stream.getTracks().forEach(t => t.stop()); return }
         if (video.current) { video.current.srcObject = stream; await video.current.play() }
-      } catch { if (!closed) setError('The camera could not open. Allow camera access or choose a photo file.') }
+      } catch { if (!closed) refused(NO_CAMERA) }
     }
     void open()
     return () => { closed = true; stream?.getTracks().forEach(t => t.stop()); modal?.close() }

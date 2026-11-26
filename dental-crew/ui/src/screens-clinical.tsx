@@ -99,7 +99,7 @@ export function Chart({ pid, tab = 'chart' }: { pid: string; tab?: Tab }) {
               <Card key={n.id} className={`dc-card${n.state === 'draft' ? ' dc-draft' : ''}`}>
                 <div className="dc-row-wrap"><strong>{n.title}</strong><span className="dc-chip">{n.kind}</span>{n.state === 'draft' && <Status s="draft" label="Draft · AI" />}{n.state === 'rejected' && <Status s="rejected" />}<span className="dc-meta">{fmtDate(n.date)} · {nameOf(people, n.author_id) || 'Kiro'}</span></div>
                 {n.state === 'draft' && <FactLine compact />}
-                {n.text ? <MarkdownRenderer content={plainPaths(n.text)} /> : <div className="dc-meta">File: <code>{n.path}</code></div>}
+                {n.text ? <MarkdownRenderer readOnlyCode content={plainPaths(n.text)} /> : <div className="dc-meta">File: <code>{n.path}</code></div>}
                 {n.state === 'draft' && <Decide who={['dentist', 'hygienist']} wait="Waiting for the dentist or hygienist"
                   onAccept={async () => { try { await api.acceptNote(n.id, user.id); notify('Note accepted', 'success'); s.reload() } catch (e) { notify(toApiError(e).message, 'error') } }}
                   onReject={async () => { try { await api.rejectNote(n.id, user.id); s.reload() } catch (e) { notify(toApiError(e).message, 'error') } }} />}
@@ -257,7 +257,7 @@ export function Imaging({ imageId }: { imageId: string }) {
               </li>
             ))}
           </ol>}
-          {shown && shown.analysis.result.follow_ups.length > 0 && <><div className="dc-label">Follow-ups</div><MarkdownRenderer content={plainPaths(shown.analysis.result.follow_ups.map(x => `- ${x}`).join('\n'))} /></>}
+          {shown && shown.analysis.result.follow_ups.length > 0 && <><div className="dc-label">Follow-ups</div><MarkdownRenderer readOnlyCode content={plainPaths(shown.analysis.result.follow_ups.map(x => `- ${x}`).join('\n'))} /></>}
           {findings.length > 0 && <p className="dc-disclaimer">{DISCLAIMER}</p>}
           {drafts === 0 && findings.length > 0 && d.patient_id && <Btn onClick={() => go(`#/patients/${d.patient_id}/notes`)}>Open chart notes</Btn>}
         </Card>
@@ -320,7 +320,7 @@ function ClaimDetail({ cid, onChange }: { cid: string; onChange: () => void }) {
         {d.packet && <div className={`dc-packet${d.packet.state === 'draft' ? ' dc-draft' : ''}`}>
           <div className="dc-row-wrap"><strong>Packet</strong><Status s={d.packet.state} label={d.packet.state === 'draft' ? 'Draft · AI' : d.packet.state} /></div>
           <FactLine compact />
-          <MarkdownRenderer content={plainPaths(cleanPacket(d.packet.markdown))} />
+          <MarkdownRenderer readOnlyCode content={plainPaths(cleanPacket(d.packet.markdown))} />
         </div>}
         {d.packet?.state === 'draft' && pending > 0 && <div className="dc-row-wrap"><span className="dc-wait dc-pending-reason">The dentist must accept or reject {pending} findings first.</span><Btn onClick={() => go(`#/patients/${d.claim.patient_id}/images`)}>Go to Imaging</Btn></div>}
         {d.packet?.state === 'draft' && pending === 0 && <Decide onAccept={() => act(() => api.acceptClaim(cid, user.id), 'Packet accepted')} onReject={r => act(() => api.rejectClaim(cid, user.id, r), 'Packet rejected')} reason />}

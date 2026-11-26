@@ -5,7 +5,9 @@ import { forwardRef, useState, type ReactNode, type ButtonHTMLAttributes, type I
 export function Card({ className = '', ...p }: HTMLAttributes<HTMLDivElement>) { return <div className={`kc-card ${className}`} {...p} /> }
 export function CardTitle(p: HTMLAttributes<HTMLHeadingElement>) { return <h3 {...p} /> }
 export const Btn = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLButtonElement> & { primary?: boolean; danger?: boolean; busy?: boolean }>(
-  ({ primary, danger, busy, className = '', ...p }, ref) => <button ref={ref} className={`kc-btn${primary ? ' kc-primary' : ''}${danger ? ' kc-danger' : ''} ${className}`} {...p} />)
+  // Like the SDK: busy keeps focus (aria-disabled + aria-busy) and swallows the press.
+  ({ primary, danger, busy, className = '', onClick, ...p }, ref) => <button ref={ref} className={`kc-btn${primary ? ' kc-primary' : ''}${danger ? ' kc-danger' : ''} ${className}`}
+    aria-disabled={busy || undefined} aria-busy={busy || undefined} onClick={busy ? e => e.preventDefault() : onClick} {...p} />)
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(({ className = '', ...p }, ref) => <input ref={ref} className={`kc-input ${className}`} {...p} />)
 export function SearchInput({ className = '', ...p }: InputHTMLAttributes<HTMLInputElement>) { return <input type="search" className={`kc-input ${className}`} {...p} /> }
 export function Badge({ children }: { variant: string; children: ReactNode }) { return <span className="kc-badge">{children}</span> }
@@ -25,7 +27,7 @@ export function SegmentedControl<T extends string>({ segments, value, onChange, 
   return <div className="kc-seg" role="radiogroup" aria-label={ariaLabel}>{segments.map(s => <button key={s.key} role="radio" aria-checked={s.key === value} className={s.key === value ? 'on' : ''} onClick={() => onChange(s.key)}>{s.label}{s.count !== undefined ? ` ${s.count}` : ''}</button>)}</div>
 }
 // Minimal markdown: headings, bullets, paragraphs, links as text.
-export function MarkdownRenderer({ content }: { content: string }) {
+export function MarkdownRenderer({ content }: { content: string; readOnlyCode?: boolean }) {
   const clean = (t: string) => t.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\*\*([^*]+)\*\*/g, '$1').replace(/`/g, '')
   return <div className="kc-md">{content.split('\n').map((l, i) => {
     if (/^#{1,6}\s/.test(l)) return <strong key={i} className="kc-md-h">{clean(l.replace(/^#+\s/, ''))}</strong>

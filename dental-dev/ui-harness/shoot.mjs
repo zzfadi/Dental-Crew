@@ -1,6 +1,6 @@
 // Screenshot + check runner for the harness build (not shipped).
-// Run: npx vite build --config harness/vite.harness.config.ts && (cd /tmp/v04-ui-harness && python3 -m http.server 8775 &)
-//      node harness/shoot.mjs        (PW, CHROME, PORT and OUT override the defaults)
+// Run: npx vite build --config vite.harness.config.ts   (from dental-crew/ui) && (cd /tmp/v04-ui-harness && python3 -m http.server 8775 &)
+//      node dental-dev/ui-harness/shoot.mjs        (PW, CHROME, PORT and OUT override the defaults)
 // Writes PNGs and checks.json to OUT (default /tmp/v04-reports/ui-shots/). Exits 1 if any check fails.
 import { createRequire } from 'node:module'
 import { mkdirSync, writeFileSync } from 'node:fs'
@@ -12,7 +12,7 @@ const { chromium } = require(process.env.PW ?? '/tmp/pw/node_modules/playwright-
 const OUT = process.env.OUT ?? '/tmp/v04-reports/ui-shots/'
 mkdirSync(OUT, { recursive: true })
 const BASE = `http://localhost:${process.env.PORT ?? 8775}/index.html`
-const UI = new URL('../', import.meta.url).pathname
+const UI = new URL('../../dental-crew/ui/', import.meta.url).pathname
 const RUN_WAIT = 7500 // mock run ends at 4 s; the store polls every 3 s while a run is live
 const SCREENS = [
   ['today', 'today', '/huddle'], ['schedule', 'schedule', '/appointments'], ['patients', 'patients', '/patients'],
@@ -137,8 +137,10 @@ rec('fda_demo_label_every_screen', noFact.length === 0 && Object.values(allText)
   const clinical = Object.entries(allText).filter(([k]) => k !== 'halloween')
   const hwLeak = clinical.filter(([, t]) => /Skeleton Smile|Candy Corn Grin|Tiny Monster|Costume idea|Just for fun/.test(t)).map(([k]) => k)
   rec('no_halloween_on_clinical', hwLeak.length === 0, hwLeak.join(' '))
-  const hwText = allText.halloween.split('Halloween corner')[1] ?? ''
-  rec('no_clinical_in_halloween', !/confidence|finding|Draft · AI|FACT LABEL|Penicillin|perio/i.test(hwText), '')
+  // The demo fact label (FactLine) and the footer's Fact label link are on every screen by rule, so they are cut first.
+  const hwText = (allText.halloween.split('Halloween corner')[1] ?? '').replace(/FACT LABEL\s*Demo only\. Not FDA-cleared\. Not for clinical decisions\./g, '').replace(/^Fact label$/gm, '')
+  const hwHit = hwText.match(/.{0,30}(confidence|finding|Draft · AI|FACT LABEL|Penicillin|perio).{0,30}/i)
+  rec('no_clinical_in_halloween', !hwHit, hwHit?.[0] ?? '')
   const fact = ['imaging', 'claims'].filter(k => !allText[k].includes('FACT LABEL'))
   rec('fact_label_imaging_and_claims', fact.length === 0, fact.join(' ')) }
 { const p = await open('mock=1', 'imaging/IMG-001'); const cards = await p.$$eval('.dc-findings', els => els.map(e => !!e.querySelector('.dc-fact')))

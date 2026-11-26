@@ -18,10 +18,14 @@ from aiohttp import web
 
 from .core import LICENSE_URLS, PATIENT_TAG, ApiError, check_root, get_app, safe_url, view_label
 from .engine import ACTIONS, LIVE
-from .store import STORE_VERSION, SeedError, norm_test_path, build_seed, now_iso, review_of
+from .store import RUN_ID, STORE_VERSION, SeedError, remove_run_dir, norm_test_path, build_seed, now_iso, review_of
 
 MAX_IMAGE_BYTES = 15 * 1024 * 1024
 FACT_LABEL = "Demo only. Not FDA-cleared. Not for clinical decisions."
+#: The agent backends that apply our agent files (model pin, tools list, prompt). By source reading,
+#: claude, codex and copilot drop them (K agent_sdk/spec_builtin_tools.py:4-21, model_scope.py:91-122).
+#: shortcut: not yet confirmed by a live run on another backend; the owner runs that check.
+AGENT_BACKENDS = ("kas", "kiro")
 
 
 @dataclass(frozen=True)
@@ -145,6 +149,7 @@ def parse_date(value: str | None, default: str) -> str:
 
 @route("GET", "/health")
 async def health(app, request, body):
+    from .portrait import PILLOW_ERROR
     meta, s = app.store.get("meta"), app.settings()
     root = s.get("test_data_root") or ""
     try:  # pre-check #4: the same check_root every file read uses
@@ -155,7 +160,9 @@ async def health(app, request, body):
                  "store_version": meta.get("store_version"), "seeded_at": meta.get("seeded_at"),
                  "fixture_schema": meta.get("fixture_schema"), "test_data_root_set": bool(root),
                  "test_data_root_ok": root_ok, "runs_active": app.engine.active_count(),
-                 "jobs_ok": app.engine.jobs is not None, "degraded": app.degraded}
+                 "jobs_ok": app.engine.jobs is not None, "degraded": app.degraded,
+                 "pillow_ok": PILLOW_ERROR is None, "pillow_error": PILLOW_ERROR,
+                 "agent_backends": list(AGENT_BACKENDS)}
 
 
 @route("GET", "/practice")
@@ -677,6 +684,101 @@ async def file_read(app, request, body):
     raise ApiError(400, "bad_request", "That file is not an image in any chart. Attach it in Dental first.")
 
 
+IMPORT_KIND = "folder_scan"
+IMPORT_MAX_FILES = 20000
+IMPORT_KEEP = 20
+IMPORT_IMAGE = {".jpg", ".jpeg", ".png", ".tif", ".tiff", ".dcm", ".bmp"}
+
+
+def _scan_folder(handle, root: Path) -> dict:
+    """Count the files under *root* by type: names only, no file is opened. Hidden entries and
+    symlinks are skipped. shortcut: counts only; reading charts is the import flow still to plan."""
+    import os
+
+    counts = {"images": 0, "pdf": 0, "json": 0, "other": 0}
+    seen = 0
+    for top, dirs, files in os.walk(root, followlinks=False):
+        dirs[:] = [d for d in dirs if not d.startswith(".")]
+        for name in files:
+            if name.startswith(".") or os.path.islink(os.path.join(top, name)):
+                continue
+            ext = os.path.splitext(name)[1].lower()
+            kind = "images" if ext in IMPORT_IMAGE else "pdf" if ext == ".pdf" else "json" if ext == ".json" else "other"
+            counts[kind] += 1
+            seen += 1
+            if seen % 500 == 0:
+                handle.checkpoint()
+            if seen >= IMPORT_MAX_FILES:
+                return {"files": seen, "counts": counts, "truncated": True}
+    return {"files": seen, "counts": counts, "truncated": False}
+
+
+async def _set_import(app, iid: str, **fields) -> None:
+    async with app.store.lock:
+        imports = app.store.get("imports")
+        if iid in imports:
+            imports[iid].update(fields)
+            app.store.put("imports", imports)
+
+
+def _import_runner(app):
+    def run(handle) -> None:
+        iid = handle.params["import_id"]
+        loop = app.engine.loop
+
+        def save(**fields):
+            asyncio.run_coroutine_threadsafe(_set_import(app, iid, **fields), loop).result(timeout=10)
+
+        save(state="running")
+        try:
+            out = _scan_folder(handle, Path(handle.params["path"]))
+        except Exception as exc:  # noqa: BLE001 - the record says failed; a cancel re-raises to the SDK
+            save(state="failed", finished_at=now_iso(), error=type(exc).__name__)
+            raise
+        save(state="succeeded", finished_at=now_iso(), **out)
+    return run
+
+
+@route("POST", "/file-import")
+@owner_route("import")
+async def file_import(app, request, body):
+    """File menu "Import into Dental" on a folder: start a host job that counts what the folder
+    holds. The host posts {item_id, surface, path, kind}; *path* is untrusted (owner-only route)."""
+    path = need(body, "path")
+    for f in ("item_id", "surface", "kind"):
+        opt(body, f)
+    if body.get("kind") not in (None, "dir") or "\x00" in path or len(path) > 4096 or not path.startswith("/"):
+        raise ApiError(400, "not_a_folder", "Choose a folder to import.")
+    folder = Path(path)
+    if folder.is_symlink() or not await asyncio.to_thread(folder.is_dir):
+        raise ApiError(404, "folder_missing", "That folder is not there.")
+    jobs = app.engine.jobs
+    if jobs is None or app.engine.loop is None:
+        raise ApiError(503, "jobs_off", "This app has no job runner (the jobs permission is off).")
+    if IMPORT_KIND not in jobs.kinds():
+        jobs.register(IMPORT_KIND, _import_runner(app), cancellable=True, retention=IMPORT_KEEP)
+    iid = "IM-" + secrets.token_hex(6)
+    rec = {"id": iid, "path": str(folder.resolve()), "state": "queued", "created_at": now_iso(),
+           "finished_at": None, "job_id": None, "files": None, "counts": None, "truncated": None, "error": None}
+    async with app.store.lock:
+        imports = app.store.get("imports")
+        imports[iid] = rec
+        for old in sorted(imports.values(), key=lambda r: r["created_at"])[:-IMPORT_KEEP]:
+            del imports[old["id"]]
+        app.store.put("imports", imports)
+    rec["job_id"] = await jobs.start_async(IMPORT_KIND, params={"import_id": iid, "path": rec["path"]})
+    await _set_import(app, iid, job_id=rec["job_id"])
+    app.audit("import_scan", "started", iid)
+    return 202, {"import": rec, "message": f"Counting the files in {folder.name}."}
+
+
+@route("GET", "/imports")
+@owner_route("import")
+async def list_imports(app, request, body):
+    items = sorted(app.store.get("imports").values(), key=lambda r: r["created_at"], reverse=True)
+    return 200, {"imports": items}
+
+
 
 
 def _debug_text(app, path: Path) -> str | None:
@@ -704,6 +806,20 @@ async def debug_run(app, request, body):
     d = app.engine.run_dir(run["id"])
     return 200, {"run": {**run, "job_status": app.engine.job_status(run)},
                  "reply": _debug_text(app, d / "reply.txt"), "prompt": _debug_text(app, d / "prompt.txt")}
+
+
+@route("POST", "/debug/prune-backups")
+@owner_route("debug")
+async def prune_old_backups(app, request, body):
+    """Owner only: delete the older pre-0.4 backups in data/backups, keeping the newest *keep* (default 1)."""
+    from .store import prune_backups
+
+    keep = body.get("keep", 1)
+    if not isinstance(keep, int) or isinstance(keep, bool) or not 0 <= keep <= 10:
+        raise ApiError(400, "bad_request", "keep is a number from 0 to 10.", field="keep")
+    out = await asyncio.to_thread(prune_backups, app.data_dir, keep)
+    app.audit("prune_backups", "completed", ",".join(out["removed"]))
+    return 200, out
 
 
 @route("POST", "/debug/load-test-practice")
@@ -1058,8 +1174,12 @@ async def portrait_file(app, request, body):
     if (not item.get("portrait") or item["status"] == "discarded" or
             (item["patient_id"] != "booth" and not app.patient(item["patient_id"]).get("consent", {}).get("halloween"))):
         raise ApiError(404, "not_found", "This portrait is unavailable.")
+    if not RUN_ID.fullmatch(item.get("run_id") or ""):
+        raise ApiError(404, "not_found", "This portrait is unavailable.")
     path = app.engine.run_dir(item["run_id"]) / "print.jpg"
-    if not path.is_file():
+    if item["run_id"] not in app.store.get("runs"):  # the 30-day sweep took the run and its print
+        raise ApiError(404, "portrait_expired", "This portrait was cleared after 30 days. Make a new one in the booth.")
+    if path.is_symlink() or not path.is_file():
         raise ApiError(404, "file_missing", "The portrait file is missing.")
     return image_response(await asyncio.to_thread(path.read_bytes), "image/jpeg")
 
@@ -1089,8 +1209,8 @@ async def decide_halloween(app, request, body, keep: bool):
             raise ApiError(409, "conflict", "This print was discarded.")
         h.update(status="kept" if keep else "discarded", decided_by=uid, decided_at=now_iso())
         app.store.put("halloween", items)
-        if h.get("portrait") and not keep:
-            (app.engine.run_dir(h["run_id"]) / "print.jpg").unlink(missing_ok=True)
+        if h.get("portrait") and not keep:  # the whole run folder: print, prompt, reply, any input left
+            await asyncio.to_thread(remove_run_dir, app.data_dir, h["run_id"])
     app.audit(op, "completed", hid)
     return 200, {"item": h}
 

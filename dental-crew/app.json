@@ -1,25 +1,36 @@
 {
   "name": "dental-crew",
-  "version": "0.4.4",
+  "version": "0.4.5",
   "displayName": "Dental Crew",
-  "description": "Reads dental X-rays and photos, together with dentist notes and test results, and returns structured findings for dentist review. It never gives a diagnosis.",
+  "description": "A demo app. Reads dental X-rays and photos, together with dentist notes and test results, and returns structured findings for dentist review. Demo only: not FDA-cleared, and it never gives a diagnosis.",
   "author": "zzfadi",
+  "iconPath": "assets/icon.svg",
   "license": "MIT",
   "tags": [
     "dental",
     "vision"
   ],
   "minKiroCrewVersion": "0.13.0",
-  "defaultEnabled": false,
   "permissions": {
     "api": [
-      "/api/apps/dental-crew",
-      "/api/apps/dental-crew/*"
+      "/api/apps/dental-crew"
+    ],
+    "mcpTools": [
+      "skill_search"
     ],
     "storage": true,
     "agentTurns": true,
     "jobs": true,
     "network": false
+  },
+  "notifications": {
+    "channels": [
+      {
+        "id": "runs",
+        "name": "AI run finished",
+        "icon": "Stethoscope"
+      }
+    ]
   },
   "agentReadOnlyDirs": [
     "kv",
@@ -28,10 +39,10 @@
     "backups"
   ],
   "agents": [
-    "agents/reader-vision.json",
+    "agents/dental-image-reader.json",
     "agents/pumpkin-artist.json",
-    "agents/reader-text.json",
-    "agents/reader-lite.json",
+    "agents/dental-claim-writer.json",
+    "agents/dental-quick-writer.json",
     "agents/dental-debug.json"
   ],
   "skills": [
@@ -60,6 +71,7 @@
   "setup": {
     "configSchema": {
       "type": "object",
+      "description": "Runs on the kas and kiro agent backends. On claude, codex or copilot the agents' model and tool limits may not apply.",
       "properties": {
         "test_data_root": {
           "type": "string",
@@ -89,6 +101,21 @@
           ],
           "kinds": [
             "file"
+          ]
+        }
+      },
+      {
+        "id": "import-folder",
+        "label": "Import into Dental",
+        "icon": "FolderInput",
+        "endpoint": "/api/apps/dental-crew/file-import",
+        "surfaces": [
+          "folder-row",
+          "tree-context"
+        ],
+        "when": {
+          "kinds": [
+            "dir"
           ]
         }
       }

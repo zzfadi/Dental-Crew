@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from "react";
-import { useAppApi, useAppInfo, useChatLauncher, useNavBadge, useNotify, useTheme } from "@kirocrew/app-sdk";
+import { useAppApi, useAppInfo, useChatLauncher, useNavBadge, useNavigate, useNotify, useTheme } from "@kirocrew/app-sdk";
 import { Btn, Card, EmptyState, InfoTip, Input, MarkdownRenderer, PageHeader, SearchInput, SegmentedControl, Skeleton, StatCard, Toggle } from "@kirocrew/app-sdk/ui";
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 // src/api.ts
@@ -237,6 +237,34 @@ function Status({ s, label }) {
 		]
 	});
 }
+function healthNotes(h) {
+	if (!h) return [];
+	const out = [];
+	const p = h.pillow ?? (typeof h.pillow_ok === "boolean" ? {
+		ok: h.pillow_ok,
+		error: h.pillow_error ?? void 0
+	} : void 0);
+	if ((typeof p === "boolean" ? p : p && typeof p === "object" && "ok" in p ? p.ok !== false : void 0) === false) {
+		const why = p && typeof p === "object" && typeof p.error === "string" ? ` (${p.error})` : "";
+		out.push(`Pumpkin portraits are off: this gateway has no Pillow image library${why}.`);
+	}
+	const b = h.backends ?? h.agent_backends;
+	const list = Array.isArray(b) ? b.filter((x) => typeof x === "string") : b && typeof b === "object" && Array.isArray(b.supported) ? b.supported.filter((x) => typeof x === "string") : [];
+	const now = b && typeof b === "object" && typeof b.current === "string" ? b.current : null;
+	if (now && list.length && !list.includes(now)) out.push(`The agent backend is ${now}. Dental Crew supports ${list.join(" and ")}, so model pins and tool limits may not apply.`);
+	return out;
+}
+var SUPPORTED_BACKENDS = "kas and kiro";
+function LibraryButton({ label = "Open Apps > Library" }) {
+	const nav = useNavigate();
+	return /* @__PURE__ */ jsx("div", {
+		className: "dc-row-wrap",
+		children: /* @__PURE__ */ jsx(Btn, {
+			onClick: () => nav("/apps/library"),
+			children: label
+		})
+	});
+}
 function FactLine({ compact }) {
 	return /* @__PURE__ */ jsxs("div", {
 		className: `dc-fact${compact ? " dc-fact-sm" : ""}`,
@@ -285,6 +313,7 @@ var ERR_TEXT = {
 	owner_only: "Only the Kiro Crew owner can do this.",
 	not_found: "We could not find that. It may be gone.",
 	file_missing: "The file is missing from the test-data folder.",
+	portrait_expired: "This portrait was cleared after 30 days. Make a new one in the booth.",
 	run_in_progress: "Kiro is already working on this. The run is shown here.",
 	conflict: "This already changed. Reload to see the latest.",
 	no_analysis: "Run an AI read on this image first.",
@@ -828,7 +857,8 @@ function AskKiro({ screen }) {
 				}),
 				/* @__PURE__ */ jsx(Btn, {
 					primary: true,
-					disabled: !q.trim() || busy || !!run && isLive(run),
+					disabled: !q.trim(),
+					busy: busy || !!run && isLive(run),
 					onClick: send,
 					children: "Ask Kiro"
 				}),
@@ -878,7 +908,10 @@ function AskAnswer({ run, close }) {
 			}),
 			text !== null && /* @__PURE__ */ jsx("div", {
 				className: "dc-ask-a",
-				children: /* @__PURE__ */ jsx(MarkdownRenderer, { content: plainPaths(text) })
+				children: /* @__PURE__ */ jsx(MarkdownRenderer, {
+					readOnlyCode: true,
+					content: plainPaths(text)
+				})
 			}),
 			text !== null && /* @__PURE__ */ jsx("div", {
 				className: "dc-meta",
@@ -905,20 +938,60 @@ function AskAnswer({ run, close }) {
 }
 // src/debug.tsx
 var DEBUG_AGENT = "dental-debug";
+var num = (v) => typeof v === "number" && Number.isFinite(v) ? v : null;
+var ms = (v) => {
+	const n = num(v);
+	return n === null ? "—" : n < 1e3 ? `${Math.round(n)} ms` : `${(n / 1e3).toFixed(1)} s`;
+};
+var chars = (v) => {
+	const n = num(v);
+	return n === null ? "—" : n.toLocaleString("en-US");
+};
+function CostStrip({ runs }) {
+	const timed = runs.filter((r) => num(r.timing?.total_ms) !== null);
+	const sum = (f) => runs.reduce((a, r) => a + (num(f(r)) ?? 0), 0);
+	const classes = /* @__PURE__ */ new Map();
+	for (const r of runs) if (r.error_class) classes.set(r.error_class, (classes.get(r.error_class) ?? 0) + 1);
+	const items = [
+		["Runs", String(runs.length)],
+		["Timed", String(timed.length)],
+		["Avg total", timed.length ? ms(sum((r) => r.timing?.total_ms) / timed.length) : "—"],
+		["Avg turn", timed.length ? ms(timed.reduce((a, r) => a + (num(r.timing?.turn_ms) ?? 0), 0) / timed.length) : "—"],
+		["Sent chars", chars(sum((r) => r.size?.message_chars))],
+		["Reply chars", chars(sum((r) => r.size?.result_chars))],
+		["Errors", classes.size ? [...classes].map(([k, n]) => `${k} ${n}`).join(", ") : "0"]
+	];
+	return /* @__PURE__ */ jsx("div", {
+		className: "dc-row-wrap dc-cost-strip",
+		role: "group",
+		"aria-label": "Run cost summary",
+		children: items.map(([k, v]) => /* @__PURE__ */ jsxs("span", {
+			className: "dc-pill",
+			children: [
+				/* @__PURE__ */ jsx("span", {
+					className: "dc-meta",
+					children: k
+				}),
+				" ",
+				/* @__PURE__ */ jsx("strong", { children: v })
+			]
+		}, k))
+	});
+}
 var t = (s) => s ? new Date(s).toLocaleTimeString("en-US", {
 	hour: "numeric",
 	minute: "2-digit",
 	second: "2-digit"
 }) : "—";
 function DebugView() {
-	const { api, notify, mock } = useApp();
+	const { api, notify, mock, reboot, health } = useApp();
 	const [busy, setBusy] = useState(false);
 	const load = async () => {
 		setBusy(true);
 		try {
 			const r = await api.loadTestPractice();
 			notify(`Test practice loaded: ${r.patients} patients, ${r.images} images.`, "success");
-			if (!mock) setTimeout(() => window.location.reload(), 600);
+			if (!mock) reboot();
 			else s.reload();
 		} catch (e) {
 			const x = toApiError(e);
@@ -958,13 +1031,31 @@ function DebugView() {
 				className: "dc-meta",
 				children: "Read-only. Shows the last AI runs as the backend stored them, with private text removed."
 			}),
+			health && !health.ok && /* @__PURE__ */ jsxs("p", {
+				className: "dc-inline-err",
+				role: "status",
+				children: ["Backend not fully ready: ", health.degraded ?? "the demo data is not loaded yet."]
+			}),
+			healthNotes(health).map((x) => /* @__PURE__ */ jsx("p", {
+				className: "dc-inline-err",
+				role: "status",
+				children: x
+			}, x)),
+			/* @__PURE__ */ jsxs("p", {
+				className: "dc-meta",
+				children: [
+					"Supported agent backends: ",
+					SUPPORTED_BACKENDS,
+					". On other backends model pins and tool limits may not apply."
+				]
+			}),
 			/* @__PURE__ */ jsxs("div", {
 				className: "dc-row-wrap",
 				children: [/* @__PURE__ */ jsx(Btn, {
 					onClick: s.reload,
 					children: "Refresh"
 				}), /* @__PURE__ */ jsx(Btn, {
-					disabled: busy,
+					busy,
 					onClick: load,
 					children: "Load test practice"
 				})]
@@ -979,7 +1070,7 @@ function DebugView() {
 				children: (d) => d.runs.length === 0 ? /* @__PURE__ */ jsx("p", {
 					className: "dc-muted",
 					children: "No runs yet."
-				}) : /* @__PURE__ */ jsx("div", {
+				}) : /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsx(CostStrip, { runs: d.runs }), /* @__PURE__ */ jsx("div", {
 					className: "dc-table-wrap",
 					tabIndex: 0,
 					role: "region",
@@ -991,7 +1082,9 @@ function DebugView() {
 							/* @__PURE__ */ jsx("th", { children: "Action" }),
 							/* @__PURE__ */ jsx("th", { children: "State" }),
 							/* @__PURE__ */ jsx("th", { children: "Runner" }),
+							/* @__PURE__ */ jsx("th", { children: "Agent" }),
 							/* @__PURE__ */ jsx("th", { children: "Model" }),
+							/* @__PURE__ */ jsx("th", { children: "Total" }),
 							/* @__PURE__ */ jsx("th", { children: "Created" }),
 							/* @__PURE__ */ jsx("th", { children: "Started" }),
 							/* @__PURE__ */ jsx("th", { children: "Finished" }),
@@ -1009,19 +1102,21 @@ function DebugView() {
 								/* @__PURE__ */ jsx("td", { children: r.action }),
 								/* @__PURE__ */ jsx("td", { children: r.state }),
 								/* @__PURE__ */ jsx("td", { children: r.runner ?? "—" }),
+								/* @__PURE__ */ jsx("td", { children: r.agent ?? "—" }),
 								/* @__PURE__ */ jsx("td", { children: r.model ?? "—" }),
+								/* @__PURE__ */ jsx("td", { children: ms(r.timing?.total_ms) }),
 								/* @__PURE__ */ jsx("td", { children: t(r.created_at) }),
 								/* @__PURE__ */ jsx("td", { children: t(r.started_at) }),
 								/* @__PURE__ */ jsx("td", { children: t(r.finished_at) }),
-								/* @__PURE__ */ jsx("td", { children: r.error ? /* @__PURE__ */ jsx("span", {
+								/* @__PURE__ */ jsx("td", { children: r.error ? /* @__PURE__ */ jsxs("span", {
 									title: errText(r.error.code, r.error.message),
-									children: r.error.code
+									children: [r.error.code, r.error_class ? ` (${r.error_class})` : ""]
 								}) : "—" }),
 								/* @__PURE__ */ jsx("td", { children: r.job_status ?? "—" })
 							]
 						}, r.id)) })]
 					})
-				})
+				})] })
 			}),
 			sel && /* @__PURE__ */ jsx(RunDetail, { id: sel })
 		]
@@ -1053,6 +1148,30 @@ function RunDetail({ id }) {
 						className: "dc-code",
 						children: run.error.code
 					})
+				]
+			}),
+			/* @__PURE__ */ jsxs("p", {
+				className: "dc-meta dc-run-cost",
+				children: [
+					"Agent ",
+					run.agent ?? "—",
+					" · model ",
+					run.model ?? "—",
+					" · queued ",
+					ms(run.timing?.queued_ms),
+					" · turn ",
+					ms(run.timing?.turn_ms),
+					" · save ",
+					ms(run.timing?.save_ms),
+					" · total ",
+					ms(run.timing?.total_ms),
+					" · sent ",
+					chars(run.size?.message_chars),
+					" chars · reply ",
+					chars(run.size?.result_chars),
+					" chars",
+					run.repaired ? " · repaired" : "",
+					run.error_class ? ` · error class ${run.error_class}` : ""
 				]
 			}),
 			/* @__PURE__ */ jsx("div", {
@@ -1714,7 +1833,9 @@ function Plan({ pid }) {
 }
 var credits = MANIFEST_default.slice(MANIFEST_default.indexOf("Attribution (CC-BY):"), MANIFEST_default.indexOf("## Not downloaded"));
 function About() {
-	const { api, user, notify, mock, rootOk, recheckRoot } = useApp();
+	const { api, user, notify, mock, rootOk, recheckRoot, health } = useApp();
+	const info = useAppInfo();
+	const notes = healthNotes(health);
 	const s = useLoad(() => api.config(), []);
 	const cr = useLoad(() => rootOk ? api.credits() : Promise.resolve(null), [rootOk]);
 	const [root, setRoot] = useState(null);
@@ -1769,11 +1890,47 @@ function About() {
 				]
 			}),
 			/* @__PURE__ */ jsxs(Card, {
+				className: "dc-card dc-version",
+				children: [
+					/* @__PURE__ */ jsx("h3", {
+						className: "dc-h3",
+						children: "Version"
+					}),
+					/* @__PURE__ */ jsxs("p", { children: [
+						"Dental Crew ",
+						info?.version ?? "—",
+						info?.update?.available ? ` · version ${info.update.latestVersion} is ready in Apps > Library` : ""
+					] }),
+					health && !health.ok && /* @__PURE__ */ jsxs("p", {
+						className: "dc-inline-err",
+						role: "status",
+						children: ["Backend not fully ready: ", health.degraded ?? "the demo data is not loaded yet."]
+					}),
+					notes.map((t) => /* @__PURE__ */ jsx("p", {
+						className: "dc-inline-err",
+						role: "status",
+						children: t
+					}, t)),
+					/* @__PURE__ */ jsxs("p", {
+						className: "dc-meta",
+						children: [
+							"AI runs are built for the ",
+							SUPPORTED_BACKENDS,
+							" agent backends."
+						]
+					}),
+					/* @__PURE__ */ jsx(LibraryButton, {})
+				]
+			}),
+			/* @__PURE__ */ jsxs(Card, {
 				className: "dc-card",
 				children: [/* @__PURE__ */ jsx("h3", {
 					className: "dc-h3",
 					children: "Fact label"
-				}), /* @__PURE__ */ jsx(MarkdownRenderer, { content: plainPaths(FACT_LABEL_default) })]
+				}), /* @__PURE__ */ jsx(MarkdownRenderer, {
+					readOnlyCode: true,
+					content: plainPaths(FACT_LABEL_default)
+				})]
 			}),
 			/* @__PURE__ */ jsxs(Card, {
 				className: "dc-card",
@@ -1783,7 +1940,7 @@ function About() {
 						children: "Data notice"
 					}),
 					/* @__PURE__ */ jsx("p", { children: NOTICE }),
-					/* @__PURE__ */ jsx("p", { children: "Every patient here is SYNTHETIC. Images are public test images. No message is ever really sent." })
+					/* @__PURE__ */ jsx("p", { children: "Every patient here is SYNTHETIC. Test images are public test images. A face photo you add in the Halloween corner is your own. No message is ever really sent." })
 				]
 			}),
 			/* @__PURE__ */ jsxs(Card, {
@@ -1902,7 +2059,10 @@ function About() {
 						className: "dc-h3",
 						children: "Test image credits"
 					}),
-					/* @__PURE__ */ jsx(MarkdownRenderer, { content: plainPaths(credits) }),
+					/* @__PURE__ */ jsx(MarkdownRenderer, {
+						readOnlyCode: true,
+						content: plainPaths(credits)
+					}),
 					/* @__PURE__ */ jsx("p", {
 						className: "dc-meta",
 						children: "Mock mode shows 480 px copies of these images."
@@ -2342,7 +2502,10 @@ function Chart({ pid, tab = "chart" }) {
 									]
 								}),
 								n.state === "draft" && /* @__PURE__ */ jsx(FactLine, { compact: true }),
-								n.text ? /* @__PURE__ */ jsx(MarkdownRenderer, { content: plainPaths(n.text) }) : /* @__PURE__ */ jsxs("div", {
+								n.text ? /* @__PURE__ */ jsx(MarkdownRenderer, {
+									readOnlyCode: true,
+									content: plainPaths(n.text)
+								}) : /* @__PURE__ */ jsxs("div", {
 									className: "dc-meta",
 									children: ["File: ", /* @__PURE__ */ jsx("code", { children: n.path })]
 								}),
@@ -3007,7 +3170,10 @@ function Imaging({ imageId }) {
 						shown && shown.analysis.result.follow_ups.length > 0 && /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsx("div", {
 							className: "dc-label",
 							children: "Follow-ups"
-						}), /* @__PURE__ */ jsx(MarkdownRenderer, { content: plainPaths(shown.analysis.result.follow_ups.map((x) => `- ${x}`).join("\n")) })] }),
+						}), /* @__PURE__ */ jsx(MarkdownRenderer, {
+							readOnlyCode: true,
+							content: plainPaths(shown.analysis.result.follow_ups.map((x) => `- ${x}`).join("\n"))
+						})] }),
 						findings.length > 0 && /* @__PURE__ */ jsx("p", {
 							className: "dc-disclaimer",
 							children: "For dentist review only. Not a diagnosis. Not medical advice."
@@ -3221,7 +3387,10 @@ function ClaimDetail({ cid, onChange }) {
 								})]
 							}),
 							/* @__PURE__ */ jsx(FactLine, { compact: true }),
-							/* @__PURE__ */ jsx(MarkdownRenderer, { content: plainPaths(cleanPacket(d.packet.markdown)) })
+							/* @__PURE__ */ jsx(MarkdownRenderer, {
+								readOnlyCode: true,
+								content: plainPaths(cleanPacket(d.packet.markdown))
+							})
 						]
 					}),
 					d.packet?.state === "draft" && pending > 0 && /* @__PURE__ */ jsxs("div", {
@@ -3467,7 +3636,15 @@ async function readPhoto(file) {
 		URL.revokeObjectURL(src);
 	}
 }
-function BoothCamera({ take, close }) {
+var NO_CAMERA = "The camera is not available here. Choose a photo file instead.";
+async function cameraBlocked() {
+	if (!navigator.mediaDevices?.getUserMedia) return NO_CAMERA;
+	try {
+		if ((await navigator.permissions?.query({ name: "camera" }))?.state === "denied") return NO_CAMERA;
+	} catch {}
+	return null;
+}
+function BoothCamera({ take, close, refused }) {
 	const video = useRef(null);
 	const dialog = useRef(null);
 	const [ready, setReady] = useState(false);
@@ -3493,7 +3670,7 @@ function BoothCamera({ take, close }) {
 					await video.current.play();
 				}
 			} catch {
-				if (!closed) setError("The camera could not open. Allow camera access or choose a photo file.");
+				if (!closed) refused(NO_CAMERA);
 			}
 		}
 		open();
@@ -3549,7 +3726,7 @@ var looks = [
 	"Moonlit phantom",
 	"Midnight familiar"
 ];
-function PhotoSlot({ title, src, change, disabled, camera }) {
+function PhotoSlot({ title, src, change, disabled, camera, cameraNote }) {
 	const id = useId();
 	const seq = useRef(0);
 	const [error, setError] = useState("");
@@ -3567,16 +3744,11 @@ function PhotoSlot({ title, src, change, disabled, camera }) {
 			}) : /* @__PURE__ */ jsx("div", {
 				className: "dc-booth-negative",
 				"aria-hidden": "true",
-				children: /* @__PURE__ */ jsx("span", { className: camera ? "dc-booth-silhouette" : "dc-booth-film" })
+				children: /* @__PURE__ */ jsx("span", { className: camera || cameraNote ? "dc-booth-silhouette" : "dc-booth-film" })
 			}),
 			/* @__PURE__ */ jsxs("div", {
 				className: "dc-booth-actions",
 				children: [
-					camera && /* @__PURE__ */ jsx("button", {
-						disabled: disabled || loading,
-						onClick: camera,
-						children: "Use camera"
-					}),
 					/* @__PURE__ */ jsxs("label", {
 						className: "dc-booth-file",
 						htmlFor: id,
@@ -3605,6 +3777,11 @@ function PhotoSlot({ title, src, change, disabled, camera }) {
 							}
 						})]
 					}),
+					camera && /* @__PURE__ */ jsx("button", {
+						disabled: disabled || loading,
+						onClick: camera,
+						children: "Use camera"
+					}),
 					src && /* @__PURE__ */ jsx("button", {
 						disabled,
 						onClick: () => change(""),
@@ -3612,6 +3789,11 @@ function PhotoSlot({ title, src, change, disabled, camera }) {
 						children: "Remove"
 					})
 				]
+			}),
+			cameraNote && /* @__PURE__ */ jsx("small", {
+				role: "note",
+				className: "dc-booth-camnote",
+				children: cameraNote
 			}),
 			loading && /* @__PURE__ */ jsx("small", {
 				role: "status",
@@ -3665,6 +3847,16 @@ function Booth({ patients, done }) {
 	const [pid, setPid] = useState(""), [film, setFilm] = useState("");
 	const [look, setLook] = useState(looks[0]), [ok, setOk] = useState(false);
 	const [camera, setCamera] = useState(false), [pending, setPending] = useState(false);
+	const [camOff, setCamOff] = useState("");
+	useEffect(() => {
+		let off = false;
+		cameraBlocked().then((w) => {
+			if (!off && w) setCamOff(w);
+		});
+		return () => {
+			off = true;
+		};
+	}, []);
 	const [error, setError] = useState("");
 	const latest = runs.list.find((r) => r.portrait && r.created_by === (user.id || "booth-owner"));
 	const run = latest && !runs.dismissed.has(latest.id) ? latest : void 0;
@@ -3719,7 +3911,8 @@ function Booth({ patients, done }) {
 							src: face,
 							disabled: busy,
 							change: (v) => reset(setFace, v),
-							camera: () => setCamera(true)
+							camera: camOff ? void 0 : () => setCamera(true),
+							cameraNote: camOff
 						}), /* @__PURE__ */ jsxs("div", {
 							className: "dc-booth-reference",
 							children: [pid ? /* @__PURE__ */ jsxs("section", {
@@ -3812,6 +4005,10 @@ function Booth({ patients, done }) {
 			}),
 			camera && /* @__PURE__ */ jsx(BoothCamera, {
 				close: () => setCamera(false),
+				refused: (w) => {
+					setCamOff(w);
+					setCamera(false);
+				},
 				take: (data) => {
 					reset(setFace, data);
 					setCamera(false);
@@ -3941,6 +4138,8 @@ var CSS = `
  --dc-healthy:#3fb950;--dc-watch:#d29922;--dc-treat:#ff7b72;--dc-done:#79a1ff;--dc-syn-bg:#ffd866;--dc-syn-fg:#3a2e00;--dc-border:var(--border,#353a42);--dc-soft:#262a30}
 .dc-root *{box-sizing:border-box}
 .dc-root a{color:var(--dc-accent)}
+.dc-cost-strip .dc-pill{border:1px solid var(--dc-border);border-radius:999px;padding:2px 10px;background:var(--dc-soft)}
+.dc-nav-i svg{display:block}
 .dc-root :focus-visible{outline:2px solid var(--dc-accent);outline-offset:2px}
 .dc-synth{background:var(--dc-syn-bg);color:var(--dc-syn-fg);text-align:center;font-size:12px;padding:4px 8px;letter-spacing:.02em;position:sticky;top:0;z-index:5}
 .dc-degraded{border-bottom:2px solid var(--dc-treat);background:var(--dc-surface);color:var(--dc-text);font-size:13px;padding:6px 12px}
@@ -4223,46 +4422,60 @@ var CSS = `
 @media (prefers-reduced-motion:reduce){.dc-viewer img{transition:none}.dc-progress span{animation:none}}
 `;
 // src/index.tsx
+var ICON = {
+	today: "M12 3v2M12 19v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M3 12h2M19 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8",
+	schedule: "M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2",
+	patients: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 3a4 4 0 1 0 0 8a4 4 0 1 0 0-8M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8",
+	imaging: "M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM8 7v10M12 7v10M16 7v10",
+	plans: "M9 2h6v4H9zM16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 12h6M9 16h6",
+	claims: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h8",
+	messages: "M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2M22 6l-10 7L2 6",
+	about: "M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20M12 16v-4M12 8h.01"
+};
+var NavIcon = ({ k }) => /* @__PURE__ */ jsx("svg", {
+	viewBox: "0 0 24 24",
+	width: "18",
+	height: "18",
+	fill: "none",
+	stroke: "currentColor",
+	strokeWidth: "2",
+	strokeLinecap: "round",
+	strokeLinejoin: "round",
+	"aria-hidden": "true",
+	children: /* @__PURE__ */ jsx("path", { d: ICON[k] })
+});
 var NAV = [
 	{
 		key: "today",
-		label: "Today",
-		icon: "☀"
+		label: "Today"
 	},
 	{
 		key: "schedule",
-		label: "Schedule",
-		icon: "🗓"
+		label: "Schedule"
 	},
 	{
 		key: "patients",
-		label: "Patients",
-		icon: "👥"
+		label: "Patients"
 	},
 	{
 		key: "imaging",
-		label: "Imaging",
-		icon: "🩻"
+		label: "Imaging"
 	},
 	{
 		key: "plans",
-		label: "Plans",
-		icon: "📋"
+		label: "Plans"
 	},
 	{
 		key: "claims",
-		label: "Claims",
-		icon: "📄"
+		label: "Claims"
 	},
 	{
 		key: "messages",
-		label: "Messages",
-		icon: "✉"
+		label: "Messages"
 	},
 	{
 		key: "about",
-		label: "About",
-		icon: "ⓘ"
+		label: "About"
 	}
 ];
 var TITLE = {
@@ -4343,7 +4556,7 @@ function DentalPage() {
 				health = await api.health();
 			} catch (e) {
 				const x = toApiError(e);
-				if (!off) setBoot({ error: x.status === 404 ? new ApiError(404, "The Dental backend did not answer. Ask the owner to update and enable the app in Apps > Library, then reload. (Add ?mock=1 to the address to see mock data.)", "backend_missing") : x });
+				if (!off) setBoot({ error: x.status === 404 ? new ApiError(404, "The Dental backend did not answer. Ask the owner to update and enable the app in Apps > Library, then press Try again. (Add ?mock=1 to the address to see mock data.)", "backend_missing") : x });
 				return;
 			}
 			try {
@@ -4557,13 +4770,13 @@ function DentalPage() {
 			/* @__PURE__ */ jsx(Banner, {}),
 			/* @__PURE__ */ jsx("div", {
 				className: "dc-boot",
-				children: boot && "error" in boot ? /* @__PURE__ */ jsx(ErrorCard, {
+				children: boot && "error" in boot ? /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsx(ErrorCard, {
 					e: boot.error,
 					retry: () => {
 						setBoot(null);
 						setN(n + 1);
 					}
-				}) : /* @__PURE__ */ jsx(Loading, { rows: 6 })
+				}), boot.error.code === "backend_missing" && /* @__PURE__ */ jsx(LibraryButton, {})] }) : /* @__PURE__ */ jsx(Loading, { rows: 6 })
 			}),
 			/* @__PURE__ */ jsx(FactLine, { compact: true })
 		]
@@ -4572,6 +4785,10 @@ function DentalPage() {
 		setRootOk(h.test_data_root_ok !== false);
 		return h;
 	}, () => null);
+	const reboot = () => {
+		setBoot(null);
+		setN((x) => x + 1);
+	};
 	const ctx = {
 		api: ready.api,
 		mock: ready.mock,
@@ -4585,7 +4802,9 @@ function DentalPage() {
 		rootOk,
 		recheckRoot,
 		focus,
-		runs
+		runs,
+		health: ready.health,
+		reboot
 	};
 	return /* @__PURE__ */ jsx(AppCtx.Provider, {
 		value: ctx,
@@ -4601,7 +4820,12 @@ function DentalPage() {
 						/* @__PURE__ */ jsx("strong", { children: "The Dental backend is not fully ready." }),
 						" ",
 						ready.health.degraded ?? "The demo data is not loaded yet.",
-						" AI runs may fail. Ask the owner to check the app in Apps > Library."
+						" AI runs may fail. ",
+						/* @__PURE__ */ jsx("a", {
+							href: "#/about",
+							children: "See the reason in About"
+						}),
+						"."
 					]
 				}),
 				/* @__PURE__ */ jsxs("div", {
@@ -4621,7 +4845,7 @@ function DentalPage() {
 								children: [/* @__PURE__ */ jsx("span", {
 									className: "dc-nav-i",
 									"aria-hidden": "true",
-									children: x.icon
+									children: /* @__PURE__ */ jsx(NavIcon, { k: x.key })
 								}), /* @__PURE__ */ jsx("span", {
 									className: "dc-nav-l",
 									children: x.label
@@ -4729,7 +4953,7 @@ function DentalPage() {
 							className: `dc-nav${navKey === x.key ? " on" : ""}`,
 							children: [/* @__PURE__ */ jsx("span", {
 								"aria-hidden": "true",
-								children: x.icon
+								children: /* @__PURE__ */ jsx(NavIcon, { k: x.key })
 							}), /* @__PURE__ */ jsx("span", { children: x.label })]
 						}, x.key)),
 						/* @__PURE__ */ jsxs("button", {
@@ -4761,7 +4985,7 @@ function DentalPage() {
 							onClick: () => setMore(false),
 							className: "dc-nav",
 							children: [
-								x.icon,
+								/* @__PURE__ */ jsx(NavIcon, { k: x.key }),
 								" ",
 								x.label
 							]

@@ -3,7 +3,7 @@ import { useEffect, useState } from "react"
 // as when the backend is not installed, so the page shows its "backend did not answer" card.
 // 0.4: the shim has get/post/put/patch/del and no request(), so a request() call in src fails the checks.
 const theme = new URLSearchParams(window.location.search).get('theme') === 'dark' ? 'dark' : 'light'
-// ?live=1: the page talks to harness/live_server.py on the same origin (the real backend on a temp data folder).
+// ?live=1: the page talks to live_server.py on the same origin (the real backend on a temp data folder).
 const live = new URLSearchParams(window.location.search).get('live') === '1'
 const call = async (method: string, path: string, body?: unknown) => {
   if (!live) throw Object.assign(new Error('Not Found'), { status: 404, body: '{"error":"Not found.","code":"not_found"}' })

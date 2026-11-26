@@ -4,9 +4,21 @@ import math
 import re
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps, UnidentifiedImageError
-
 from .core import ApiError
+
+# Pillow comes from the gateway bundle; nothing declares it (no requirements file, on purpose).
+# Without it the module still imports, so clear_inputs and /health work, and booth calls answer 503.
+try:
+    from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps, UnidentifiedImageError
+    PILLOW_ERROR: str | None = None
+except ImportError as exc:  # pragma: no cover - only on a gateway without Pillow
+    PILLOW_ERROR = f"{type(exc).__name__}: {exc}"
+
+
+def require_pillow() -> None:
+    if PILLOW_ERROR is not None:
+        raise ApiError(503, "pillow_missing",
+                       "The portrait booth needs the Pillow image library, which this Kiro Crew does not have.")
 
 
 #: Bytes per uploaded image: the old 2,000,000-character base64 cap, as raw bytes.
@@ -27,6 +39,7 @@ async def _read_part(part, cap: int, message: str) -> bytes:
 async def read_booth_form(request) -> dict:
     """The booth upload: multipart/form-data with raw JPEG parts face and xray (optional) and short
     text fields. Each part is capped while it streams (the reader is not held to client_max_size)."""
+    require_pillow()
     if request.content_type != "multipart/form-data":
         raise ApiError(400, "bad_request", "Send the booth photos as a form upload.")
     if (request.content_length or 0) > 2 * MAX_UPLOAD + 64_000:
@@ -51,6 +64,7 @@ async def read_booth_form(request) -> dict:
 
 
 def clean_photo(value):
+    require_pillow()
     if not isinstance(value, bytes) or not value or len(value) > MAX_UPLOAD:
         raise ApiError(400, "bad_image", "Choose a smaller photo and try again.")
     try:
@@ -72,6 +86,7 @@ def raster_photo(source, formats):
 
 
 def chart_photo(path):
+    require_pillow()
     try:
         return raster_photo(path, ["JPEG", "PNG", "WEBP"])
     except (OSError, ValueError, Image.DecompressionBombError):
@@ -116,6 +131,7 @@ def check_design(design):
 
 
 def render(directory: Path, design):
+    require_pillow()
     with Image.open(directory / "face.jpg") as photo:
         frame = photo.convert("RGB")
     w, h = frame.size

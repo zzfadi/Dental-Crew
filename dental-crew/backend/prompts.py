@@ -1,8 +1,8 @@
 """Turn texts for 0.4 (spec section 5). The patient is named only by id.
 
-Reader turns (reader-vision, reader-text) name each file to open by its full path; the
+Reader turns (dental-image-reader, dental-claim-writer) name each file to open by its full path; the
 host may attach an image line as an image (0.3.3, live-check-0.2.0.md:20). One-shot turns
-(reader-lite: note, post-op, ask) get everything inline. Every reply ends with one ```json block,
+(dental-quick-writer: note, post-op, ask) get everything inline. Every reply ends with one ```json block,
 which the engine parses; no turn saves anything itself.
 """
 from __future__ import annotations

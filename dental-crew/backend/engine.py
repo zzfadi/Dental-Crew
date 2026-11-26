@@ -10,11 +10,14 @@ from __future__ import annotations
 
 import asyncio
 import concurrent.futures as cf
+import copy
 import json
 import os
 import re
 import secrets
+import shutil
 import tempfile
+import time
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -23,11 +26,11 @@ from .store import make_findings, now_iso, review_of
 
 # Short agent names: the SDK judges <app>--<name>.json as the app's own agent
 # (K apps/agent_turn_sdk.py:114-139), so the turn follows the gateway's approval mode.
-# 0.4.2: note, post-op and ask run on reader-lite, whose agent file pins claude-haiku-5.5. ctx.turns
+# 0.4.2: note, post-op and ask run on dental-quick-writer, whose agent file pins claude-haiku-5.5. ctx.turns
 # reads no apps.<name>.model (its sessions carry no app_name), so the pin is how the backend picks it.
-AGENT_FOR = {"analyze_image": "reader-vision", "halloween": "pumpkin-artist",
-             "draft_claim_packet": "reader-text",
-             "draft_note": "reader-lite", "draft_post_op": "reader-lite", "ask": "reader-lite"}
+AGENT_FOR = {"analyze_image": "dental-image-reader", "halloween": "pumpkin-artist",
+             "draft_claim_packet": "dental-claim-writer",
+             "draft_note": "dental-quick-writer", "draft_post_op": "dental-quick-writer", "ask": "dental-quick-writer"}
 LITE = ("draft_note", "draft_post_op", "ask")  # short text turns: everything is inline in the message
 ACTIONS = ("analyze_image", "draft_claim_packet", "draft_note", "draft_post_op", "halloween", "ask")
 TURN_TIMEOUT = 600
@@ -57,7 +60,12 @@ MESSAGES = {
     "interrupted": "Kiro Crew restarted or stopped the job while this run was going. Start it again.",
     "cancelled_by_user": "You cancelled this run.",
     "skill_unreadable": "A skill file this app ships is missing or unreadable. Ask the owner to update the app.",
+    "save_failed": "The AI replied, but the app could not save the result. Try again.",
 }
+TERMINAL = ("succeeded", "failed", "cancelled")
+RUN_DIR_RE = re.compile(r"R-[0-9a-f]{12}\Z")
+REPAIR_ASK = ("Your last reply did not pass the app's check: {problem}\n"
+              "Reply again with only the corrected fenced ```json block. Run id: {run_id}.")
 
 FENCE = re.compile(r"```json[ \t]*\r?\n(.*?)\r?\n[ \t]*```", re.S)
 
@@ -91,6 +99,21 @@ def model_of(reply) -> str | None:
     with a string `model` is read as is."""
     m = getattr(reply, "model", None)
     return m if isinstance(m, str) and m else None
+
+
+def pinned_model(agent: str) -> str | None:
+    """The model the agent file pins (the pin wins over apps.<name>.model), or None."""
+    try:
+        m = json.loads((Path(__file__).resolve().parent.parent / "agents" / f"{agent}.json").read_text()).get("model")
+    except (OSError, ValueError, AttributeError):
+        return None
+    return m if isinstance(m, str) and m and m != "auto" else None
+
+
+def ms_between(a: str | None, b: str | None) -> int | None:
+    if not a or not b:
+        return None
+    return int((datetime.fromisoformat(b) - datetime.fromisoformat(a)).total_seconds() * 1000)
 
 
 def runner_for(action: str) -> str:
@@ -133,12 +156,17 @@ def check_answer(payload) -> tuple[str, str] | None:
     return None
 
 
+class RunFailed(RuntimeError):
+    """Raised from the job runner so the host job records failed (K apps/job_sdk.py:998-1003)."""
+
+
 class Engine:
     def __init__(self, app):
         self.app = app
         self.slots = asyncio.Semaphore(MAX_ACTIVE)
         self.loop: asyncio.AbstractEventLoop | None = None
         self.futures: dict[str, cf.Future] = {}
+        self.notes: set[asyncio.Task] = set()  # owner notes in flight (held so they are not collected)
 
     @property
     def store(self):
@@ -172,8 +200,13 @@ class Engine:
             "target": {"claim_id": None, "message_id": None, "compare_image_id": None, **(target or {})},
             "question": question, "created_by": user_id, "created_at": now_iso(),
             "started_at": None, "finished_at": None, "job_id": None, "runner": runner_for(action),
-            "model": None, "session_key": None, "provider_notice_ack": ack,
+            "model": pinned_model(AGENT_FOR[action]), "session_key": None, "provider_notice_ack": ack,
             "output": None, "error": None, "reply_excerpt": None,
+            # 0.4.5: which agent served the run; `model` is its file's pin (None for auto) unless
+            # the turn itself reports one (model_of). Cost: timing, size and error_class.
+            "agent": AGENT_FOR[action],
+            "timing": {"queued_ms": None, "turn_ms": None, "save_ms": None, "total_ms": None},
+            "size": {"message_chars": None, "result_chars": None}, "error_class": None, "scrub": None,
         }
         run["session_key"] = session_key(run)
         return run
@@ -216,13 +249,19 @@ class Engine:
 
     # -- the job runner (worker thread) --------------------------------------
     def _runner(self, handle) -> None:
-        run_id = handle.params["run_id"]
+        run_id = (getattr(handle, "params", None) or {}).get("run_id")
+        if not isinstance(run_id, str):
+            raise RuntimeError("job has no run_id")
         fut = asyncio.run_coroutine_threadsafe(self.body(run_id), self.loop)
         self.futures[run_id] = fut
         try:
             while True:
                 try:
                     fut.result(timeout=1.0)
+                    run = self.store.get("runs").get(run_id) or {}
+                    if run.get("state") == "failed":  # the job record and its log rows say failed too
+                        raise RunFailed((run.get("error") or {}).get("code") or "failed")
+                    handle.checkpoint()  # success: a cancel that landed during the save still counts
                     return
                 except cf.CancelledError:
                     handle.checkpoint()  # a user cancel raises JobCancelled here; a shutdown just ends
@@ -242,15 +281,37 @@ class Engine:
             if run is None or run["state"] not in only_if:
                 return None
             run.update(fields)
+            if run["state"] in TERMINAL:
+                self._ended(run)
             if run.get("portrait") and run["state"] not in LIVE:
                 from .portrait import clear_inputs
                 clear_inputs(self.run_dir(run_id))
             self.store.put("runs", runs)
             return run
 
-    async def _fail(self, run_id: str, code: str, message: str | None = None) -> None:
+    async def _fail(self, run_id: str, code: str, message: str | None = None,
+                    error_class: str | None = None) -> None:
+        fields = {"error_class": error_class} if error_class else {}
         await self._set(run_id, state="failed", finished_at=now_iso(),
-                        error={"code": code, "message": message or MESSAGES[code]})
+                        error={"code": code, "message": message or MESSAGES[code]}, **fields)
+
+    def _ended(self, run: dict) -> None:
+        """Every terminal write (store lock held): total time, then one run_end log row."""
+        t = run.get("timing")
+        if isinstance(t, dict):
+            t["total_ms"] = ms_between(run.get("created_at"), run.get("finished_at"))
+        self.app.audit("run_end", run["state"], run["id"], (run.get("error") or {}).get("code", ""))
+        self._tell_owner(copy.deepcopy(run))
+
+    def _tell_owner(self, run: dict) -> None:
+        """Ring the owner's bell for a finished run, off the store lock. Best effort (notify.py)."""
+        from .notify import tell_owner
+        try:
+            task = asyncio.get_running_loop().create_task(tell_owner(self.app.ctx, run))
+        except RuntimeError:
+            return  # no loop (a sync caller): no note
+        self.notes.add(task)
+        task.add_done_callback(self.notes.discard)
 
     async def body(self, run_id: str) -> None:
         """queued -> running -> turn -> reply.txt -> saving -> check -> stored draft -> succeeded."""
@@ -268,26 +329,79 @@ class Engine:
             except Exception as exc:  # noqa: BLE001 - a missing file must fail the run, not the job
                 await self._fail(run_id, "agent_error", f"The run could not start: {exc}")
                 return
-            turns = self.app.ctx.turns
+            t0 = time.monotonic()
             try:
-                budget = LITE_TIMEOUT if run["action"] in LITE else TURN_TIMEOUT
-                reply = await asyncio.wait_for(
-                    turns.run(run["session_key"], prompt, agent=AGENT_FOR[run["action"]], timeout_secs=budget),
-                    timeout=budget + (OUTER_TIMEOUT - TURN_TIMEOUT))
+                reply = await self.turn(run, prompt)
             except asyncio.CancelledError:
                 raise  # user cancel (state already set) or shutdown (next start marks it interrupted)
             except Exception as exc:  # noqa: BLE001 - every failure becomes a plain sentence
                 self.app.ctx.logger.warning("run %s failed: %s", run_id, type(exc).__name__)
-                await self._fail(run_id, error_code_for(exc))
+                await self._fail(run_id, error_code_for(exc), error_class=type(exc).__name__)
                 return
-            text = self.app.ctx.scrub.outbound(str(reply or "")).text
-            d = self.run_dir(run_id)
-            d.mkdir(parents=True, exist_ok=True)
-            (d / "reply.txt").write_text(text.encode("utf-8")[:REPLY_MAX].decode("utf-8", "ignore"), encoding="utf-8")
-            if await self._set(run_id, only_if=("running",), state="saving", reply_excerpt=text[:400],
-                               model=model_of(reply)) is None:
+            turn_ms = int((time.monotonic() - t0) * 1000)
+            try:
+                await self.after_turn(run, prompt, reply, turn_ms)
+            except asyncio.CancelledError:
+                raise
+            except Exception as exc:  # noqa: BLE001 - a throw after the turn must not leave the run live
+                self.app.ctx.logger.warning("run %s: save step failed: %s", run_id, type(exc).__name__)
+                await self._fail(run_id, "save_failed", error_class=type(exc).__name__)
+
+    async def turn(self, run: dict, text: str):
+        budget = LITE_TIMEOUT if run["action"] in LITE else TURN_TIMEOUT
+        return await asyncio.wait_for(
+            self.app.ctx.turns.run(run["session_key"], text, agent=AGENT_FOR[run["action"]], timeout_secs=budget),
+            timeout=budget + (OUTER_TIMEOUT - TURN_TIMEOUT))
+
+    def scrubbed(self, reply) -> tuple[str, dict]:
+        r = self.app.ctx.scrub.outbound(str(reply or ""))
+        return r.text, {k: getattr(r, k, 0) for k in ("credentials_removed", "urls_removed")}
+
+    async def after_turn(self, run: dict, prompt: str, reply, turn_ms: int) -> None:
+        run_id = run["id"]
+        text, scrub = self.scrubbed(reply)
+        d = self.run_dir(run_id)
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "reply.txt").write_text(text.encode("utf-8")[:REPLY_MAX].decode("utf-8", "ignore"), encoding="utf-8")
+        timing = {**(run.get("timing") or {}), "queued_ms": ms_between(run["created_at"], run["started_at"]), "turn_ms": turn_ms}
+        if await self._set(run_id, only_if=("running",), state="saving", reply_excerpt=text[:400],
+                           model=model_of(reply) or run.get("model"), scrub=scrub, timing=timing,
+                           size={"message_chars": len(prompt), "result_chars": len(text)}) is None:
+            return
+        t0 = time.monotonic()
+        try:
+            await self.save(run_id, last_json_block(text), repair=True)
+        finally:
+            await self._time_save(run_id, int((time.monotonic() - t0) * 1000))
+
+    async def _time_save(self, run_id: str, save_ms: int) -> None:
+        async with self.store.lock:
+            runs = self.store.get("runs")
+            run = runs.get(run_id)
+            if run is None or not isinstance(run.get("timing"), dict):
                 return
-            await self.save(run_id, last_json_block(text))
+            run["timing"]["save_ms"] = save_ms
+            self.store.put("runs", runs)
+
+    async def repair(self, run_id: str, problem: str):
+        """One more turn on the same session (it still holds the image and the skill) asking
+        for the json block only. Returns the new block, or None when that turn fails too."""
+        run = self.store.get("runs")[run_id]
+        try:
+            reply = await self.turn(run, REPAIR_ASK.format(problem=problem, run_id=run_id))
+        except asyncio.CancelledError:
+            raise
+        except Exception as exc:  # noqa: BLE001 - the first failure stands
+            self.app.ctx.logger.warning("run %s: repair turn failed: %s", run_id, type(exc).__name__)
+            return None
+        text, _ = self.scrubbed(reply)
+        if self.store.get("runs").get(run_id, {}).get("state") != "saving":
+            return None
+        async with self.store.lock:
+            runs = self.store.get("runs")
+            runs[run_id]["repaired"] = True
+            self.store.put("runs", runs)
+        return last_json_block(text)
 
     def prepare(self, run: dict) -> str:
         from .prompts import build_prompt
@@ -311,8 +425,13 @@ class Engine:
             return {"result": block}
         return block
 
-    async def save(self, run_id: str, block) -> None:
+    async def save(self, run_id: str, block, repair: bool = False) -> None:
         run = self.store.get("runs")[run_id]
+        problem = self.check(run, block)
+        if problem is not None and repair:
+            fixed = await self.repair(run_id, problem[1])
+            if fixed is not None and self.store.get("runs")[run_id]["state"] == "saving":
+                block = fixed
         if block is None:
             await self._fail(run_id, "no_output")
             return
@@ -357,6 +476,7 @@ class Engine:
                     clear_inputs(directory)
                     runs[run_id].update(state="failed", finished_at=now_iso(),
                                         error={"code": "storage_error", "message": "Could not save the portrait."})
+                    self._ended(runs[run_id])
                     self.store.put("runs", runs)
                     return
             if action == "ask":
@@ -365,10 +485,27 @@ class Engine:
             else:
                 output = self._store_output(runs[run_id], payload)
             runs[run_id].update(state="succeeded", finished_at=now_iso(), output=output)
+            self._ended(runs[run_id])
             self.store.put("runs", runs)
             if run.get("portrait"):
                 from .portrait import clear_inputs
                 clear_inputs(self.run_dir(run_id))
+
+    def check(self, run: dict, block) -> tuple[str, str] | None:
+        """(code, problem) when *block* would fail the save checks, else None. No side effects."""
+        if block is None:
+            return ("no_output", "the reply had no ```json block, or it was not valid JSON")
+        action = run["action"]
+        if run.get("portrait"):
+            from .portrait import check_design
+            p = check_design(block)
+            return ("invalid_output", p) if p else None
+        if action == "ask":
+            return check_answer(block)
+        payload = self.payload_of(action, copy.deepcopy(block))
+        if action == "draft_post_op" and isinstance(payload, dict):
+            payload.setdefault("title", "Post-op message")
+        return checks.check_payload(TOOL_FOR[action], action, payload, self.expect(run), str(self.app.app_root))
 
     def _store_output(self, run: dict, payload: dict) -> dict:
         """Every output is a draft; a person accepts it (findings, notes, messages, packets, cards)."""
@@ -448,8 +585,10 @@ class Engine:
     async def sweep(self) -> int:
         """Startup: a live run is failed/interrupted (spec section 5: host reconcile runs after
         on_startup, so its job is missing, terminal or still marked live; none still runs).
-        Runs past 30 days are deleted."""
+        Runs past 30 days are deleted with their folder (prompt, reply, booth print), and so is
+        any run folder with no record whose files are past 30 days."""
         cutoff = datetime.now().astimezone() - timedelta(days=KEEP_DAYS)
+        gone: list[str] = []
         async with self.store.lock:
             runs = self.store.get("runs")
             flipped = dropped = 0
@@ -460,13 +599,45 @@ class Engine:
                 if run["state"] in LIVE:
                     run.update(state="failed", finished_at=now_iso(),
                                error={"code": "interrupted", "message": MESSAGES["interrupted"]})
+                    self._ended(run)
                     flipped += 1
                 elif datetime.fromisoformat(run["created_at"]) < cutoff:
                     del runs[run["id"]]
+                    gone.append(run["id"])
                     dropped += 1
             if flipped or dropped:  # d-wire: a start with nothing to sweep leaves runs.json byte-identical
                 self.store.put("runs", runs)
+            known = set(runs)
+        self.prune_run_dirs(gone, known, cutoff.timestamp())
         return flipped
+
+    def prune_run_dirs(self, gone: list[str], known: set, cutoff_ts: float) -> int:
+        """Delete run folders: those of *gone* runs, and record-less ones older than *cutoff_ts*.
+        Only a real folder named R-<12 hex> directly in <data>/runs is ever removed."""
+        root = (self.app.data_dir / "runs").resolve()
+        if not root.is_dir():
+            return 0
+        removed = 0
+        for d in root.iterdir():
+            if not RUN_DIR_RE.match(d.name) or d.is_symlink() or not d.is_dir():
+                continue
+            if d.resolve().parent != root:
+                continue
+            if d.name in known:
+                continue
+            if d.name not in gone:
+                try:
+                    newest = max([d.stat().st_mtime] + [f.stat().st_mtime for f in d.iterdir()])
+                except OSError:
+                    continue
+                if newest >= cutoff_ts:
+                    continue  # a fresh folder with no record yet (a run being created)
+            try:
+                shutil.rmtree(d)
+                removed += 1
+            except OSError as exc:
+                self.app.ctx.logger.warning("dental-crew: could not prune %s: %s", d.name, type(exc).__name__)
+        return removed
 
     async def shutdown(self) -> None:
         for run_id, fut in list(self.futures.items()):

@@ -51,8 +51,24 @@ class TestPortrait(Base):
             self.assertEqual(image.size, (130, 160))
             self.assertGreater(image.getpixel((60, 55))[0], image.getpixel((2, 2))[0] + 80)
         await self.post(f"/halloween/{hid}/reject", {"user_id": DENTIST})
-        self.assertFalse((folder / "print.jpg").exists())
+        self.assertFalse(folder.exists())  # discard takes the whole run folder
         self.assertEqual((await self.get(f"/halloween/{hid}/portrait"))[0], 404)
+
+    async def test_swept_portrait_says_expired(self):
+        async def artist(*_):
+            return reply(design())
+        self.ctx.turns.script = artist
+        code, r = await self.form("/halloween/portraits", self.submission(patient_id="P-002", xray_image_id="IMG-002"))
+        self.assertEqual(code, 202, r)
+        run = await self.finished(r["run"]["id"])
+        hid = run["output"]["id"]
+        async with self.app.store.lock:
+            runs = self.app.store.get("runs")
+            del runs[run["id"]]
+            self.app.store.put("runs", runs)  # what Engine.sweep does past 30 days
+        self.assertFalse(self.app.engine.run_dir(run["id"]).exists())
+        status, data = await self.get(f"/halloween/{hid}/portrait")
+        self.assertEqual((status, data["code"]), (404, "portrait_expired"))
 
     async def test_requires_consent_role_own_chart_and_valid_files(self):
         for changes, status in [({"consent":False},403), ({"provider_notice_ack":False},403),

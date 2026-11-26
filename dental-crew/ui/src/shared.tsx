@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useNavigate } from '@kirocrew/app-sdk'
 import { Btn, Card, EmptyState, InfoTip, Input, Skeleton } from '@kirocrew/app-sdk/ui'
 import { ApiError, runIdOf, toApiError, type Client } from './api'
 import type * as T from './types'
@@ -13,6 +14,7 @@ export interface Ctx {
   setFocus: (f: { patient_id: string | null; image_id: string | null; findings?: T.Finding[] }) => void
   refreshBadge: () => void
   rootOk: boolean; recheckRoot: () => Promise<T.Health | null>
+  health: T.Health | null; reboot: () => void
   focus: { patient_id: string | null; image_id: string | null }
   runs: RunStore
 }
@@ -64,6 +66,31 @@ export function Status({ s, label }: { s: string; label?: string }) {
   return <span className={`dc-st dc-st-${s}`}><span aria-hidden="true">{GLYPH[s] ?? '•'}</span> {label ?? s.replace(/_/g, ' ')}</span>
 }
 
+// /health extras from 0.4.5. Each may be absent (older backend) or a shape we do not know yet; say nothing then.
+export function healthNotes(h: T.Health | null | undefined): string[] {
+  if (!h) return []
+  const out: string[] = []
+  // /health (0.4.5 backend) sends pillow_ok, pillow_error and agent_backends; the older shapes still read.
+  const p = (h.pillow ?? (typeof h.pillow_ok === 'boolean' ? { ok: h.pillow_ok, error: h.pillow_error ?? undefined } : undefined)) as unknown
+  const pOk = typeof p === 'boolean' ? p : p && typeof p === 'object' && 'ok' in p ? (p as { ok: unknown }).ok !== false : undefined
+  if (pOk === false) {
+    const why = p && typeof p === 'object' && typeof (p as { error?: unknown }).error === 'string' ? ` (${(p as { error: string }).error})` : ''
+    out.push(`Pumpkin portraits are off: this gateway has no Pillow image library${why}.`)
+  }
+  const b = (h.backends ?? h.agent_backends) as unknown
+  const list = Array.isArray(b) ? b.filter(x => typeof x === 'string') : b && typeof b === 'object' && Array.isArray((b as { supported?: unknown }).supported) ? ((b as { supported: unknown[] }).supported).filter(x => typeof x === 'string') : []
+  const now = b && typeof b === 'object' && typeof (b as { current?: unknown }).current === 'string' ? (b as { current: string }).current : null
+  if (now && list.length && !list.includes(now)) out.push(`The agent backend is ${now}. Dental Crew supports ${list.join(' and ')}, so model pins and tool limits may not apply.`)
+  return out
+}
+export const SUPPORTED_BACKENDS = 'kas and kiro'
+
+// Sends the owner to Apps > Library in the dashboard instead of telling them where it is.
+export function LibraryButton({ label = 'Open Apps > Library' }: { label?: string }) {
+  const nav = useNavigate()
+  return <div className="dc-row-wrap"><Btn onClick={() => nav('/apps/library')}>{label}</Btn></div>
+}
+
 export function FactLine({ compact }: { compact?: boolean }) {
   return (
     <div className={`dc-fact${compact ? ' dc-fact-sm' : ''}`} role="note">
@@ -106,6 +133,7 @@ export const ERR_TEXT: Record<string, string> = {
   owner_only: 'Only the Kiro Crew owner can do this.',
   not_found: 'We could not find that. It may be gone.',
   file_missing: 'The file is missing from the test-data folder.',
+  portrait_expired: 'This portrait was cleared after 30 days. Make a new one in the booth.',
   run_in_progress: 'Kiro is already working on this. The run is shown here.',
   conflict: 'This already changed. Reload to see the latest.',
   no_analysis: 'Run an AI read on this image first.',
