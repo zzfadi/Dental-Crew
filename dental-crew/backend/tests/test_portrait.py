@@ -51,7 +51,7 @@ class TestPortrait(Base):
             self.assertEqual(image.size, (130, 160))
             self.assertGreater(image.getpixel((60, 55))[0], image.getpixel((2, 2))[0] + 80)
         await self.post(f"/halloween/{hid}/reject", {"user_id": DENTIST})
-        self.assertFalse((folder / "print.jpg").exists())
+        self.assertFalse(folder.exists())  # discard takes the whole run folder
         self.assertEqual((await self.get(f"/halloween/{hid}/portrait"))[0], 404)
 
     async def test_requires_consent_role_own_chart_and_valid_files(self):

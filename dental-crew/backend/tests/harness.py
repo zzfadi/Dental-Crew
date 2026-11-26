@@ -38,11 +38,20 @@ class FakeStorage:
             json.dump(value, f)
         os.replace(tmp, self.kv / f"{key}.json")
         self.writes.append(str(self.kv / f"{key}.json"))
-        if key == "runs":
-            for rid, r in value.items():
-                seen = self.run_states.setdefault(rid, [])
-                if not seen or seen[-1] != r["state"]:
-                    seen.append(r["state"])
+        if key.startswith("runs."):
+            seen = self.run_states.setdefault(key[len("runs."):], [])
+            if not seen or seen[-1] != value["state"]:
+                seen.append(value["state"])
+
+    def delete(self, key):
+        p = self.kv / f"{key}.json"
+        if not p.is_file():
+            return False
+        p.unlink()
+        return True
+
+    def list_keys(self):
+        return sorted(p.stem for p in self.kv.glob("*.json")) if self.kv.is_dir() else []
 
 
 class FakeAudit:

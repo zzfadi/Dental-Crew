@@ -12,6 +12,7 @@ import asyncio
 import copy
 import hashlib
 import json
+import re
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -182,6 +183,16 @@ def review_of(analysis: dict, findings: dict) -> str:
     return "pending" if "draft" in states else "done"
 
 
+#: Collections kept as one storage key per item ("patients.<id>", "runs.<id>"), so a click
+#: rewrites one patient or one run, not the whole collection. get()/put() still hand callers
+#: the whole dict; put() writes only the items that changed and deletes the ones dropped.
+PER_ITEM = ("patients", "runs")
+
+
+def item_key(coll: str, item_id: str) -> str:
+    return f"{coll}.{item_id}"
+
+
 class Store:
     """Cached view of data/kv/. Reads return copies; writes go through put() under lock."""
 
@@ -191,9 +202,27 @@ class Store:
         self.lock = asyncio.Lock()
         self._cache: dict = {}
 
+    def _load_items(self, coll: str) -> dict:
+        """Every "<coll>.<id>" key. A 0.4.4 store holds the whole collection under <coll>: it is
+        split into item keys here and the old key deleted. Sync (no await), so no other task runs
+        in between: the same guarantee the lock gives a write."""
+        old = self.storage.get(coll)
+        if isinstance(old, dict):
+            for item_id, item in old.items():
+                self.storage.set(item_key(coll, item_id), item)
+            self.storage.delete(coll)
+        prefix = coll + "."
+        out = {}
+        for k in self.storage.list_keys():
+            if k.startswith(prefix):
+                v = self.storage.get(k)
+                if isinstance(v, dict):
+                    out[k[len(prefix):]] = v
+        return out
+
     def get(self, key: str):
         if key not in self._cache:
-            v = self.storage.get(key)
+            v = self._load_items(key) if key in PER_ITEM else self.storage.get(key)
             if v is None:
                 v = {} if key != "settings" else dict(DEFAULT_SETTINGS)
             self._cache[key] = v
@@ -205,7 +234,19 @@ class Store:
     def put(self, key: str, value) -> None:
         if not self.lock.locked():
             raise RuntimeError("store write outside the lock")
-        self.storage.set(key, value)
+        if key in PER_ITEM:
+            if key not in self._cache:
+                self.get(key)
+            old = self._cache[key]
+            for item_id, item in value.items():
+                if old.get(item_id) != item:
+                    self.storage.set(item_key(key, item_id), item)
+            for item_id in old.keys() - value.keys():
+                self.storage.delete(item_key(key, item_id))
+                if key == "runs":
+                    remove_run_dir(self.data_dir, item_id)  # photos, print, prompt and reply go with the record
+        else:
+            self.storage.set(key, value)
         self._cache[key] = copy.deepcopy(value)
 
     def seeded(self) -> bool:
@@ -223,6 +264,24 @@ class Store:
             self.put(key, seed[key])
         if not self.storage.get("settings"):
             self.put("settings", dict(DEFAULT_SETTINGS))
+
+
+RUN_ID = re.compile(r"R-[0-9a-f]{6,32}")
+
+
+def remove_run_dir(data_dir: Path, run_id: str) -> bool:
+    """Delete data/runs/<run_id>/ (booth photos, print, prompt and reply). Only a well-formed run id
+    naming a real folder directly under data/runs is touched. True when a folder was removed."""
+    import shutil
+
+    if not RUN_ID.fullmatch(run_id or ""):
+        return False
+    runs = Path(data_dir) / "runs"
+    d = runs / run_id
+    if d.is_symlink() or not d.is_dir() or d.resolve().parent != runs.resolve():
+        return False
+    shutil.rmtree(d, ignore_errors=True)
+    return not d.exists()
 
 
 def norm_test_path(p: str) -> str:
@@ -277,6 +336,19 @@ def empty_start(store: "Store", at: str) -> str | None:
     store.put("meta", {"store_version": STORE_VERSION, "seeded_at": None, "fixture_schema": None,
                        "created_at": at, "moved_old_data_to": moved})
     return moved
+
+
+def prune_backups(data_dir: Path, keep: int = 1) -> dict:
+    """Delete all but the newest *keep* data/backups/pre-0.4-* folders (names sort by time).
+    Only real folders directly under data/backups are touched."""
+    import shutil
+
+    root = Path(data_dir) / "backups"
+    found = sorted(p for p in root.glob("pre-0.4-*") if p.is_dir() and not p.is_symlink()) if root.is_dir() else []
+    old = found[:-keep] if keep else found
+    for p in old:
+        shutil.rmtree(p, ignore_errors=True)
+    return {"removed": [p.name for p in old if not p.exists()], "kept": [p.name for p in found if p.exists()]}
 
 
 CONFIG_MAX_BYTES = 64 * 1024
