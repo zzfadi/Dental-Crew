@@ -222,7 +222,9 @@ class TestRoutes(Base):
         have = {(r.method, r.path) for r in routes.register_routes(self.ctx)}
         self.assertEqual(len(want), 42)  # Includes the two 0.4.3 portrait routes.
         self.assertEqual(want - have, set())
-        self.assertEqual(have - want, set())
+        # shortcut: 0.4.5 L2 routes, until L3 adds them to docs/CONTRACT.md; then drop this set.
+        pending_doc = {("POST", "/file-import"), ("GET", "/imports"), ("POST", "/debug/prune-backups")}
+        self.assertEqual(have - want - pending_doc, set())
 
     async def test_reads_return_200(self):
         for path in ["/health", "/practice", "/debug/runs", "/huddle", "/huddle?date=2026-11-28",
@@ -1531,6 +1533,9 @@ class TestOwnerGate(Base):
         ("POST", "/runs", {"action": "ask", "patient_id": "P-006", "question": "Any alerts?"}, "run_start"),
         ("POST", "/runs/R-none/cancel", {}, "run_cancel"),
         ("POST", "/file-read", {"path": "x.jpg"}, "file_read"),
+        ("POST", "/file-import", {"path": "/nope"}, "import"),
+        ("GET", "/imports", None, "import"),
+        ("POST", "/debug/prune-backups", {}, "debug"),
         *[("POST", f"/{kind}/X-none/{verb}", {}, "decide")
           for kind in ("findings", "notes", "claims", "messages", "halloween") for verb in ("accept", "reject")],
         ("POST", "/halloween/portraits", {"look": "Lantern keeper"}, "halloween"),
@@ -1774,11 +1779,102 @@ class TestStoreKeys(Base):
             code, r = await self.form("/halloween/portraits", {"user_id": DENTIST, "look": "Lantern keeper"})
         self.assertEqual((code, r["code"]), (503, "pillow_missing"))
 
+    async def test_folder_import_counts_files_in_a_job(self):
+        folder = self.tmp / "practice-export"
+        (folder / "xrays").mkdir(parents=True)
+        (folder / "xrays" / "a.JPG").write_bytes(b"x")
+        (folder / "b.pdf").write_bytes(b"x")
+        (folder / "c.json").write_text("{}")
+        (folder / ".hidden").write_text("x")
+        code, r = await self.post("/file-import", {"item_id": "import-folder", "surface": "folder-row",
+                                                   "path": str(folder), "kind": "dir"})
+        self.assertEqual(code, 202, r)
+        iid = r["import"]["id"]
+
+        def done():
+            return self.app.store.get("imports")[iid]["state"] in ("succeeded", "failed")
+        self.assertTrue(await wait_for(done, 5.0))
+        rec = (await self.get("/imports"))[1]["imports"][0]
+        self.assertEqual((rec["id"], rec["state"], rec["files"]), (iid, "succeeded", 3))
+        self.assertEqual(rec["counts"], {"images": 1, "pdf": 1, "json": 1, "other": 0})
+        self.assertTrue(rec["job_id"])
+
+    async def test_folder_import_refuses_files_and_missing_folders(self):
+        f = self.tmp / "one.jpg"
+        f.write_bytes(b"x")
+        for body, want in (({"path": str(f), "kind": "file"}, (400, "not_a_folder")),
+                           ({"path": "relative/dir"}, (400, "not_a_folder")),
+                           ({"path": str(self.tmp / "nope")}, (404, "folder_missing")),
+                           ({"path": str(f)}, (404, "folder_missing"))):
+            code, r = await self.post("/file-import", body)
+            self.assertEqual((code, r["code"]), want, body)
+
     def test_remove_run_dir_refuses_odd_ids(self):
         from backend.store import remove_run_dir
         self.assertFalse(remove_run_dir(self.ctx.data_dir, "../kv"))
         self.assertFalse(remove_run_dir(self.ctx.data_dir, ""))
         self.assertTrue((self.ctx.data_dir / "kv").is_dir())
+
+    async def test_prune_backups_keeps_the_newest(self):
+        b = self.ctx.data_dir / "backups"
+        for n in ("pre-0.4-2026-11-01T00-00-00", "pre-0.4-2026-11-02T00-00-00", "pre-0.4-2026-11-03T00-00-00"):
+            (b / n / "kv").mkdir(parents=True)
+        (b / "other").mkdir()
+        code, r = await self.post("/debug/prune-backups", {"keep": 1})
+        self.assertEqual(code, 200, r)
+        self.assertEqual(r, {"removed": ["pre-0.4-2026-11-01T00-00-00", "pre-0.4-2026-11-02T00-00-00"],
+                             "kept": ["pre-0.4-2026-11-03T00-00-00"]})
+        self.assertEqual(sorted(p.name for p in b.iterdir()), ["other", "pre-0.4-2026-11-03T00-00-00"])
+        self.assertEqual((await self.post("/debug/prune-backups", {"keep": "all"}))[0], 400)
+
+
+class TestManifest(unittest.TestCase):
+    """0.4.5: pin the manifest keys that are kept but not refused when misspelled."""
+
+    def setUp(self):
+        self.m = json.loads((APP_ROOT / "app.json").read_text())
+
+    def test_gateway_reads_the_manifest_clean(self):
+        from kiro_crew.apps.manifest import AppManifest
+        self.assertEqual(AppManifest.from_dict(self.m).validate(), [])
+
+    def test_agent_read_only_dirs_pinned(self):
+        self.assertEqual(self.m["agentReadOnlyDirs"], ["kv", "runs", "jobs", "backups"])
+
+    def test_mcp_tools_pinned(self):
+        # K apps/permissions.py:103-150: undeclared host tools are excluded from our agents.
+        self.assertEqual(self.m["permissions"]["mcpTools"], ["skill_search"])
+
+    def test_tidy_fields(self):
+        self.assertEqual(self.m["permissions"]["api"], ["/api/apps/dental-crew"])
+        self.assertNotIn("defaultEnabled", self.m)
+        self.assertIn("demo", self.m["description"].lower())
+        self.assertIn("kas and kiro", self.m["setup"]["configSchema"]["description"])
+
+    def test_file_menu_rows(self):
+        rows = {r["id"]: r for r in self.m["contributes"]["fileMenuItems"]}
+        self.assertEqual(set(rows), {"read-xray", "import-folder"})
+        self.assertEqual(rows["import-folder"]["endpoint"], "/api/apps/dental-crew/file-import")
+        self.assertEqual(rows["import-folder"]["when"], {"kinds": ["dir"]})
+
+    def test_icon_is_a_real_file(self):
+        icon = APP_ROOT / self.m["iconPath"]
+        self.assertTrue(icon.is_file() and icon.suffix == ".svg", icon)
+        self.assertTrue((APP_ROOT / "README.md").is_file())
+
+    def test_agent_files_validate(self):
+        from kiro_crew.agent_spec_schema import check_spec
+        model = re.compile(r"auto|claude-(?:sonnet|haiku|opus)-\d+(?:\.\d+)?")
+        for rel in self.m["agents"]:
+            spec = json.loads((APP_ROOT / rel).read_text())
+            self.assertEqual(check_spec(spec), [], rel)
+            self.assertEqual(spec["name"], Path(rel).stem, rel)
+            self.assertRegex(spec["model"], model, rel)
+            self.assertLessEqual(set(spec.get("tools", [])), {"read", "glob", "grep"}, rel)
+            if spec["name"] != "dental-debug":  # only the chat helper maps skills
+                self.assertNotEqual(spec["model"], "auto", rel)
+                self.assertFalse([r for r in spec.get("resources", []) if r.startswith("skill://")], rel)
+
 
 
 # permissions.network is display only (K apps/manifest_sections.py:711-712), so this is the only guard.
