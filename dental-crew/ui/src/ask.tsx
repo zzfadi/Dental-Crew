@@ -40,7 +40,7 @@ export function AskKiro({ screen }: { screen: string }) {
       {(QUESTIONS[screen] ?? CHART_Q).map(x => <button key={x} className="dc-sugg" onClick={() => setQ(x)}>{x}</button>)}
       <Card className="dc-card dc-notice-card"><span aria-hidden="true">ⓘ</span> {NOTICE}</Card>
       <Input aria-label="Your question" placeholder="Ask about this patient" value={q} maxLength={MAX_Q} onChange={e => setQ(e.target.value)} />
-      <Btn primary disabled={!q.trim() || busy || (!!run && isLive(run))} onClick={send}>Ask Kiro</Btn>
+      <Btn primary disabled={!q.trim()} busy={busy || (!!run && isLive(run))} onClick={send}>Ask Kiro</Btn>
       {!q.trim() && <div className="dc-meta dc-ask-hint">Type a question first.</div>}
       <div className="dc-meta">Kiro answers here. Your question and this chart's fields go to the model provider.</div>
       {err && <ErrText e={err} />}
@@ -55,7 +55,7 @@ function AskAnswer({ run, close }: { run: T.Run; close: () => void }) {
     {run.question && <div className="dc-ask-q"><span className="dc-meta">You asked</span> {run.question}</div>}
     <Status s={run.state === 'succeeded' ? 'accepted' : run.state === 'failed' || run.state === 'cancelled' ? 'rejected' : 'draft'} label={STATE_TEXT[run.state]} />
     {isLive(run) && <div className="dc-progress"><span /></div>}
-    {text !== null && <div className="dc-ask-a"><MarkdownRenderer content={plainPaths(text)} /></div>}
+    {text !== null && <div className="dc-ask-a"><MarkdownRenderer readOnlyCode content={plainPaths(text)} /></div>}
     {text !== null && <div className="dc-meta">{DISCLAIMER}</div>}
     {run.state === 'failed' && <div className="dc-inline-err" role="alert">{errText(run.error?.code, run.error?.message)} <code className="dc-code">{run.error?.code}</code></div>}
     {!isLive(run) && <Btn onClick={close}>Clear</Btn>}
