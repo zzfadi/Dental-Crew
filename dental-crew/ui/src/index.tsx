@@ -4,7 +4,7 @@ import { useAppApi, useAppInfo, useNavBadge, useNotify, useTheme } from '@kirocr
 import { Btn, PageHeader } from '@kirocrew/app-sdk/ui'
 import { flag, makeClient, realRaw, realTransport, toApiError, ApiError, type Client } from './api'
 import { mockRaw, mockTransport } from './mock'
-import { ACTION_LABEL, AppCtx, ErrorCard, FactLine, Loading, errText, isLive, type Ctx, type RunStore } from './shared'
+import { ACTION_LABEL, AppCtx, ErrorCard, FactLine, LibraryButton, Loading, errText, isLive, type Ctx, type RunStore } from './shared'
 import { AskKiro } from './ask'
 import { DebugView } from './debug'
 import { About, Patients, Picker, Plan, Schedule, Today } from './screens-front'
@@ -13,10 +13,23 @@ import { HalloweenCorner } from './halloween'
 import { CSS } from './styles'
 import type * as T from './types'
 
+// Rail icons: line icons in the Lucide style, drawn inline. The SDK ships no icon set and the page adds no
+// dependency. shortcut: hand-drawn paths, swap for the kit's icons if the SDK starts exporting them.
+const ICON: Record<string, string> = {
+  today: 'M12 3v2M12 19v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M3 12h2M19 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8',
+  schedule: 'M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2',
+  patients: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 3a4 4 0 1 0 0 8a4 4 0 1 0 0-8M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',
+  imaging: 'M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM8 7v10M12 7v10M16 7v10',
+  plans: 'M9 2h6v4H9zM16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 12h6M9 16h6',
+  claims: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h8',
+  messages: 'M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2M22 6l-10 7L2 6',
+  about: 'M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20M12 16v-4M12 8h.01',
+}
+const NavIcon = ({ k }: { k: string }) => <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICON[k]} /></svg>
 const NAV = [
-  { key: 'today', label: 'Today', icon: '☀' }, { key: 'schedule', label: 'Schedule', icon: '🗓' }, { key: 'patients', label: 'Patients', icon: '👥' },
-  { key: 'imaging', label: 'Imaging', icon: '🩻' }, { key: 'plans', label: 'Plans', icon: '📋' }, { key: 'claims', label: 'Claims', icon: '📄' },
-  { key: 'messages', label: 'Messages', icon: '✉' }, { key: 'about', label: 'About', icon: 'ⓘ' },
+  { key: 'today', label: 'Today' }, { key: 'schedule', label: 'Schedule' }, { key: 'patients', label: 'Patients' },
+  { key: 'imaging', label: 'Imaging' }, { key: 'plans', label: 'Plans' }, { key: 'claims', label: 'Claims' },
+  { key: 'messages', label: 'Messages' }, { key: 'about', label: 'About' },
 ]
 const TITLE: Record<string, string> = { today: 'Today', schedule: 'Schedule', patients: 'Patients', chart: 'Patient chart', imaging: 'Imaging', plans: 'Treatment plan', claims: 'Claims', messages: 'Messages', halloween: 'Messages', about: 'About', debug: 'Debug view' }
 const SUBTITLE: Record<string, string> = { today: 'Morning huddle: who is coming and what needs you', schedule: 'Chairs by hour', patients: 'Find a chart', chart: 'Alerts, teeth, gums and notes', imaging: 'Look, run the AI read, decide each finding', plans: 'The plan in plain words', claims: 'Paperwork for planned work. No codes, no picking procedures.', messages: 'Recalls, confirmations and post-op notes', halloween: 'Just for fun', about: 'What this is, what it is not, and settings', debug: 'Owner only. Read-only list of AI runs.' }
@@ -62,7 +75,7 @@ export default function DentalPage() {
       let health: T.Health | null = null
       try { health = await api.health() } catch (e) {
         const x = toApiError(e)
-        if (!off) setBoot({ error: x.status === 404 ? new ApiError(404, 'The Dental backend did not answer. Ask the owner to update and enable the app in Apps > Library, then reload. (Add ?mock=1 to the address to see mock data.)', 'backend_missing') : x })
+        if (!off) setBoot({ error: x.status === 404 ? new ApiError(404, 'The Dental backend did not answer. Ask the owner to update and enable the app in Apps > Library, then press Try again. (Add ?mock=1 to the address to see mock data.)', 'backend_missing') : x })
         return
       }
       try { const practice = await api.practice(); if (!off) { setRootOk(health?.test_data_root_ok !== false); setBoot({ api, mock, practice, health }) } } catch (e) { if (!off) setBoot({ error: toApiError(e) }) }
@@ -162,22 +175,24 @@ export default function DentalPage() {
   const navKey = route.screen === 'chart' ? 'patients' : route.screen === 'halloween' ? 'messages' : route.screen === 'debug' ? 'about' : route.screen
 
   if (!ready) return <div className={`dc-root${dark ? ' dc-dark' : ''}`}><style>{CSS}</style><Banner />
-    <div className="dc-boot">{boot && 'error' in boot ? <ErrorCard e={boot.error} retry={() => { setBoot(null); setN(n + 1) }} /> : <Loading rows={6} />}</div><FactLine compact /></div>
+    <div className="dc-boot">{boot && 'error' in boot ? <><ErrorCard e={boot.error} retry={() => { setBoot(null); setN(n + 1) }} />{boot.error.code === 'backend_missing' && <LibraryButton />}</> : <Loading rows={6} />}</div><FactLine compact /></div>
 
   const recheckRoot = () => ready.api.health().then(h => { setRootOk(h.test_data_root_ok !== false); return h }, () => null)
-  const ctx: Ctx = { api: ready.api, mock: ready.mock, practice: ready.practice, user, people, go, notify, setFocus, refreshBadge, rootOk, recheckRoot, focus, runs }
+  // Run the boot again (same as the error card's retry) instead of reloading the dashboard window.
+  const reboot = () => { setBoot(null); setN(x => x + 1) }
+  const ctx: Ctx = { api: ready.api, mock: ready.mock, practice: ready.practice, user, people, go, notify, setFocus, refreshBadge, rootOk, recheckRoot, focus, runs, health: ready.health, reboot }
   return (
     <AppCtx.Provider value={ctx}>
       <div className={`dc-root${dark ? ' dc-dark' : ''}${asstOff ? ' dc-asst-off' : ''}`}>
         <style>{CSS}</style>
         <Banner booth={route.screen === 'halloween'} />
         {ready.health && !ready.health.ok && <div className="dc-degraded" role="alert">
-          <strong>The Dental backend is not fully ready.</strong> {ready.health.degraded ?? 'The demo data is not loaded yet.'} AI runs may fail. Ask the owner to check the app in Apps &gt; Library.
+          <strong>The Dental backend is not fully ready.</strong> {ready.health.degraded ?? 'The demo data is not loaded yet.'} AI runs may fail. <a href="#/about">See the reason in About</a>.
         </div>}
         <div className="dc-body">
           <nav className="dc-rail" aria-label="Dental screens">
             <div className="dc-brand" aria-hidden="true">🦷<span> Dental</span></div>
-            {NAV.map(x => <a key={x.key} href={`#/${x.key}`} className={`dc-nav${navKey === x.key ? ' on' : ''}`} aria-current={navKey === x.key ? 'page' : undefined}><span className="dc-nav-i" aria-hidden="true">{x.icon}</span><span className="dc-nav-l">{x.label}</span></a>)}
+            {NAV.map(x => <a key={x.key} href={`#/${x.key}`} className={`dc-nav${navKey === x.key ? ' on' : ''}`} aria-current={navKey === x.key ? 'page' : undefined}><span className="dc-nav-i" aria-hidden="true"><NavIcon k={x.key} /></span><span className="dc-nav-l">{x.label}</span></a>)}
           </nav>
           <main className="dc-main">
             <div className="dc-header">
@@ -207,11 +222,11 @@ export default function DentalPage() {
         </div>
         <button className="dc-fab" onClick={openAsst}>Ask Kiro</button>
         <nav className="dc-bottom" aria-label="Dental screens">
-          {NAV.slice(0, 4).map(x => <a key={x.key} href={`#/${x.key}`} className={`dc-nav${navKey === x.key ? ' on' : ''}`}><span aria-hidden="true">{x.icon}</span><span>{x.label}</span></a>)}
+          {NAV.slice(0, 4).map(x => <a key={x.key} href={`#/${x.key}`} className={`dc-nav${navKey === x.key ? ' on' : ''}`}><span aria-hidden="true"><NavIcon k={x.key} /></span><span>{x.label}</span></a>)}
           <button className={`dc-nav${more ? ' on' : ''}`} aria-expanded={more} onClick={() => setMore(!more)}><span aria-hidden="true">⋯</span><span>More</span></button>
           <button className="dc-nav dc-bottom-ask" onClick={openAsst}><span aria-hidden="true">💬</span><span>Ask Kiro</span></button>
         </nav>
-        {more && <div className="dc-sheet" role="dialog" aria-label="More screens">{NAV.slice(4).map(x => <a key={x.key} href={`#/${x.key}`} onClick={() => setMore(false)} className="dc-nav">{x.icon} {x.label}</a>)}
+        {more && <div className="dc-sheet" role="dialog" aria-label="More screens">{NAV.slice(4).map(x => <a key={x.key} href={`#/${x.key}`} onClick={() => setMore(false)} className="dc-nav"><NavIcon k={x.key} /> {x.label}</a>)}
           <label className="dc-you dc-you-sheet"><span>You are</span>
             <select value={user.id} onChange={e => pickUser(e.target.value)}>
               {people.length ? people.map(p => <option key={p.id} value={p.id}>{p.name.replace(' (SYNTHETIC)', '')} · {p.role.replace('_', ' ')}</option>) : <option value="">No staff yet</option>}

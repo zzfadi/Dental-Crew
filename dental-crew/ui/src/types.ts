@@ -36,9 +36,15 @@ export interface Run {
   job_id?: string | null; runner?: string; model?: string | null; session_key?: string | null; provider_notice_ack?: boolean
   output: { kind: string; id: string } | { kind: 'answer'; text: string } | null
   error: { code: string; message: string } | null; reply_excerpt?: string | null
+  // 0.4.5 run cost fields; older records have none of them.
+  timing?: { queued_ms?: number | null; turn_ms?: number | null; save_ms?: number | null; total_ms?: number | null } | null
+  size?: { message_chars?: number | null; result_chars?: number | null } | null
+  error_class?: string | null; agent?: string | null
 }
 export type DebugRun = Run & { job_status: string | null }
-export interface Health { ok: boolean; synthetic?: boolean; test_data_root_set?: boolean; test_data_root_ok?: boolean; jobs_ok?: boolean; store_version?: number; runs_active?: number; fixture_schema?: string; seeded_at?: string | null; degraded?: string | null }
+export interface Health { ok: boolean; synthetic?: boolean; test_data_root_set?: boolean; test_data_root_ok?: boolean; jobs_ok?: boolean; store_version?: number; runs_active?: number; fixture_schema?: string; seeded_at?: string | null; degraded?: string | null
+  // 0.4.5 fields; shape not fixed yet, so read with healthNotes() in shared.tsx.
+  pillow?: unknown; backends?: unknown }
 export interface AppConfig { test_data_root?: string }
 export interface Practice { practice: { name: string; closed_dates: string[] }; today: string; week: { start: string; end: string }; providers: Person[]; staff: Person[]; chairs: Chair[]; notice: string }
 export interface Huddle {

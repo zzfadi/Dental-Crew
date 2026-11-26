@@ -48,15 +48,22 @@ POST /runs -> run `queued` -> `ctx.job.start_async(action, dedupe_key, params={"
 From `dental-crew/`, with the gateway's own Python (it has `aiohttp` and `kiro_crew`):
 
 ```
-/Applications/KiroCrew.app/Contents/Resources/backend-dist/kirocrew-backend-arm64/bin/python3.12 -s -m unittest backend.tests.test_backend
+/Applications/KiroCrew.app/Contents/Resources/backend-dist/kirocrew-backend-arm64/bin/python3.12 -s -m unittest discover -s backend/tests -t .
 ```
 
-The fake ctx (`backend/tests/harness.py`) uses the host's real `JobSDK`, a scripted `ctx.turns`, and writes only to a temp folder. `set_root(ctx, path)` writes `data/config.json` as the gateway would. All tests must pass before a commit.
+The fake ctx (`backend/tests/harness.py`) uses the host's real `JobSDK`, a scripted `ctx.turns`, and writes only to a temp folder. `set_root(ctx, path)` writes `data/config.json` as the gateway would. `discover` runs every `test_*.py` (backend and portrait; naming only `test_backend` skips the portrait tests). All tests must pass before a commit.
 
 ## Check the app as it grows
 
 - Update check: `kiro_crew.apps.manager_tree._validate_source_path(<folder>)` must return `[]`. Run it on an archive of the commit (`git archive <sha> dental-crew | tar -x -C <new folder>`), not only the working tree. `TestAgentReach.test_gateway_update_check_passes` runs it on the repo folder.
 - `GET /health`: `ok`, `jobs_ok`, `test_data_root_ok` all true after install.
-- Debug view (`#/debug`, owner only): each run's state, runner, model, job status, error, reply and prompt.
+- Debug view (`#/debug`, owner only): a cost strip (run count, average time, sent and reply chars, error classes), then each run's state, runner, agent, model, total time, job status, error, reply and prompt. Cost fields are blank on runs from before 0.4.5.
 - `data/backups/` holds a copy before each migration. Undo is in `docs/design/V0.4-SPEC.md` section 9.
 - Never install, Sync, push or change approval settings from an agent chat: the owner does those.
+
+## Release and Sync
+
+- Bump `version` in `app.json` on every Sync that changes Python (a patch bump, or a suffix such as `0.4.5-dev.1`). The gateway reloads the hooks only when the version or the two hook files change, so a Sync of Python with the same version keeps the old code running. Update the version test and the docs in the same commit. About shows the running version; wait about 15 s after Sync, then check it and `GET /health`.
+- Sync only from a release checkout: tag the commit (owner), `git worktree add /tmp/dental-release-<version> v<version>`, then the owner runs `kirocrew app update dental-crew --source /tmp/dental-release-<version>/dental-crew` once. That folder becomes the recorded source. Never Sync from a feature branch or uncommitted files.
+- Traces for one run (owner): set `telemetry.traces_enabled`, start one AI run, then `kirocrew trace show dental-crew-R-<run id>`. Turn it off after.
+- Supported agent backends are `kas` and `kiro`. On claude, codex or copilot the model pins and tool limits may not apply.

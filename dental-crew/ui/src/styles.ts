@@ -9,6 +9,8 @@ export const CSS = `
  --dc-healthy:#3fb950;--dc-watch:#d29922;--dc-treat:#ff7b72;--dc-done:#79a1ff;--dc-syn-bg:#ffd866;--dc-syn-fg:#3a2e00;--dc-border:var(--border,#353a42);--dc-soft:#262a30}
 .dc-root *{box-sizing:border-box}
 .dc-root a{color:var(--dc-accent)}
+.dc-cost-strip .dc-pill{border:1px solid var(--dc-border);border-radius:999px;padding:2px 10px;background:var(--dc-soft)}
+.dc-nav-i svg{display:block}
 .dc-root :focus-visible{outline:2px solid var(--dc-accent);outline-offset:2px}
 .dc-synth{background:var(--dc-syn-bg);color:var(--dc-syn-fg);text-align:center;font-size:12px;padding:4px 8px;letter-spacing:.02em;position:sticky;top:0;z-index:5}
 .dc-degraded{border-bottom:2px solid var(--dc-treat);background:var(--dc-surface);color:var(--dc-text);font-size:13px;padding:6px 12px}
