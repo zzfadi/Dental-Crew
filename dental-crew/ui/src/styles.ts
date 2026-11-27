@@ -73,7 +73,7 @@ export const CORE_CSS = `
 .dc-fact-k{white-space:nowrap}
 .dc-demo .dc-fact{background:none;border:0;padding:0;color:inherit}
 .dc-head{background:color-mix(in oklab,var(--dc-surface) 94%,transparent);backdrop-filter:saturate(1.4) blur(8px);
- border-bottom:1px solid var(--dc-line)}
+ border-bottom:1px solid var(--dc-line);container:dc-head/inline-size}
 .dc-head-in{display:flex;align-items:center;gap:12px;padding:0 var(--dc-pad);min-height:56px;max-width:1600px;margin:0 auto}
 .dc-brand{display:flex;align-items:center;gap:9px;color:var(--dc-text);text-decoration:none!important;flex:none;padding:6px 0}
 .dc-brand-mark{width:30px;height:30px;border-radius:9px;background:var(--dc-brand);color:var(--dc-brand-fg);display:grid;place-items:center}
@@ -100,23 +100,24 @@ export const CORE_CSS = `
 .dc-menu-i:hover,.dc-menu-i:focus-visible{background:var(--dc-hover);color:var(--dc-text)}
 .dc-menu-i[aria-checked=true]{background:var(--dc-brand-soft);color:var(--dc-text)}
 .dc-menu-i small{display:block;color:var(--dc-muted);font-size:var(--dc-fs-xs)}
-.dc-menu-sep{height:1px;background:var(--dc-line);margin:6px 4px}
+.dc-menu-sep{height:1px;border:0;background:var(--dc-line);margin:6px 4px}
 .dc-menu-note{padding:6px 10px 8px;font-size:var(--dc-fs-xs);color:var(--dc-muted)}
 .dc-degraded{display:flex;gap:10px;align-items:flex-start;padding:10px var(--dc-pad);background:var(--dc-alert-bg);color:var(--dc-text);border-bottom:1px solid var(--dc-alert-line);font-size:var(--dc-fs-sm)}
 .dc-degraded .dc-icon{color:var(--dc-alert);margin-top:2px}
 .dc-body{flex:1;display:flex;min-height:0;width:100%;max-width:1600px;margin:0 auto}
-.dc-main{flex:1;min-width:0;padding:var(--dc-pad);padding-bottom:40px;display:flex;flex-direction:column;gap:20px}
+.dc-main{flex:1;min-width:0;padding:var(--dc-pad);padding-bottom:40px;display:flex;flex-direction:column;gap:20px;container:dc-main/inline-size}
 .dc-foot{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;padding:14px var(--dc-pad) 22px;border-top:1px solid var(--dc-line);font-size:var(--dc-fs-xs);color:var(--dc-muted);max-width:1600px;width:100%;margin:0 auto}
 .dc-foot a{color:var(--dc-muted)}
 .dc-mockchip{background:var(--dc-warn-bg);color:var(--dc-warn);border:1px solid var(--dc-warn-line);border-radius:999px;padding:1px 9px;font-weight:700}
-.dc-bottom,.dc-sheet,.dc-sheet-bg{display:none}
+.dc-bottom,.dc-sheet{display:none}
 .dc-fab{display:none}
 
-/* Ask Kiro drawer: docked beside the page on wide screens, over it on narrow ones. */
-.dc-asst{display:none;flex:none;width:380px;border-left:1px solid var(--dc-line);background:var(--dc-surface);position:sticky;top:var(--dc-top-h,86px);align-self:flex-start;
+/* Ask Kiro drawer: docked beside the page when the app is wide, a modal pop-up over it when narrow. */
+.dc-asst{display:none;flex:none;width:380px;border-left:1px solid var(--dc-line);background:var(--dc-surface);color:var(--dc-body);position:sticky;top:var(--dc-top-h,86px);align-self:flex-start;
  max-height:calc(100dvh - var(--dc-top-h,86px));overflow:auto;flex-direction:column;overscroll-behavior:contain}
-.dc-asst-scrim{display:none}
 .dc-asst.open{display:flex}
+.dc-asst:popover-open{position:fixed;inset:0 0 0 auto;align-self:stretch;margin:0;width:min(420px,100%);height:auto;max-height:none;padding:0;border:0;border-left:1px solid var(--dc-line);box-shadow:var(--dc-shadow-lg)}
+.dc-asst::backdrop{background:#0006}
 .dc-asst-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 16px;border-bottom:1px solid var(--dc-line);position:sticky;top:0;background:var(--dc-surface);z-index:1}
 .dc-asst-h h2{display:flex;align-items:center;gap:8px;margin:0}
 .dc-asst-h .dc-icon{color:var(--dc-ai)}
@@ -205,16 +206,17 @@ export const CORE_CSS = `
 .dc-field-l{font-size:var(--dc-fs-sm);font-weight:700;color:var(--dc-text)}
 .dc-field-h{font-size:var(--dc-fs-xs);color:var(--dc-muted)}
 .dc-field-e{font-size:var(--dc-fs-xs);color:var(--dc-alert);font-weight:600}
-.dc-input{width:100%;min-width:0;border:1px solid var(--dc-line-strong);background:var(--dc-surface);color:var(--dc-text);border-radius:9px;padding:8px 11px;min-height:40px;font-size:var(--dc-fs-md);line-height:1.4}
+/* Text in form controls is never under 16px, or Safari on iPhone zooms the page when one is tapped. */
+.dc-input{width:100%;min-width:0;border:1px solid var(--dc-line-strong);background:var(--dc-surface);color:var(--dc-text);border-radius:9px;padding:8px 11px;min-height:40px;font-size:max(1rem,1em);line-height:1.4}
 .dc-input::placeholder{color:var(--dc-muted);opacity:.85}
 .dc-input:focus-visible{outline:2px solid var(--dc-brand);outline-offset:0;border-color:var(--dc-brand)}
 .dc-textarea{min-height:120px;resize:vertical}
 .dc-select{position:relative;display:inline-flex;align-items:center;min-width:0}
-.dc-select select{appearance:none;width:100%;border:1px solid var(--dc-line-strong);background:var(--dc-surface);color:var(--dc-text);border-radius:9px;padding:7px 34px 7px 11px;min-height:40px;font-size:var(--dc-fs-sm);cursor:pointer}
+.dc-select select{appearance:none;width:100%;border:1px solid var(--dc-line-strong);background:var(--dc-surface);color:var(--dc-text);border-radius:9px;padding:7px 34px 7px 11px;min-height:40px;font-size:max(1rem,1em);cursor:pointer}
 .dc-select .dc-icon{position:absolute;right:11px;pointer-events:none;color:var(--dc-muted)}
 .dc-search{position:relative;display:flex;align-items:center;min-width:0}
 .dc-search .dc-icon{position:absolute;left:12px;color:var(--dc-muted);pointer-events:none}
-.dc-search input{width:100%;border:1px solid var(--dc-line-strong);background:var(--dc-surface);color:var(--dc-text);border-radius:11px;padding:10px 12px 10px 40px;min-height:44px;font-size:var(--dc-fs-md)}
+.dc-search input{width:100%;border:1px solid var(--dc-line-strong);background:var(--dc-surface);color:var(--dc-text);border-radius:11px;padding:10px 12px 10px 40px;min-height:44px;font-size:max(1rem,1em)}
 .dc-search input:focus-visible{outline:2px solid var(--dc-brand);outline-offset:0;border-color:var(--dc-brand)}
 .dc-switch{display:inline-flex;align-items:center;gap:9px;cursor:pointer;font-size:var(--dc-fs-sm);font-weight:600;color:var(--dc-text);min-height:36px;position:relative}
 .dc-switch input{position:absolute;opacity:0;width:1px;height:1px}
@@ -344,16 +346,25 @@ export const CORE_CSS = `
 .dc-you .dc-select,.dc-you select{width:100%}
 
 @media (prefers-reduced-motion:reduce){.dc-root *,.dc-root *::before,.dc-root *::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
-@media (forced-colors:active){.dc-chip,.dc-btn,.dc-panel,.dc-run{border:1px solid CanvasText}.dc-nav a[aria-current=page]::after,.dc-subnav-a[aria-current=page]::after{border-color:Highlight}}
+@media (forced-colors:active){.dc-chip,.dc-btn,.dc-panel,.dc-run{border:1px solid CanvasText}.dc-nav a[aria-current=page]::after,.dc-subnav-a[aria-current=page]::after{border-color:Highlight}
+ /* The switch is drawn with backgrounds only, which forced colors remove: draw it in system colors instead. */
+ .dc-switch-t{forced-color-adjust:none;background:Canvas;border:1px solid CanvasText}
+ .dc-switch-t::after{top:2px;left:2px;background:CanvasText;box-shadow:none}
+ .dc-switch input:checked+.dc-switch-t{background:Highlight;border-color:Highlight}
+ .dc-switch input:checked+.dc-switch-t::after{background:HighlightText}
+ .dc-switch input:focus-visible+.dc-switch-t{outline-color:Highlight}
+ .dc-switch input:disabled+.dc-switch-t{border-color:GrayText}
+ .dc-switch input:disabled+.dc-switch-t::after{background:GrayText}}
 
 /* --- responsive shell --- */
-@media (max-width:1279px){.dc-brand-t span{display:none}.dc-me-t{display:none}.dc-me-b{padding:3px;max-width:none}}
-@media (max-width:1080px){.dc-nav a{padding:0 10px}.dc-nav a .dc-nav-l{display:none}.dc-nav a[aria-current=page] .dc-nav-l{display:inline}}
-@media (max-width:1023px){
- .dc-asst{position:fixed;right:0;top:0;bottom:0;max-height:none;align-self:stretch;z-index:60;width:min(420px,100%);box-shadow:var(--dc-shadow-lg)}
- .dc-asst-scrim{display:block;position:fixed;inset:0;z-index:55;background:#0006;border:0;padding:0}
- .dc-grid2{grid-template-columns:minmax(0,1fr)}
-}
+/* The app sits beside the host's sidebar, so the window is wider than the app. The header and the page area answer
+   to their own width (container queries), not the window's. A dc-main breakpoint is the old window breakpoint less
+   the page padding, so an app that fills the window looks as before. Phone rules (640px) stay on the window. */
+@container dc-head (max-width:1279px){.dc-brand-t span{display:none}.dc-me-t{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.dc-me-b{padding:3px;max-width:none}}
+/* Icon-only links keep their names: the label leaves the screen, not the accessibility tree. */
+@container dc-head (max-width:1080px){.dc-nav a{padding:0 10px}.dc-nav a .dc-nav-l{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .dc-nav a[aria-current=page] .dc-nav-l{position:static;width:auto;height:auto;overflow:visible;clip-path:none}}
+@container dc-main (max-width:978px){.dc-grid2{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:640px){
  .dc-nav{display:none}
  .dc-top{display:contents}
@@ -365,12 +376,18 @@ export const CORE_CSS = `
  .dc-bottom>*{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;min-width:44px;border:0;background:none;color:var(--dc-muted);font-size:.6875rem;font-weight:600;text-decoration:none;border-radius:10px;cursor:pointer;padding:4px 2px}
  .dc-bottom>[aria-current=page],.dc-bottom>[aria-expanded=true],.dc-bottom>.is-here{color:var(--dc-brand)}
  .dc-bottom .dc-bottom-ask{color:var(--dc-ai)}
- .dc-sheet-bg{display:block;position:fixed;inset:0;z-index:31;background:#0005;border:0;padding:0}
- .dc-sheet{display:flex;flex-direction:column;gap:2px;position:fixed;left:8px;right:8px;bottom:calc(66px + env(safe-area-inset-bottom,0px));z-index:32;background:var(--dc-raised);border:1px solid var(--dc-line);border-radius:16px;padding:8px;box-shadow:var(--dc-shadow-lg);max-height:70vh;overflow:auto}
+ .dc-sheet:popover-open{display:flex;flex-direction:column;gap:2px;position:fixed;inset:auto 8px calc(66px + env(safe-area-inset-bottom,0px)) 8px;margin:0;width:auto;height:auto;color:var(--dc-body);background:var(--dc-raised);border:1px solid var(--dc-line);border-radius:16px;padding:8px;box-shadow:var(--dc-shadow-lg);max-height:70vh;overflow:auto}
+ .dc-sheet::backdrop{background:#0005}
  .dc-you-head{display:none!important}
  .dc-main{padding-bottom:24px;gap:16px}
  .dc-panel{padding:14px;border-radius:12px}
  .dc-h1{font-size:1.375rem}
  .dc-btn{min-height:44px}.dc-btn-sm{min-height:40px}.dc-seg-b{min-height:40px}
+}
+/* Touch screens get 44px targets at any width. A container cannot know the pointer, so this stays a media query. */
+@media (pointer:coarse){
+ .dc-btn,.dc-btn-sm,.dc-seg-b,.dc-seg-sm .dc-seg-b,.dc-preset,.dc-menu-i,.dc-switch,.dc-input,.dc-select select{min-height:44px}
+ .dc-btn-icon,.dc-btn-icon.dc-btn-sm{min-width:44px}
+ .dc-nav a{min-width:44px;justify-content:center}
 }
 `

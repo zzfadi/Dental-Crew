@@ -330,7 +330,8 @@ function FindingRow({ f, n, busy, decide, people }: { f: T.Finding; n: number; b
       <p className="dc-frow-t">{f.finding}</p>
       {f.location_note && <p className="dc-meta dc-frow-loc"><Icon name="pin" size={13} />{f.location_note}</p>}
       {f.state === 'draft'
-        ? <Decide reason presets={REASONS} size="sm" busy={busy} onAccept={() => decide(f, true)} onReject={r => decide(f, false, r)} />
+        ? <Decide reason presets={REASONS} size="sm" busy={busy} about={`finding ${n}${f.tooth ? `, tooth ${toothLabel(f)}` : ''}`}
+          onAccept={() => decide(f, true)} onReject={r => decide(f, false, r)} />
         : <div className="dc-frow-d"><Decided state={f.state} by={f.decided_by} at={f.decided_at} people={people} reason={f.reject_reason} />
           {f.seeded && <Chip tone="muted" className="dc-seed" title="Set by the demo seed, not by a person in this session">Demo seed</Chip>}</div>}
     </li>
@@ -341,11 +342,12 @@ export const css = partsCss + `
 .dc-img-page{gap:16px}
 .dc-img-page a.dc-btn-secondary,.dc-img-page a.dc-btn-secondary:hover{color:var(--dc-text)}
 .dc-img-alerts{display:flex;flex-wrap:wrap;gap:6px}
+.dc-img-alerts .dc-chip{white-space:normal;text-align:left}
 .dc-img-step{display:flex;gap:6px}
 .dc-img-step [aria-disabled=true]{opacity:.45;pointer-events:none}
 .dc-img-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start}
-@media (min-width:1100px){.dc-img-layout{grid-template-columns:minmax(0,1fr) 360px}}
-@media (min-width:1100px) and (max-width:1499px){.dc-asst-on .dc-img-layout{grid-template-columns:minmax(0,1fr)}}
+/* Findings sit beside the image once the image keeps about 670px: a 1100px window, Ask Kiro closed. */
+@container dc-main (min-width:1051px){.dc-img-layout{grid-template-columns:minmax(0,1fr) 360px}}
 .dc-img-main{display:flex;flex-direction:column;gap:10px;min-width:0}
 .dc-img-tools{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:8px;border:1px solid var(--dc-line);border-radius:var(--dc-r-lg);background:var(--dc-surface)}
 .dc-img-tgroup{display:flex;gap:6px;align-items:center}
@@ -426,5 +428,6 @@ export const css = partsCss + `
  .dc-img-tbtn .dc-btn-l{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
  .dc-img-tbtn{min-width:40px;justify-content:center;padding-inline:9px}
 }
-@media (max-width:899px){.dc-img-stage.is-compare{grid-template-columns:minmax(0,1fr)}}
+@container dc-main (max-width:860px){.dc-img-stage.is-compare{grid-template-columns:minmax(0,1fr)}}
+@media (pointer:coarse){.dc-img-range,.dc-img-rej summary,.dc-img-hist summary,.dc-img-hbtn{min-height:44px}}
 `

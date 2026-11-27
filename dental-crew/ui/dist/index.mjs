@@ -1,4 +1,4 @@
-import { createContext, forwardRef, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from "react";
+import { createContext, forwardRef, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useAppApi, useAppInfo, useChatLauncher, useNavBadge, useNavigate, useNotify, useTheme } from "@kirocrew/app-sdk";
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 import { MarkdownRenderer } from "@kirocrew/app-sdk/ui";
@@ -554,6 +554,20 @@ function shownRun(store, action, b) {
 }
 var AppCtx = createContext(null);
 var useApp = () => useContext(AppCtx);
+function useWidth(ref) {
+	const [w, setW] = useState(0);
+	useLayoutEffect(() => {
+		const el = ref.current;
+		if (!el) return;
+		const read = () => setW(el.getBoundingClientRect().width);
+		read();
+		if (typeof ResizeObserver === "undefined") return;
+		const ro = new ResizeObserver(read);
+		ro.observe(el);
+		return () => ro.disconnect();
+	}, [ref]);
+	return w;
+}
 function toothLabel(t) {
 	if (!t.tooth) return "General";
 	return t.tooth_universal ? `#${t.tooth_universal} (FDI ${t.tooth})` : `FDI ${t.tooth}`;
@@ -578,11 +592,13 @@ var Tooth = ({ t }) => !t.tooth ? /* @__PURE__ */ jsx("span", {
 	children: ["FDI ", t.tooth]
 });
 var TZ = "America/Los_Angeles";
-var asDate = (d) => new Date(d.length === 10 ? `${d}T12:00:00` : d);
+var asDate = (d) => new Date(d.length === 10 ? `${d}T12:00:00Z` : d);
+var zoneOf = (d) => d.length === 10 ? "UTC" : TZ;
 var fmtDate = (d) => asDate(d).toLocaleDateString("en-US", {
 	weekday: "short",
 	month: "short",
-	day: "numeric"
+	day: "numeric",
+	timeZone: zoneOf(d)
 });
 var fmtTime = (d) => new Date(d).toLocaleTimeString("en-US", {
 	hour: "numeric",
@@ -592,11 +608,13 @@ var fmtTime = (d) => new Date(d).toLocaleTimeString("en-US", {
 var fmtLong = (d) => asDate(d).toLocaleDateString("en-US", {
 	weekday: "long",
 	month: "long",
-	day: "numeric"
+	day: "numeric",
+	timeZone: zoneOf(d)
 });
 var fmtShort = (d) => asDate(d).toLocaleDateString("en-US", {
 	month: "short",
-	day: "numeric"
+	day: "numeric",
+	timeZone: zoneOf(d)
 });
 var fmtWhen = (d) => !d ? "" : d.length === 10 ? fmtDate(d) : `${fmtDate(d)} ${fmtTime(d)}`;
 var addDays = (day, n) => {
@@ -1176,7 +1194,6 @@ function RunFlow({ action, body, label, sends, disabled, disabledReason, onDone,
 		const s = secs(run, now);
 		return /* @__PURE__ */ jsxs("div", {
 			className: "dc-run",
-			"aria-live": "polite",
 			"data-run": run.id,
 			"data-state": run.state,
 			children: [
@@ -1184,13 +1201,21 @@ function RunFlow({ action, body, label, sends, disabled, disabledReason, onDone,
 					className: "dc-run-h",
 					children: [/* @__PURE__ */ jsxs("span", {
 						className: "dc-run-s",
-						children: [live ? /* @__PURE__ */ jsx("span", {
-							className: "dc-spin",
-							"aria-hidden": "true"
-						}) : /* @__PURE__ */ jsx(Icon, {
-							name: runIcon(run.state),
-							size: 17
-						}), STATE_TEXT[run.state]]
+						role: "status",
+						children: [
+							/* @__PURE__ */ jsxs("span", {
+								className: "dc-sr",
+								children: [ACTION_LABEL[action], ": "]
+							}),
+							live ? /* @__PURE__ */ jsx("span", {
+								className: "dc-spin",
+								"aria-hidden": "true"
+							}) : /* @__PURE__ */ jsx(Icon, {
+								name: runIcon(run.state),
+								size: 17
+							}),
+							STATE_TEXT[run.state]
+						]
 					}), /* @__PURE__ */ jsxs("span", {
 						className: "dc-meta dc-num",
 						children: [s === null ? "" : `${s} s · `, run.id]
@@ -1297,6 +1322,7 @@ function RunFlow({ action, body, label, sends, disabled, disabledReason, onDone,
 				className: "dc-run-h",
 				children: /* @__PURE__ */ jsxs("span", {
 					className: "dc-run-s",
+					role: "status",
 					children: [/* @__PURE__ */ jsx(Icon, {
 						name: "sparkle",
 						size: 17
@@ -1368,7 +1394,7 @@ var LABEL = [
 function cleanPacket(md) {
 	return md.split("\n").filter((l) => !/SKILL\.md|Made by following/i.test(l)).map((l) => l.replace(/`((?:test-data|dental-crew|reports)\/[^`]+)`/g, (_, p) => LABEL.find(([re]) => re.test(p))?.[1] ?? "a file on record")).join("\n");
 }
-function Decide({ onAccept, onReject, who = ["dentist"], wait = "Waiting for the dentist", reason, presets, acceptLabel = "Accept", rejectLabel = "Reject", size = "md", busy }) {
+function Decide({ onAccept, onReject, who = ["dentist"], wait = "Waiting for the dentist", reason, presets, acceptLabel = "Accept", rejectLabel = "Reject", size = "md", busy, about }) {
 	const { user } = useApp();
 	const [rej, setRej] = useState(false);
 	const [why, setWhy] = useState("");
@@ -1384,6 +1410,15 @@ function Decide({ onAccept, onReject, who = ["dentist"], wait = "Waiting for the
 			size: 15
 		}), wait]
 	});
+	const name = (label) => about ? `${label}: ${about}` : void 0;
+	const key = (e) => {
+		if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+		if (e.key === "Escape") setRej(false);
+		if (e.key === "Enter") {
+			e.preventDefault();
+			onReject(why);
+		}
+	};
 	return /* @__PURE__ */ jsxs("div", {
 		className: cx("dc-decide", rej && "is-rejecting"),
 		children: [!rej ? /* @__PURE__ */ jsxs("div", {
@@ -1394,6 +1429,7 @@ function Decide({ onAccept, onReject, who = ["dentist"], wait = "Waiting for the
 				icon: "check",
 				busy,
 				onClick: onAccept,
+				"aria-label": name(acceptLabel),
 				children: acceptLabel
 			}), /* @__PURE__ */ jsx(Button, {
 				variant: "secondary",
@@ -1401,6 +1437,7 @@ function Decide({ onAccept, onReject, who = ["dentist"], wait = "Waiting for the
 				icon: "x",
 				busy,
 				onClick: () => reason ? setRej(true) : onReject(),
+				"aria-label": name(rejectLabel),
 				children: rejectLabel
 			})]
 		}) : /* @__PURE__ */ jsxs("div", {
@@ -1421,7 +1458,7 @@ function Decide({ onAccept, onReject, who = ["dentist"], wait = "Waiting for the
 				/* @__PURE__ */ jsx("label", {
 					className: "dc-sr",
 					htmlFor: rid,
-					children: "Reason (optional)"
+					children: about ? `Reason for rejecting ${about} (optional)` : "Reason (optional)"
 				}),
 				/* @__PURE__ */ jsx(TextInput, {
 					ref: boxRef,
@@ -1430,10 +1467,7 @@ function Decide({ onAccept, onReject, who = ["dentist"], wait = "Waiting for the
 					value: why,
 					maxLength: 500,
 					onChange: (e) => setWhy(e.target.value),
-					onKeyDown: (e) => {
-						if (e.key === "Escape") setRej(false);
-						if (e.key === "Enter") onReject(why);
-					}
+					onKeyDown: key
 				}),
 				/* @__PURE__ */ jsxs("div", {
 					className: "dc-decide-b",
@@ -1443,6 +1477,7 @@ function Decide({ onAccept, onReject, who = ["dentist"], wait = "Waiting for the
 						icon: "x",
 						busy,
 						onClick: () => onReject(why),
+						"aria-label": name(rejectLabel),
 						children: rejectLabel
 					}), /* @__PURE__ */ jsx(Button, {
 						variant: "ghost",
@@ -1528,7 +1563,7 @@ var CORE_CSS = `
 .dc-fact-k{white-space:nowrap}
 .dc-demo .dc-fact{background:none;border:0;padding:0;color:inherit}
 .dc-head{background:color-mix(in oklab,var(--dc-surface) 94%,transparent);backdrop-filter:saturate(1.4) blur(8px);
- border-bottom:1px solid var(--dc-line)}
+ border-bottom:1px solid var(--dc-line);container:dc-head/inline-size}
 .dc-head-in{display:flex;align-items:center;gap:12px;padding:0 var(--dc-pad);min-height:56px;max-width:1600px;margin:0 auto}
 .dc-brand{display:flex;align-items:center;gap:9px;color:var(--dc-text);text-decoration:none!important;flex:none;padding:6px 0}
 .dc-brand-mark{width:30px;height:30px;border-radius:9px;background:var(--dc-brand);color:var(--dc-brand-fg);display:grid;place-items:center}
@@ -1555,23 +1590,24 @@ var CORE_CSS = `
 .dc-menu-i:hover,.dc-menu-i:focus-visible{background:var(--dc-hover);color:var(--dc-text)}
 .dc-menu-i[aria-checked=true]{background:var(--dc-brand-soft);color:var(--dc-text)}
 .dc-menu-i small{display:block;color:var(--dc-muted);font-size:var(--dc-fs-xs)}
-.dc-menu-sep{height:1px;background:var(--dc-line);margin:6px 4px}
+.dc-menu-sep{height:1px;border:0;background:var(--dc-line);margin:6px 4px}
 .dc-menu-note{padding:6px 10px 8px;font-size:var(--dc-fs-xs);color:var(--dc-muted)}
 .dc-degraded{display:flex;gap:10px;align-items:flex-start;padding:10px var(--dc-pad);background:var(--dc-alert-bg);color:var(--dc-text);border-bottom:1px solid var(--dc-alert-line);font-size:var(--dc-fs-sm)}
 .dc-degraded .dc-icon{color:var(--dc-alert);margin-top:2px}
 .dc-body{flex:1;display:flex;min-height:0;width:100%;max-width:1600px;margin:0 auto}
-.dc-main{flex:1;min-width:0;padding:var(--dc-pad);padding-bottom:40px;display:flex;flex-direction:column;gap:20px}
+.dc-main{flex:1;min-width:0;padding:var(--dc-pad);padding-bottom:40px;display:flex;flex-direction:column;gap:20px;container:dc-main/inline-size}
 .dc-foot{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;padding:14px var(--dc-pad) 22px;border-top:1px solid var(--dc-line);font-size:var(--dc-fs-xs);color:var(--dc-muted);max-width:1600px;width:100%;margin:0 auto}
 .dc-foot a{color:var(--dc-muted)}
 .dc-mockchip{background:var(--dc-warn-bg);color:var(--dc-warn);border:1px solid var(--dc-warn-line);border-radius:999px;padding:1px 9px;font-weight:700}
-.dc-bottom,.dc-sheet,.dc-sheet-bg{display:none}
+.dc-bottom,.dc-sheet{display:none}
 .dc-fab{display:none}
 
-/* Ask Kiro drawer: docked beside the page on wide screens, over it on narrow ones. */
-.dc-asst{display:none;flex:none;width:380px;border-left:1px solid var(--dc-line);background:var(--dc-surface);position:sticky;top:var(--dc-top-h,86px);align-self:flex-start;
+/* Ask Kiro drawer: docked beside the page when the app is wide, a modal pop-up over it when narrow. */
+.dc-asst{display:none;flex:none;width:380px;border-left:1px solid var(--dc-line);background:var(--dc-surface);color:var(--dc-body);position:sticky;top:var(--dc-top-h,86px);align-self:flex-start;
  max-height:calc(100dvh - var(--dc-top-h,86px));overflow:auto;flex-direction:column;overscroll-behavior:contain}
-.dc-asst-scrim{display:none}
 .dc-asst.open{display:flex}
+.dc-asst:popover-open{position:fixed;inset:0 0 0 auto;align-self:stretch;margin:0;width:min(420px,100%);height:auto;max-height:none;padding:0;border:0;border-left:1px solid var(--dc-line);box-shadow:var(--dc-shadow-lg)}
+.dc-asst::backdrop{background:#0006}
 .dc-asst-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 16px;border-bottom:1px solid var(--dc-line);position:sticky;top:0;background:var(--dc-surface);z-index:1}
 .dc-asst-h h2{display:flex;align-items:center;gap:8px;margin:0}
 .dc-asst-h .dc-icon{color:var(--dc-ai)}
@@ -1660,16 +1696,17 @@ var CORE_CSS = `
 .dc-field-l{font-size:var(--dc-fs-sm);font-weight:700;color:var(--dc-text)}
 .dc-field-h{font-size:var(--dc-fs-xs);color:var(--dc-muted)}
 .dc-field-e{font-size:var(--dc-fs-xs);color:var(--dc-alert);font-weight:600}
-.dc-input{width:100%;min-width:0;border:1px solid var(--dc-line-strong);background:var(--dc-surface);color:var(--dc-text);border-radius:9px;padding:8px 11px;min-height:40px;font-size:var(--dc-fs-md);line-height:1.4}
+/* Text in form controls is never under 16px, or Safari on iPhone zooms the page when one is tapped. */
+.dc-input{width:100%;min-width:0;border:1px solid var(--dc-line-strong);background:var(--dc-surface);color:var(--dc-text);border-radius:9px;padding:8px 11px;min-height:40px;font-size:max(1rem,1em);line-height:1.4}
 .dc-input::placeholder{color:var(--dc-muted);opacity:.85}
 .dc-input:focus-visible{outline:2px solid var(--dc-brand);outline-offset:0;border-color:var(--dc-brand)}
 .dc-textarea{min-height:120px;resize:vertical}
 .dc-select{position:relative;display:inline-flex;align-items:center;min-width:0}
-.dc-select select{appearance:none;width:100%;border:1px solid var(--dc-line-strong);background:var(--dc-surface);color:var(--dc-text);border-radius:9px;padding:7px 34px 7px 11px;min-height:40px;font-size:var(--dc-fs-sm);cursor:pointer}
+.dc-select select{appearance:none;width:100%;border:1px solid var(--dc-line-strong);background:var(--dc-surface);color:var(--dc-text);border-radius:9px;padding:7px 34px 7px 11px;min-height:40px;font-size:max(1rem,1em);cursor:pointer}
 .dc-select .dc-icon{position:absolute;right:11px;pointer-events:none;color:var(--dc-muted)}
 .dc-search{position:relative;display:flex;align-items:center;min-width:0}
 .dc-search .dc-icon{position:absolute;left:12px;color:var(--dc-muted);pointer-events:none}
-.dc-search input{width:100%;border:1px solid var(--dc-line-strong);background:var(--dc-surface);color:var(--dc-text);border-radius:11px;padding:10px 12px 10px 40px;min-height:44px;font-size:var(--dc-fs-md)}
+.dc-search input{width:100%;border:1px solid var(--dc-line-strong);background:var(--dc-surface);color:var(--dc-text);border-radius:11px;padding:10px 12px 10px 40px;min-height:44px;font-size:max(1rem,1em)}
 .dc-search input:focus-visible{outline:2px solid var(--dc-brand);outline-offset:0;border-color:var(--dc-brand)}
 .dc-switch{display:inline-flex;align-items:center;gap:9px;cursor:pointer;font-size:var(--dc-fs-sm);font-weight:600;color:var(--dc-text);min-height:36px;position:relative}
 .dc-switch input{position:absolute;opacity:0;width:1px;height:1px}
@@ -1799,16 +1836,25 @@ var CORE_CSS = `
 .dc-you .dc-select,.dc-you select{width:100%}
 
 @media (prefers-reduced-motion:reduce){.dc-root *,.dc-root *::before,.dc-root *::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
-@media (forced-colors:active){.dc-chip,.dc-btn,.dc-panel,.dc-run{border:1px solid CanvasText}.dc-nav a[aria-current=page]::after,.dc-subnav-a[aria-current=page]::after{border-color:Highlight}}
+@media (forced-colors:active){.dc-chip,.dc-btn,.dc-panel,.dc-run{border:1px solid CanvasText}.dc-nav a[aria-current=page]::after,.dc-subnav-a[aria-current=page]::after{border-color:Highlight}
+ /* The switch is drawn with backgrounds only, which forced colors remove: draw it in system colors instead. */
+ .dc-switch-t{forced-color-adjust:none;background:Canvas;border:1px solid CanvasText}
+ .dc-switch-t::after{top:2px;left:2px;background:CanvasText;box-shadow:none}
+ .dc-switch input:checked+.dc-switch-t{background:Highlight;border-color:Highlight}
+ .dc-switch input:checked+.dc-switch-t::after{background:HighlightText}
+ .dc-switch input:focus-visible+.dc-switch-t{outline-color:Highlight}
+ .dc-switch input:disabled+.dc-switch-t{border-color:GrayText}
+ .dc-switch input:disabled+.dc-switch-t::after{background:GrayText}}
 
 /* --- responsive shell --- */
-@media (max-width:1279px){.dc-brand-t span{display:none}.dc-me-t{display:none}.dc-me-b{padding:3px;max-width:none}}
-@media (max-width:1080px){.dc-nav a{padding:0 10px}.dc-nav a .dc-nav-l{display:none}.dc-nav a[aria-current=page] .dc-nav-l{display:inline}}
-@media (max-width:1023px){
- .dc-asst{position:fixed;right:0;top:0;bottom:0;max-height:none;align-self:stretch;z-index:60;width:min(420px,100%);box-shadow:var(--dc-shadow-lg)}
- .dc-asst-scrim{display:block;position:fixed;inset:0;z-index:55;background:#0006;border:0;padding:0}
- .dc-grid2{grid-template-columns:minmax(0,1fr)}
-}
+/* The app sits beside the host's sidebar, so the window is wider than the app. The header and the page area answer
+   to their own width (container queries), not the window's. A dc-main breakpoint is the old window breakpoint less
+   the page padding, so an app that fills the window looks as before. Phone rules (640px) stay on the window. */
+@container dc-head (max-width:1279px){.dc-brand-t span{display:none}.dc-me-t{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.dc-me-b{padding:3px;max-width:none}}
+/* Icon-only links keep their names: the label leaves the screen, not the accessibility tree. */
+@container dc-head (max-width:1080px){.dc-nav a{padding:0 10px}.dc-nav a .dc-nav-l{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .dc-nav a[aria-current=page] .dc-nav-l{position:static;width:auto;height:auto;overflow:visible;clip-path:none}}
+@container dc-main (max-width:978px){.dc-grid2{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:640px){
  .dc-nav{display:none}
  .dc-top{display:contents}
@@ -1820,13 +1866,19 @@ var CORE_CSS = `
  .dc-bottom>*{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;min-width:44px;border:0;background:none;color:var(--dc-muted);font-size:.6875rem;font-weight:600;text-decoration:none;border-radius:10px;cursor:pointer;padding:4px 2px}
  .dc-bottom>[aria-current=page],.dc-bottom>[aria-expanded=true],.dc-bottom>.is-here{color:var(--dc-brand)}
  .dc-bottom .dc-bottom-ask{color:var(--dc-ai)}
- .dc-sheet-bg{display:block;position:fixed;inset:0;z-index:31;background:#0005;border:0;padding:0}
- .dc-sheet{display:flex;flex-direction:column;gap:2px;position:fixed;left:8px;right:8px;bottom:calc(66px + env(safe-area-inset-bottom,0px));z-index:32;background:var(--dc-raised);border:1px solid var(--dc-line);border-radius:16px;padding:8px;box-shadow:var(--dc-shadow-lg);max-height:70vh;overflow:auto}
+ .dc-sheet:popover-open{display:flex;flex-direction:column;gap:2px;position:fixed;inset:auto 8px calc(66px + env(safe-area-inset-bottom,0px)) 8px;margin:0;width:auto;height:auto;color:var(--dc-body);background:var(--dc-raised);border:1px solid var(--dc-line);border-radius:16px;padding:8px;box-shadow:var(--dc-shadow-lg);max-height:70vh;overflow:auto}
+ .dc-sheet::backdrop{background:#0005}
  .dc-you-head{display:none!important}
  .dc-main{padding-bottom:24px;gap:16px}
  .dc-panel{padding:14px;border-radius:12px}
  .dc-h1{font-size:1.375rem}
  .dc-btn{min-height:44px}.dc-btn-sm{min-height:40px}.dc-seg-b{min-height:40px}
+}
+/* Touch screens get 44px targets at any width. A container cannot know the pointer, so this stays a media query. */
+@media (pointer:coarse){
+ .dc-btn,.dc-btn-sm,.dc-seg-b,.dc-seg-sm .dc-seg-b,.dc-preset,.dc-menu-i,.dc-switch,.dc-input,.dc-select select{min-height:44px}
+ .dc-btn-icon,.dc-btn-icon.dc-btn-sm{min-width:44px}
+ .dc-nav a{min-width:44px;justify-content:center}
 }
 `;
 // src/fonts.ts
@@ -3109,16 +3161,6 @@ var SIDE = {
 		ask: "Cancel this visit?"
 	}]
 };
-function useMedia$1(q) {
-	const [m, setM] = useState(() => window.matchMedia(q).matches);
-	useEffect(() => {
-		const mq = window.matchMedia(q);
-		const f = () => setM(mq.matches);
-		mq.addEventListener("change", f);
-		return () => mq.removeEventListener("change", f);
-	}, [q]);
-	return m;
-}
 function Schedule() {
 	const { api, practice, people } = useApp();
 	const [day, setDay] = useDayRoute("schedule", practice.today);
@@ -3221,7 +3263,9 @@ function Schedule() {
 }
 function DayView({ day, visits, sel, setSel, reload }) {
 	const { practice, people } = useApp();
-	const narrow = useMedia$1("(max-width: 1023px)");
+	const box = useRef(null);
+	const w = useWidth(box);
+	const narrow = w > 0 && w <= 978;
 	const hours = practice.practice.hours;
 	const open = hm(hours?.open, 480), close = hm(hours?.close, 1020);
 	const start = Math.floor(Math.min(open, ...visits.map((a) => minOf(a.start))) / 60) * 60;
@@ -3302,6 +3346,7 @@ function DayView({ day, visits, sel, setSel, reload }) {
 		}, a.id);
 	};
 	return /* @__PURE__ */ jsxs("div", {
+		ref: box,
 		className: cx("dc-sch-day", selA && !narrow && "has-sel"),
 		children: [
 			/* @__PURE__ */ jsxs("section", {
@@ -4572,16 +4617,6 @@ function infoOf(d, drafts) {
 	}
 	return m;
 }
-function useMedia(q) {
-	const [on, setOn] = useState(() => typeof matchMedia !== "undefined" && matchMedia(q).matches);
-	useEffect(() => {
-		const mq = matchMedia(q), f = () => setOn(mq.matches);
-		f();
-		mq.addEventListener("change", f);
-		return () => mq.removeEventListener("change", f);
-	}, [q]);
-	return on;
-}
 var QUADS = [
 	{
 		key: "ur",
@@ -4623,7 +4658,9 @@ function TeethSection({ d, pid }) {
 	}))), [ds.data]);
 	const info = useMemo(() => infoOf(d, drafts), [d, drafts]);
 	const [sel, setSel] = useState(null);
-	const narrow = useMedia("(max-width: 640px)");
+	const box = useRef(null);
+	const w = useWidth(box);
+	const narrow = w > 0 && w < 612;
 	const first = useMemo(() => [...info.entries()].sort(([, a], [, b]) => ORDER.indexOf(a.st) - ORDER.indexOf(b.st) || Number(b.ai) - Number(a.ai))[0]?.[0], [info]);
 	const [quad, setQuad] = useState(() => first ? quadOf(first) : "ur");
 	const pick = (u) => {
@@ -4642,6 +4679,7 @@ function TeethSection({ d, pid }) {
 	}
 	return /* @__PURE__ */ jsxs("div", {
 		className: "dc-ch-teeth",
+		ref: box,
 		children: [
 			/* @__PURE__ */ jsx("svg", {
 				className: "dc-odo-defs",
@@ -4782,9 +4820,11 @@ function Odontogram({ info, sel, onSel, rows, hatch, narrow }) {
 	const [focusU, setFocusU] = useState(null);
 	const stop = focusU && all.includes(focusU) ? focusU : sel && all.includes(sel) ? sel : all[0];
 	const onKey = (e) => {
+		if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
 		const u = Number(e.target.dataset.u);
 		if (!u) return;
-		let r = rows.findIndex((x) => x.includes(u)), c = rows[r].indexOf(u);
+		let r = rows.findIndex((x) => x.includes(u)), c = rows[r]?.indexOf(u) ?? -1;
+		if (r < 0) return;
 		if (e.key === "ArrowLeft") c--;
 		else if (e.key === "ArrowRight") c++;
 		else if (e.key === "ArrowUp") r--;
@@ -4792,10 +4832,11 @@ function Odontogram({ info, sel, onSel, rows, hatch, narrow }) {
 		else if (e.key === "Home") c = 0;
 		else if (e.key === "End") c = rows[r].length - 1;
 		else return;
-		e.preventDefault();
-		r = Math.max(0, Math.min(rows.length - 1, r));
-		c = Math.max(0, Math.min(rows[r].length - 1, c));
+		if (r < 0 || r >= rows.length || c < 0) return;
+		c = Math.min(c, rows[r].length - 1);
 		const next = rows[r][c];
+		if (next === u) return;
+		e.preventDefault();
 		setFocusU(next);
 		ref.current?.querySelector(`[data-u="${next}"]`)?.focus();
 	};
@@ -6242,7 +6283,8 @@ function NoteCard({ n, reload }) {
 						onReject: () => act(false),
 						busy,
 						size: "sm",
-						acceptLabel: edit ? "Accept edited note" : "Accept"
+						acceptLabel: edit ? "Accept edited note" : "Accept",
+						about: n.title
 					}), WRITERS.includes(user.role) && (edit ? /* @__PURE__ */ jsx(Button, {
 						size: "sm",
 						variant: "ghost",
@@ -6451,7 +6493,7 @@ var css$6 = teethCss + perioCss + planCss + `
 .dc-ch-facts dd{font-size:var(--dc-fs-sm);font-weight:600;color:var(--dc-text)}
 .dc-ch-facts .is-warn dd{color:var(--dc-warn)}
 .dc-ch-alerts{grid-area:alerts;display:flex;flex-wrap:wrap;gap:6px;border-top:1px solid var(--dc-line);padding-top:12px}
-.dc-ch-alerts .dc-chip{font-size:var(--dc-fs-sm);padding-block:3px}
+.dc-ch-alerts .dc-chip{font-size:var(--dc-fs-sm);padding-block:3px;white-space:normal;text-align:left}
 @container dcch (max-width:860px){
  .dc-ch-banner{grid-template-columns:minmax(0,1fr);grid-template-areas:"id" "alerts" "facts"}
  .dc-ch-alerts{border-top:0;padding-top:0}
@@ -6466,7 +6508,7 @@ var css$6 = teethCss + perioCss + planCss + `
 .dc-ch-nav .dc-subnav-a{color:var(--dc-muted)}
 .dc-ch-nav .dc-subnav-a:hover,.dc-ch-nav .dc-subnav-a[aria-current=page]{color:var(--dc-text)}
 .dc-ch-nav .dc-subnav-a[aria-current=page] .dc-icon{color:var(--dc-brand)}
-@media (max-width:420px){
+@container dcch (max-width:396px){
  .dc-ch-nav .dc-subnav-row{gap:0}
  .dc-ch-nav .dc-subnav-a{padding:10px 7px 12px;font-size:var(--dc-fs-xs);gap:4px}
  .dc-ch-nav .dc-subnav-a .dc-icon{display:none}
@@ -7447,6 +7489,7 @@ function FindingRow({ f, n, busy, decide, people }) {
 				presets: REASONS,
 				size: "sm",
 				busy,
+				about: `finding ${n}${f.tooth ? `, tooth ${toothLabel(f)}` : ""}`,
 				onAccept: () => decide(f, true),
 				onReject: (r) => decide(f, false, r)
 			}) : /* @__PURE__ */ jsxs("div", {
@@ -7471,11 +7514,12 @@ var css$5 = partsCss + `
 .dc-img-page{gap:16px}
 .dc-img-page a.dc-btn-secondary,.dc-img-page a.dc-btn-secondary:hover{color:var(--dc-text)}
 .dc-img-alerts{display:flex;flex-wrap:wrap;gap:6px}
+.dc-img-alerts .dc-chip{white-space:normal;text-align:left}
 .dc-img-step{display:flex;gap:6px}
 .dc-img-step [aria-disabled=true]{opacity:.45;pointer-events:none}
 .dc-img-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start}
-@media (min-width:1100px){.dc-img-layout{grid-template-columns:minmax(0,1fr) 360px}}
-@media (min-width:1100px) and (max-width:1499px){.dc-asst-on .dc-img-layout{grid-template-columns:minmax(0,1fr)}}
+/* Findings sit beside the image once the image keeps about 670px: a 1100px window, Ask Kiro closed. */
+@container dc-main (min-width:1051px){.dc-img-layout{grid-template-columns:minmax(0,1fr) 360px}}
 .dc-img-main{display:flex;flex-direction:column;gap:10px;min-width:0}
 .dc-img-tools{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:8px;border:1px solid var(--dc-line);border-radius:var(--dc-r-lg);background:var(--dc-surface)}
 .dc-img-tgroup{display:flex;gap:6px;align-items:center}
@@ -7556,7 +7600,8 @@ var css$5 = partsCss + `
  .dc-img-tbtn .dc-btn-l{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
  .dc-img-tbtn{min-width:40px;justify-content:center;padding-inline:9px}
 }
-@media (max-width:899px){.dc-img-stage.is-compare{grid-template-columns:minmax(0,1fr)}}
+@container dc-main (max-width:860px){.dc-img-stage.is-compare{grid-template-columns:minmax(0,1fr)}}
+@media (pointer:coarse){.dc-img-range,.dc-img-rej summary,.dc-img-hist summary,.dc-img-hbtn{min-height:44px}}
 `;
 // src/claims.tsx
 var ST = {
@@ -8226,7 +8271,7 @@ var css$4 = `
 .dc-clm-md :where(table){display:block;max-width:100%;overflow-x:auto}
 .dc-clm-wait{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 12px;border-radius:var(--dc-r-md);background:var(--dc-warn-bg);border:1px solid var(--dc-warn-line)}
 .dc-clm-wait .dc-wait{color:var(--dc-text)}
-@media (max-width:1023px){
+@container dc-main (max-width:978px){
  .dc-clm{grid-template-columns:minmax(0,1fr)}
  .dc-clm.has-detail :is(.dc-clm-side,.dc-clm-bar){display:none}
  .dc-clm:not(.has-detail) .dc-clm-main{display:none}
@@ -10412,6 +10457,7 @@ var ALL_CSS = FONT_CSS + CORE_CSS + css$10 + css$9 + css$8 + css$7 + css$6 + css
 .dc-debug-io-c{display:flex;flex-direction:column;gap:6px;min-width:0}
 .dc-debug-pre{margin:0;padding:12px;border-radius:var(--dc-r-md);background:var(--dc-sunk);border:1px solid var(--dc-line);font-family:var(--dc-num);font-size:var(--dc-fs-xs);line-height:1.55;max-height:360px;overflow:auto}
 `;
+var html = (a) => a;
 var NAV = [
 	{
 		key: "today",
@@ -10723,35 +10769,105 @@ function DentalPage() {
 		route.screen,
 		setFocus
 	]);
+	const sheetRef = useRef(null);
+	const closeMore = useCallback(() => {
+		const el = sheetRef.current;
+		if (el?.matches(":popover-open")) el.hidePopover();
+	}, []);
 	const go = useCallback((h) => {
 		window.location.hash = h;
-		setMore(false);
-	}, []);
+		closeMore();
+	}, [closeMore]);
 	const pickUser = (id) => {
 		setUserId(id);
 		localStorage.setItem("dc-user", id);
 	};
 	const dark = theme.mode === "dark";
 	const askBtn = useRef(null);
+	const bottomAsk = useRef(null);
 	const asstRef = useRef(null);
+	const opener = useRef(null);
 	const openAsk = useCallback(() => {
+		const a = document.activeElement;
+		opener.current = a instanceof HTMLElement && a !== document.body ? a : null;
 		setAsst(true);
-		setMore(false);
-		requestAnimationFrame(() => asstRef.current?.querySelector("input, textarea")?.focus());
-	}, []);
-	const closeAsk = () => {
+		closeMore();
+		requestAnimationFrame(() => {
+			const a = asstRef.current;
+			(a?.querySelector("input:not(:disabled), textarea:not(:disabled)") ?? a?.querySelector("button"))?.focus();
+		});
+	}, [closeMore]);
+	const closeAsk = useCallback(() => {
 		setAsst(false);
-		askBtn.current?.focus();
-	};
+		requestAnimationFrame(() => [
+			opener.current,
+			askBtn.current,
+			bottomAsk.current
+		].find((b) => b?.isConnected && b.getClientRects().length > 0)?.focus());
+	}, []);
 	const navKey = navKeyOf(route.screen);
 	const topRef = useRef(null);
 	const rootRef = useRef(null);
-	useEffect(() => {
+	const [overlay, setOverlay] = useState(false);
+	useLayoutEffect(() => {
 		const el = topRef.current, root = rootRef.current;
-		if (!el || !root || typeof ResizeObserver === "undefined") return;
-		const ro = new ResizeObserver(() => root.style.setProperty("--dc-top-h", `${Math.round(el.getBoundingClientRect().height)}px`));
+		if (!el || !root) return;
+		const read = () => {
+			root.style.setProperty("--dc-top-h", `${Math.round(el.getBoundingClientRect().height)}px`);
+			setOverlay(root.getBoundingClientRect().width < 1024);
+		};
+		read();
+		if (typeof ResizeObserver === "undefined") return;
+		const ro = new ResizeObserver(read);
 		ro.observe(el);
+		ro.observe(root);
 		return () => ro.disconnect();
+	}, [!!ready]);
+	const modal = asst && overlay;
+	useLayoutEffect(() => {
+		const root = rootRef.current, el = asstRef.current;
+		if (!root || !el) return;
+		if (modal && !el.matches(":popover-open")) el.showPopover();
+		if (!modal) {
+			if (el.matches(":popover-open")) el.hidePopover();
+			return;
+		}
+		const rest = [...root.querySelectorAll(":scope > :not(.dc-body, style, [aria-live]), :scope > .dc-body > :not(.dc-asst)")];
+		rest.forEach((x) => {
+			x.inert = true;
+		});
+		const key = (e) => {
+			if (e.key === "Escape" && !e.defaultPrevented) {
+				e.preventDefault();
+				closeAsk();
+			}
+		};
+		let out = false;
+		const down = (e) => {
+			out = !el.contains(e.target);
+		};
+		const up = (e) => {
+			if (out && !el.contains(e.target)) closeAsk();
+			out = false;
+		};
+		document.addEventListener("keydown", key);
+		document.addEventListener("pointerdown", down);
+		document.addEventListener("pointerup", up);
+		return () => {
+			rest.forEach((x) => {
+				x.inert = false;
+			});
+			document.removeEventListener("keydown", key);
+			document.removeEventListener("pointerdown", down);
+			document.removeEventListener("pointerup", up);
+		};
+	}, [modal, closeAsk]);
+	useEffect(() => {
+		const el = sheetRef.current;
+		if (!el) return;
+		const f = (e) => setMore(e.newState === "open");
+		el.addEventListener("toggle", f);
+		return () => el.removeEventListener("toggle", f);
 	}, [!!ready]);
 	if (!ready) return /* @__PURE__ */ jsxs("div", {
 		ref: rootRef,
@@ -10820,7 +10936,7 @@ function DentalPage() {
 		value: ctx,
 		children: /* @__PURE__ */ jsxs("div", {
 			ref: rootRef,
-			className: cx("dc-root", dark && "dc-dark", asst && "dc-asst-on"),
+			className: cx("dc-root", dark && "dc-dark"),
 			children: [
 				/* @__PURE__ */ jsx("style", { children: ALL_CSS }),
 				/* @__PURE__ */ jsxs("div", {
@@ -10900,45 +11016,40 @@ function DentalPage() {
 				}),
 				/* @__PURE__ */ jsxs("div", {
 					className: "dc-body",
-					children: [
-						/* @__PURE__ */ jsx("main", {
-							className: "dc-main",
-							id: "dc-main",
-							children: /* @__PURE__ */ jsx(Screen, { r: route })
-						}),
-						asst && /* @__PURE__ */ jsx("button", {
-							type: "button",
-							className: "dc-asst-scrim",
-							"aria-label": "Close Ask Kiro",
-							tabIndex: -1,
-							onClick: closeAsk
-						}),
-						/* @__PURE__ */ jsxs("aside", {
-							ref: asstRef,
-							id: "dc-asst",
-							className: cx("dc-asst", asst && "open"),
-							"aria-label": "Ask Kiro",
-							onKeyDown: asstKey,
-							children: [/* @__PURE__ */ jsxs("div", {
-								className: "dc-asst-h",
-								children: [/* @__PURE__ */ jsxs("h2", {
-									className: "dc-h2",
-									children: [/* @__PURE__ */ jsx(Icon, {
-										name: "sparkle",
-										size: 18
-									}), "Ask Kiro"]
-								}), /* @__PURE__ */ jsx(IconButton, {
-									icon: "x",
-									label: "Close Ask Kiro",
-									size: "sm",
-									onClick: closeAsk
-								})]
-							}), /* @__PURE__ */ jsx("div", {
-								className: "dc-asst-b",
-								children: /* @__PURE__ */ jsx(AskKiro, { screen: route.screen })
+					children: [/* @__PURE__ */ jsx("main", {
+						className: "dc-main",
+						id: "dc-main",
+						children: /* @__PURE__ */ jsx(Screen, { r: route })
+					}), /* @__PURE__ */ jsxs("aside", {
+						ref: asstRef,
+						id: "dc-asst",
+						className: cx("dc-asst", asst && "open"),
+						"aria-label": "Ask Kiro",
+						onKeyDown: asstKey,
+						...html(overlay ? {
+							popover: "manual",
+							role: "dialog",
+							"aria-modal": asst ? "true" : void 0
+						} : {}),
+						children: [/* @__PURE__ */ jsxs("div", {
+							className: "dc-asst-h",
+							children: [/* @__PURE__ */ jsxs("h2", {
+								className: "dc-h2",
+								children: [/* @__PURE__ */ jsx(Icon, {
+									name: "sparkle",
+									size: 18
+								}), "Ask Kiro"]
+							}), /* @__PURE__ */ jsx(IconButton, {
+								icon: "x",
+								label: "Close Ask Kiro",
+								size: "sm",
+								onClick: closeAsk
 							})]
-						})
-					]
+						}), /* @__PURE__ */ jsx("div", {
+							className: "dc-asst-b",
+							children: /* @__PURE__ */ jsx(AskKiro, { screen: route.screen })
+						})]
+					})]
 				}),
 				/* @__PURE__ */ jsxs("footer", {
 					className: "dc-foot",
@@ -10976,7 +11087,7 @@ function DentalPage() {
 						BAR.map((x) => /* @__PURE__ */ jsxs("a", {
 							href: `#/${x.key}`,
 							"aria-current": navKey === x.key ? "page" : void 0,
-							onClick: () => setMore(false),
+							onClick: closeMore,
 							children: [/* @__PURE__ */ jsx(Icon, {
 								name: x.icon,
 								size: 20
@@ -10986,7 +11097,7 @@ function DentalPage() {
 							type: "button",
 							"aria-expanded": more,
 							"aria-controls": "dc-sheet",
-							onClick: () => setMore(!more),
+							...html({ popovertarget: "dc-sheet" }),
 							className: cx(MORE.some((x) => x.key === navKey) && "is-here"),
 							children: [/* @__PURE__ */ jsxs("span", {
 								className: "dc-bottom-i",
@@ -11000,6 +11111,7 @@ function DentalPage() {
 							}), /* @__PURE__ */ jsx("span", { children: "More" })]
 						}),
 						/* @__PURE__ */ jsxs("button", {
+							ref: bottomAsk,
 							type: "button",
 							className: "dc-bottom-ask",
 							onClick: openAsk,
@@ -11010,20 +11122,13 @@ function DentalPage() {
 						})
 					]
 				}),
-				more && /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsx("button", {
-					type: "button",
-					className: "dc-sheet-bg",
-					"aria-label": "Close menu",
-					tabIndex: -1,
-					onClick: () => setMore(false)
-				}), /* @__PURE__ */ jsxs("div", {
+				/* @__PURE__ */ jsxs("div", {
+					ref: sheetRef,
 					className: "dc-sheet",
 					id: "dc-sheet",
 					role: "group",
 					"aria-label": "More screens",
-					onKeyDown: (e) => {
-						if (e.key === "Escape") setMore(false);
-					},
+					...html({ popover: "auto" }),
 					children: [
 						MORE.map((x) => {
 							const c = countOf(x.count);
@@ -11031,7 +11136,7 @@ function DentalPage() {
 								href: `#/${x.key}`,
 								className: "dc-menu-i",
 								"aria-current": navKey === x.key ? "page" : void 0,
-								onClick: () => setMore(false),
+								onClick: closeMore,
 								children: [
 									/* @__PURE__ */ jsx(Icon, {
 										name: x.icon,
@@ -11045,7 +11150,7 @@ function DentalPage() {
 								]
 							}, x.key);
 						}),
-						/* @__PURE__ */ jsx("div", { className: "dc-menu-sep" }),
+						/* @__PURE__ */ jsx("hr", { className: "dc-menu-sep" }),
 						/* @__PURE__ */ jsxs("label", {
 							className: "dc-field dc-you dc-you-sheet",
 							children: [/* @__PURE__ */ jsx("span", {
@@ -11075,10 +11180,10 @@ function DentalPage() {
 						}),
 						/* @__PURE__ */ jsx("span", {
 							className: "dc-demo-roles",
-							children: "Demo roles, not access control"
+							children: DEMO_ROLES
 						})
 					]
-				})] }),
+				}),
 				/* @__PURE__ */ jsx("div", {
 					className: "dc-sr",
 					"aria-live": "polite",

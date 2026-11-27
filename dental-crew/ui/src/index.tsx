@@ -1,6 +1,6 @@
 // Dental Crew UI 0.5: app shell (demo strip, header with screen links, Ask Kiro drawer, phone bar), hash router
 // and the app-level run store. Screens live in their own modules; each exports its component(s) and a css string.
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent as RKeyboardEvent } from 'react'
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as RKeyboardEvent } from 'react'
 import { useAppApi, useAppInfo, useNavBadge, useNotify, useTheme } from '@kirocrew/app-sdk'
 import { flag, makeClient, realRaw, realTransport, toApiError, ApiError, type Client } from './api'
 import { mockRaw, mockTransport } from './mock'
@@ -23,6 +23,8 @@ import { DebugView, css as debugCss } from './debug'
 import type * as T from './types'
 
 const ALL_CSS = FONT_CSS + CORE_CSS + askCss + todayCss + scheduleCss + patientsCss + chartCss + imagingCss + claimsCss + messagesCss + halloweenCss + aboutCss + debugCss
+// React 18 does not know popover and popovertarget; spread them through as plain lowercase attributes.
+const html = (a: Record<string, string | undefined>) => a as object
 
 interface NavItem { key: string; label: string; icon: IconName; count?: keyof Counts; href?: string }
 const NAV: NavItem[] = [
@@ -176,26 +178,76 @@ export default function DentalPage() {
   const patientScreen = route.screen === 'chart' || ((route.screen === 'imaging' || route.screen === 'plans') && !!route.id)
   useEffect(() => { if (!patientScreen) setFocus({ patient_id: null, image_id: null }) }, [patientScreen, route.screen, setFocus])
 
-  const go = useCallback((h: string) => { window.location.hash = h; setMore(false) }, [])
+  // The phone's More sheet is a popover: the browser closes it on Escape or a tap outside and gives focus back to More.
+  const sheetRef = useRef<HTMLDivElement>(null)
+  const closeMore = useCallback(() => { const el = sheetRef.current; if (el?.matches(':popover-open')) el.hidePopover() }, [])
+  const go = useCallback((h: string) => { window.location.hash = h; closeMore() }, [closeMore])
   const pickUser = (id: string) => { setUserId(id); localStorage.setItem('dc-user', id) }
   const dark = theme.mode === 'dark'
   const askBtn = useRef<HTMLButtonElement | null>(null)
+  const bottomAsk = useRef<HTMLButtonElement>(null)
   const asstRef = useRef<HTMLElement>(null)
+  const opener = useRef<HTMLElement | null>(null)
   const openAsk = useCallback(() => {
-    setAsst(true); setMore(false)
-    requestAnimationFrame(() => asstRef.current?.querySelector<HTMLElement>('input, textarea')?.focus())
+    const a = document.activeElement
+    opener.current = a instanceof HTMLElement && a !== document.body ? a : null
+    setAsst(true); closeMore()
+    // Into the question box; on screens with no patient there is none, so the Close button (focus stays inside).
+    requestAnimationFrame(() => { const a = asstRef.current; (a?.querySelector<HTMLElement>('input:not(:disabled), textarea:not(:disabled)') ?? a?.querySelector<HTMLElement>('button'))?.focus() })
+  }, [closeMore])
+  // Focus goes back to the button that opened the drawer, else to the Ask button on screen (the header one is hidden
+  // on phones). One frame later, once the page is no longer inert.
+  const closeAsk = useCallback(() => {
+    setAsst(false)
+    requestAnimationFrame(() => [opener.current, askBtn.current, bottomAsk.current].find(b => b?.isConnected && b.getClientRects().length > 0)?.focus())
   }, [])
-  const closeAsk = () => { setAsst(false); askBtn.current?.focus() }
   const navKey = navKeyOf(route.screen)
 
-  // The demo strip and header stick together; the drawer sits below them, so it needs their height.
+  // The demo strip and header stick together; the drawer sits below them, so it needs their height. The drawer docks
+  // beside the page only when the app itself (not the window: the host's sidebar takes part of it) is 1024px wide.
   const topRef = useRef<HTMLDivElement>(null)
   const rootRef = useRef<HTMLDivElement>(null)
-  useEffect(() => {
+  const [overlay, setOverlay] = useState(false)
+  useLayoutEffect(() => {
     const el = topRef.current, root = rootRef.current
-    if (!el || !root || typeof ResizeObserver === 'undefined') return
-    const ro = new ResizeObserver(() => root.style.setProperty('--dc-top-h', `${Math.round(el.getBoundingClientRect().height)}px`))
-    ro.observe(el); return () => ro.disconnect()
+    if (!el || !root) return
+    const read = () => {
+      root.style.setProperty('--dc-top-h', `${Math.round(el.getBoundingClientRect().height)}px`)
+      setOverlay(root.getBoundingClientRect().width < 1024)
+    }
+    read()
+    if (typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(read)
+    ro.observe(el); ro.observe(root); return () => ro.disconnect()
+  }, [!!ready])
+
+  // Narrow app: the drawer is a modal pop-up. popover="manual" lifts it to the top layer; a popover is not modal, so
+  // the rest of the app turns inert (all but the announcer, or its messages would go unheard) and Escape closes it.
+  const modal = asst && overlay
+  useLayoutEffect(() => {
+    const root = rootRef.current, el = asstRef.current
+    if (!root || !el) return
+    if (modal && !el.matches(':popover-open')) el.showPopover()
+    if (!modal) { if (el.matches(':popover-open')) el.hidePopover(); return }
+    const rest = [...root.querySelectorAll<HTMLElement>(':scope > :not(.dc-body, style, [aria-live]), :scope > .dc-body > :not(.dc-asst)')]
+    rest.forEach(x => { x.inert = true })
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); closeAsk() } }
+    // A tap on the dimmed page closes it too. A popover's ::backdrop lets taps through and the page under it is
+    // inert, so the tap lands outside the drawer: a press that starts and ends outside it.
+    let out = false
+    const down = (e: PointerEvent) => { out = !el.contains(e.target as Node) }
+    const up = (e: PointerEvent) => { if (out && !el.contains(e.target as Node)) closeAsk(); out = false }
+    document.addEventListener('keydown', key); document.addEventListener('pointerdown', down); document.addEventListener('pointerup', up)
+    return () => {
+      rest.forEach(x => { x.inert = false })
+      document.removeEventListener('keydown', key); document.removeEventListener('pointerdown', down); document.removeEventListener('pointerup', up)
+    }
+  }, [modal, closeAsk])
+  useEffect(() => {
+    const el = sheetRef.current
+    if (!el) return
+    const f = (e: Event) => setMore((e as ToggleEvent).newState === 'open')
+    el.addEventListener('toggle', f); return () => el.removeEventListener('toggle', f)
   }, [!!ready])
 
   if (!ready) return <div ref={rootRef} className={cx('dc-root', dark && 'dc-dark')}><style>{ALL_CSS}</style>
@@ -211,7 +263,7 @@ export default function DentalPage() {
   const asstKey = (e: RKeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); closeAsk() } }
   return (
     <AppCtx.Provider value={ctx}>
-      <div ref={rootRef} className={cx('dc-root', dark && 'dc-dark', asst && 'dc-asst-on')}>
+      <div ref={rootRef} className={cx('dc-root', dark && 'dc-dark')}>
         <style>{ALL_CSS}</style>
         <div className="dc-top" ref={topRef}>
           <DemoStrip booth={route.screen === 'halloween'} />
@@ -238,8 +290,9 @@ export default function DentalPage() {
         </div>}
         <div className="dc-body">
           <main className="dc-main" id="dc-main"><Screen r={route} /></main>
-          {asst && <button type="button" className="dc-asst-scrim" aria-label="Close Ask Kiro" tabIndex={-1} onClick={closeAsk} />}
-          <aside ref={asstRef} id="dc-asst" className={cx('dc-asst', asst && 'open')} aria-label="Ask Kiro" onKeyDown={asstKey}>
+          {/* A dialog only while it covers the page; docked, it is a plain sidebar (no role, no popover). */}
+          <aside ref={asstRef} id="dc-asst" className={cx('dc-asst', asst && 'open')} aria-label="Ask Kiro" onKeyDown={asstKey}
+            {...html(overlay ? { popover: 'manual', role: 'dialog', 'aria-modal': asst ? 'true' : undefined } : {})}>
             <div className="dc-asst-h">
               <h2 className="dc-h2"><Icon name="sparkle" size={18} />Ask Kiro</h2>
               <IconButton icon="x" label="Close Ask Kiro" size="sm" onClick={closeAsk} />
@@ -255,28 +308,25 @@ export default function DentalPage() {
           {ready.mock && <span className="dc-mockchip">Mock data</span>}
         </footer>
         <nav className="dc-bottom" aria-label="Dental screens">
-          {BAR.map(x => <a key={x.key} href={`#/${x.key}`} aria-current={navKey === x.key ? 'page' : undefined} onClick={() => setMore(false)}><Icon name={x.icon} size={20} /><span>{x.label}</span></a>)}
-          <button type="button" aria-expanded={more} aria-controls="dc-sheet" onClick={() => setMore(!more)} className={cx(MORE.some(x => x.key === navKey) && 'is-here')}>
+          {BAR.map(x => <a key={x.key} href={`#/${x.key}`} aria-current={navKey === x.key ? 'page' : undefined} onClick={closeMore}><Icon name={x.icon} size={20} /><span>{x.label}</span></a>)}
+          <button type="button" aria-expanded={more} aria-controls="dc-sheet" {...html({ popovertarget: 'dc-sheet' })} className={cx(MORE.some(x => x.key === navKey) && 'is-here')}>
             <span className="dc-bottom-i"><Icon name="menu" size={20} />{MORE.reduce((s, x) => s + countOf(x.count), 0) > 0 && <span className="dc-bottom-dot" aria-hidden="true" />}</span><span>More</span>
           </button>
-          <button type="button" className="dc-bottom-ask" onClick={openAsk}><Icon name="sparkle" size={20} /><span>Ask Kiro</span></button>
+          <button ref={bottomAsk} type="button" className="dc-bottom-ask" onClick={openAsk}><Icon name="sparkle" size={20} /><span>Ask Kiro</span></button>
         </nav>
-        {more && <>
-          <button type="button" className="dc-sheet-bg" aria-label="Close menu" tabIndex={-1} onClick={() => setMore(false)} />
-          <div className="dc-sheet" id="dc-sheet" role="group" aria-label="More screens" onKeyDown={e => { if (e.key === 'Escape') setMore(false) }}>
-            {MORE.map(x => { const c = countOf(x.count); return (
-              <a key={x.key} href={`#/${x.key}`} className="dc-menu-i" aria-current={navKey === x.key ? 'page' : undefined} onClick={() => setMore(false)}>
-                <Icon name={x.icon} size={19} /><span>{x.label}</span>{c > 0 && <span className="dc-count dc-tone-ai">{c}</span>}
-              </a>) })}
-            <div className="dc-menu-sep" />
-            <label className="dc-field dc-you dc-you-sheet"><span className="dc-field-l">You are</span>
-              <span className="dc-select"><select value={user.id} onChange={e => pickUser(e.target.value)}>
-                {people.length ? people.map(p => <option key={p.id} value={p.id}>{cleanName(p.name)} · {roleLabel(p.role)}</option>) : <option value="">No staff yet</option>}
-              </select><Icon name="down" size={15} /></span>
-            </label>
-            <span className="dc-demo-roles">{DEMO_ROLES}</span>
-          </div>
-        </>}
+        <div ref={sheetRef} className="dc-sheet" id="dc-sheet" role="group" aria-label="More screens" {...html({ popover: 'auto' })}>
+          {MORE.map(x => { const c = countOf(x.count); return (
+            <a key={x.key} href={`#/${x.key}`} className="dc-menu-i" aria-current={navKey === x.key ? 'page' : undefined} onClick={closeMore}>
+              <Icon name={x.icon} size={19} /><span>{x.label}</span>{c > 0 && <span className="dc-count dc-tone-ai">{c}</span>}
+            </a>) })}
+          <hr className="dc-menu-sep" />
+          <label className="dc-field dc-you dc-you-sheet"><span className="dc-field-l">You are</span>
+            <span className="dc-select"><select value={user.id} onChange={e => pickUser(e.target.value)}>
+              {people.length ? people.map(p => <option key={p.id} value={p.id}>{cleanName(p.name)} · {roleLabel(p.role)}</option>) : <option value="">No staff yet</option>}
+            </select><Icon name="down" size={15} /></span>
+          </label>
+          <span className="dc-demo-roles">{DEMO_ROLES}</span>
+        </div>
         <div className="dc-sr" aria-live="polite">{live}</div>
       </div>
     </AppCtx.Provider>

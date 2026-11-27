@@ -5,7 +5,7 @@ import { useEffect, useId, useRef, useState, type CSSProperties, type PointerEve
 import { toApiError } from './api'
 import { Icon } from './icons'
 import { Avatar, Button, IconButton, PageTitle, Panel, Segmented, cx } from './ui'
-import { Empty, ErrorCard, Loading, Shape, addDays, cleanName, errText, fmtDate, fmtLong, fmtTime, nameOf, toneOf, useApp, useLoad } from './shared'
+import { Empty, ErrorCard, Loading, Shape, addDays, cleanName, errText, fmtDate, fmtLong, fmtTime, nameOf, toneOf, useApp, useLoad, useWidth } from './shared'
 import { ApptChip, DayStepper, apptOf, isClosed, kindLabel, nextOpen, useDayRoute } from './today'
 import type * as T from './types'
 
@@ -33,11 +33,6 @@ const SIDE: Record<string, { to: string; label: string; ask: string }[]> = {
   confirmed: [{ to: 'no_show', label: 'No show', ask: 'Mark this visit as a no show?' }, { to: 'cancelled', label: 'Cancel visit', ask: 'Cancel this visit?' }],
 }
 
-function useMedia(q: string) {
-  const [m, setM] = useState(() => window.matchMedia(q).matches)
-  useEffect(() => { const mq = window.matchMedia(q); const f = () => setM(mq.matches); mq.addEventListener('change', f); return () => mq.removeEventListener('change', f) }, [q])
-  return m
-}
 
 export function Schedule() {
   const { api, practice, people } = useApp()
@@ -78,7 +73,10 @@ export function Schedule() {
 
 function DayView({ day, visits, sel, setSel, reload }: { day: string; visits: T.Appointment[]; sel: string | null; setSel: (id: string | null) => void; reload: () => void }) {
   const { practice, people } = useApp()
-  const narrow = useMedia('(max-width: 1023px)')
+  // The visit opens beside the grid only when the day block has room: over 978px, a 1024px window less the padding.
+  const box = useRef<HTMLDivElement>(null)
+  const w = useWidth(box)
+  const narrow = w > 0 && w <= 978
   const hours = (practice.practice as { hours?: { open?: string; close?: string } }).hours
   const open = hm(hours?.open, 8 * 60), close = hm(hours?.close, 17 * 60)
   const start = Math.floor(Math.min(open, ...visits.map(a => minOf(a.start))) / 60) * 60
@@ -110,7 +108,7 @@ function DayView({ day, visits, sel, setSel, reload }: { day: string; visits: T.
     </button>
   }
 
-  return <div className={cx('dc-sch-day', selA && !narrow && 'has-sel')}>
+  return <div ref={box} className={cx('dc-sch-day', selA && !narrow && 'has-sel')}>
     <section className="dc-sch-board" aria-label={`Visits on ${fmtLong(day)}`}>
       {visits.length === 0 && <div className="dc-sch-none"><Empty icon="calendar" title="No visits on this day." sub="Nothing is booked yet." /></div>}
       <div className="dc-sch-grid" style={{ '--dc-sch-cols': chairs.length, '--dc-sch-rows': rows } as CSSProperties}>

@@ -1,6 +1,6 @@
 // Dental Crew 0.5 shared pieces: app context and run store types, labels and formats, state blocks (loading,
 // empty, error), the run flow every AI button uses, and the dentist decision pair.
-import { createContext, useCallback, useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent as RKeyboardEvent, type ReactNode, type RefObject } from 'react'
 import { useNavigate } from '@kirocrew/app-sdk'
 import { ApiError, runIdOf, toApiError, type Client } from './api'
 import { Icon, type IconName } from './icons'
@@ -57,6 +57,22 @@ export function shownRun(store: RunStore, action: T.Action, b: RunTarget): T.Run
 export const AppCtx = createContext<Ctx | null>(null)
 export const useApp = () => useContext(AppCtx)!
 
+// Width of a block, kept current. Code that picks a layout reads the room its block has, not the window: the host's
+// sidebar takes part of the window. Measured before the first paint, so the first frame is already right.
+export function useWidth(ref: RefObject<HTMLElement>): number {
+  const [w, setW] = useState(0)
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const read = () => setW(el.getBoundingClientRect().width)
+    read()
+    if (typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(read)
+    ro.observe(el); return () => ro.disconnect()
+  }, [ref])
+  return w
+}
+
 // Universal first, FDI second: "#19 (FDI 36)". The FDI part is quieter but stays on the same line.
 export function toothLabel(t: T.ToothRef): string {
   if (!t.tooth) return 'General'
@@ -66,13 +82,16 @@ export const Tooth = ({ t }: { t: T.ToothRef }) => !t.tooth ? <span className="d
   : t.tooth_universal ? <span className="dc-tooth">#{t.tooth_universal} <small>(FDI {t.tooth})</small></span>
   : <span className="dc-tooth">FDI {t.tooth}</span>
 
-// Dates and times. Practice clock is America/Los_Angeles (the demo practice); a plain date is read at local noon.
+// Dates and times. Practice clock is America/Los_Angeles (the demo practice).
 const TZ = 'America/Los_Angeles'
-const asDate = (d: string) => new Date(d.length === 10 ? `${d}T12:00:00` : d)
-export const fmtDate = (d: string) => asDate(d).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
+// A bare date (YYYY-MM-DD) is a calendar day, so it is read and shown in UTC and no zone can move it. A timestamp
+// shows in the practice's zone, as fmtTime does, so the day and the time beside it always agree.
+const asDate = (d: string) => new Date(d.length === 10 ? `${d}T12:00:00Z` : d)
+const zoneOf = (d: string) => (d.length === 10 ? 'UTC' : TZ)
+export const fmtDate = (d: string) => asDate(d).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: zoneOf(d) })
 export const fmtTime = (d: string) => new Date(d).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: TZ })
-export const fmtLong = (d: string) => asDate(d).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })
-export const fmtShort = (d: string) => asDate(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+export const fmtLong = (d: string) => asDate(d).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: zoneOf(d) })
+export const fmtShort = (d: string) => asDate(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: zoneOf(d) })
 // "Fri, Nov 20" for a plain date, "Fri, Nov 20 9:14 AM" for a timestamp.
 export const fmtWhen = (d: string | null | undefined) => !d ? '' : d.length === 10 ? fmtDate(d) : `${fmtDate(d)} ${fmtTime(d)}`
 export const addDays = (day: string, n: number) => { const x = new Date(`${day}T12:00:00Z`); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10) }
@@ -368,10 +387,12 @@ export function RunFlow({ action, body, label, sends, disabled, disabledReason, 
 
   if (run) {
     const s = secs(run, now)
+    // The card is not a live region: its seconds tick every second, and a screen reader would read it all again
+    // each time. The state line (role=status) announces each step instead.
     return (
-      <div className="dc-run" aria-live="polite" data-run={run.id} data-state={run.state}>
+      <div className="dc-run" data-run={run.id} data-state={run.state}>
         <div className="dc-run-h">
-          <span className="dc-run-s">{live ? <span className="dc-spin" aria-hidden="true" /> : <Icon name={runIcon(run.state)} size={17} />}{STATE_TEXT[run.state]}</span>
+          <span className="dc-run-s" role="status"><span className="dc-sr">{ACTION_LABEL[action]}: </span>{live ? <span className="dc-spin" aria-hidden="true" /> : <Icon name={runIcon(run.state)} size={17} />}{STATE_TEXT[run.state]}</span>
           <span className="dc-meta dc-num">{s === null ? '' : `${s} s · `}{run.id}</span>
         </div>
         {run.state !== 'failed' && run.state !== 'cancelled' && <RunSteps state={run.state} />}
@@ -400,7 +421,7 @@ export function RunFlow({ action, body, label, sends, disabled, disabledReason, 
   )
   return (
     <div className="dc-run dc-run-confirm" aria-live="polite">
-      <div className="dc-run-h"><span className="dc-run-s"><Icon name="sparkle" size={17} />{label}</span></div>
+      <div className="dc-run-h"><span className="dc-run-s" role="status"><Icon name="sparkle" size={17} />{label}</span></div>
       <div className="dc-notice"><Icon name="info" size={16} /><span>{NOTICE}</span></div>
       <div className="dc-meta">What goes to Kiro:</div>
       <ul className="dc-sends">{sends.length ? sends.map(x => <li key={x}><span className="dc-num">{x}</span></li>) : <li>none</li>}</ul>
@@ -426,9 +447,11 @@ export function cleanPacket(md: string): string {
 
 // Accept/Reject for a person's decision on an AI draft. `who` lists the roles that may decide (dentist only for
 // findings and packets). With `reason`, Reject asks why first: preset chips plus an optional free-text reason.
-export function Decide({ onAccept, onReject, who = ['dentist'], wait = 'Waiting for the dentist', reason, presets, acceptLabel = 'Accept', rejectLabel = 'Reject', size = 'md', busy }: {
+// `about` names the draft when a screen shows several ("finding 2, tooth #19 (FDI 36)"): screen readers then hear
+// "Accept: finding 2, ..." instead of a row of identical "Accept" buttons. The visible text stays first in the name.
+export function Decide({ onAccept, onReject, who = ['dentist'], wait = 'Waiting for the dentist', reason, presets, acceptLabel = 'Accept', rejectLabel = 'Reject', size = 'md', busy, about }: {
   onAccept: () => void; onReject: (reason?: string) => void; who?: string[]; wait?: string; reason?: boolean; presets?: string[]
-  acceptLabel?: string; rejectLabel?: string; size?: 'sm' | 'md'; busy?: boolean
+  acceptLabel?: string; rejectLabel?: string; size?: 'sm' | 'md'; busy?: boolean; about?: string
 }) {
   const { user } = useApp()
   const [rej, setRej] = useState(false)
@@ -437,20 +460,27 @@ export function Decide({ onAccept, onReject, who = ['dentist'], wait = 'Waiting 
   const boxRef = useRef<HTMLInputElement>(null)
   useEffect(() => { if (rej) boxRef.current?.focus() }, [rej])
   if (!who.includes(user.role)) return <span className="dc-wait"><Icon name="clock" size={15} />{wait}</span>
+  const name = (label: string) => (about ? `${label}: ${about}` : undefined)
+  const key = (e: RKeyboardEvent<HTMLInputElement>) => {
+    // Enter or Escape that confirms or cancels an IME word (Japanese, Chinese, Korean) is not for this box.
+    // Safari runs compositionend first, so isComposing is already false there; keyCode 229 still marks it.
+    if (e.nativeEvent.isComposing || e.keyCode === 229) return
+    if (e.key === 'Escape') setRej(false)
+    if (e.key === 'Enter') { e.preventDefault(); onReject(why) }
+  }
   return (
     <div className={cx('dc-decide', rej && 'is-rejecting')}>
       {!rej ? <div className="dc-decide-b">
-        <Button variant="primary" size={size} icon="check" busy={busy} onClick={onAccept}>{acceptLabel}</Button>
-        <Button variant="secondary" size={size} icon="x" busy={busy} onClick={() => reason ? setRej(true) : onReject()}>{rejectLabel}</Button>
+        <Button variant="primary" size={size} icon="check" busy={busy} onClick={onAccept} aria-label={name(acceptLabel)}>{acceptLabel}</Button>
+        <Button variant="secondary" size={size} icon="x" busy={busy} onClick={() => reason ? setRej(true) : onReject()} aria-label={name(rejectLabel)}>{rejectLabel}</Button>
       </div> : <div className="dc-decide-why">
         {presets && presets.length > 0 && <div className="dc-presets" role="group" aria-label="Common reasons">
           {presets.map(p => <button key={p} type="button" className="dc-preset" aria-pressed={why === p} onClick={() => setWhy(why === p ? '' : p)}>{p}</button>)}
         </div>}
-        <label className="dc-sr" htmlFor={rid}>Reason (optional)</label>
-        <TextInput ref={boxRef} id={rid} placeholder="Reason (optional)" value={why} maxLength={500} onChange={e => setWhy(e.target.value)}
-          onKeyDown={e => { if (e.key === 'Escape') setRej(false); if (e.key === 'Enter') onReject(why) }} />
+        <label className="dc-sr" htmlFor={rid}>{about ? `Reason for rejecting ${about} (optional)` : 'Reason (optional)'}</label>
+        <TextInput ref={boxRef} id={rid} placeholder="Reason (optional)" value={why} maxLength={500} onChange={e => setWhy(e.target.value)} onKeyDown={key} />
         <div className="dc-decide-b">
-          <Button variant="danger" size={size} icon="x" busy={busy} onClick={() => onReject(why)}>{rejectLabel}</Button>
+          <Button variant="danger" size={size} icon="x" busy={busy} onClick={() => onReject(why)} aria-label={name(rejectLabel)}>{rejectLabel}</Button>
           <Button variant="ghost" size={size} onClick={() => setRej(false)}>Back</Button>
         </div>
       </div>}
