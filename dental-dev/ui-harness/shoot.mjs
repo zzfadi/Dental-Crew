@@ -238,6 +238,21 @@ const contrast = (fg, bg) => { const L = c => { const v = c.match(/\d+(\.\d+)?/g
   catch (e) { rec('halloween_portrait', false, String(e)) }
   finally { await p.close() }
 }
+// 0.6.1: the dashboard mounts the page in a scrolling flex column (?frame=host). Scrolled to the end, the page box
+// must reach the end of the pane, the footer must come after the screen, and the top bar must still show.
+{ const bad = []
+  for (const [hash, w] of [['today', 1280], ['schedule', 1440], ['patients/P-001', 1024], ['today', 390]]) {
+    const p = await open('mock=1&frame=host', hash, w)
+    const r = await p.evaluate(async () => {
+      const pane = document.querySelector('#main-content'); pane.scrollTop = pane.scrollHeight
+      await new Promise(f => requestAnimationFrame(() => requestAnimationFrame(f)))
+      const box = s => document.querySelector(s).getBoundingClientRect(), pr = pane.getBoundingClientRect(), head = box('.dc-head')
+      return { foot: Math.round(box('.dc-foot').top - box('.dc-body').bottom), fill: Math.round(box('.dc-root').height - pane.scrollHeight), head: head.bottom > pr.top + 4 && head.top < pr.top + 160 }
+    })
+    if (r.foot < -1 || r.fill < -1 || !r.head) bad.push(`${hash}@${w}: footer-body ${r.foot}, page-scroll ${r.fill}, top bar ${r.head ? 'shows' : 'gone'}`)
+    await p.close()
+  }
+  rec('footer_after_content_in_dashboard_frame', bad.length === 0, bad.join(' ')) }
 await v04Checks({ open, text, rec, OUT, results, UI, SCREENS, RUN_WAIT })
 const fails = Object.entries(results.checks).filter(([, v]) => !v.ok).map(([k]) => k)
 results.summary = { checks: Object.keys(results.checks).length, failed: fails, shots: results.shots.length }

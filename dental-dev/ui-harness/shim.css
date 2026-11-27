@@ -1,6 +1,10 @@
 /* Screenshot harness only: neutral look for the stand-in host components. */
 html,body{margin:0;background:#fbfaf7}html.dark,html.dark body{background:#15171a;color-scheme:dark}
 #root{height:100vh}
+/* ?frame=host: the dashboard's page frame. Its main#main-content is "flex flex-col min-h-0 flex-1 overflow-y-auto". */
+.kc-host{height:100vh;display:flex;flex-direction:column}
+.kc-host-bar{flex:none;height:40px;display:flex;align-items:center;padding:0 16px;border-bottom:1px solid #8883;font:600 13px system-ui}
+.kc-host-main{display:flex;flex-direction:column;flex:1;min-height:0;min-width:0;overflow-x:hidden;overflow-y:auto}
 .kc-card{display:block}
 .kc-btn{font:inherit;font-size:13px;border:1px solid var(--dc-border);background:var(--dc-surface);color:var(--dc-text);border-radius:8px;padding:6px 12px;min-height:36px;cursor:pointer;white-space:nowrap}
 .kc-btn:disabled{opacity:.5;cursor:not-allowed}
