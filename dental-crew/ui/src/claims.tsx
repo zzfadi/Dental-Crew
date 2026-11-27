@@ -1,6 +1,6 @@
 // Claims: a status filter and list beside one claim (what it covers, the evidence, the AI packet, the dentist's
 // decision and the status labels). Nothing is sent to a payer; status changes are labels for the demo.
-import { useMemo, useState, type ReactNode } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { MarkdownRenderer } from '@kirocrew/app-sdk/ui'
 import { toApiError } from './api'
 import { Icon, type IconName } from './icons'
@@ -35,9 +35,25 @@ export function ClaimStatus({ s }: { s: string }) {
 const LinkBtn = ({ href, icon, children, size = 'md' }: { href: string; icon?: IconName; children: ReactNode; size?: 'sm' | 'md' }) =>
   <a className={`dc-btn dc-btn-secondary dc-btn-${size}`} href={href}>{icon && <Icon name={icon} size={size === 'sm' ? 15 : 17} />}<span className="dc-btn-l">{children}</span></a>
 
+// One pane or two: read the grid itself, so this follows the CSS below wherever its breakpoint sits.
+function useTwoPanes() {
+  const ref = useRef<HTMLDivElement>(null)
+  const [two, setTwo] = useState(false)
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const read = () => setTwo(getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length > 1)
+    read()
+    if (typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(read); ro.observe(el); return () => ro.disconnect()
+  }, [])
+  return [ref, two] as const
+}
+
 export function Claims({ cid }: { cid: string | null }) {
   const { api } = useApp()
   const [st, setSt] = useState('all')
+  const [panes, wide] = useTwoPanes()
   const s = useLoad(() => api.claims(), [])
   const claims = s.data?.claims ?? []
   const counts = useMemo(() => {
@@ -46,12 +62,14 @@ export function Claims({ cid }: { cid: string | null }) {
     return m
   }, [claims])
   const listed = claims.filter(c => st === 'all' || c.status === st)
-  const open = claims.find(c => c.id === cid) ?? null
+  // With two panes, the first claim in the list shows until one is picked, instead of an empty pane.
+  const shown = cid ?? (wide ? listed[0]?.id ?? null : null)
+  const open = claims.find(c => c.id === shown) ?? null
   const toReview = claims.filter(c => c.packet_state === 'draft').length
   return (
     <div className="dc-stack dc-clm-page">
       <PageTitle eyebrow="Insurance" title="Claims" sub="Paperwork for planned work. No codes, no picking procedures." actions={toReview > 0 ? <span className="dc-chip dc-tone-ai is-dashed"><Icon name="sparkle" size={13} /><span>{toReview} {toReview === 1 ? 'packet' : 'packets'} to review</span></span> : undefined} />
-      <div className={cx('dc-clm', cid && 'has-detail')}>
+      <div ref={panes} className={cx('dc-clm', cid && 'has-detail')}>
         <div className="dc-clm-bar">
           <Segmented label="Claim status" size="sm" className="dc-clm-filter" value={st} onChange={setSt}
             options={FILTERS.map(([k, l]) => ({ key: k, label: l, count: s.data ? counts[k] ?? 0 : undefined }))} />
@@ -61,7 +79,7 @@ export function Claims({ cid }: { cid: string | null }) {
             ? <Empty icon="claim" title="Nothing here." sub={claims.length === 0 ? 'Claims start from a planned item on a patient\'s treatment plan.' : 'No claim has this status.'} />
             : <ul className="dc-clm-list">{listed.map(c => (
               <li key={c.id}>
-                <a className="dc-clm-item" href={`#/claims/${c.id}`} aria-current={cid === c.id ? 'page' : undefined}>
+                <a className="dc-clm-item" href={`#/claims/${c.id}`} aria-current={shown === c.id ? 'page' : undefined}>
                   <span className="dc-clm-item-t"><b>{c.patient_name ?? c.patient_id}</b><ClaimStatus s={c.status} /></span>
                   <span className="dc-clm-item-m"><span className="dc-id">{c.id}</span> · {c.carrier} · {fmtShort(c.updated_on)}</span>
                   {(c.packet_state === 'draft' || typeof c.amount_billed === 'number') && <span className="dc-clm-item-f">
@@ -73,7 +91,7 @@ export function Claims({ cid }: { cid: string | null }) {
           </Loaded>
         </section>
         <div className="dc-clm-main">
-          {cid ? <ClaimDetail key={cid} cid={cid} listed={open} onChange={s.reload} />
+          {shown ? <ClaimDetail key={shown} cid={shown} listed={open} onChange={s.reload} />
             : <div className="dc-panel dc-clm-pick"><Empty icon="claim" title="Pick a claim to see its packet." sub="The packet, the evidence and the dentist's decision show here." /></div>}
         </div>
       </div>
@@ -207,6 +225,7 @@ export const css = `
 .dc-clm-item-t b{color:var(--dc-text);font-size:var(--dc-fs-md)}
 .dc-clm-item-m{font-size:var(--dc-fs-sm);color:var(--dc-muted);overflow-wrap:anywhere}
 .dc-clm-item-f{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between;font-size:var(--dc-fs-sm)}
+.dc-clm-item-f .dc-money{margin-left:auto}
 .dc-clm-main{min-width:0}
 .dc-clm-pick{min-height:240px;justify-content:center}
 .dc-clm-back{display:none;align-items:center;gap:6px;font-weight:600;font-size:var(--dc-fs-sm);text-decoration:none;min-height:40px;align-self:flex-start}

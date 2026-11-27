@@ -238,7 +238,7 @@ function NextDay({ date, setDate }: { date: string; setDate: (d: string) => void
       </ul>}
     <div className="dc-actions">
       <Button size="sm" iconRight="right" onClick={() => setDate(next)}>Open that huddle</Button>
-      <a className="dc-btn dc-btn-ghost dc-btn-sm" href={`#/schedule/${next}`}>Schedule</a>
+      <a className="dc-btn dc-btn-sm" href={`#/schedule/${next}`}><Icon name="calendar" size={15} />Schedule</a>
     </div>
   </Panel>
 }

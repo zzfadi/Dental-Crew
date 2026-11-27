@@ -20,9 +20,11 @@ import { Messages, css as messagesCss } from './messages'
 import { HalloweenCorner, css as halloweenCss } from './halloween'
 import { About, css as aboutCss } from './about'
 import { DebugView, css as debugCss } from './debug'
+import { LookCtx, LookMenu, useLookFrame, useLookPrefs, css as looksCss } from './looks'
 import type * as T from './types'
 
-const ALL_CSS = FONT_CSS + CORE_CSS + askCss + todayCss + scheduleCss + patientsCss + chartCss + imagingCss + claimsCss + messagesCss + halloweenCss + aboutCss + debugCss
+// Looks go last: they restyle the screens above them.
+const ALL_CSS = FONT_CSS + CORE_CSS + askCss + todayCss + scheduleCss + patientsCss + chartCss + imagingCss + claimsCss + messagesCss + halloweenCss + aboutCss + debugCss + looksCss
 // React 18 does not know popover and popovertarget; spread them through as plain lowercase attributes.
 const html = (a: Record<string, string | undefined>) => a as object
 
@@ -59,6 +61,7 @@ const useHash = () => {
 export default function DentalPage() {
   const appApi = useAppApi()
   const theme = useTheme()
+  const looks = useLookPrefs()
   const notifyHost = useNotify()
   const setBadge = useNavBadge()
   const hash = useHash()
@@ -250,7 +253,9 @@ export default function DentalPage() {
     el.addEventListener('toggle', f); return () => el.removeEventListener('toggle', f)
   }, [!!ready])
 
-  if (!ready) return <div ref={rootRef} className={cx('dc-root', dark && 'dc-dark')}><style>{ALL_CSS}</style>
+  const wide = useLookFrame(rootRef, !!ready)
+  const lookAttrs = { 'data-look': looks.look, 'data-layout': looks.layout === 'rail' && wide ? 'rail' : 'top' }
+  if (!ready) return <div ref={rootRef} className={cx('dc-root', dark && 'dc-dark')} {...lookAttrs}><style>{ALL_CSS}</style>
     <div className="dc-top" ref={topRef}><DemoStrip /><header className="dc-head"><div className="dc-head-in"><Brand /></div></header></div>
     <main className="dc-main dc-boot">{boot && 'error' in boot ? <><ErrorCard e={boot.error} retry={() => { setBoot(null); setN(n + 1) }} title={boot.error.code === 'backend_missing' ? 'Dental is not reachable' : undefined} />{boot.error.code === 'backend_missing' && <LibraryButton />}</> : <Loading rows={6} />}</main>
   </div>
@@ -262,8 +267,8 @@ export default function DentalPage() {
   const countOf = (k?: keyof Counts) => (k && counts ? counts[k] : 0)
   const asstKey = (e: RKeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); closeAsk() } }
   return (
-    <AppCtx.Provider value={ctx}>
-      <div ref={rootRef} className={cx('dc-root', dark && 'dc-dark')}>
+    <AppCtx.Provider value={ctx}><LookCtx.Provider value={looks}>
+      <div ref={rootRef} className={cx('dc-root', dark && 'dc-dark')} {...lookAttrs}>
         <style>{ALL_CSS}</style>
         <div className="dc-top" ref={topRef}>
           <DemoStrip booth={route.screen === 'halloween'} />
@@ -329,7 +334,7 @@ export default function DentalPage() {
         </div>
         <div className="dc-sr" aria-live="polite">{live}</div>
       </div>
-    </AppCtx.Provider>
+    </LookCtx.Provider></AppCtx.Provider>
   )
 }
 
@@ -348,7 +353,7 @@ function Brand({ practice }: { practice?: string }) {
   return (
     <a className="dc-brand" href="#/today" aria-label="Dental Crew, Today">
       <span className="dc-brand-mark" aria-hidden="true"><Icon name="tooth" size={18} /></span>
-      <span className="dc-brand-t"><b>Dental Crew</b>{practice && <span>{practice}</span>}</span>
+      <span className="dc-brand-t"><b>Dental Crew</b>{practice && <span>{cleanName(practice)}</span>}</span>
     </a>
   )
 }
@@ -388,6 +393,8 @@ function UserMenu({ user, people, pick }: { user: T.Person; people: T.Person[]; 
           ))}
         </fieldset>
         <p className="dc-menu-note dc-demo-roles">{DEMO_ROLES}. The role only decides which buttons show.</p>
+        <div className="dc-menu-sep" />
+        <LookMenu />
         <div className="dc-menu-sep" />
         <a className="dc-menu-i" href="#/about" onClick={() => setOpen(false)}><Icon name="info" size={17} />About and settings</a>
       </div>}
