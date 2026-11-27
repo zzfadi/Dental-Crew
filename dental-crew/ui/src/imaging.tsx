@@ -55,8 +55,9 @@ export function ImagingHome() {
             : <ul className="dc-img-plist">{shown.map(p => (
               <li key={p.id}><a className="dc-img-prow" href={`#/imaging/${p.id}`}>
                 <Avatar name={p.name} tone={toneOf(people, p.primary_provider_id)} size="sm" />
-                <span className="dc-img-qmain"><b>{p.name}</b><span className="dc-meta"><span className="dc-num">{p.id}</span> · {p.images} {p.images === 1 ? 'image' : 'images'}</span></span>
-                {p.findings_draft > 0 && <Chip tone="ai" dashed>{p.findings_draft} to review</Chip>}
+                <span className="dc-img-qmain"><b>{p.name}</b>
+                  <span className="dc-img-pmeta"><span className="dc-meta"><span className="dc-num">{p.id}</span> · {p.images} {p.images === 1 ? 'image' : 'images'}</span>
+                    {p.findings_draft > 0 && <Chip tone="ai" dashed>{p.findings_draft} to review</Chip>}</span></span>
                 <Icon name="right" size={16} className="dc-img-qgo" />
               </a></li>))}</ul>}
         </Panel>
@@ -409,7 +410,10 @@ export const css = partsCss + `
 .dc-img-follow ul{display:flex;flex-direction:column;gap:4px;padding-left:18px;list-style:disc;font-size:var(--dc-fs-sm)}
 .dc-img-notes{align-self:flex-start}
 .dc-img-queue{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:8px}
-.dc-img-plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:8px}
+.dc-img-plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px}
+.dc-img-pmeta{display:flex;align-items:center;gap:8px;min-width:0}
+.dc-img-pmeta .dc-meta{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dc-img-pmeta .dc-chip{flex:none;margin-left:auto}
 .dc-img-find{max-width:480px}
 .dc-img-home .dc-img-qrow,.dc-img-home .dc-img-prow{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--dc-line);border-radius:var(--dc-r-md);color:inherit;text-decoration:none;min-height:52px;background:var(--dc-surface)}
 .dc-img-home .dc-img-qrow:hover,.dc-img-home .dc-img-prow:hover{background:var(--dc-hover);color:inherit;border-color:var(--dc-line-strong)}

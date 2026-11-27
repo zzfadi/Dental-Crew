@@ -89,13 +89,14 @@ const TZ = 'America/Los_Angeles'
 const asDate = (d: string) => new Date(d.length === 10 ? `${d}T12:00:00Z` : d)
 const zoneOf = (d: string) => (d.length === 10 ? 'UTC' : TZ)
 export const fmtDate = (d: string) => asDate(d).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: zoneOf(d) })
-export const fmtTime = (d: string) => new Date(d).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: TZ })
+// A plain space before AM/PM (browsers put a narrow one there), so the mono font's word-spacing can close it up.
+export const fmtTime = (d: string) => new Date(d).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: TZ }).replace(/\s/g, ' ')
 export const fmtLong = (d: string) => asDate(d).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: zoneOf(d) })
 export const fmtShort = (d: string) => asDate(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: zoneOf(d) })
 // "Fri, Nov 20" for a plain date, "Fri, Nov 20 9:14 AM" for a timestamp.
 export const fmtWhen = (d: string | null | undefined) => !d ? '' : d.length === 10 ? fmtDate(d) : `${fmtDate(d)} ${fmtTime(d)}`
 export const addDays = (day: string, n: number) => { const x = new Date(`${day}T12:00:00Z`); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10) }
-export const money = (n: number) => `$${n.toFixed(2)}`
+export const money = (n: number) => n.toLocaleString('en-US', { style: 'currency', currency: 'USD' })
 export const cleanName = (n: string) => n.replace(' (SYNTHETIC)', '')
 export const nameOf = (people: T.Person[], id: string | null | undefined) => { const p = people.find(x => x.id === id); return p ? cleanName(p.name) : (id ?? '') }
 export const ROLE_LABEL: Record<T.Person['role'], string> = { dentist: 'Dentist', hygienist: 'Hygienist', front_desk: 'Front desk', office_manager: 'Office manager' }

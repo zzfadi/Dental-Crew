@@ -9,6 +9,7 @@ import { toApiError } from './api'
 import { Icon } from './icons'
 import { DEMO_ROLES, FactLine, LibraryButton, Loaded, NOTICE, SUPPORTED_BACKENDS, authorOf, errText, healthNotes, plainPaths, safeHref, useApp, useLoad } from './shared'
 import { Button, PageTitle, Panel, TextInput, cx } from './ui'
+import { LookPanel } from './looks'
 
 // Credits section only; the file table stays in test-data/MANIFEST.md.
 const credits = manifestMd.slice(manifestMd.indexOf('Attribution (CC-BY):'), manifestMd.indexOf('## Not downloaded'))
@@ -84,6 +85,8 @@ export function About() {
         </Panel>
       </div>
 
+      <LookPanel />
+
       <div className="dc-about-row">
         <Panel title="Version and health" icon="refresh" className="dc-about-version">
           <p className="dc-about-p">Dental Crew <span className="dc-num">{version}</span>{info?.update?.available ? <> · version <span className="dc-num">{info.update.latestVersion}</span> is ready in Apps &gt; Library</> : ''}</p>
@@ -137,7 +140,7 @@ export function About() {
 }
 
 export const css = `
-.dc-about{gap:20px;max-width:1180px}
+.dc-about{gap:20px}
 .dc-about-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px;align-items:start}
 .dc-about-p{max-width:72ch;text-wrap:pretty}
 .dc-about-is{display:flex;flex-direction:column;gap:6px;font-size:var(--dc-fs-sm)}
