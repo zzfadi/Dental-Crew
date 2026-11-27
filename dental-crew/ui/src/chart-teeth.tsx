@@ -1,8 +1,8 @@
 // The tooth chart: both arches drawn tooth by tooth (Universal numbers, FDI in each tooth's label), the legend,
 // the picked tooth's details and the patient's conditions, most urgent first. On a phone it shows one quadrant.
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import type { Client } from './api'
-import { AiTag, Empty, Shape, Status, Tooth, fmtDate, toothLabel, useApp, useLoad, viewLabel } from './shared'
+import { AiTag, Empty, Shape, Status, Tooth, fmtDate, toothLabel, useApp, useLoad, useWidth, viewLabel } from './shared'
 import { Icon } from './icons'
 import { Confidence, IconButton, Panel, Segmented, cx } from './ui'
 import type * as T from './types'
@@ -73,16 +73,6 @@ function infoOf(d: PatientData, drafts: Draft[]): Map<number, Info> {
   return m
 }
 
-function useMedia(q: string) {
-  const [on, setOn] = useState(() => typeof matchMedia !== 'undefined' && matchMedia(q).matches)
-  useEffect(() => {
-    const mq = matchMedia(q), f = () => setOn(mq.matches)
-    f(); mq.addEventListener('change', f)
-    return () => mq.removeEventListener('change', f)
-  }, [q])
-  return on
-}
-
 type Q = 'ur' | 'ul' | 'll' | 'lr'
 const QUADS: { key: Q; short: string; long: string; full: string; teeth: number[] }[] = [
   { key: 'ur', short: 'UR', long: 'Upper R', full: 'Upper right, teeth 1 to 8', teeth: UPPER.slice(0, 8) },
@@ -101,7 +91,10 @@ export function TeethSection({ d, pid }: { d: PatientData; pid: string }) {
   const drafts = useMemo<Draft[]>(() => (ds.data ?? []).flatMap(x => x.findings.filter(f => f.state === 'draft').map(f => ({ f, img: x.image }))), [ds.data])
   const info = useMemo(() => infoOf(d, drafts), [d, drafts])
   const [sel, setSel] = useState<number | null>(null)
-  const narrow = useMedia('(max-width: 640px)')
+  // One quadrant at a time once the chart block is phone-sized: under 612px, a 640px window less the page padding.
+  const box = useRef<HTMLDivElement>(null)
+  const w = useWidth(box)
+  const narrow = w > 0 && w < 612
   // On a phone, open the quadrant where the work is.
   const first = useMemo(() => [...info.entries()].sort(([, a], [, b]) => ORDER.indexOf(a.st) - ORDER.indexOf(b.st) || Number(b.ai) - Number(a.ai))[0]?.[0], [info])
   const [quad, setQuad] = useState<Q>(() => (first ? quadOf(first) : 'ur'))
@@ -110,7 +103,7 @@ export function TeethSection({ d, pid }: { d: PatientData; pid: string }) {
   const byImg = new Map<string, { img: T.Img; n: number; g: number }>()
   for (const x of drafts) { const o = byImg.get(x.img.id); byImg.set(x.img.id, { img: x.img, n: (o?.n ?? 0) + 1, g: (o?.g ?? 0) + (uOf(x.f) ? 0 : 1) }) }
   return (
-    <div className="dc-ch-teeth">
+    <div className="dc-ch-teeth" ref={box}>
       <svg className="dc-odo-defs" width="0" height="0" aria-hidden="true" focusable="false">
         <defs><pattern id={hatch} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
           <rect className="dc-odo-hatch-bg" width="6" height="6" /><line className="dc-odo-hatch-l" x1="1.5" y1="0" x2="1.5" y2="6" />
@@ -147,14 +140,20 @@ function Odontogram({ info, sel, onSel, rows, hatch, narrow }: { info: Map<numbe
   const [focusU, setFocusU] = useState<number | null>(null)
   const stop = focusU && all.includes(focusU) ? focusU : sel && all.includes(sel) ? sel : all[0]
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    // Keys with a modifier stay the browser's: its shortcuts and text selection.
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
     const u = Number((e.target as HTMLElement).dataset.u)
     if (!u) return
-    let r = rows.findIndex(x => x.includes(u)), c = rows[r].indexOf(u)
+    let r = rows.findIndex(x => x.includes(u)), c = rows[r]?.indexOf(u) ?? -1
+    if (r < 0) return
     if (e.key === 'ArrowLeft') c--; else if (e.key === 'ArrowRight') c++; else if (e.key === 'ArrowUp') r--; else if (e.key === 'ArrowDown') r++
     else if (e.key === 'Home') c = 0; else if (e.key === 'End') c = rows[r].length - 1; else return
-    e.preventDefault()
-    r = Math.max(0, Math.min(rows.length - 1, r)); c = Math.max(0, Math.min(rows[r].length - 1, c))
+    // At an edge there is no tooth to move to, so the key keeps its default and the page scrolls.
+    if (r < 0 || r >= rows.length || c < 0) return
+    c = Math.min(c, rows[r].length - 1)
     const next = rows[r][c]
+    if (next === u) return
+    e.preventDefault()
     setFocusU(next)
     ref.current?.querySelector<HTMLButtonElement>(`[data-u="${next}"]`)?.focus()
   }

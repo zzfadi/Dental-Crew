@@ -153,7 +153,7 @@ function NoteCard({ n, reload }: { n: T.Note; reload: () => void }) {
           : n.text ? <div className="dc-ch-md"><MarkdownRenderer content={plainPaths(n.text)} readOnlyCode /></div>
           : n.path ? <p className="dc-ch-file"><Icon name="notes" size={15} /><span>File on record:</span><span className="dc-num dc-ch-fname">{base(n.path)}</span></p> : null}
         {draft && <div className="dc-ch-nfoot">
-          <Decide who={WRITERS} wait="Waiting for the dentist or hygienist" onAccept={() => act(true)} onReject={() => act(false)} busy={busy} size="sm" acceptLabel={edit ? 'Accept edited note' : 'Accept'} />
+          <Decide who={WRITERS} wait="Waiting for the dentist or hygienist" onAccept={() => act(true)} onReject={() => act(false)} busy={busy} size="sm" acceptLabel={edit ? 'Accept edited note' : 'Accept'} about={n.title} />
           {WRITERS.includes(user.role) && (edit ? <Button size="sm" variant="ghost" onClick={() => { setEdit(false); setText(n.text ?? '') }}>Undo edits</Button>
             : n.text && <Button size="sm" variant="ghost" icon="edit" onClick={() => setEdit(true)}>Edit first</Button>)}
         </div>}
@@ -228,7 +228,7 @@ export const css = teethCss + perioCss + planCss + `
 .dc-ch-facts dd{font-size:var(--dc-fs-sm);font-weight:600;color:var(--dc-text)}
 .dc-ch-facts .is-warn dd{color:var(--dc-warn)}
 .dc-ch-alerts{grid-area:alerts;display:flex;flex-wrap:wrap;gap:6px;border-top:1px solid var(--dc-line);padding-top:12px}
-.dc-ch-alerts .dc-chip{font-size:var(--dc-fs-sm);padding-block:3px}
+.dc-ch-alerts .dc-chip{font-size:var(--dc-fs-sm);padding-block:3px;white-space:normal;text-align:left}
 @container dcch (max-width:860px){
  .dc-ch-banner{grid-template-columns:minmax(0,1fr);grid-template-areas:"id" "alerts" "facts"}
  .dc-ch-alerts{border-top:0;padding-top:0}
@@ -243,7 +243,7 @@ export const css = teethCss + perioCss + planCss + `
 .dc-ch-nav .dc-subnav-a{color:var(--dc-muted)}
 .dc-ch-nav .dc-subnav-a:hover,.dc-ch-nav .dc-subnav-a[aria-current=page]{color:var(--dc-text)}
 .dc-ch-nav .dc-subnav-a[aria-current=page] .dc-icon{color:var(--dc-brand)}
-@media (max-width:420px){
+@container dcch (max-width:396px){
  .dc-ch-nav .dc-subnav-row{gap:0}
  .dc-ch-nav .dc-subnav-a{padding:10px 7px 12px;font-size:var(--dc-fs-xs);gap:4px}
  .dc-ch-nav .dc-subnav-a .dc-icon{display:none}

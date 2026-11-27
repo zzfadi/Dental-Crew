@@ -250,7 +250,7 @@ export const css = `
 .dc-clm-md :where(table){display:block;max-width:100%;overflow-x:auto}
 .dc-clm-wait{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 12px;border-radius:var(--dc-r-md);background:var(--dc-warn-bg);border:1px solid var(--dc-warn-line)}
 .dc-clm-wait .dc-wait{color:var(--dc-text)}
-@media (max-width:1023px){
+@container dc-main (max-width:978px){
  .dc-clm{grid-template-columns:minmax(0,1fr)}
  .dc-clm.has-detail :is(.dc-clm-side,.dc-clm-bar){display:none}
  .dc-clm:not(.has-detail) .dc-clm-main{display:none}
