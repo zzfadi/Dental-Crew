@@ -2280,7 +2280,7 @@ function Earlier({ run }) {
 		})]
 	});
 }
-var css$11 = `
+var css$13 = `
 .dc-ask{display:flex;flex-direction:column;gap:14px;min-width:0}
 .dc-ask-ctx{display:flex;gap:12px;align-items:center;padding:12px;border:1px solid var(--dc-line);border-radius:var(--dc-r-md);background:var(--dc-sunk)}
 .dc-ask-cb{display:flex;flex-direction:column;gap:1px;min-width:0}
@@ -3021,7 +3021,7 @@ function NextDay({ date, setDate }) {
 		})]
 	});
 }
-var css$10 = `
+var css$12 = `
 .dc-hud{display:flex;flex-direction:column;gap:18px;container:dc-hud/inline-size}
 .dc-hud-step{display:inline-flex;gap:6px;align-items:center}
 .dc-hud-body{display:flex;flex-direction:column;gap:18px;transition:opacity .15s}
@@ -3654,7 +3654,7 @@ function DetailDialog({ id, a, chair, close, reload }) {
 		})
 	});
 }
-var css$9 = `
+var css$11 = `
 .dc-sch-nw{white-space:nowrap}
 .dc-sch{display:flex;flex-direction:column;gap:16px}
 .dc-sch-bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
@@ -4098,7 +4098,7 @@ function PatientPicker({ title, sub, to }) {
 		]
 	});
 }
-var css$8 = `
+var css$10 = `
 .dc-pts{display:flex;flex-direction:column;gap:16px}
 .dc-pts-filters{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
 .dc-pts-q{flex:1 1 18rem;max-width:34rem}
@@ -6484,7 +6484,7 @@ function DraftNote({ d, pid, onDone }) {
 		})] })
 	});
 }
-var css$7 = teethCss + perioCss + planCss + `
+var css$9 = teethCss + perioCss + planCss + `
 .dc-ch{container:dcch/inline-size;display:flex;flex-direction:column;gap:18px;min-width:0}
 .dc-ch-body{min-width:0}
 .dc-ch-banner{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);grid-template-areas:"id facts" "alerts alerts";gap:12px 28px;align-items:center;
@@ -7518,7 +7518,7 @@ function FindingRow({ f, n, busy, decide, people }) {
 		]
 	});
 }
-var css$6 = partsCss + `
+var css$8 = partsCss + `
 .dc-img-page{gap:16px}
 .dc-img-page a.dc-btn-secondary,.dc-img-page a.dc-btn-secondary:hover{color:var(--dc-text)}
 .dc-img-alerts{display:flex;flex-wrap:wrap;gap:6px}
@@ -8243,7 +8243,7 @@ function ClaimDetail({ cid, listed, onChange }) {
 		})]
 	});
 }
-var css$5 = `
+var css$7 = `
 .dc-clm{display:grid;grid-template-columns:minmax(280px,360px) minmax(0,1fr);gap:20px;align-items:start}
 .dc-clm-side{display:flex;flex-direction:column;gap:12px;min-width:0}
 .dc-clm-bar{grid-column:1/-1;display:flex;min-width:0}
@@ -8758,7 +8758,7 @@ function Detail({ m, reload }) {
 		]
 	});
 }
-var css$4 = `
+var css$6 = `
 .dc-msg{display:flex;flex-direction:column;gap:16px;container:dc-msg/inline-size}
 .dc-msg-split{display:grid;grid-template-columns:minmax(260px,22rem) minmax(0,1fr);gap:16px;align-items:start}
 .dc-msg-listw{display:flex;flex-direction:column;gap:14px;min-width:0}
@@ -9535,7 +9535,7 @@ function HalloweenCorner() {
 		})]
 	});
 }
-var css$3 = `
+var css$5 = `
 .dc-booth{color-scheme:dark;
  --dc-surface:#2d2032;--dc-raised:#352639;--dc-sunk:#241a29;--dc-hover:#3d2b41;
  --dc-text:#fff1dc;--dc-body:#f1e2ea;--dc-muted:#d8c4d3;--dc-line:#5f4556;--dc-line-strong:#8a6a7c;
@@ -9645,22 +9645,1143 @@ var css$3 = `
 var FACT_LABEL_default = "# dental-crew fact label\n\nDemo only. Not FDA-cleared. Not for clinical decisions.\n\n## Intended use\n\n- It gives findings for a dentist to review.\n- It is a demo. It is not a diagnosis tool.\n- It is not FDA-cleared. No one has asked the FDA to clear it.\n- The user is a dentist. It is not for patients to use alone.\n- Every result ends with: \"For dentist review only. Not a diagnosis. Not medical advice.\"\n\nThe FDA has a test for clinical decision support (CDS) software.\nCDS software that passes all four of its criteria is not a device.\nThe first criterion is that the software does not analyze a medical image.\nThis app analyzes X-rays and dental photos, so it fails that criterion.\nSo the CDS exclusion does not apply, and the FDA says it may be a device.\nSource: [FDA Digital Health Policy Navigator, Step 6](https://www.fda.gov/medical-devices/digital-health-center-excellence/step-6-software-function-intended-provide-clinical-decision-support).\n\n## How it works\n\n- There is no model of its own. There is no trained dental model.\n- The app's backend runs a hidden AI turn on a backend-only agent. The model gets the image by its full path.\n- The agent's own vision model looks at the image.\n- The skill `dental-image-analysis` tells the model what to write.\n- The output is one JSON result (see `docs/CONTRACT.md`) and a short summary.\n- Images go to the model provider Kiro Crew uses for that turn. They leave this machine.\n- Check which provider that is before you use any real image.\n\n## Test data\n\nFrom `test-data/manifest.json` (261 entries: 146 images, 52 annotation files, 18 synthetic files, 45 test fixtures):\n\n| kind | count | source | license |\n|---|---|---|---|\n| Panoramic X-rays (age-labeled, 187-400 px tall) | 17 | Zenodo 16745408 | CC-BY-4.0 |\n| Panoramic X-rays (adult, no labels) | 30 | Zenodo 7812323 (DENTEX validation) | CC-BY-4.0 |\n| Periapical X-rays with bone-level ground truth | 26 | Zenodo 16645076 (DenPAR) | CC-BY-4.0 |\n| Intraoral X-rays (view not given), source boxes (who drew them unknown) | 26 | Zenodo 4907880 | CC-BY-4.0 |\n| Photos, 224 px, source boxes (who drew them unknown) | 32 | Zenodo 4907880 | CC-BY-4.0 |\n| Other X-rays (9 panoramic, 2 periapical) | 11 | Wikimedia Commons | CC0 / CC-BY |\n| Photos (3 gingivitis, 1 mesiodens) | 4 | Wikimedia Commons | CC0 / CC-BY |\n| Bone-level and keypoint annotation files | 52 | Zenodo 16645076 (DenPAR) | CC-BY-4.0 |\n| Synthetic notes and results (perio charts, labs, histories, SOAP notes, biopsies, caries risk, treatment plan) | 18 | made up here | CC0 |\n\nImage licenses: CC-BY-4.0 135, CC0-1.0 7, CC-BY-3.0 2, CC-BY-2.0 2. Source boxes are not expert labels and are not used in any accuracy count.\n\n- All real images are public and de-identified at the source.\n- Photo metadata (EXIF) was stripped.\n- Data v2 images were viewed for burned-in names or dates; files with them were dropped.\n- For most images the only \"truth\" is a caption or a filename label.\n- No real lab results or real clinical notes are included.\n- The app ships no data. The made-up practice used for testing is in `test-data/practice/`.\n\n## Results\n\nFrom `test-data/practice/batch/SUMMARY.md` (one 0.3 run, 15 images; the saved reads are now test data):\n\n| check | result | how strong |\n|---|---|---|\n| JSON passes the contract schema | 15 of 15 | strong |\n| Age range holds the age label | 4 of 4 | weak: ranges are 2-3 years wide |\n| Bone-loss level agrees with DenPAR | 4 of 4 | rough: 3 levels, no tooth match |\n| Photo findings agree with caption | 4 of 4 | weak: caption is the only truth |\n| Findings at `high` confidence | 6 of about 60 | n/a |\n\n- The same model read the ground truth before the final wording was set.\n- So treat these numbers as a smoke test, not an accuracy score.\n\n## Failure modes\n\n1. Small images (under 800 px wide) give only a rough look. All findings are capped at `low`.\n2. Periapical films have no side marker, so teeth often cannot be numbered (`tooth: null`).\n3. A multi-panel figure was first read as one film. The skill now has a rule for this.\n4. A dentist's note can list things the image does not show. The skill must not copy them as findings.\n5. Calculus is hard to tell apart from a filling edge or a bone line. It stays at `low`.\n\n## Not tested\n\n- Healthy controls. Every test image had something to find, so false positives were not measured.\n- Repeatability. Each image was run once.\n- Real patients.\n- Windows.\n";
 // ../../test-data/MANIFEST.md?raw
 var MANIFEST_default = "# Dental test data manifest\n\nMachine-readable twin: `manifest.json` (same entries). Only CC0 or CC-BY items were copied. All real files are public and de-identified at source. Photos had EXIF/XMP/comments stripped (APP1-15 and COM JPEG segments). All JPEGs were scanned (round-1 review) and contain no metadata segments (APP1/APP2/APP13/COM). Not checked: text burned into pixels, PNG/TIFF. In `manifest.json`, `license` is an SPDX id and `author` holds the credit; in the table below the license column shows `license, author`. Paths are relative to `test-data/`.\n\n## Files\n\n| path | type | source | license | real/synthetic | labels |\n|---|---|---|---|---|---|\n| `xray/panoramic/age_9_5.jpg` | xray | https://zenodo.org/records/16745408 | CC-BY-4.0 | real | chronological age 9 y (inferred from filename prefix in source zip); low-res 400px |\n| `xray/panoramic/age_12_1.jpg` | xray | https://zenodo.org/records/16745408 | CC-BY-4.0 | real | chronological age 12 y (inferred from filename prefix in source zip); low-res 400px |\n| `xray/panoramic/age_15_1.jpg` | xray | https://zenodo.org/records/16745408 | CC-BY-4.0 | real | chronological age 15 y (inferred from filename prefix in source zip); low-res 400px |\n| `xray/panoramic/age_18_1.jpg` | xray | https://zenodo.org/records/16745408 | CC-BY-4.0 | real | chronological age 18 y (inferred from filename prefix in source zip); low-res 400px |\n| `xray/panoramic/commons_basic_panoramic_radiograph.jpg` | xray | https://commons.wikimedia.org/wiki/File:Basic_panoramic_radiograph.jpg | CC-BY-3.0, Coronation Dental Specialty Group | real | none (normal adult panoramic, 2843x1384) |\n| `xray/periapical/commons_xray_dental_calculus.jpg` | xray | https://commons.wikimedia.org/wiki/File:X-ray_of_dental_calculus.jpg | CC0-1.0, Jmarchn | real | none (caption: dental calculus) |\n| `xray/periapical/commons_periapical_hyperdense_lesions_1.jpg` | xray | https://commons.wikimedia.org/wiki/File:Periapical_radiopaque-hyperdense_jaw_lesions_1.jpg | CC-BY-4.0, Silva B.S.F. 2017 | real | none (caption: periapical radiopaque-hyperdense jaw lesion) |\n| `xray/periapical/denpar_test_1000.jpg` | xray | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_1000_*.json |\n| `xray/periapical/denpar_annotations/denpar_test_1000_bone_level.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: Bone_Lines polylines (pixel xy) |\n| `xray/periapical/denpar_annotations/denpar_test_1000_keypoints.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: tooth bboxes, CEJ points, apex points |\n| `xray/periapical/denpar_test_1007.jpg` | xray | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_1007_*.json |\n| `xray/periapical/denpar_annotations/denpar_test_1007_bone_level.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: Bone_Lines polylines (pixel xy) |\n| `xray/periapical/denpar_annotations/denpar_test_1007_keypoints.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: tooth bboxes, CEJ points, apex points |\n| `xray/periapical/denpar_test_1027.jpg` | xray | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_1027_*.json |\n| `xray/periapical/denpar_annotations/denpar_test_1027_bone_level.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: Bone_Lines polylines (pixel xy) |\n| `xray/periapical/denpar_annotations/denpar_test_1027_keypoints.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: tooth bboxes, CEJ points, apex points |\n| `xray/periapical/denpar_test_1036.jpg` | xray | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_1036_*.json |\n| `xray/periapical/denpar_annotations/denpar_test_1036_bone_level.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: Bone_Lines polylines (pixel xy) |\n| `xray/periapical/denpar_annotations/denpar_test_1036_keypoints.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: tooth bboxes, CEJ points, apex points |\n| `photo/commons_gingivitis.jpg` | photo | https://commons.wikimedia.org/wiki/File:Gingivitis.jpg | CC0-1.0 | real | gingivitis (by caption); EXIF stripped |\n| `photo/commons_gingivitis_before.jpg` | photo | https://commons.wikimedia.org/wiki/File:Gingivitis-before.JPG | CC0-1.0 | real | gingivitis, before treatment (by caption); EXIF stripped |\n| `photo/commons_gingivitis_after.jpg` | photo | https://commons.wikimedia.org/wiki/File:Gingivitis-after.JPG | CC0-1.0 | real | gingivitis, after treatment (by caption); EXIF stripped |\n| `photo/commons_intraoral_mesiodens.jpg` | photo | https://commons.wikimedia.org/wiki/File:Intraoral-photograph-showing-conical-mesiodens.jpg | CC-BY-4.0, Singh, Sharma, Sharma | real | conical mesiodens (by caption); EXIF stripped |\n| `result/synthetic_perio_chart_001.json` | result | none (generated in this folder) | CC0-1.0 | synthetic | self-contained values; sites >=5mm = 6, BOP 33.3% |\n| `result/synthetic_lab_panel_001.json` | result | none (generated in this folder) | CC0-1.0 | synthetic | HbA1c flagged H |\n| `note/synthetic_soap_note_001.md` | note | none (generated in this folder) | CC0-1.0 | synthetic | dx: deep caries tooth 36, reversible pulpitis |\n| `note/synthetic_treatment_plan_001.md` | note | none (generated in this folder) | CC0-1.0 | synthetic | 4 chart rows (FDI) |\n\nAttribution (CC-BY):\n- Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\n- saher, duaa; Saadoon, Bashar. \"Panoramic Dental X-rays for Age Estimation\". Zenodo, 2025. https://zenodo.org/records/16745408 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\n- Coronation Dental Specialty Group. \"Basic panoramic radiograph\", [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Basic_panoramic_radiograph.jpg). CC BY 3.0 https://creativecommons.org/licenses/by/3.0/\n- Silva B.S.F. 2017. \"Periapical radiopaque-hyperdense jaw lesions 1\", [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Periapical_radiopaque-hyperdense_jaw_lesions_1.jpg). CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\n- Singh, Sharma, Sharma. \"Intraoral photograph showing conical mesiodens\", [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Intraoral-photograph-showing-conical-mesiodens.jpg). CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\n\nChanges: subset only; photos metadata-stripped.\n\nVerified pixel sizes: age_* 400x187 (low res); commons_basic_panoramic 2843x1384; periapical commons 1463x980 and 1500x1803; denpar 749x1167, 885x1167, 1171x886 x2; photos 4000x3000, 4608x2016, 4608x1800, 600x322.\n\n## Test practice and fixtures (`practice/`, type `fixture`)\n\nThe app ships empty (0.4). Everything below is for tests, the UI harness and the owner's debug action \"Load test practice\"; it is listed in `manifest.json` with type `fixture`.\n\n| path | what |\n|---|---|\n| `practice/practice.json` | the fake practice: 12 patients, charts, visits, plans, claims, messages, Halloween list, image pairs (all SYNTHETIC) |\n| `practice/batch/` | saved AI reads (AnalysisResult) linked as image results; `SUMMARY.md` is the batch run summary |\n| `practice/claims/`, `practice/halloween/` | a claim packet sample and 3 Halloween sample cards (md + svg) |\n| `practice/mock-images/` | 480 px copies of test images for the UI mock (harness build only) |\n| `practice/fixtures/` | smoke-test image (CC-BY-3.0, see `ATTRIBUTION.md`) and its result |\n| `practice/tests/` | backend test fixtures: frozen 0.2.0 image records, a copy of the 16 runs of a 0.3.4 install |\n\n## Not downloaded / Linked, not copied\n\n| item | link | why |\n|---|---|---|\n| Commons CC BY-SA files (e.g. \"Orthopantomogram of moderate crowding\", \"Abscessed tooth periapical radiograph\", \"Dental Caries Cavity 1/2\", \"Gummy Smile Woman\") | https://commons.wikimedia.org/wiki/Category:Dental_radiographs | BY-SA is not CC0/CC-BY per plan rule 2 |\n| DENTEX 2023 (panoramic, caries/lesion boxes) | https://zenodo.org/records/7812323 | CC-BY-4.0, but 11 GB; only a few files wanted, no cheap subset path found. Candidate to add later |\n| STS-Tooth | https://zenodo.org/records/10597292 | CC-BY-4.0, 32 GB, too big |\n| Zenodo Dental Caries Dataset | https://zenodo.org/records/4907880 | CC-BY-4.0, 106 MB single zip, no label format checked; not needed for the size goal |\n| Zenodo \"Dataset of dental radiographs for periapical lesions\" | https://zenodo.org/records/13772918 | CC-BY-4.0, 918 MB zip |\n| Zenodo 15487430 panoramic condition detection | https://zenodo.org/records/15487430 | CC-BY-4.0, 1.4 GB |\n| BoneLoss-PAN769 | https://zenodo.org/records/21939261 | restricted access (needs request) |\n| Tufts Dental Database | https://tdd.ece.tufts.edu/ | not retrieved; terms not verified as CC0/CC-BY, site may need a form. Not checked in detail |\n| Kaggle/Mendeley/Figshare/PhysioNet dental sets | n/a | Kaggle needs login; the others were not searched in the time. Not checked |\n| Real dental lab results / clinical notes | n/a | No open de-identified set found. Synthetic samples written instead |\n\n## Synthetic data\n\n`result/*` and `note/*` are SYNTHETIC, invented here, marked inside each file. No real person. Formats: FDI tooth numbers, 6-site perio probing, LOINC-coded lab rows, SOAP note, chart/treatment-plan table.\n\n## Open Dental notes\n\n- Source: https://github.com/OpenDental/opendental (GPL-2.0, per GitHub license metadata). Not copied here: GPL fails the CC0/CC-BY rule.\n- Open Dental stores data in MySQL/MariaDB. Core tables from memory (not verified here): `patient`, `procedurelog` (tooth number, surface, status), `toothinitial` (chart state), `perioexam`/`periomeasure` (probing depths), `appointment`, `commlog` and `procnote` (free-text notes), `document` (image files).\n- It ships a demo/sample database with fake patients (documented on opendental.com). I did not download it and did not verify its contents or license. Use it, if wanted, as a local format reference, not as redistributed test data.\n- Tooth numbering: US 1-32 by default, FDI optional. Our synthetic files use FDI.\n- The synthetic note/chart/perio files above mirror those table shapes (tooth, surface, procedure, status; per-site probing depth; note text).\n\n## Data v2 additions (branch data-v2)\n\nAll v2 images were viewed by eye on contact sheets. Dropped: 7 high-res panoramics from Zenodo 16745408 (patient name and date burned into the pixels), 1 DENTEX image (scan artifact), 1 Commons panoramic (small burned-in text). Every v2 image was decoded, copied to a fresh image (no EXIF, XMP, ICC, comments or PNG text chunks) and re-encoded as JPEG quality 88; images over 2048 px were resized. No DICOM. DenPAR annotation JSON files are copied unchanged (keys: Image_id, bboxes, CEJ_Points, Apex_Points, Bone_Lines).\n\n\n### v2 files\n\n| path | type | source | license | real/synthetic | labels |\n|---|---|---|---|---|---|\n| `xray/panoramic/age_9_2.jpg` | xray | https://zenodo.org/records/16745408 | CC-BY-4.0 | real | chronological age 9 y (inferred from filename prefix in source zip); view: panoramic |\n| `xray/panoramic/age_10_2.jpg` | xray | https://zenodo.org/records/16745408 | CC-BY-4.0 | real | chronological age 10 y (inferred from filename prefix in source zip); view: panoramic |\n| `xray/panoramic/age_11_2.jpg` | xray | https://zenodo.org/records/16745408 | CC-BY-4.0 | real | chronological age 11 y (inferred from filename prefix in source zip); view: panoramic |\n| `xray/panoramic/age_12_2.jpg` | xray | https://zenodo.org/records/16745408 | CC-BY-4.0 | real | chronological age 12 y (inferred from filename prefix in source zip); view: panoramic |\n| `xray/panoramic/age_13_2.jpg` | xray | https://zenodo.org/records/16745408 | CC-BY-4.0 | real | chronological age 13 y (inferred from filename prefix in source zip); view: panoramic |\n| `xray/panoramic/age_14_2.jpg` | xray | https://zenodo.org/records/16745408 | CC-BY-4.0 | real | chronological age 14 y (inferred from filename prefix in source zip); view: panoramic |\n| `xray/panoramic/age_15_2.jpg` | xray | https://zenodo.org/records/16745408 | CC-BY-4.0 | real | chronological age 15 y (inferred from filename prefix in source zip); view: panoramic |\n| `xray/panoramic/age_16_2.jpg` | xray | https://zenodo.org/records/16745408 | CC-BY-4.0 | real | chronological age 16 y (inferred from filename prefix in source zip); view: panoramic |\n| `xray/panoramic/age_17_2.jpg` | xray | https://zenodo.org/records/16745408 | CC-BY-4.0 | real | chronological age 17 y (inferred from filename prefix in source zip); view: panoramic |\n| `xray/panoramic/age_19_2.jpg` | xray | https://zenodo.org/records/16745408 | CC-BY-4.0 | real | chronological age 19 y (inferred from filename prefix in source zip); view: panoramic |\n| `xray/panoramic/age_13_18.jpg` | xray | https://zenodo.org/records/16745408 | CC-BY-4.0 | real | chronological age 13 y (inferred from filename prefix in source zip); view: panoramic |\n| `xray/panoramic/age_10_0.jpg` | xray | https://zenodo.org/records/16745408 | CC-BY-4.0 | real | chronological age 10 y (inferred from filename prefix in source zip); view: panoramic |\n| `xray/panoramic/age_18_22.jpg` | xray | https://zenodo.org/records/16745408 | CC-BY-4.0 | real | chronological age 18 y (inferred from filename prefix in source zip); view: panoramic |\n| `xray/panoramic/dentex_val_0.jpg` | xray | https://zenodo.org/records/7812323 | CC-BY-4.0 | real | view: panoramic (adult); DENTEX 2023 validation image val_0; no labels in this zip |\n| `xray/panoramic/dentex_val_1.jpg` | xray | https://zenodo.org/records/7812323 | CC-BY-4.0 | real | view: panoramic (adult); DENTEX 2023 validation image val_1; no labels in this zip |\n| `xray/panoramic/dentex_val_10.jpg` | xray | https://zenodo.org/records/7812323 | CC-BY-4.0 | real | view: panoramic (adult); DENTEX 2023 validation image val_10; no labels in this zip |\n| `xray/panoramic/dentex_val_11.jpg` | xray | https://zenodo.org/records/7812323 | CC-BY-4.0 | real | view: panoramic (adult); DENTEX 2023 validation image val_11; no labels in this zip |\n| `xray/panoramic/dentex_val_12.jpg` | xray | https://zenodo.org/records/7812323 | CC-BY-4.0 | real | view: panoramic (adult); DENTEX 2023 validation image val_12; no labels in this zip |\n| `xray/panoramic/dentex_val_13.jpg` | xray | https://zenodo.org/records/7812323 | CC-BY-4.0 | real | view: panoramic (adult); DENTEX 2023 validation image val_13; no labels in this zip |\n| `xray/panoramic/dentex_val_14.jpg` | xray | https://zenodo.org/records/7812323 | CC-BY-4.0 | real | view: panoramic (adult); DENTEX 2023 validation image val_14; no labels in this zip |\n| `xray/panoramic/dentex_val_15.jpg` | xray | https://zenodo.org/records/7812323 | CC-BY-4.0 | real | view: panoramic (adult); DENTEX 2023 validation image val_15; no labels in this zip |\n| `xray/panoramic/dentex_val_16.jpg` | xray | https://zenodo.org/records/7812323 | CC-BY-4.0 | real | view: panoramic (adult); DENTEX 2023 validation image val_16; no labels in this zip |\n| `xray/panoramic/dentex_val_17.jpg` | xray | https://zenodo.org/records/7812323 | CC-BY-4.0 | real | view: panoramic (adult); DENTEX 2023 validation image val_17; no labels in this zip |\n| `xray/panoramic/dentex_val_18.jpg` | xray | https://zenodo.org/records/7812323 | CC-BY-4.0 | real | view: panoramic (adult); DENTEX 2023 validation image val_18; no labels in this zip |\n| `xray/panoramic/dentex_val_19.jpg` | xray | https://zenodo.org/records/7812323 | CC-BY-4.0 | real | view: panoramic (adult); DENTEX 2023 validation image val_19; no labels in this zip |\n| `xray/panoramic/dentex_val_2.jpg` | xray | https://zenodo.org/records/7812323 | CC-BY-4.0 | real | view: panoramic (adult); DENTEX 2023 validation image val_2; no labels in this zip |\n| `xray/panoramic/dentex_val_20.jpg` | xray | https://zenodo.org/records/7812323 | CC-BY-4.0 | real | view: panoramic (adult); DENTEX 2023 validation image val_20; no labels in this zip |\n| `xray/panoramic/dentex_val_21.jpg` | xray | https://zenodo.org/records/7812323 | CC-BY-4.0 | real | view: panoramic (adult); DENTEX 2023 validation image val_21; no labels in this zip |\n| `xray/panoramic/dentex_val_22.jpg` | xray | https://zenodo.org/records/7812323 | CC-BY-4.0 | real | view: panoramic (adult); DENTEX 2023 validation image val_22; no labels in this zip |\n| `xray/panoramic/dentex_val_23.jpg` | xray | https://zenodo.org/records/7812323 | CC-BY-4.0 | real | view: panoramic (adult); DENTEX 2023 validation image val_23; no labels in this zip |\n| `xray/panoramic/dentex_val_24.jpg` | xray | https://zenodo.org/records/7812323 | CC-BY-4.0 | real | view: panoramic (adult); DENTEX 2023 validation image val_24; no labels in this zip |\n| `xray/panoramic/dentex_val_25.jpg` | xray | https://zenodo.org/records/7812323 | CC-BY-4.0 | real | view: panoramic (adult); DENTEX 2023 validation image val_25; no labels in this zip |\n| `xray/panoramic/dentex_val_26.jpg` | xray | https://zenodo.org/records/7812323 | CC-BY-4.0 | real | view: panoramic (adult); DENTEX 2023 validation image val_26; no labels in this zip |\n| `xray/panoramic/dentex_val_27.jpg` | xray | https://zenodo.org/records/7812323 | CC-BY-4.0 | real | view: panoramic (adult); DENTEX 2023 validation image val_27; no labels in this zip |\n| `xray/panoramic/dentex_val_28.jpg` | xray | https://zenodo.org/records/7812323 | CC-BY-4.0 | real | view: panoramic (adult); DENTEX 2023 validation image val_28; no labels in this zip |\n| `xray/panoramic/dentex_val_29.jpg` | xray | https://zenodo.org/records/7812323 | CC-BY-4.0 | real | view: panoramic (adult); DENTEX 2023 validation image val_29; no labels in this zip |\n| `xray/panoramic/dentex_val_30.jpg` | xray | https://zenodo.org/records/7812323 | CC-BY-4.0 | real | view: panoramic (adult); DENTEX 2023 validation image val_30; no labels in this zip |\n| `xray/panoramic/dentex_val_31.jpg` | xray | https://zenodo.org/records/7812323 | CC-BY-4.0 | real | view: panoramic (adult); DENTEX 2023 validation image val_31; no labels in this zip |\n| `xray/panoramic/dentex_val_32.jpg` | xray | https://zenodo.org/records/7812323 | CC-BY-4.0 | real | view: panoramic (adult); DENTEX 2023 validation image val_32; no labels in this zip |\n| `xray/panoramic/dentex_val_33.jpg` | xray | https://zenodo.org/records/7812323 | CC-BY-4.0 | real | view: panoramic (adult); DENTEX 2023 validation image val_33; no labels in this zip |\n| `xray/panoramic/dentex_val_34.jpg` | xray | https://zenodo.org/records/7812323 | CC-BY-4.0 | real | view: panoramic (adult); DENTEX 2023 validation image val_34; no labels in this zip |\n| `xray/panoramic/dentex_val_35.jpg` | xray | https://zenodo.org/records/7812323 | CC-BY-4.0 | real | view: panoramic (adult); DENTEX 2023 validation image val_35; no labels in this zip |\n| `xray/panoramic/dentex_val_36.jpg` | xray | https://zenodo.org/records/7812323 | CC-BY-4.0 | real | view: panoramic (adult); DENTEX 2023 validation image val_36; no labels in this zip |\n| `xray/periapical/denpar_annotations/denpar_test_301_bone_level.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: Bone_Lines polylines (pixel xy) |\n| `xray/periapical/denpar_annotations/denpar_test_301_keypoints.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: tooth bboxes, CEJ points, apex points |\n| `xray/periapical/denpar_test_301.jpg` | xray | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_301_*.json |\n| `xray/periapical/denpar_annotations/denpar_test_1242_bone_level.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: Bone_Lines polylines (pixel xy) |\n| `xray/periapical/denpar_annotations/denpar_test_1242_keypoints.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: tooth bboxes, CEJ points, apex points |\n| `xray/periapical/denpar_test_1242.jpg` | xray | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_1242_*.json |\n| `xray/periapical/denpar_annotations/denpar_test_458_bone_level.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: Bone_Lines polylines (pixel xy) |\n| `xray/periapical/denpar_annotations/denpar_test_458_keypoints.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: tooth bboxes, CEJ points, apex points |\n| `xray/periapical/denpar_test_458.jpg` | xray | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_458_*.json |\n| `xray/periapical/denpar_annotations/denpar_test_851_bone_level.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: Bone_Lines polylines (pixel xy) |\n| `xray/periapical/denpar_annotations/denpar_test_851_keypoints.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: tooth bboxes, CEJ points, apex points |\n| `xray/periapical/denpar_test_851.jpg` | xray | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_851_*.json |\n| `xray/periapical/denpar_annotations/denpar_test_1079_bone_level.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: Bone_Lines polylines (pixel xy) |\n| `xray/periapical/denpar_annotations/denpar_test_1079_keypoints.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: tooth bboxes, CEJ points, apex points |\n| `xray/periapical/denpar_test_1079.jpg` | xray | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_1079_*.json |\n| `xray/periapical/denpar_annotations/denpar_test_109_bone_level.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: Bone_Lines polylines (pixel xy) |\n| `xray/periapical/denpar_annotations/denpar_test_109_keypoints.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: tooth bboxes, CEJ points, apex points |\n| `xray/periapical/denpar_test_109.jpg` | xray | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_109_*.json |\n| `xray/periapical/denpar_annotations/denpar_test_641_bone_level.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: Bone_Lines polylines (pixel xy) |\n| `xray/periapical/denpar_annotations/denpar_test_641_keypoints.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: tooth bboxes, CEJ points, apex points |\n| `xray/periapical/denpar_test_641.jpg` | xray | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_641_*.json |\n| `xray/periapical/denpar_annotations/denpar_test_1140_bone_level.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: Bone_Lines polylines (pixel xy) |\n| `xray/periapical/denpar_annotations/denpar_test_1140_keypoints.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: tooth bboxes, CEJ points, apex points |\n| `xray/periapical/denpar_test_1140.jpg` | xray | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_1140_*.json |\n| `xray/periapical/denpar_annotations/denpar_test_394_bone_level.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: Bone_Lines polylines (pixel xy) |\n| `xray/periapical/denpar_annotations/denpar_test_394_keypoints.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: tooth bboxes, CEJ points, apex points |\n| `xray/periapical/denpar_test_394.jpg` | xray | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_394_*.json |\n| `xray/periapical/denpar_annotations/denpar_test_716_bone_level.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: Bone_Lines polylines (pixel xy) |\n| `xray/periapical/denpar_annotations/denpar_test_716_keypoints.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: tooth bboxes, CEJ points, apex points |\n| `xray/periapical/denpar_test_716.jpg` | xray | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_716_*.json |\n| `xray/periapical/denpar_annotations/denpar_test_1082_bone_level.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: Bone_Lines polylines (pixel xy) |\n| `xray/periapical/denpar_annotations/denpar_test_1082_keypoints.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: tooth bboxes, CEJ points, apex points |\n| `xray/periapical/denpar_test_1082.jpg` | xray | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_1082_*.json |\n| `xray/periapical/denpar_annotations/denpar_test_583_bone_level.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: Bone_Lines polylines (pixel xy) |\n| `xray/periapical/denpar_annotations/denpar_test_583_keypoints.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: tooth bboxes, CEJ points, apex points |\n| `xray/periapical/denpar_test_583.jpg` | xray | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_583_*.json |\n| `xray/periapical/denpar_annotations/denpar_test_152_bone_level.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: Bone_Lines polylines (pixel xy) |\n| `xray/periapical/denpar_annotations/denpar_test_152_keypoints.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: tooth bboxes, CEJ points, apex points |\n| `xray/periapical/denpar_test_152.jpg` | xray | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_152_*.json |\n| `xray/periapical/denpar_annotations/denpar_test_107_bone_level.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: Bone_Lines polylines (pixel xy) |\n| `xray/periapical/denpar_annotations/denpar_test_107_keypoints.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: tooth bboxes, CEJ points, apex points |\n| `xray/periapical/denpar_test_107.jpg` | xray | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_107_*.json |\n| `xray/periapical/denpar_annotations/denpar_test_1121_bone_level.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: Bone_Lines polylines (pixel xy) |\n| `xray/periapical/denpar_annotations/denpar_test_1121_keypoints.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: tooth bboxes, CEJ points, apex points |\n| `xray/periapical/denpar_test_1121.jpg` | xray | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_1121_*.json |\n| `xray/periapical/denpar_annotations/denpar_test_5_bone_level.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: Bone_Lines polylines (pixel xy) |\n| `xray/periapical/denpar_annotations/denpar_test_5_keypoints.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: tooth bboxes, CEJ points, apex points |\n| `xray/periapical/denpar_test_5.jpg` | xray | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_5_*.json |\n| `xray/periapical/denpar_annotations/denpar_test_474_bone_level.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: Bone_Lines polylines (pixel xy) |\n| `xray/periapical/denpar_annotations/denpar_test_474_keypoints.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: tooth bboxes, CEJ points, apex points |\n| `xray/periapical/denpar_test_474.jpg` | xray | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_474_*.json |\n| `xray/periapical/denpar_annotations/denpar_test_1088_bone_level.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: Bone_Lines polylines (pixel xy) |\n| `xray/periapical/denpar_annotations/denpar_test_1088_keypoints.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: tooth bboxes, CEJ points, apex points |\n| `xray/periapical/denpar_test_1088.jpg` | xray | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_1088_*.json |\n| `xray/periapical/denpar_annotations/denpar_test_178_bone_level.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: Bone_Lines polylines (pixel xy) |\n| `xray/periapical/denpar_annotations/denpar_test_178_keypoints.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: tooth bboxes, CEJ points, apex points |\n| `xray/periapical/denpar_test_178.jpg` | xray | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_178_*.json |\n| `xray/periapical/denpar_annotations/denpar_test_1137_bone_level.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: Bone_Lines polylines (pixel xy) |\n| `xray/periapical/denpar_annotations/denpar_test_1137_keypoints.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: tooth bboxes, CEJ points, apex points |\n| `xray/periapical/denpar_test_1137.jpg` | xray | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_1137_*.json |\n| `xray/periapical/denpar_annotations/denpar_test_666_bone_level.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: Bone_Lines polylines (pixel xy) |\n| `xray/periapical/denpar_annotations/denpar_test_666_keypoints.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: tooth bboxes, CEJ points, apex points |\n| `xray/periapical/denpar_test_666.jpg` | xray | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_666_*.json |\n| `xray/periapical/denpar_annotations/denpar_test_483_bone_level.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: Bone_Lines polylines (pixel xy) |\n| `xray/periapical/denpar_annotations/denpar_test_483_keypoints.json` | annotation | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | ground truth: tooth bboxes, CEJ points, apex points |\n| `xray/periapical/denpar_test_483.jpg` | xray | https://zenodo.org/records/16645076 | CC-BY-4.0 | real | view: periapical; expert alveolar bone-level lines, per-tooth bboxes, CEJ/apex keypoints in denpar_annotations/denpar_test_483_*.json |\n| `xray/intraoral/caries_xray_133.jpg` | xray | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | view: Intraoral X-ray (view not given); Source boxes (who drew them unknown), Pascal VOC: 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es) |\n| `xray/intraoral/caries_xray_927.jpg` | xray | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | view: Intraoral X-ray (view not given); Source boxes (who drew them unknown), Pascal VOC: 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es) |\n| `xray/intraoral/caries_xray_652.jpg` | xray | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | view: Intraoral X-ray (view not given); Source boxes (who drew them unknown), Pascal VOC: 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es) |\n| `xray/intraoral/caries_xray_199.jpg` | xray | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | view: Intraoral X-ray (view not given); Source boxes (who drew them unknown), Pascal VOC: 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es) |\n| `xray/intraoral/caries_xray_301.jpg` | xray | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | view: Intraoral X-ray (view not given); Source boxes (who drew them unknown), Pascal VOC: 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es) |\n| `xray/intraoral/caries_xray_718.jpg` | xray | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | view: Intraoral X-ray (view not given); Source boxes (who drew them unknown), Pascal VOC: 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es) |\n| `xray/intraoral/caries_xray_715.jpg` | xray | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | view: Intraoral X-ray (view not given); Source boxes (who drew them unknown), Pascal VOC: 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es) |\n| `xray/intraoral/caries_xray_669.jpg` | xray | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | view: Intraoral X-ray (view not given); Source boxes (who drew them unknown), Pascal VOC: 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es) |\n| `xray/intraoral/caries_xray_136.jpg` | xray | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | view: Intraoral X-ray (view not given); Source boxes (who drew them unknown), Pascal VOC: 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es) |\n| `xray/intraoral/caries_xray_663.jpg` | xray | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | view: Intraoral X-ray (view not given); Source boxes (who drew them unknown), Pascal VOC: 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es) |\n| `xray/intraoral/caries_xray_672.jpg` | xray | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | view: Intraoral X-ray (view not given); Source boxes (who drew them unknown), Pascal VOC: 1 cavity box(es) xmin,ymin,xmax,ymax px: (693,147,738,233); 0 tooth box(es) |\n| `xray/intraoral/caries_xray_479.jpg` | xray | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | view: Intraoral X-ray (view not given); Source boxes (who drew them unknown), Pascal VOC: 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es) |\n| `xray/intraoral/caries_xray_123.jpg` | xray | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | view: Intraoral X-ray (view not given); Source boxes (who drew them unknown), Pascal VOC: 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es) |\n| `xray/intraoral/caries_xray_299.jpg` | xray | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | view: Intraoral X-ray (view not given); Source boxes (who drew them unknown), Pascal VOC: 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es) |\n| `xray/intraoral/caries_xray_120.jpg` | xray | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | view: Intraoral X-ray (view not given); Source boxes (who drew them unknown), Pascal VOC: 1 cavity box(es) xmin,ymin,xmax,ymax px: (234,55,343,190); 0 tooth box(es) |\n| `xray/intraoral/caries_xray_643.jpg` | xray | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | view: Intraoral X-ray (view not given); Source boxes (who drew them unknown), Pascal VOC: 1 cavity box(es) xmin,ymin,xmax,ymax px: (269,86,362,236); 0 tooth box(es) |\n| `xray/intraoral/caries_xray_957.jpg` | xray | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | view: Intraoral X-ray (view not given); Source boxes (who drew them unknown), Pascal VOC: 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es) |\n| `xray/intraoral/caries_xray_209.jpg` | xray | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | view: Intraoral X-ray (view not given); Source boxes (who drew them unknown), Pascal VOC: 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es) |\n| `xray/intraoral/caries_xray_369.jpg` | xray | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | view: Intraoral X-ray (view not given); Source boxes (who drew them unknown), Pascal VOC: 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es) |\n| `xray/intraoral/caries_xray_502.jpg` | xray | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | view: Intraoral X-ray (view not given); Source boxes (who drew them unknown), Pascal VOC: 1 cavity box(es) xmin,ymin,xmax,ymax px: (279,225,375,330); 0 tooth box(es) |\n| `xray/intraoral/caries_xray_220.jpg` | xray | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | view: Intraoral X-ray (view not given); Source boxes (who drew them unknown), Pascal VOC: 1 cavity box(es) xmin,ymin,xmax,ymax px: (132,14,219,52); 0 tooth box(es) |\n| `xray/intraoral/caries_xray_626.jpg` | xray | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | view: Intraoral X-ray (view not given); Source boxes (who drew them unknown), Pascal VOC: 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es) |\n| `xray/intraoral/caries_xray_193.jpg` | xray | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | view: Intraoral X-ray (view not given); Source boxes (who drew them unknown), Pascal VOC: 1 cavity box(es) xmin,ymin,xmax,ymax px: (344,102,446,209); 0 tooth box(es) |\n| `xray/intraoral/caries_xray_657.jpg` | xray | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | view: Intraoral X-ray (view not given); Source boxes (who drew them unknown), Pascal VOC: 1 cavity box(es) xmin,ymin,xmax,ymax px: (351,83,425,152); 0 tooth box(es) |\n| `xray/intraoral/caries_xray_388.jpg` | xray | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | view: Intraoral X-ray (view not given); Source boxes (who drew them unknown), Pascal VOC: 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es) |\n| `xray/intraoral/caries_xray_646.jpg` | xray | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | view: Intraoral X-ray (view not given); Source boxes (who drew them unknown), Pascal VOC: 0 cavity box(es) xmin,ymin,xmax,ymax px: none; 1 tooth box(es) |\n| `photo/caries_photo_9.jpg` | photo | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown), Pascal VOC: 9 cavity box(es) xmin,ymin,xmax,ymax px: (34,147,58,163) (23,123,33,137) (68,125,82,140) (77,135,96,159) (98,124,116,142) (119,154,135,170) (144,131,153,144) (112,73,118,83) (14,134,24,144); 10 tooth box(es) |\n| `photo/caries_photo_30.jpg` | photo | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown), Pascal VOC: 4 cavity box(es) xmin,ymin,xmax,ymax px: (72,113,84,143) (118,122,127,147) (170,69,177,79) (103,71,114,92); 10 tooth box(es) |\n| `photo/caries_photo_21.jpg` | photo | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown), Pascal VOC: 4 cavity box(es) xmin,ymin,xmax,ymax px: (100,78,112,102) (166,80,177,98) (190,142,206,164) (184,116,189,131); 10 tooth box(es) |\n| `photo/caries_photo_77.jpg` | photo | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown), Pascal VOC: 4 cavity box(es) xmin,ymin,xmax,ymax px: (122,120,135,142) (97,157,128,174) (160,119,171,146) (108,60,121,82); 0 tooth box(es) |\n| `photo/caries_photo_76.jpg` | photo | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown), Pascal VOC: 5 cavity box(es) xmin,ymin,xmax,ymax px: (80,113,94,145) (120,113,129,135) (39,123,53,145) (164,113,173,139) (156,50,173,77); 0 tooth box(es) |\n| `photo/caries_photo_83.jpg` | photo | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown), Pascal VOC: 1 cavity box(es) xmin,ymin,xmax,ymax px: (71,135,82,156); 0 tooth box(es) |\n| `photo/caries_photo_31.jpg` | photo | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown), Pascal VOC: 7 cavity box(es) xmin,ymin,xmax,ymax px: (1,71,11,98) (42,122,51,144) (82,122,92,139) (122,113,131,135) (166,113,172,138) (159,61,169,79) (94,69,106,97); 10 tooth box(es) |\n| `photo/caries_photo_52.jpg` | photo | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown), Pascal VOC: 3 cavity box(es) xmin,ymin,xmax,ymax px: (167,78,177,98) (117,133,124,156) (73,131,86,152); 0 tooth box(es) |\n| `photo/caries_photo_20.jpg` | photo | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown), Pascal VOC: 6 cavity box(es) xmin,ymin,xmax,ymax px: (48,64,55,90) (37,116,41,135) (76,119,83,138) (112,114,119,141) (147,121,152,141) (184,128,194,148); 10 tooth box(es) |\n| `photo/caries_photo_73.jpg` | photo | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown), Pascal VOC: 1 cavity box(es) xmin,ymin,xmax,ymax px: (119,118,130,148); 0 tooth box(es) |\n| `photo/caries_photo_17.jpg` | photo | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown), Pascal VOC: 6 cavity box(es) xmin,ymin,xmax,ymax px: (109,62,116,71) (168,71,176,89) (22,122,33,137) (32,147,52,164) (69,121,99,157) (112,149,133,171); 10 tooth box(es) |\n| `photo/caries_photo_75.jpg` | photo | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown), Pascal VOC: 4 cavity box(es) xmin,ymin,xmax,ymax px: (115,122,131,145) (101,69,113,90) (168,67,182,82) (72,117,83,133); 0 tooth box(es) |\n| `photo/caries_photo_16.jpg` | photo | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown), Pascal VOC: 5 cavity box(es) xmin,ymin,xmax,ymax px: (34,125,44,138) (78,123,84,141) (105,124,112,141) (145,131,155,143) (185,133,195,148); 10 tooth box(es) |\n| `photo/caries_photo_33.jpg` | photo | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown), Pascal VOC: 4 cavity box(es) xmin,ymin,xmax,ymax px: (173,131,187,149) (130,128,140,143) (84,134,98,145) (39,135,50,144); 9 tooth box(es) |\n| `photo/caries_photo_67.jpg` | photo | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown), Pascal VOC: 2 cavity box(es) xmin,ymin,xmax,ymax px: (84,117,93,144) (69,40,96,53); 0 tooth box(es) |\n| `photo/caries_photo_71.jpg` | photo | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown), Pascal VOC: 5 cavity box(es) xmin,ymin,xmax,ymax px: (63,128,74,146) (101,122,110,141) (102,75,114,100) (170,72,179,93) (120,55,162,73); 0 tooth box(es) |\n| `photo/caries_photo_59.jpg` | photo | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown), Pascal VOC: 8 cavity box(es) xmin,ymin,xmax,ymax px: (42,70,60,106) (54,121,62,155) (125,71,150,84) (80,135,94,162) (191,71,207,88) (120,142,130,167) (152,143,160,166) (188,144,196,168); 0 tooth box(es) |\n| `photo/caries_photo_46.jpg` | photo | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown), Pascal VOC: 4 cavity box(es) xmin,ymin,xmax,ymax px: (108,83,117,106) (127,57,160,76) (171,79,184,100) (61,120,75,138); 0 tooth box(es) |\n| `photo/caries_photo_63.jpg` | photo | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown), Pascal VOC: 1 cavity box(es) xmin,ymin,xmax,ymax px: (51,124,67,147); 0 tooth box(es) |\n| `photo/caries_photo_62.jpg` | photo | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown), Pascal VOC: 6 cavity box(es) xmin,ymin,xmax,ymax px: (14,124,33,143) (31,138,52,164) (63,118,104,155) (111,147,132,172) (107,60,118,82) (46,62,56,82); 0 tooth box(es) |\n| `photo/caries_photo_51.jpg` | photo | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown), Pascal VOC: 3 cavity box(es) xmin,ymin,xmax,ymax px: (127,129,138,154) (161,72,171,89) (169,137,177,160); 0 tooth box(es) |\n| `photo/caries_photo_44.jpg` | photo | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown), Pascal VOC: 6 cavity box(es) xmin,ymin,xmax,ymax px: (43,51,51,74) (105,61,111,89) (165,55,173,66) (46,111,51,135) (83,111,92,134) (118,121,128,142); 9 tooth box(es) |\n| `photo/caries_photo_38.jpg` | photo | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown), Pascal VOC: 4 cavity box(es) xmin,ymin,xmax,ymax px: (30,132,43,155) (71,133,83,156) (107,130,117,157) (181,147,193,166); 10 tooth box(es) |\n| `photo/caries_photo_90.jpg` | photo | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown), Pascal VOC: 3 cavity box(es) xmin,ymin,xmax,ymax px: (93,127,103,143) (129,127,143,147) (165,136,176,158); 0 tooth box(es) |\n| `photo/caries_photo_7.jpg` | photo | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown), Pascal VOC: 6 cavity box(es) xmin,ymin,xmax,ymax px: (72,126,85,148) (116,129,128,157) (167,78,178,97) (105,79,113,101) (162,125,168,148) (46,67,58,85); 10 tooth box(es) |\n| `photo/caries_photo_19.jpg` | photo | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown), Pascal VOC: 4 cavity box(es) xmin,ymin,xmax,ymax px: (38,60,46,89) (56,124,65,147) (136,120,142,148) (95,128,102,142); 10 tooth box(es) |\n| `photo/caries_photo_42.jpg` | photo | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown), Pascal VOC: 4 cavity box(es) xmin,ymin,xmax,ymax px: (75,128,87,148) (105,88,112,103) (117,130,127,147) (162,133,170,151); 10 tooth box(es) |\n| `photo/caries_photo_27.jpg` | photo | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown), Pascal VOC: 6 cavity box(es) xmin,ymin,xmax,ymax px: (47,79,56,95) (110,87,119,107) (49,122,56,140) (84,124,93,148) (123,130,130,156) (164,131,172,152); 9 tooth box(es) |\n| `photo/caries_photo_4.jpg` | photo | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown), Pascal VOC: 7 cavity box(es) xmin,ymin,xmax,ymax px: (44,69,53,95) (108,78,117,96) (171,71,183,94) (78,126,84,149) (40,133,47,150) (114,136,122,155) (191,145,201,157); 10 tooth box(es) |\n| `photo/caries_photo_68.jpg` | photo | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown), Pascal VOC: 7 cavity box(es) xmin,ymin,xmax,ymax px: (14,131,25,151) (42,130,59,157) (76,131,97,158) (122,127,139,151) (157,125,173,149) (106,83,118,105) (35,84,54,107); 0 tooth box(es) |\n| `photo/caries_photo_60.jpg` | photo | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown), Pascal VOC: 11 cavity box(es) xmin,ymin,xmax,ymax px: (27,139,61,176) (61,126,78,157) (79,164,113,195) (101,128,119,157) (119,163,147,185) (144,132,154,158) (24,20,107,45) (7,177,63,213) (171,185,198,205) (118,203,160,219) (127,17,177,32); 0 tooth box(es) |\n| `photo/caries_photo_29.jpg` | photo | https://zenodo.org/records/4907880 | CC-BY-4.0 | real | intraoral frontal photo, teeth only, 224x224; Source boxes (who drew them unknown), Pascal VOC: 8 cavity box(es) xmin,ymin,xmax,ymax px: (32,126,43,145) (70,132,80,147) (179,137,185,152) (108,127,118,152) (144,135,153,157) (6,153,18,168) (45,161,62,170) (87,163,104,171); 10 tooth box(es) |\n| `xray/panoramic/commons_cleidocranial_dysplasia_teeth.jpg` | xray | https://commons.wikimedia.org/wiki/File:Cleidocranial_dysplasia_teeth.jpg | CC-BY-2.0 | real | view: panoramic; caption: Panoramic view of the jaws showing multiple unerupted supernumerary teeth mimicking premolar, missing gonial angles and underdeveloped maxillary sinuses. |\n| `xray/panoramic/commons_dental_panorama_x_ray.jpg` | xray | https://commons.wikimedia.org/wiki/File:Dental_Panorama_X-ray.jpg | CC-BY-4.0 | real | view: panoramic; caption: Dental panoramic x-ray of an adult man (21 years of age). All four (4) third molars (also known as wisdom teeth) have been removed |\n| `xray/panoramic/commons_idealpano.jpg` | xray | https://commons.wikimedia.org/wiki/File:Idealpano.png | CC0-1.0 | real | view: panoramic; caption: Panoramic x-ray of the full permanent dentition, in very good condition. 19-year-old European male. He wears orthodontic retainers. |\n| `xray/panoramic/commons_opg_bild.jpg` | xray | https://commons.wikimedia.org/wiki/File:OPG-Bild.jpg | CC0-1.0 | real | view: panoramic; caption: OPG-Bild (Orthopantomogramm; siehe Orthopantomographie) |\n| `xray/panoramic/commons_opg_2015_02_04.jpg` | xray | https://commons.wikimedia.org/wiki/File:Opg-2015-02-04.jpg | CC0-1.0 | real | view: panoramic; caption: An Orthopantomogram of an 24-year old patient. |\n| `xray/panoramic/commons_panoramic_radiograph_depicting_transmigrant_maxill.jpg` | xray | https://commons.wikimedia.org/wiki/File:Panoramic-radiograph-depicting-transmigrant-maxillary-right-canine-case-20-with-overretained-deciduous-right-maxillary-c.jpg | CC-BY-4.0 | real | view: panoramic; caption: Panoramic radiograph depicting transmigrant maxillary right canine (case 20) with overretained deciduous right maxillary canine. |\n| `xray/panoramic/commons_panoramicrxhoriz.jpg` | xray | https://commons.wikimedia.org/wiki/File:PanoramicRXhoriz.jpg | CC-BY-3.0 | real | view: panoramic; caption: Radiografía Panorámica, observe la pieza 48 (abajo la última de la izquierda) invertida retenida. Se realizó la cirugía y se extrajo exitosamente. |\n| `xray/panoramic/commons_panorex_radiograph_from_a_patient_with_dentinogene.jpg` | xray | https://commons.wikimedia.org/wiki/File:Panorex_radiograph_from_a_patient_with_dentinogenesis_imperfecta.jpg | CC-BY-2.0 | real | view: panoramic; caption: Panorex radiograph from a patient with dentinogenesis imperfecta |\n| `note/synthetic_medical_history_002.md` | note | none (generated in this folder) | CC0-1.0 | synthetic | diabetes type 2, HbA1c 8.1, penicillin allergy; pairs with synthetic_perio_chart_002 and synthetic_hba1c_002 |\n| `note/synthetic_medication_list_003.md` | note | none (generated in this folder) | CC0-1.0 | synthetic | anticoagulated (warfarin), INR 2.6; pairs with synthetic_inr_003 |\n| `note/synthetic_medical_history_004.md` | note | none (generated in this folder) | CC0-1.0 | synthetic | oral bisphosphonate 6 y (MRONJ risk) |\n| `note/synthetic_medical_history_005.md` | note | none (generated in this folder) | CC0-1.0 | synthetic | child 9 y, mild asthma; mixed dentition age; pairs with synthetic_caries_risk_005 |\n| `note/synthetic_soap_note_006.md` | note | none (generated in this folder) | CC0-1.0 | synthetic | perio re-eval: stage III grade B periodontitis, improving |\n| `result/synthetic_hba1c_002.json` | result | none (generated in this folder) | CC0-1.0 | synthetic | HbA1c 8.1 % flagged H, fasting glucose 162 H |\n| `result/synthetic_inr_003.json` | result | none (generated in this folder) | CC0-1.0 | synthetic | INR 2.6 on warfarin (in target range), PT 29.8 H |\n| `result/synthetic_cbc_007.json` | result | none (generated in this folder) | CC0-1.0 | synthetic | CBC all within range (pre-implant) |\n| `result/synthetic_inr_008.json` | result | none (generated in this folder) | CC0-1.0 | synthetic | INR 1.0 normal, not anticoagulated |\n| `result/synthetic_biopsy_009.md` | result | none (generated in this folder) | CC0-1.0 | synthetic | biopsy: leukoplakia lateral tongue, mild epithelial dysplasia, no carcinoma |\n| `result/synthetic_biopsy_010.md` | result | none (generated in this folder) | CC0-1.0 | synthetic | biopsy: irritation fibroma buccal mucosa, benign |\n| `result/synthetic_perio_chart_002.json` | result | none (generated in this folder) | CC0-1.0 | synthetic | periodontitis pattern; sites >=5mm = 67, BOP 47.6% |\n| `result/synthetic_caries_risk_005.json` | result | none (generated in this folder) | CC0-1.0 | synthetic | caries risk moderate (child 9 y) |\n| `result/synthetic_caries_risk_011.json` | result | none (generated in this folder) | CC0-1.0 | synthetic | caries risk high (teen 16 y, braces) |\n\n### v2 credits (CC-BY and CC0)\n\nChanges for every image below: resized to at most 2048 px long side where larger, metadata removed, re-encoded as JPEG. Annotation JSON: unchanged copy.\n\n| files | author / credit | license | changes |\n|---|---|---|---|\n| 13 files, e.g. `xray/panoramic/age_9_2.jpg` | saher, duaa; Saadoon, Bashar. \"Panoramic Dental X-rays for Age Estimation\". Zenodo, 2025. https://zenodo.org/records/16745408 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ | CC-BY-4.0 | resized, metadata removed, re-encoded JPEG |\n| 30 files, e.g. `xray/panoramic/dentex_val_0.jpg` | Er, Sezgin et al. \"DENTEX CHALLENGE 2023\". Zenodo, 2023. https://zenodo.org/records/7812323 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ | CC-BY-4.0 | resized, metadata removed, re-encoded JPEG |\n| 66 files, e.g. `xray/periapical/denpar_annotations/denpar_test_301_bone_level.json` | Rasnayaka, Sumudu; Bandara, Dhanushka Leuke; Jayasundara, Amali; Jayasinghe, Ruwan; Wimalasiri, Chathura; Rathnayake, Piumal; Wijerathne, Shamod; Ragel, Roshan; Thambawita, Vajira; Nawinne, Isuru. \"DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset\". Zenodo, 2024. https://zenodo.org/records/16645076 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ | CC-BY-4.0 | resized, metadata removed, re-encoded JPEG |\n| 58 files, e.g. `xray/intraoral/caries_xray_133.jpg` | Rashid, Umer. \"Dental Caries Dataset\". Zenodo, 2021. https://zenodo.org/records/4907880 . License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ | CC-BY-4.0 | resized, metadata removed, re-encoded JPEG |\n| `xray/panoramic/commons_cleidocranial_dysplasia_teeth.jpg` | Garg RK, Agrawal P. Clinical spectrum of cleidocranial dysplasia: a case report. Cases Journal 2008;1:377. doi:10.1186/1757-1626-1-377. \"Cleidocranial dysplasia teeth.jpg\" (Wikimedia Commons). License: CC BY 2.0 https://creativecommons.org/licenses/by/2.0/ | CC-BY-2.0 | resized, metadata removed, re-encoded JPEG |\n| `xray/panoramic/commons_dental_panorama_x_ray.jpg` | Farhang Amini. \"Dental Panorama X-ray.jpg\" (Wikimedia Commons). License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ | CC-BY-4.0 | resized, metadata removed, re-encoded JPEG |\n| `xray/panoramic/commons_idealpano.jpg` | Roquex. \"Idealpano.png\" (Wikimedia Commons). License: CC0 | CC0-1.0 | resized, metadata removed, re-encoded JPEG |\n| `xray/panoramic/commons_opg_bild.jpg` | Vater von Benutzer:Sloyment. \"OPG-Bild.jpg\" (Wikimedia Commons). License: CC0 | CC0-1.0 | resized, metadata removed, re-encoded JPEG |\n| `xray/panoramic/commons_opg_2015_02_04.jpg` | MartinThoma. \"Opg-2015-02-04.jpg\" (Wikimedia Commons). License: CC0 | CC0-1.0 | resized, metadata removed, re-encoded JPEG |\n| `xray/panoramic/commons_panoramic_radiograph_depicting_transmigrant_maxill.jpg` | Gaurav Sharma, Archna Nagpal. \"Panoramic-radiograph-depicting-transmigrant-maxillary-right-canine-case-20-with-overretained-deciduous-right-maxillary-c.jpg\" (Wikimedia Commons). License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ | CC-BY-4.0 | resized, metadata removed, re-encoded JPEG |\n| `xray/panoramic/commons_panoramicrxhoriz.jpg` | DrShay. \"PanoramicRXhoriz.jpg\" (Wikimedia Commons). License: CC BY 3.0 https://creativecommons.org/licenses/by/3.0/ | CC-BY-3.0 | resized, metadata removed, re-encoded JPEG |\n| `xray/panoramic/commons_panorex_radiograph_from_a_patient_with_dentinogene.jpg` | Zhang X, Chen L, Liu J, Zhao Z, Qu E, Wang X, Chang W, Xu C, Wang QK, Liu M. \"A novel DSPP mutation is associated with type II dentinogenesis imperfecta in a Chinese family.\" BMC Medical Genetics 2007, 8:52 (https://doi.org/10.1186/1471-2350-8-52). \"Panorex radiograph from a patient with dentinogenesis imperfecta.jpg\" (Wikimedia Commons). License: CC BY 2.0 https://creativecommons.org/licenses/by/2.0/ | CC-BY-2.0 | resized, metadata removed, re-encoded JPEG |\n\n### Linked only in v2 (nothing copied)\n\n| set | link | why |\n|---|---|---|\n| Commons BY-SA dental files (67 found in search) | https://commons.wikimedia.org/wiki/Category:Dental_radiographs | CC BY-SA: share-alike, fails the CC0/CC-BY rule |\n| Commons \"Public domain\" tagged dental files (127 found) | https://commons.wikimedia.org/wiki/Category:Dental_radiographs | PD tags are not CC0; rule allows only CC0 or CC-BY |\n| Commons \"Ortopantomografía.jpg\" | https://commons.wikimedia.org/wiki/File:Ortopantomograf%C3%ADa.jpg | CC BY 2.5 es (ported licence), skipped for a clean SPDX id |\n| Zenodo 15487430 panoramic YOLO set | https://zenodo.org/records/15487430 | CC-BY-4.0 but one 1.4 GB zip; not needed |\n| Zenodo 13772918 periapical lesions | https://zenodo.org/records/13772918 | CC-BY-4.0 but one 918 MB zip; not needed |\n| DENTEX training data (labeled) | https://zenodo.org/records/7812323 | CC-BY-4.0 but 10.9 GB; only the 150 MB unlabeled validation zip was used |\n| Tufts Dental Database | https://tdd.ece.tufts.edu/ | custom use terms and a request form, not CC |\n| Kaggle dental sets | https://www.kaggle.com/ | need a login |\n| Mendeley / Figshare dental sets | n/a | not checked in the time box |\n\nBitewing: no CC0/CC-BY file that is clearly a bitewing was found. `xray/intraoral/caries_xray_*` are intraoral crops; the source does not say bitewing or periapical.\n\n### v2 synthetic files\n\nEach file's first line says SYNTHETIC. Names follow `practice/practice.json` (made-up, marked SYNTHETIC). IDs are SYN-01xx. No date of birth, MRN, SSN, CDT or billing codes. Values are in normal ranges except where the case needs them (HbA1c 8.1, INR 2.6 on warfarin, dysplasia biopsy, high caries risk).\n\n";
+// src/look-console.ts
+var css$4 = `
+/* --- Console: tokens --- */
+.dc-root[data-look=console]{
+ --cs-din:"DIN Alternate","D-DIN","DIN Pro","DIN Next LT Pro","DIN 2014",Bahnschrift,"Segoe UI",system-ui,-apple-system,sans-serif;
+ --cs-cond:"DIN Condensed","D-DIN Condensed","DIN Pro Condensed","Bahnschrift Condensed","Arial Narrow",var(--cs-din);
+ --dc-font:system-ui,-apple-system,"SF Pro Text","Segoe UI Variable Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+ --dc-num:"Atkinson Hyperlegible Mono","SF Mono",ui-monospace,Menlo,Consolas,monospace;
+ --dc-r-sm:1px;--dc-r-md:2px;--dc-r-lg:2px;--dc-shadow-sm:none;--dc-shadow-md:none;
+ --dc-fs-xs:.75rem;--dc-fs-sm:.8125rem;--dc-fs-md:.875rem;--dc-fs-lg:1rem;--dc-fs-xl:1.1875rem;--dc-fs-2xl:2rem;
+ --cs-micro:.6875rem;
+ --dc-pad:clamp(10px,1.6vw,20px);
+ --dc-rail-r:0px;--dc-rail-bar:none;--dc-rail-me-r:0px;
+ --cs-tk:var(--cs-tick);
+ --cs-ticks:linear-gradient(currentColor,currentColor) 0 0/10px 2px no-repeat,linear-gradient(currentColor,currentColor) 0 0/2px 10px no-repeat,
+  linear-gradient(currentColor,currentColor) 100% 0/10px 2px no-repeat,linear-gradient(currentColor,currentColor) 100% 0/2px 10px no-repeat,
+  linear-gradient(currentColor,currentColor) 0 100%/10px 2px no-repeat,linear-gradient(currentColor,currentColor) 0 100%/2px 10px no-repeat,
+  linear-gradient(currentColor,currentColor) 100% 100%/10px 2px no-repeat,linear-gradient(currentColor,currentColor) 100% 100%/2px 10px no-repeat;
+ line-height:1.45;
+ background-color:var(--dc-bg);
+ background-image:linear-gradient(var(--cs-grid-major) 1px,transparent 1px),linear-gradient(90deg,var(--cs-grid-major) 1px,transparent 1px),
+  linear-gradient(var(--cs-grid) 1px,transparent 1px),linear-gradient(90deg,var(--cs-grid) 1px,transparent 1px);
+ background-size:120px 120px,120px 120px,24px 24px,24px 24px;
+ scrollbar-color:var(--dc-line-strong) transparent}
+/* Light: clinical white equipment. */
+.dc-root[data-look=console]:not(.dc-dark){
+ --dc-bg:#e2e7eb;--dc-surface:#ffffff;--dc-sunk:#eff2f5;--dc-raised:#ffffff;--dc-hover:#e9eef2;
+ --dc-line:#d5dce2;--dc-line-strong:#a3afb9;--dc-text:#0a1117;--dc-body:#1e2932;--dc-muted:#4f5d69;
+ --dc-brand:#006f7f;--dc-brand-strong:#005966;--dc-brand-fg:#ffffff;--dc-brand-soft:#e0f3f5;--dc-brand-line:#86ccd5;
+ --dc-ai:#9c1b9a;--dc-ai-bg:#fbeaf9;--dc-ai-line:#dba3d9;
+ --dc-alert:#c21c1c;--dc-alert-bg:#fdeceb;--dc-alert-line:#eeaaa6;
+ --dc-warn:#8f5200;--dc-warn-bg:#fff3dc;--dc-warn-line:#e3bd72;
+ --dc-ok:#06703a;--dc-ok-bg:#e4f5ea;--dc-ok-line:#8fcfa8;
+ --dc-done:#3045c4;--dc-done-bg:#ebeefd;--dc-done-line:#aab4f0;
+ --dc-info:#0a5cad;--dc-info-bg:#e5f0fb;--dc-info-line:#98c0ea;
+ --dc-treat:#b33b0a;--dc-treat-bg:#fff0e6;--dc-treat-line:#efb999;
+ --dc-p-teal:#00808f;--dc-p-violet:#8a3fd6;--dc-p-amber:#b06200;--dc-p-grey:#66727d;
+ --dc-demo-bg:#fff2cf;--dc-demo-fg:#4f3900;--dc-demo-line:#dcb862;
+ --dc-viewer:#05080a;--dc-viewer-2:#121a20;--dc-viewer-line:#2a3640;--dc-viewer-text:#dde7ee;
+ --dc-shadow-lg:0 0 0 1px rgb(10 25 40 / .08),0 3px 0 rgb(10 25 40 / .1);
+ --cs-grid:rgb(20 50 75 / .045);--cs-grid-major:rgb(20 50 75 / .08);
+ --cs-bezel:#f6f8fa;--cs-plate:linear-gradient(#ffffff,#edf1f4);--cs-hl:#ffffff;
+ --cs-edge:#7d8b97;--cs-edge-2:#b3bec7;--cs-mod-edge:#c3cdd5;--cs-tick:#2b3843;--cs-strip:#f2f5f7;--cs-rule:#9aa7b2;
+ --cs-well:#e3e8ec;--cs-well-shade:rgb(20 40 60 / .12);--cs-slot:#f6f8fa;--cs-field:#fbfcfd;--cs-field-shade:rgb(20 40 60 / .07);
+ --cs-key:linear-gradient(#ffffff,#edf1f4);--cs-key-hi:linear-gradient(#ffffff,#e3e9ee);--cs-key-on:linear-gradient(#e9eef2,#f3f6f8);
+ --cs-key-edge:#7d8b97;--cs-key-edge-hi:#5f6d79;
+ --cs-bevel:inset 0 1px 0 #ffffff,inset 0 -2px 0 rgb(20 40 60 / .09);--cs-press:inset 0 2px 3px rgb(20 40 60 / .2);--cs-press-soft:inset 0 1px 2px rgb(20 40 60 / .16);
+ --cs-key-lit:linear-gradient(#007b8a,#00687a);--cs-key-lit-hi:linear-gradient(#007180,#005c69);--cs-lit-edge:#005561;
+ --cs-key-ai:linear-gradient(#ad2aab,#8f168d);--cs-key-ai-hi:linear-gradient(#a0229e,#801280);--cs-ai-edge:#6f0f6d;--cs-ai-fg:#ffffff;
+ --cs-bevel-lit:inset 0 1px 0 rgb(255 255 255 / .28),inset 0 -2px 0 rgb(0 0 0 / .22);
+ --cs-led-off:#c3ccd3;--cs-glow:0px;--cs-seg-off:#dfe5ea;--cs-zebra:#f7f9fa;--cs-row-hi:#e4f2f4;
+ --cs-caution:rgb(150 105 0 / .38);--cs-finder:rgb(80 220 235 / .85)}
+/* Dark: the graphite instrument panel. */
+.dc-root.dc-dark[data-look=console]{
+ --dc-bg:#090d11;--dc-surface:#11171d;--dc-sunk:#0b1014;--dc-raised:#161e25;--dc-hover:#1a232b;
+ --dc-line:#212b34;--dc-line-strong:#3a4855;--dc-text:#e9f0f4;--dc-body:#c1ccd4;--dc-muted:#8594a1;
+ --dc-brand:#38d6e6;--dc-brand-strong:#79ecf5;--dc-brand-fg:#02161a;--dc-brand-soft:#0a272c;--dc-brand-line:#1a5961;
+ --dc-ai:#ee80e6;--dc-ai-bg:#26122a;--dc-ai-line:#6a2e68;
+ --dc-alert:#ff6259;--dc-alert-bg:#2b1112;--dc-alert-line:#7a2b28;
+ --dc-warn:#f5b13c;--dc-warn-bg:#271d0a;--dc-warn-line:#6b5019;
+ --dc-ok:#4fd98c;--dc-ok-bg:#0c2317;--dc-ok-line:#215c3c;
+ --dc-done:#8ea2ff;--dc-done-bg:#141a36;--dc-done-line:#34448a;
+ --dc-info:#63b3ff;--dc-info-bg:#0c1e31;--dc-info-line:#224c75;
+ --dc-treat:#ff8a4f;--dc-treat-bg:#2b150a;--dc-treat-line:#74371b;
+ --dc-p-teal:#2fc6d6;--dc-p-violet:#b48cff;--dc-p-amber:#f0a73a;--dc-p-grey:#7d8b97;
+ --dc-demo-bg:#15120a;--dc-demo-fg:#f2c66b;--dc-demo-line:#4a3a17;
+ --dc-viewer:#000000;--dc-viewer-2:#0e1418;--dc-viewer-line:#24303a;--dc-viewer-text:#dbe6ee;
+ --dc-shadow-lg:0 0 0 1px #000000,0 16px 36px -8px rgb(0 0 0 / .75);
+ --cs-grid:rgb(130 175 205 / .035);--cs-grid-major:rgb(130 175 205 / .07);
+ --cs-bezel:#0d1216;--cs-plate:linear-gradient(#182028,#11171d);--cs-hl:rgb(255 255 255 / .04);
+ --cs-edge:#5b6b78;--cs-edge-2:#2c3843;--cs-mod-edge:#25303a;--cs-tick:#6f8291;--cs-strip:#0d1318;--cs-rule:#33414d;
+ --cs-well:#06090c;--cs-well-shade:rgb(0 0 0 / .55);--cs-slot:#0d1317;--cs-field:#080c0f;--cs-field-shade:rgb(0 0 0 / .45);
+ --cs-key:linear-gradient(#232c34,#1a2128);--cs-key-hi:linear-gradient(#2b3640,#1f2830);--cs-key-on:linear-gradient(#141a20,#181f26);
+ --cs-key-edge:#5b6b78;--cs-key-edge-hi:#7c8d9b;
+ --cs-bevel:inset 0 1px 0 rgb(255 255 255 / .07),inset 0 -2px 0 rgb(0 0 0 / .4);--cs-press:inset 0 2px 4px rgb(0 0 0 / .6);--cs-press-soft:inset 0 1px 3px rgb(0 0 0 / .55);
+ --cs-key-lit:linear-gradient(#5ee6f2,#2cc8da);--cs-key-lit-hi:linear-gradient(#7aedf6,#3ad3e3);--cs-lit-edge:#8ff3fa;
+ --cs-key-ai:linear-gradient(#f39cec,#dd6fd5);--cs-key-ai-hi:linear-gradient(#f6b0f0,#e47fdc);--cs-ai-edge:#f7b8f2;--cs-ai-fg:#2a0628;
+ --cs-bevel-lit:inset 0 1px 0 rgb(255 255 255 / .45),inset 0 -2px 0 rgb(0 0 0 / .22);
+ --cs-led-off:#2c3742;--cs-glow:6px;--cs-seg-off:#1d262e;--cs-zebra:#131a20;--cs-row-hi:#132329;
+ --cs-caution:rgb(242 198 107 / .42);--cs-finder:rgb(56 214 230 / .8)}
+/* The Halloween booth keeps its own colors, so the key and well tones follow them there. */
+.dc-root[data-look=console] .dc-booth{
+ --cs-key:linear-gradient(var(--dc-raised),var(--dc-surface));--cs-key-hi:linear-gradient(var(--dc-hover),var(--dc-raised));--cs-key-on:var(--dc-sunk);
+ --cs-key-edge:var(--dc-line-strong);--cs-key-edge-hi:var(--dc-muted);--cs-edge:var(--dc-line-strong);--cs-edge-2:var(--dc-line);--cs-mod-edge:var(--dc-line);
+ --cs-tick:var(--dc-line-strong);--cs-tk:var(--dc-line-strong);--cs-strip:var(--dc-sunk);--cs-well:var(--dc-sunk);--cs-slot:var(--dc-sunk);
+ --cs-field:var(--dc-sunk);--cs-field-shade:rgb(0 0 0 / .3);--cs-well-shade:rgb(0 0 0 / .4);--cs-zebra:var(--dc-sunk);--cs-row-hi:var(--dc-hover);
+ --cs-bevel:inset 0 1px 0 rgb(255 255 255 / .06),inset 0 -2px 0 rgb(0 0 0 / .35);--cs-press:inset 0 2px 4px rgb(0 0 0 / .5);--cs-press-soft:inset 0 1px 3px rgb(0 0 0 / .45);
+ --cs-key-lit:var(--dc-brand);--cs-key-lit-hi:var(--dc-brand-strong);--cs-lit-edge:var(--dc-brand);--cs-bevel-lit:inset 0 -2px 0 rgb(0 0 0 / .2);
+ --cs-led-off:var(--dc-line);--cs-glow:0px;--cs-seg-off:var(--dc-line)}
+
+/* --- type: DIN for labels and names, mono for data, the system face for reading --- */
+.dc-root:where([data-look=console]) :focus-visible{border-radius:0}
+/* Keys inside scrolling strips draw their focus ring inside the key, where the strip cannot clip it. */
+:where(.dc-root[data-look=console]) :is(.dc-nav a,.dc-subnav-a,.dc-seg-b):focus-visible{outline-offset:-4px}
+:where(.dc-root[data-look=console]) .dc-h1{font-family:var(--cs-cond);font-weight:700;font-size:var(--dc-fs-2xl);line-height:1.02;letter-spacing:.015em;text-transform:uppercase}
+:where(.dc-root[data-look=console]) .dc-h2{font-family:var(--cs-din);font-size:1rem;line-height:1.25;letter-spacing:.01em}
+:where(.dc-root[data-look=console]) .dc-h3{font-family:var(--cs-din);font-size:.875rem;letter-spacing:.01em}
+:where(.dc-root[data-look=console]) .dc-eyebrow{font-family:var(--cs-din);font-size:var(--cs-micro);letter-spacing:.16em;color:var(--dc-brand)}
+:where(.dc-root[data-look=console]) :is(.dc-field-l,.dc-menu-h){font-family:var(--cs-din);font-size:var(--cs-micro);letter-spacing:.13em;text-transform:uppercase;color:var(--dc-muted)}
+:where(.dc-root[data-look=console]) :is(.dc-rowlink,.dc-empty-t,.dc-err-t,.dc-strong){font-family:var(--cs-din);letter-spacing:.01em}
+:where(.dc-root[data-look=console]) .dc-tooth{letter-spacing:0}
+
+/* --- shell --- */
+:where(.dc-root[data-look=console]) .dc-demo{gap:3px 18px;padding:4px var(--dc-edge-x) 7px;font-family:var(--dc-num);letter-spacing:0;border-bottom:1px solid var(--dc-demo-line);
+ background:repeating-linear-gradient(-45deg,var(--cs-caution) 0 5px,transparent 5px 10px) 0 100%/100% 3px no-repeat var(--dc-demo-bg)}
+:where(.dc-root[data-look=console]) .dc-demo :is(.dc-synth strong,.dc-fact-k){font-family:var(--cs-din);letter-spacing:.16em}
+:where(.dc-root[data-look=console]) .dc-demo .dc-fact{font-weight:500}
+:where(.dc-root[data-look=console]) .dc-demo .dc-icon{color:currentColor}
+:where(.dc-root[data-look=console]) .dc-head{background:var(--cs-bezel);border-bottom:1px solid var(--cs-edge-2);box-shadow:inset 0 1px 0 var(--cs-hl);-webkit-backdrop-filter:none;backdrop-filter:none}
+:where(.dc-root[data-look=console]) .dc-head-in{min-height:56px;gap:10px}
+/* The brand is the device nameplate. */
+:where(.dc-root[data-look=console]) .dc-brand{position:relative;gap:9px;margin-block:7px;padding:4px 14px 4px 4px;border:1px solid var(--cs-mod-edge);background:var(--cs-plate);box-shadow:inset 0 1px 0 var(--cs-hl)}
+:where(.dc-root[data-look=console]) .dc-brand::after{content:"";position:absolute;top:6px;right:6px;width:4px;height:4px;border-radius:50%;background:var(--dc-ok);box-shadow:0 0 var(--cs-glow) var(--dc-ok)}
+:where(.dc-root[data-look=console]) .dc-brand-mark{width:28px;height:28px;border-radius:0;background:var(--dc-brand);color:var(--dc-brand-fg);box-shadow:inset 0 0 0 1px rgb(0 0 0 / .18)}
+:where(.dc-root[data-look=console]) .dc-brand-t{gap:3px}
+:where(.dc-root[data-look=console]) .dc-brand-t b{font-family:var(--cs-din);font-size:.8125rem;line-height:1;letter-spacing:.16em;text-transform:uppercase}
+:where(.dc-root[data-look=console]) .dc-brand-t span{font-family:var(--dc-num);font-size:.6875rem;line-height:1.1;letter-spacing:.02em;text-transform:uppercase}
+/* Screen links: a strip of hardware keys; the open screen's key is pressed in and its light is on. */
+:where(.dc-root[data-look=console]) .dc-nav{flex:0 1 auto;align-self:center;gap:3px;margin-left:8px;padding:3px;background:var(--cs-well);border:1px solid var(--cs-mod-edge);box-shadow:inset 0 1px 3px var(--cs-well-shade)}
+:where(.dc-root[data-look=console]) .dc-nav a{min-height:40px;padding:3px 10px 0 9px;gap:6px;border:1px solid var(--cs-key-edge);border-radius:1px;background:var(--cs-key);box-shadow:var(--cs-bevel);
+ color:var(--dc-muted);font-family:var(--cs-din);font-size:var(--cs-micro);letter-spacing:.1em;text-transform:uppercase}
+:where(.dc-root[data-look=console]) .dc-nav a:hover{background:var(--cs-key-hi);color:var(--dc-text)}
+:where(.dc-root[data-look=console]) .dc-nav a:active{box-shadow:var(--cs-press)}
+:where(.dc-root[data-look=console]) .dc-nav a::before{content:"";position:absolute;top:4px;left:50%;width:16px;height:2px;margin-left:-8px;background:var(--cs-led-off)}
+:where(.dc-root[data-look=console]) .dc-nav a[aria-current=page]{background:var(--cs-key-on);box-shadow:var(--cs-press-soft);color:var(--dc-text)}
+:where(.dc-root[data-look=console]) .dc-nav a[aria-current=page]::after{inset:4px auto auto 50%;width:16px;height:2px;margin-left:-8px;border:0;border-radius:0;background:var(--dc-brand);box-shadow:0 0 var(--cs-glow) var(--dc-brand)}
+:where(.dc-root[data-look=console]) .dc-nav .dc-icon{width:16px;height:16px}
+:where(.dc-root[data-look=console]) .dc-nav .dc-count{height:16px;min-width:18px;padding:0 4px;font-size:.625rem}
+:where(.dc-root[data-look=console]) .dc-head-tools{margin-left:auto;gap:6px}
+:where(.dc-root[data-look=console]) .dc-head .dc-ask-head{border-color:var(--dc-ai-line);background:var(--cs-key);box-shadow:var(--cs-bevel);color:var(--dc-ai);min-height:40px}
+:where(.dc-root[data-look=console]) .dc-head .dc-ask-head:hover{background:var(--cs-key-hi);border-color:var(--dc-ai);color:var(--dc-ai)}
+:where(.dc-root[data-look=console]) .dc-head .dc-ask-head.is-on{background:var(--dc-ai-bg);border-color:var(--dc-ai);box-shadow:var(--cs-press-soft)}
+:where(.dc-root[data-look=console]) .dc-me-b{border-radius:1px;border:1px solid var(--cs-key-edge);background:var(--cs-key);box-shadow:var(--cs-bevel);padding:3px 8px 3px 3px;min-height:40px}
+:where(.dc-root[data-look=console]) .dc-me-b:hover{border-color:var(--cs-key-edge-hi);background:var(--cs-key-hi)}
+:where(.dc-root[data-look=console]) .dc-me-t b{font-family:var(--cs-din);font-size:.8125rem;letter-spacing:.01em}
+:where(.dc-root[data-look=console]) .dc-me-t span{font-family:var(--cs-din);font-size:.625rem;letter-spacing:.14em;text-transform:uppercase}
+:where(.dc-root[data-look=console]) .dc-me-b:hover .dc-me-t span{color:var(--dc-body)}
+@container dc-head (max-width:1279px){:where(.dc-root[data-look=console]) .dc-me-b{padding:3px 6px 3px 3px}}
+/* Icon-only keys under 1080px: narrower keys and a tighter nameplate keep the whole strip in view. */
+@container dc-head (max-width:1080px){:where(.dc-root[data-look=console]) .dc-nav{gap:2px}:where(.dc-root[data-look=console]) .dc-nav a{padding:3px 9px 0}
+ :where(.dc-root[data-look=console]) .dc-brand{padding-right:12px}:where(.dc-root[data-look=console]) .dc-brand-t b{letter-spacing:.12em}}
+@container dc-head (max-width:767px){:where(.dc-root[data-look=console]) .dc-nav{margin-left:4px}:where(.dc-root[data-look=console]) .dc-nav a{padding:3px 7px 0}:where(.dc-root[data-look=console]) .dc-brand-t b{letter-spacing:.08em}}
+:where(.dc-root[data-look=console]) .dc-menu{border-radius:0;border:1px solid var(--cs-edge);border-top:2px solid var(--dc-brand);background:var(--dc-raised);box-shadow:var(--dc-shadow-lg);padding:4px}
+:where(.dc-root[data-look=console]) .dc-menu-h{padding:8px 10px 4px}
+:where(.dc-root[data-look=console]) .dc-menu-i{border-radius:0;min-height:38px;padding:6px 10px}
+:where(.dc-root[data-look=console]) .dc-menu-i[aria-checked=true],:where(.dc-root[data-look=console]) .dc-menu-i:has(input:checked){background:var(--dc-brand-soft);box-shadow:inset 2px 0 0 var(--dc-brand)}
+:where(.dc-root[data-look=console]) .dc-menu-i input[type=radio]{appearance:none;-webkit-appearance:none;width:12px;height:12px;border:1px solid var(--cs-key-edge);border-radius:50%;background:var(--cs-well);flex:none}
+:where(.dc-root[data-look=console]) .dc-menu-i input[type=radio]:checked{border-color:var(--dc-brand);background:radial-gradient(circle,var(--dc-brand) 0 3px,transparent 3.5px) var(--cs-well);box-shadow:0 0 var(--cs-glow) var(--dc-brand)}
+.dc-root:where([data-look=console]) .dc-menu-i input[type=radio]:focus-visible{border-radius:50%}
+:where(.dc-root[data-look=console]) .dc-menu-sep{margin:4px 2px}
+:where(.dc-root[data-look=console]) .dc-main{gap:16px;padding-bottom:32px}
+:where(.dc-root[data-look=console]) .dc-foot{gap:4px 18px;padding:10px var(--dc-edge-x) 16px;border-top:1px solid var(--cs-edge-2);background:var(--cs-bezel);font-family:var(--dc-num)}
+:where(.dc-root[data-look=console]) .dc-foot-b b{font-family:var(--cs-din);letter-spacing:.16em;text-transform:uppercase}
+:where(.dc-root[data-look=console]) .dc-mockchip{border-radius:0;padding:1px 7px;font-family:var(--cs-din);letter-spacing:.12em;text-transform:uppercase}
+:where(.dc-root[data-look=console]) .dc-degraded{box-shadow:inset 3px 0 0 var(--dc-alert)}
+/* Ask Kiro: a docked side module; under 1024px the same module in a pop-up. */
+:where(.dc-root[data-look=console]) .dc-asst{background:var(--dc-surface);border-left:1px solid var(--cs-edge-2)}
+:where(.dc-root[data-look=console]) .dc-asst:popover-open{border-left:1px solid var(--cs-edge)}
+:where(.dc-root[data-look=console]) .dc-asst::backdrop{background:rgb(2 6 10 / .62)}
+:where(.dc-root[data-look=console]) .dc-asst-h{min-height:44px;padding:6px 8px 6px 14px;background:var(--cs-strip);border-bottom:1px solid var(--cs-mod-edge);box-shadow:inset 0 2px 0 var(--dc-ai)}
+:where(.dc-root[data-look=console]) .dc-asst-h h2{font-size:.75rem;letter-spacing:.16em;text-transform:uppercase}
+:where(.dc-root[data-look=console]) .dc-asst-h h2::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--dc-ai);box-shadow:0 0 var(--cs-glow) var(--dc-ai);order:-1}
+:where(.dc-root[data-look=console]) .dc-asst-b{padding:12px 14px 18px;gap:12px}
+
+/* --- kit: keys --- */
+:where(.dc-root[data-look=console]) .dc-btn{border-radius:1px;border:1px solid var(--cs-key-edge);background:var(--cs-key);color:var(--dc-text);box-shadow:var(--cs-bevel);
+ min-height:34px;padding:6px 12px;gap:6px;font-family:var(--cs-din);font-size:.71875rem;letter-spacing:.1em;text-transform:uppercase;
+ transition:background-color .1s,border-color .1s,color .1s,box-shadow .1s}
+:where(.dc-root[data-look=console]) .dc-btn:hover{background:var(--cs-key-hi);border-color:var(--cs-key-edge-hi)}
+:where(.dc-root[data-look=console]) .dc-btn:active{transform:translateY(1px);box-shadow:var(--cs-press)}
+:where(.dc-root[data-look=console]) .dc-btn[aria-pressed=true]{box-shadow:var(--cs-press-soft)}
+:where(.dc-root[data-look=console]) .dc-btn .dc-icon{width:15px;height:15px}
+:where(.dc-root[data-look=console]) .dc-btn-sm{min-height:28px;padding:4px 9px;gap:5px;font-size:.6875rem;border-radius:1px}
+:where(.dc-root[data-look=console]) .dc-btn-sm .dc-icon{width:13px;height:13px}
+:where(.dc-root[data-look=console]) .dc-btn-lg{min-height:42px;padding:9px 18px;font-size:.8125rem;border-radius:1px}
+:where(.dc-root[data-look=console]) .dc-btn-primary{background:var(--cs-key-lit);border-color:var(--cs-lit-edge);color:var(--dc-brand-fg);box-shadow:var(--cs-bevel-lit)}
+:where(.dc-root[data-look=console]) .dc-btn-primary:hover{background:var(--cs-key-lit-hi);border-color:var(--cs-lit-edge);color:var(--dc-brand-fg)}
+:where(.dc-root[data-look=console]) .dc-btn.dc-btn-ai{background:var(--cs-key-ai);border-color:var(--cs-ai-edge);color:var(--cs-ai-fg);box-shadow:var(--cs-bevel-lit)}
+:where(.dc-root[data-look=console]) .dc-btn.dc-btn-ai:hover{background:var(--cs-key-ai-hi);border-color:var(--cs-ai-edge);color:var(--cs-ai-fg)}
+:where(.dc-root[data-look=console]) .dc-btn-danger{color:var(--dc-alert);border-color:var(--dc-alert-line);background:var(--cs-key)}
+:where(.dc-root[data-look=console]) .dc-btn-danger:hover{background:var(--dc-alert-bg);border-color:var(--dc-alert)}
+:where(.dc-root[data-look=console]) .dc-btn-ghost{border-color:transparent;background:transparent;box-shadow:none;color:var(--dc-body)}
+:where(.dc-root[data-look=console]) .dc-btn-ghost:hover{background:var(--dc-hover);border-color:var(--dc-line);color:var(--dc-text)}
+:where(.dc-root[data-look=console]) .dc-btn-quiet{border-color:var(--cs-mod-edge);background:var(--cs-key-on);box-shadow:var(--cs-press-soft);color:var(--dc-text)}
+:where(.dc-root[data-look=console]) .dc-btn-icon{padding:6px;min-width:34px}
+:where(.dc-root[data-look=console]) .dc-btn-icon.dc-btn-sm{padding:4px;min-width:28px}
+:where(.dc-root[data-look=console]) .dc-spin{border-radius:0;width:12px;height:12px;border-width:2px}
+:where(.dc-root[data-look=console]) .dc-kbd{border-radius:1px;border-bottom-width:1px;background:var(--cs-key);box-shadow:var(--cs-bevel);padding:0 5px}
+:where(.dc-root[data-look=console]) .dc-preset{border-radius:1px;border-color:var(--cs-key-edge);background:var(--cs-key);box-shadow:var(--cs-bevel);min-height:28px;font-family:var(--cs-din);letter-spacing:.08em;text-transform:uppercase;font-size:var(--cs-micro)}
+:where(.dc-root[data-look=console]) .dc-preset:hover{background:var(--cs-key-hi)}
+:where(.dc-root[data-look=console]) .dc-preset[aria-pressed=true]{background:var(--dc-alert-bg);border-color:var(--dc-alert);color:var(--dc-alert);box-shadow:var(--cs-press-soft)}
+
+/* --- kit: indicator chips, counts, tags --- */
+:where(.dc-root[data-look=console]) .dc-chip{border-radius:1px;padding:1px 7px 1px 6px;gap:5px;font-family:var(--cs-din);font-size:var(--cs-micro);letter-spacing:.09em;text-transform:uppercase;line-height:1.6}
+:where(.dc-root[data-look=console]) .dc-chip:not(:has(svg))::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 var(--cs-glow) currentColor}
+:where(.dc-root[data-look=console]) .dc-chip .dc-icon{width:12px;height:12px}
+:where(.dc-root[data-look=console]) .dc-count{border-radius:0;height:18px;min-width:20px;padding:0 5px;font-size:.6875rem;font-weight:600}
+:where(.dc-root[data-look=console]) .dc-ai-tag{border-radius:1px;padding:1px 7px;font-family:var(--cs-din);font-size:var(--cs-micro);letter-spacing:.1em;text-transform:uppercase}
+:where(.dc-root[data-look=console]) .dc-decided{font-family:var(--cs-din);font-size:var(--cs-micro);letter-spacing:.1em;text-transform:uppercase}
+:where(.dc-root[data-look=console]) .dc-fact-k{font-family:var(--cs-din);letter-spacing:.16em}
+:where(.dc-root[data-look=console]) .dc-avatar{border-radius:1px;font-family:var(--cs-din);letter-spacing:.06em;border-color:var(--cs-mod-edge)}
+:where(.dc-root[data-look=console]) .dc-pdot{box-shadow:0 0 var(--cs-glow) currentColor}
+:where(.dc-root[data-look=console]) .dc-conf{font-family:var(--cs-din);letter-spacing:.08em;text-transform:uppercase;font-size:var(--cs-micro)}
+:where(.dc-root[data-look=console]) .dc-conf-bars{gap:2px}
+:where(.dc-root[data-look=console]) .dc-conf-bars i{border-radius:0;width:5px}
+
+/* --- kit: modules. Hairline frame, corner ticks, a labeled header strip with its light. --- */
+:where(.dc-root[data-look=console] :is(.dc-panel,.dc-ch-banner,.dc-hud-sum,.dc-table-wrap)){position:relative}
+:where(.dc-root[data-look=console]) .dc-panel{--cs-led:var(--dc-brand);border-radius:0;border:1px solid var(--cs-mod-edge);background:var(--dc-surface);padding:14px;gap:12px;box-shadow:none}
+:where(.dc-root[data-look=console]) :is(.dc-panel,.dc-ch-banner,.dc-hud-sum)::before{content:"";position:absolute;inset:-1px;z-index:2;pointer-events:none;color:var(--cs-tk);background:var(--cs-ticks)}
+:where(.dc-root[data-look=console]) .dc-panel>.dc-panel-h{margin:-14px -14px 0;padding:6px 10px 6px 12px;min-height:36px;align-items:center;gap:6px 12px;background:var(--cs-strip);border-bottom:1px solid var(--cs-mod-edge)}
+:where(.dc-root[data-look=console]) .dc-panel.is-flush>.dc-panel-h{margin:0;padding:6px 10px 6px 12px}
+:where(.dc-root[data-look=console]) .dc-panel-t{align-items:center;gap:8px}
+:where(.dc-root[data-look=console]) .dc-panel-t::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--cs-led);box-shadow:0 0 var(--cs-glow) var(--cs-led)}
+:where(.dc-root[data-look=console]) .dc-panel-i{width:auto;height:auto;margin:0;border-radius:0;background:none;color:var(--dc-muted)}
+:where(.dc-root[data-look=console]) .dc-panel-i .dc-icon{width:15px;height:15px}
+:where(.dc-root[data-look=console]) .dc-panel-t>div{display:flex;flex-wrap:wrap;align-items:baseline;gap:1px 12px;min-width:0}
+:where(.dc-root[data-look=console]) .dc-panel-h .dc-h2{font-size:.75rem;line-height:1.35;letter-spacing:.15em;text-transform:uppercase}
+:where(.dc-root[data-look=console]) .dc-panel-sub{margin-top:0;font-size:var(--dc-fs-xs)}
+:where(.dc-root[data-look=console]) :is(.dc-hud-alerts,.dc-error,.dc-errcard){--cs-led:var(--dc-alert)}
+:where(.dc-root[data-look=console]) :is(.dc-draft,.dc-findings,.dc-ch-kiro,.dc-img-queue-p){--cs-led:var(--dc-ai)}
+:where(.dc-root[data-look=console]) .dc-draft{--cs-tk:var(--dc-ai)}
+/* Page title: a screen header over a measuring rule. */
+:where(.dc-root[data-look=console]) .dc-ptitle{gap:10px 20px;padding-bottom:14px;
+ background:linear-gradient(var(--cs-rule),var(--cs-rule)) 0 100%/100% 1px no-repeat,
+  repeating-linear-gradient(90deg,var(--cs-rule) 0 1px,transparent 1px 40px) 0 100%/100% 7px no-repeat,
+  repeating-linear-gradient(90deg,var(--cs-rule) 0 1px,transparent 1px 8px) 0 100%/100% 4px no-repeat}
+:where(.dc-root[data-look=console]) .dc-ptitle-main{gap:5px}
+:where(.dc-root[data-look=console]) .dc-ptitle-sub{font-family:var(--dc-num);font-size:var(--dc-fs-xs)}
+/* Switch banks and soft keys. */
+:where(.dc-root[data-look=console]) .dc-seg{border-radius:0;padding:2px;gap:2px;background:var(--cs-well);border:1px solid var(--cs-mod-edge);box-shadow:inset 0 1px 3px var(--cs-well-shade)}
+:where(.dc-root[data-look=console]) .dc-seg-b{position:relative;border-radius:0;min-height:30px;padding:4px 11px;font-family:var(--cs-din);font-size:var(--cs-micro);letter-spacing:.11em;text-transform:uppercase;color:var(--dc-muted)}
+:where(.dc-root[data-look=console]) .dc-seg-b:hover{color:var(--dc-text);background:var(--dc-hover)}
+:where(.dc-root[data-look=console]) .dc-seg-b[aria-checked=true]{background:var(--cs-key);border-color:var(--cs-key-edge);color:var(--dc-text);box-shadow:var(--cs-bevel)}
+:where(.dc-root[data-look=console]) .dc-seg-b[aria-checked=true]::after{content:"";position:absolute;left:50%;top:2px;width:12px;height:2px;margin-left:-6px;background:var(--dc-brand);box-shadow:0 0 var(--cs-glow) var(--dc-brand)}
+:where(.dc-root[data-look=console]) .dc-seg-sm .dc-seg-b{min-height:26px;padding:3px 9px;font-size:.65625rem}
+:where(.dc-root[data-look=console]) .dc-seg-n{font-size:.6875rem;letter-spacing:0}
+:where(.dc-root[data-look=console]) .dc-odo-arch .dc-seg-b{padding-inline:4px}
+:where(.dc-root[data-look=console]) .dc-subnav{width:fit-content;max-width:100%;padding:3px;border:1px solid var(--cs-mod-edge);background:var(--cs-well);box-shadow:inset 0 1px 3px var(--cs-well-shade)}
+:where(.dc-root[data-look=console]) .dc-subnav-row{gap:3px}
+:where(.dc-root[data-look=console]) .dc-subnav-a{min-height:36px;padding:3px 13px 0;gap:6px;border:1px solid var(--cs-key-edge);border-radius:1px;background:var(--cs-key);box-shadow:var(--cs-bevel);
+ color:var(--dc-muted);font-family:var(--cs-din);font-size:var(--cs-micro);letter-spacing:.12em;text-transform:uppercase}
+:where(.dc-root[data-look=console]) .dc-subnav-a:hover{background:var(--cs-key-hi);color:var(--dc-text)}
+:where(.dc-root[data-look=console]) .dc-subnav-a::before{content:"";position:absolute;top:4px;left:50%;width:14px;height:2px;margin-left:-7px;background:var(--cs-led-off)}
+:where(.dc-root[data-look=console]) .dc-subnav-a[aria-current=page]{background:var(--cs-key-on);box-shadow:var(--cs-press-soft);color:var(--dc-text)}
+:where(.dc-root[data-look=console]) .dc-subnav-a[aria-current=page]::after{inset:4px auto auto 50%;width:14px;height:2px;margin-left:-7px;border:0;border-radius:0;background:var(--dc-brand);box-shadow:0 0 var(--cs-glow) var(--dc-brand)}
+:where(.dc-root[data-look=console]) .dc-subnav-a .dc-icon{width:15px;height:15px}
+:where(.dc-root[data-look=console]) .dc-subnav-a .dc-count{height:16px;min-width:18px;padding:0 4px;font-size:.625rem}
+/* Fields: recessed wells. */
+:where(.dc-root[data-look=console]) .dc-input,:where(.dc-root[data-look=console]) .dc-select select,:where(.dc-root[data-look=console]) .dc-search input{border-radius:0;border-color:var(--cs-key-edge);background:var(--cs-field);box-shadow:inset 0 1px 2px var(--cs-field-shade)}
+:where(.dc-root[data-look=console]) .dc-input{min-height:36px;padding:7px 10px}
+:where(.dc-root[data-look=console]) .dc-select select{min-height:36px;padding:6px 32px 6px 10px}
+:where(.dc-root[data-look=console]) .dc-search input{min-height:40px;padding:8px 12px 8px 38px}
+:where(.dc-root[data-look=console]) .dc-textarea{min-height:120px}
+:where(.dc-root[data-look=console]) .dc-switch-t{width:34px;height:18px;border-radius:0;background:var(--cs-well);border:1px solid var(--cs-key-edge)}
+:where(.dc-root[data-look=console]) .dc-switch-t::after{top:2px;left:2px;width:12px;height:12px;border-radius:0;background:var(--dc-muted);box-shadow:none}
+:where(.dc-root[data-look=console]) .dc-switch input:checked+.dc-switch-t{background:var(--dc-brand-soft);border-color:var(--dc-brand)}
+:where(.dc-root[data-look=console]) .dc-switch input:checked+.dc-switch-t::after{transform:translateX(16px);background:var(--dc-brand);box-shadow:0 0 var(--cs-glow) var(--dc-brand)}
+/* Tables: dense data grids with column rules. */
+:where(.dc-root[data-look=console]) .dc-table-wrap{border-radius:0;border-color:var(--cs-mod-edge)}
+:where(.dc-root[data-look=console]) .dc-table th,:where(.dc-root[data-look=console]) .dc-table td{padding:7px 10px}
+:where(.dc-root[data-look=console]) .dc-table:where(:not(.dc-perio-t)) :is(th,td)+:is(th,td){border-left:1px solid var(--dc-line)}
+:where(.dc-root[data-look=console]) .dc-table thead th{background:var(--cs-strip);border-bottom-color:var(--cs-edge-2);font-family:var(--cs-din);font-size:var(--cs-micro);letter-spacing:.13em}
+:where(.dc-root[data-look=console]) .dc-table tbody tr:nth-child(even)>*{background:var(--cs-zebra)}
+:where(.dc-root[data-look=console]) .dc-table tbody tr.is-link:hover>*{background:var(--cs-row-hi)}
+:where(.dc-root[data-look=console]) .dc-pts-table tbody tr.is-link:focus-within>*{background:var(--cs-row-hi)}
+/* Notes, notices, run cards. */
+:where(.dc-root[data-look=console]) :is(.dc-note,.dc-notice,.dc-alerts,.dc-unset-note){border-radius:0}
+:where(.dc-root[data-look=console]) .dc-note{box-shadow:inset 2px 0 0 var(--dc-line-strong)}
+:where(.dc-root[data-look=console]) .dc-note-ai{box-shadow:inset 2px 0 0 var(--dc-ai)}
+:where(.dc-root[data-look=console]) .dc-note-warn{box-shadow:inset 2px 0 0 var(--dc-warn)}
+:where(.dc-root[data-look=console]) .dc-notice{box-shadow:inset 2px 0 0 var(--dc-info)}
+:where(.dc-root[data-look=console]) .dc-alerts{box-shadow:inset 3px 0 0 var(--dc-alert)}
+:where(.dc-root[data-look=console]) .dc-run{border-radius:0;padding:12px;background:var(--dc-surface);box-shadow:inset 0 2px 0 var(--dc-ai)}
+:where(.dc-root[data-look=console]) .dc-run[data-state=succeeded]{background:var(--dc-surface);box-shadow:inset 0 2px 0 var(--dc-ok)}
+:where(.dc-root[data-look=console]) .dc-run[data-state=failed],:where(.dc-root[data-look=console]) .dc-run[data-state=cancelled]{background:var(--dc-surface);box-shadow:inset 0 2px 0 var(--dc-alert)}
+:where(.dc-root[data-look=console]) .dc-run-s{font-family:var(--cs-din);letter-spacing:.02em}
+:where(.dc-root[data-look=console]) .dc-steps{font-family:var(--cs-din);letter-spacing:.08em;text-transform:uppercase;font-size:var(--cs-micro)}
+:where(.dc-root[data-look=console]) .dc-steps i{width:7px;height:7px;border-radius:0;border-width:1px}
+:where(.dc-root[data-look=console]) .dc-steps .on i{box-shadow:0 0 var(--cs-glow) var(--dc-ai)}
+:where(.dc-root[data-look=console]) .dc-progress{height:6px;border-radius:0;background:repeating-linear-gradient(90deg,var(--cs-seg-off) 0 6px,transparent 6px 8px)}
+:where(.dc-root[data-look=console]) .dc-progress span{border-radius:0;background:repeating-linear-gradient(90deg,var(--dc-ai) 0 6px,transparent 6px 8px)}
+:where(.dc-root[data-look=console]) .dc-sends li::before{border-radius:0}
+:where(.dc-root[data-look=console]) .dc-empty{padding:26px 14px}
+:where(.dc-root[data-look=console]) .dc-empty-i{width:44px;height:44px;border-radius:0;border-color:var(--cs-mod-edge);background:var(--cs-well)}
+:where(.dc-root[data-look=console]) .dc-errcard-i{border-radius:0}
+:where(.dc-root[data-look=console]) .dc-sk{border-radius:0}
+
+/* --- Today --- */
+:where(.dc-root[data-look=console]) .dc-hud{gap:14px}
+:where(.dc-root[data-look=console]) .dc-hud-body{gap:14px}
+/* The day summary is a bank of digital readouts. */
+:where(.dc-root[data-look=console]) .dc-hud-sum{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1px;background:var(--cs-mod-edge);border:1px solid var(--cs-mod-edge)}
+:where(.dc-root[data-look=console]) .dc-hud-sum>li{display:flex;min-width:0;background:var(--dc-surface)}
+:where(.dc-root[data-look=console]) .dc-hud-stat{position:relative;flex:1;min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"num num" "ico cap";align-items:center;gap:7px 6px;
+ min-height:0;padding:11px 12px 10px;border:0;border-radius:0;background:transparent;box-shadow:none;text-align:left;font-family:var(--cs-din);font-size:var(--cs-micro);letter-spacing:.12em;text-transform:uppercase;line-height:1.2}
+:where(.dc-root[data-look=console]) .dc-hud-sum .dc-hud-stat{border-radius:0}
+:where(.dc-root[data-look=console]) .dc-hud-stat b{grid-area:num;font-family:var(--dc-num);font-size:2.125rem;font-weight:500;line-height:.95;letter-spacing:-.02em;color:var(--dc-text)}
+:where(.dc-root[data-look=console]) .dc-hud-stat .dc-icon{grid-area:ico;width:13px;height:13px}
+:where(.dc-root[data-look=console]) .dc-hud-stat span{grid-area:cap;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:where(.dc-root[data-look=console]) .dc-hud-stat::after{content:"";position:absolute;top:12px;right:12px;width:7px;height:7px;border-radius:50%;background:var(--dc-hud-c,var(--dc-muted));box-shadow:0 0 var(--cs-glow) var(--dc-hud-c,transparent)}
+:where(.dc-root[data-look=console]) .dc-hud-stat.is-zero::after{background:var(--cs-led-off);box-shadow:none}
+:where(.dc-root[data-look=console]) .dc-hud-stat:is(a,button):hover{background:var(--dc-hover);color:var(--dc-text)}
+:where(.dc-root[data-look=console]) .dc-hud-stat:not(.is-zero)[data-tone=alert]{background:var(--dc-alert-bg)}
+:where(.dc-root[data-look=console]) .dc-hud-stat:not(.is-zero)[data-tone=alert] b{color:var(--dc-alert)}
+:where(.dc-root[data-look=console]) .dc-hud-stat:not(.is-zero)[data-tone=warn] b{color:var(--dc-warn)}
+@container dc-hud (width < 900px){:where(.dc-root[data-look=console]) .dc-hud-sum{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@container dc-hud (width < 520px){:where(.dc-root[data-look=console]) .dc-hud-sum{grid-template-columns:repeat(2,minmax(0,1fr))}}
+:where(.dc-root[data-look=console]) .dc-hud-grid{gap:14px}
+:where(.dc-root[data-look=console]) .dc-hud-alerts{border-color:var(--dc-alert-line);border-top:2px solid var(--dc-alert);background:var(--dc-surface);--cs-tk:var(--dc-alert)}
+:where(.dc-root[data-look=console]) .dc-hud-alerts>.dc-panel-h{background:var(--dc-alert-bg);border-bottom-color:var(--dc-alert-line)}
+:where(.dc-root[data-look=console]) .dc-hud-alerts .dc-panel-i{background:none;color:var(--dc-alert)}
+:where(.dc-root[data-look=console]) .dc-hud-alist li{padding:8px 0;border-top-color:var(--dc-line)}
+:where(.dc-root[data-look=console]) .dc-hud-aname{font-family:var(--cs-din);letter-spacing:.01em}
+:where(.dc-root[data-look=console]) .dc-hud-alert{font-weight:600}
+:where(.dc-root[data-look=console]) .dc-hud-chairs{gap:12px}
+:where(.dc-root[data-look=console]) .dc-hud-chair-h{padding-bottom:6px;border-bottom:1px solid var(--cs-edge-2);font-family:var(--cs-din);font-size:var(--cs-micro);letter-spacing:.13em;text-transform:uppercase}
+:where(.dc-root[data-look=console]) .dc-hud-chair-h .dc-meta{font-size:inherit}
+:where(.dc-root[data-look=console]) .dc-hud-visits{gap:6px}
+:where(.dc-root[data-look=console]) .dc-hud-visit{padding:8px 10px;gap:3px;border-radius:0;border-color:var(--dc-line);border-left-width:3px;background:var(--cs-slot)}
+:where(.dc-root[data-look=console]) .dc-hud-vname{font-family:var(--cs-din);font-size:.9375rem;letter-spacing:.01em}
+:where(.dc-root[data-look=console]) .dc-hud-need{gap:10px;padding:8px 0}
+:where(.dc-root[data-look=console]) .dc-hud-need-i{width:26px;height:26px;border-radius:0}
+:where(.dc-root[data-look=console]) .dc-hud-nlist b{font-family:var(--dc-num);font-weight:500;font-size:1.25rem}
+
+/* --- Schedule --- */
+:where(.dc-root[data-look=console]) .dc-sch-board{border-radius:0;border-color:var(--cs-mod-edge);box-shadow:none}
+:where(.dc-root[data-look=console]) :is(.dc-sch-corner,.dc-sch-ch){background:var(--cs-strip)}
+:where(.dc-root[data-look=console]) .dc-sch-ch{padding:6px 10px}
+:where(.dc-root[data-look=console]) .dc-sch-ch b{font-family:var(--cs-din);font-size:var(--cs-micro);letter-spacing:.13em;text-transform:uppercase}
+:where(.dc-root[data-look=console]) .dc-sch-block{margin:1px 3px;padding:3px 7px;border-radius:0;border-left-width:3px}
+:where(.dc-root[data-look=console]) .dc-sch-b2{font-family:var(--cs-din);letter-spacing:.01em}
+:where(.dc-root[data-look=console]) .dc-sch-now span{left:-8px;top:-5px;width:9px;height:12px;border-radius:0;clip-path:polygon(0 0,100% 50%,0 100%)}
+:where(.dc-root[data-look=console]) .dc-sch-item{border-radius:0;border-left-width:3px;padding:8px 10px}
+:where(.dc-root[data-look=console]) :is(.dc-sch-lh,.dc-sch-dl dt){font-family:var(--cs-din);letter-spacing:.13em}
+:where(.dc-root[data-look=console]) .dc-sch-legend{font-family:var(--cs-din);font-size:var(--cs-micro);letter-spacing:.1em;text-transform:uppercase}
+:where(.dc-root[data-look=console]) .dc-sch-alertlink{border-radius:0;box-shadow:inset 3px 0 0 var(--dc-alert)}
+:where(.dc-root[data-look=console]) .dc-sch-side-acts{border-top-style:solid}
+:where(.dc-root[data-look=console]) .dc-sch-dialog{border-radius:0;border:1px solid var(--cs-edge);border-top:2px solid var(--dc-brand);padding:16px}
+
+/* --- Patients --- */
+:where(.dc-root[data-look=console]) .dc-pts-name a{font-family:var(--cs-din);font-size:.9375rem;letter-spacing:.01em}
+:where(.dc-root[data-look=console]) .dc-pts-card{border-radius:0;border-color:var(--cs-mod-edge);box-shadow:none;padding:10px 12px}
+@container dc-pts (width < 760px){
+ :where(.dc-root[data-look=console]) .dc-pts-table tr>*{padding:0}
+ :where(.dc-root[data-look=console]) .dc-pts-table tbody tr:nth-child(even)>*{background:none}
+ :where(.dc-root[data-look=console]) .dc-pts-table tbody tr:nth-child(even){background:var(--cs-zebra)}
+ :where(.dc-root[data-look=console]) .dc-pts-table td::before{font-family:var(--cs-din);letter-spacing:.13em}
+}
+
+/* --- Chart --- */
+:where(.dc-root[data-look=console]) .dc-ch{gap:14px}
+:where(.dc-root[data-look=console]) .dc-ch-banner{border-radius:0;border-color:var(--cs-mod-edge);box-shadow:none;padding:14px 16px;gap:12px 24px}
+:where(.dc-root[data-look=console]) .dc-ch-id{gap:12px}
+:where(.dc-root[data-look=console]) .dc-ch-pref{font-family:var(--dc-font);font-size:.875rem;font-weight:500;letter-spacing:0;text-transform:none}
+:where(.dc-root[data-look=console]) .dc-ch-facts{gap:8px 0}
+:where(.dc-root[data-look=console]) .dc-ch-facts>div{padding:0 14px;border-left:1px solid var(--dc-line)}
+:where(.dc-root[data-look=console]) .dc-ch-facts dt{font-family:var(--cs-din);font-size:var(--cs-micro);letter-spacing:.13em}
+:where(.dc-root[data-look=console]) .dc-ch-facts dd{font-family:var(--cs-din);font-size:.875rem;letter-spacing:.01em}
+:where(.dc-root[data-look=console]) .dc-ch-facts :is(.dc-num,.dc-id){font-family:var(--dc-num);letter-spacing:0}
+:where(.dc-root[data-look=console]) .dc-ch-alerts{border-top-color:var(--dc-line);padding-top:10px}
+:where(.dc-root[data-look=console]) .dc-ch-kind{border-radius:0;font-family:var(--cs-din);letter-spacing:.12em}
+:where(.dc-root[data-look=console]) .dc-ch-nfoot{border-top-style:solid}
+:where(.dc-root[data-look=console]) .dc-odo-t{border-radius:0}
+:where(.dc-root[data-look=console]) .dc-odo-n{font-family:var(--dc-num);font-weight:600}
+:where(.dc-root[data-look=console]) .dc-odo-sides{font-family:var(--cs-din);font-size:var(--cs-micro);letter-spacing:.13em;text-transform:uppercase}
+:where(.dc-root[data-look=console]) :is(.dc-odo-ai,.dc-odo-sw){border-radius:0}
+:where(.dc-root[data-look=console]) .dc-odo-legend{font-family:var(--cs-din);letter-spacing:.06em;text-transform:uppercase;font-size:var(--cs-micro)}
+:where(.dc-root[data-look=console]) :is(.dc-ch-crow,.dc-ch-dlist>li){border-radius:0}
+:where(.dc-root[data-look=console]) .dc-ch-ch{font-family:var(--cs-din);font-size:var(--cs-micro);letter-spacing:.13em}
+:where(.dc-root[data-look=console]) .dc-perio-facts>div{border-left-width:2px}
+:where(.dc-root[data-look=console]) .dc-perio-facts dt{font-family:var(--cs-din);font-size:var(--cs-micro);letter-spacing:.13em}
+:where(.dc-root[data-look=console]) .dc-perio-facts dd b{font-family:var(--dc-num);font-size:1.5rem;font-weight:500}
+:where(.dc-root[data-look=console]) .dc-perio-t th,:where(.dc-root[data-look=console]) .dc-perio-t td{padding:5px 4px}
+:where(.dc-root[data-look=console]) .dc-perio-t thead th{font-family:var(--dc-num);letter-spacing:0;text-transform:none}
+:where(.dc-root[data-look=console]) .dc-perio-sub th{background:var(--dc-surface);padding:3px 4px}
+:where(.dc-root[data-look=console]) .dc-perio-t .dc-perio-rh{font-family:var(--cs-din);letter-spacing:.08em;text-transform:uppercase;font-size:var(--cs-micro)}
+:where(.dc-root[data-look=console]) .dc-perio-v{font-family:var(--dc-num);border-radius:0}
+:where(.dc-root[data-look=console]) :is(.dc-perio-bar,.dc-perio-kv){border-radius:0}
+:where(.dc-root[data-look=console]) .dc-plan-phn{border-radius:0;font-family:var(--dc-num)}
+:where(.dc-root[data-look=console]) .dc-plan-it{border-radius:0;padding:10px 12px}
+:where(.dc-root[data-look=console]) .dc-plan-surf{border-radius:0}
+:where(.dc-root[data-look=console]) .dc-plan-what b{font-family:var(--cs-din);letter-spacing:.01em}
+:where(.dc-root[data-look=console]) .dc-plan-sums dt{font-family:var(--cs-din);font-size:var(--cs-micro);letter-spacing:.13em}
+:where(.dc-root[data-look=console]) .dc-plan-sums dd{font-family:var(--dc-num);font-weight:500}
+:where(.dc-root[data-look=console]) .dc-plan-sub{font-family:var(--dc-num)}
+:where(.dc-root[data-look=console]) .dc-plan-split{position:relative;height:10px;border-radius:0}
+:where(.dc-root[data-look=console]) .dc-plan-split::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 6px,var(--dc-surface) 6px 8px)}
+:where(.dc-root[data-look=console]) .dc-plan-legend i{border-radius:0}
+
+/* --- Imaging --- */
+:where(.dc-root[data-look=console]) .dc-img-tools{padding:4px;gap:6px 12px;border-radius:0;border-color:var(--cs-mod-edge);background:var(--cs-well);box-shadow:inset 0 1px 3px var(--cs-well-shade)}
+:where(.dc-root[data-look=console]) .dc-img-zoomv{min-width:4.2em;padding:3px 4px;border:1px solid var(--cs-mod-edge);background:var(--dc-viewer);color:var(--cs-finder);font-family:var(--dc-num)}
+:where(.dc-root[data-look=console]) .dc-viewer{border-radius:0;border-color:var(--cs-edge-2)}
+:where(.dc-root[data-look=console]) .dc-viewer::after{content:"";position:absolute;inset:10px;z-index:2;pointer-events:none;color:var(--cs-finder);
+ background:linear-gradient(currentColor,currentColor) 0 0/22px 2px no-repeat,linear-gradient(currentColor,currentColor) 0 0/2px 22px no-repeat,
+  linear-gradient(currentColor,currentColor) 100% 0/22px 2px no-repeat,linear-gradient(currentColor,currentColor) 100% 0/2px 22px no-repeat,
+  linear-gradient(currentColor,currentColor) 0 100%/22px 2px no-repeat,linear-gradient(currentColor,currentColor) 0 100%/2px 22px no-repeat,
+  linear-gradient(currentColor,currentColor) 100% 100%/22px 2px no-repeat,linear-gradient(currentColor,currentColor) 100% 100%/2px 22px no-repeat}
+:where(.dc-root[data-look=console]) .dc-img-zoomtag{border-radius:0;background:var(--dc-viewer);color:var(--cs-finder);font-family:var(--dc-num);right:14px;bottom:14px;z-index:3}
+:where(.dc-root[data-look=console]) :is(.dc-img-film-pic,.dc-img-thumb-pic,.dc-img-stage-btn,.dc-img-hbtn,.dc-viewer-unset,.dc-frow,.dc-frow-n,.dc-img-count){border-radius:0}
+:where(.dc-root[data-look=console]) .dc-img-count{font-family:var(--dc-num);font-size:var(--cs-micro)}
+:where(.dc-root[data-look=console]) .dc-img-bar{height:8px;border:0;border-radius:0;background:repeating-linear-gradient(90deg,var(--cs-seg-off) 0 5px,transparent 5px 7px)}
+:where(.dc-root[data-look=console]) .dc-img-bar span{border-radius:0;background:repeating-linear-gradient(90deg,var(--dc-ok) 0 5px,transparent 5px 7px)}
+:where(.dc-root[data-look=console]) .dc-frow{padding:9px 11px}
+:where(.dc-root[data-look=console]) .dc-img-fhead{margin:-14px -14px 0;padding:8px 12px 10px;gap:8px;background:var(--cs-strip);border-bottom:1px solid var(--cs-mod-edge)}
+:where(.dc-root[data-look=console]) .dc-img-ftitle{font-size:.75rem;letter-spacing:.15em;text-transform:uppercase}
+:where(.dc-root[data-look=console]) .dc-img-ftitle::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--dc-ai);box-shadow:0 0 var(--cs-glow) var(--dc-ai)}
+:where(.dc-root[data-look=console]) .dc-img-ftitle .dc-icon{width:15px;height:15px}
+/* Sliders: a fader cap on a slotted track. */
+:where(.dc-root[data-look=console]) .dc-img-range input{-webkit-appearance:none;appearance:none;height:20px;background:transparent;cursor:pointer}
+:where(.dc-root[data-look=console]) .dc-img-range input::-webkit-slider-runnable-track{height:4px;background:var(--cs-field);border:1px solid var(--cs-key-edge);box-shadow:inset 0 1px 1px var(--cs-field-shade)}
+:where(.dc-root[data-look=console]) .dc-img-range input::-moz-range-track{height:4px;background:var(--cs-field);border:1px solid var(--cs-key-edge)}
+:where(.dc-root[data-look=console]) .dc-img-range input::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:10px;height:18px;margin-top:-8px;border:1px solid var(--cs-key-edge-hi);border-radius:1px;
+ background:linear-gradient(90deg,transparent 4px,var(--dc-brand) 4px 6px,transparent 6px),var(--cs-key);box-shadow:var(--cs-bevel)}
+:where(.dc-root[data-look=console]) .dc-img-range input::-moz-range-thumb{width:10px;height:18px;border:1px solid var(--cs-key-edge-hi);border-radius:1px;
+ background:linear-gradient(90deg,transparent 4px,var(--dc-brand) 4px 6px,transparent 6px),var(--cs-key);box-shadow:var(--cs-bevel)}
+:where(.dc-root[data-look=console]) .dc-frow-n{font-family:var(--dc-num)}
+:where(.dc-root[data-look=console]) .dc-frow-t{font-size:var(--dc-fs-md)}
+:where(.dc-root[data-look=console]) .dc-thumb{border-radius:0;box-shadow:none;padding:6px;border-color:var(--cs-mod-edge)}
+:where(.dc-root[data-look=console]) .dc-img-thumb-t b{font-family:var(--cs-din);letter-spacing:.01em}
+:where(.dc-root[data-look=console]) :is(.dc-img-home .dc-img-qrow,.dc-img-home .dc-img-prow){border-radius:0}
+:where(.dc-root[data-look=console]) .dc-img-qmain b{font-family:var(--cs-din);letter-spacing:.01em}
+:where(.dc-root[data-look=console]) :is(.dc-img-rej,.dc-img-hist) summary{font-family:var(--cs-din);letter-spacing:.1em;text-transform:uppercase;font-size:var(--cs-micro)}
+
+/* --- Claims --- */
+:where(.dc-root[data-look=console]) .dc-clm-item{border-radius:0;padding:10px 12px}
+:where(.dc-root[data-look=console]) .dc-clm-item-t b{font-family:var(--cs-din);letter-spacing:.01em}
+:where(.dc-root[data-look=console]) .dc-clm-steps li{font-family:var(--cs-din);font-size:var(--cs-micro);letter-spacing:.09em;text-transform:uppercase}
+:where(.dc-root[data-look=console]) .dc-clm-steps li::before{top:12px;left:28px;height:1px;border-radius:0}
+:where(.dc-root[data-look=console]) .dc-clm-step-i{width:24px;height:24px;border-radius:0;border-width:1px}
+:where(.dc-root[data-look=console]) .dc-clm-row{border-bottom-style:solid}
+:where(.dc-root[data-look=console]) :is(.dc-clm-packet,.dc-clm-wait){border-radius:0}
+
+/* --- Messages --- */
+:where(.dc-root[data-look=console]) .dc-msg-row{border-radius:0;padding:9px 10px}
+:where(.dc-root[data-look=console]) .dc-msg-ri{width:26px;height:26px;border-radius:0}
+:where(.dc-root[data-look=console]) .dc-msg-r1 b{font-family:var(--cs-din);letter-spacing:.01em}
+:where(.dc-root[data-look=console]) .dc-msg-due{font-family:var(--dc-num)}
+:where(.dc-root[data-look=console]) :is(.dc-msg-gh,.dc-msg-facts dt){font-family:var(--cs-din);letter-spacing:.14em}
+:where(.dc-root[data-look=console]) :is(.dc-msg-ai,.dc-msg-pick){border-radius:0}
+
+/* --- Ask Kiro --- */
+:where(.dc-root[data-look=console]) :is(.dc-ask-ctx,.dc-ask-none,.dc-ask-q,.dc-ask-prev,.dc-ask-ni){border-radius:0}
+:where(.dc-root[data-look=console]) .dc-ask-cb b{font-family:var(--cs-din);letter-spacing:.01em}
+:where(.dc-root[data-look=console]) .dc-ask-sugg{border-radius:1px;border-color:var(--dc-ai-line);background:var(--cs-key);box-shadow:var(--cs-bevel);min-height:34px;padding:6px 11px}
+:where(.dc-root[data-look=console]) .dc-ask-ans{border-radius:0;background:var(--dc-surface);border-top:2px solid var(--dc-ai)}
+:where(.dc-root[data-look=console]) .dc-ask-ans[data-state=failed],:where(.dc-root[data-look=console]) .dc-ask-ans[data-state=cancelled]{background:var(--dc-surface);border-top-color:var(--dc-alert)}
+:where(.dc-root[data-look=console]) .dc-ask-ql{font-family:var(--cs-din);font-size:var(--cs-micro);letter-spacing:.13em;text-transform:uppercase}
+
+/* --- About and debug --- */
+:where(.dc-root[data-look=console]) .dc-about-is-i{border-radius:0}
+:where(.dc-root[data-look=console]) :is(.dc-about-dl dt,.dc-debug-dl dt){font-family:var(--cs-din);letter-spacing:.06em}
+:where(.dc-root[data-look=console]) .dc-lk-opt{border-radius:0;border-color:var(--cs-mod-edge)}
+:where(.dc-root[data-look=console]) .dc-lk-opt.is-on{border-color:var(--dc-brand);box-shadow:inset 0 2px 0 var(--dc-brand)}
+:where(.dc-root[data-look=console]) .dc-lk-on{border-radius:0;box-shadow:none}
+:where(.dc-root[data-look=console]) .dc-lk-t b{font-family:var(--cs-din);letter-spacing:.12em;text-transform:uppercase}
+:where(.dc-root[data-look=console]) .dc-debug-pre{border-radius:0;background:var(--cs-well)}
+
+/* --- side rail: the equipment side panel --- */
+.dc-root[data-layout=rail][data-look=console]{--dc-rail-bg:var(--cs-bezel);--dc-rail-line:var(--cs-edge-2);--dc-rail-pick:var(--cs-key-on)}
+.dc-root[data-layout=rail][data-look=console] .dc-head{background:repeating-linear-gradient(180deg,var(--cs-rule) 0 1px,transparent 1px 8px) calc(100% - 3px) 0/4px 100% no-repeat,var(--cs-bezel)}
+.dc-root[data-layout=rail][data-look=console] .dc-head-in{padding:12px 14px 12px 10px;gap:10px}
+.dc-root[data-layout=rail][data-look=console] .dc-brand{margin:0;padding:6px 10px 6px 6px;border:1px solid var(--cs-mod-edge)}
+.dc-root[data-layout=rail][data-look=console] .dc-nav{flex:0 1 auto;gap:3px;padding:3px;background:var(--cs-well);border:1px solid var(--cs-mod-edge);box-shadow:inset 0 1px 3px var(--cs-well-shade)}
+.dc-root[data-layout=rail][data-look=console] .dc-nav a{min-height:38px;padding:0 10px 0 18px;letter-spacing:.12em;border:1px solid var(--cs-key-edge);border-radius:1px;background:var(--cs-key);box-shadow:var(--cs-bevel);color:var(--dc-muted);font-size:var(--cs-micro)}
+.dc-root[data-layout=rail][data-look=console] .dc-nav a:hover{background:var(--cs-key-hi);color:var(--dc-text)}
+.dc-root[data-layout=rail][data-look=console] .dc-nav a::before{top:50%;left:7px;width:3px;height:14px;margin:-7px 0 0}
+.dc-root[data-layout=rail][data-look=console] .dc-nav a[aria-current=page]{background:var(--cs-key-on);box-shadow:var(--cs-press-soft);color:var(--dc-text)}
+.dc-root[data-layout=rail][data-look=console] .dc-nav a[aria-current=page]::after{display:block;inset:50% auto auto 7px;width:3px;height:14px;margin:-7px 0 0;border:0;border-radius:0;background:var(--dc-brand);box-shadow:0 0 var(--cs-glow) var(--dc-brand)}
+.dc-root[data-layout=rail][data-look=console] .dc-head-tools{margin-top:auto;gap:6px}
+.dc-root[data-layout=rail][data-look=console] .dc-ask-head{justify-content:flex-start;border-color:var(--dc-ai-line);background:var(--cs-key)}
+
+/* --- phones --- */
+@media (max-width:640px){
+ :where(.dc-root[data-look=console]) .dc-panel{padding:12px}
+ :where(.dc-root[data-look=console]) .dc-panel>.dc-panel-h{margin:-12px -12px 0}
+ :where(.dc-root[data-look=console]) .dc-h1{font-size:1.75rem}
+ :where(.dc-root[data-look=console]) .dc-head-in{min-height:52px}
+ :where(.dc-root[data-look=console]) .dc-brand{margin-block:6px}
+ :where(.dc-root[data-look=console]) .dc-bottom{gap:3px;padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px));background:var(--cs-bezel);border-top:1px solid var(--cs-edge-2);-webkit-backdrop-filter:none;backdrop-filter:none}
+ :where(.dc-root[data-look=console]) .dc-bottom>*{position:relative;min-height:54px;padding:8px 2px 4px;border:1px solid var(--cs-key-edge);border-radius:1px;background:var(--cs-key);box-shadow:var(--cs-bevel);
+  color:var(--dc-muted);font-family:var(--cs-din);font-size:.6875rem;letter-spacing:.06em;text-transform:uppercase}
+ :where(.dc-root[data-look=console]) .dc-bottom>*::before{content:"";position:absolute;top:4px;left:50%;width:16px;height:2px;margin-left:-8px;background:var(--cs-led-off)}
+ :where(.dc-root[data-look=console]) .dc-bottom>[aria-current=page],:where(.dc-root[data-look=console]) .dc-bottom>[aria-expanded=true],:where(.dc-root[data-look=console]) .dc-bottom>.is-here{color:var(--dc-text);background:var(--cs-key-on);box-shadow:var(--cs-press-soft)}
+ :where(.dc-root[data-look=console]) .dc-bottom>[aria-current=page]::before,:where(.dc-root[data-look=console]) .dc-bottom>[aria-expanded=true]::before,:where(.dc-root[data-look=console]) .dc-bottom>.is-here::before{background:var(--dc-brand);box-shadow:0 0 var(--cs-glow) var(--dc-brand)}
+ :where(.dc-root[data-look=console]) .dc-bottom>[aria-current=page] .dc-icon{color:var(--dc-brand)}
+ :where(.dc-root[data-look=console]) .dc-bottom .dc-bottom-ask{color:var(--dc-ai)}
+ :where(.dc-root[data-look=console]) .dc-sheet:popover-open{gap:2px;border-radius:0;border:1px solid var(--cs-edge);border-top:2px solid var(--dc-brand);background:var(--dc-raised);box-shadow:var(--dc-shadow-lg);padding:4px}
+ :where(.dc-root[data-look=console]) .dc-sheet::backdrop{background:rgb(2 6 10 / .55)}
+ :where(.dc-root[data-look=console]) .dc-sheet a.dc-menu-i{min-height:44px;font-family:var(--cs-din);font-size:.75rem;letter-spacing:.12em;text-transform:uppercase}
+ :where(.dc-root[data-look=console]) .dc-sheet .dc-menu-i[aria-current=page]{background:var(--dc-brand-soft);box-shadow:inset 2px 0 0 var(--dc-brand)}
+ :where(.dc-root[data-look=console]) .dc-btn{min-height:44px}
+ :where(.dc-root[data-look=console]) .dc-btn-sm{min-height:40px}
+ :where(.dc-root[data-look=console]) .dc-seg-b{min-height:40px}
+}
+/* Touch screens keep 44px targets at any width (the base rules, named again after the ones above). */
+@media (pointer:coarse){
+ :where(.dc-root[data-look=console]) :is(.dc-btn,.dc-btn-sm,.dc-seg-b,.dc-preset,.dc-menu-i,.dc-switch,.dc-input,.dc-subnav-a){min-height:44px}
+ :where(.dc-root[data-look=console]) :is(.dc-seg-sm .dc-seg-b,.dc-select select,.dc-search input){min-height:44px}
+ :where(.dc-root[data-look=console]) :is(.dc-btn-icon,.dc-btn-icon.dc-btn-sm){min-width:44px}
+ :where(.dc-root[data-look=console]) .dc-nav a{min-width:44px;justify-content:center}
+ .dc-root[data-layout=rail][data-look=console] .dc-nav a{min-height:44px;justify-content:flex-start}
+}
+
+/* --- motion: one light breathes while a run is in progress --- */
+@media (prefers-reduced-motion:no-preference){
+ :where(.dc-root[data-look=console]) .dc-steps .now i{animation:dc-cs-led 1.6s ease-in-out infinite}
+ @keyframes dc-cs-led{50%{opacity:.3}}
+}
+@media (forced-colors:active){
+ .dc-root[data-look=console]{background-image:none}
+ :where(.dc-root[data-look=console]) :is(.dc-panel,.dc-ch-banner,.dc-hud-sum)::before,:where(.dc-root[data-look=console]) .dc-viewer::after,:where(.dc-root[data-look=console]) .dc-plan-split::after{display:none}
+ :where(.dc-root[data-look=console]) :is(.dc-chip,.dc-btn,.dc-panel,.dc-run){border:1px solid CanvasText}
+ :where(.dc-root[data-look=console]) :is(.dc-nav a,.dc-subnav-a,.dc-seg-b)[aria-current=page]::after,:where(.dc-root[data-look=console]) .dc-seg-b[aria-checked=true]::after{forced-color-adjust:none;background:Highlight}
+ :where(.dc-root[data-look=console]) .dc-switch-t{forced-color-adjust:none;background:Canvas;border:1px solid CanvasText}
+ :where(.dc-root[data-look=console]) .dc-switch-t::after{background:CanvasText}
+ :where(.dc-root[data-look=console]) .dc-switch input:checked+.dc-switch-t{background:Highlight;border-color:Highlight}
+ :where(.dc-root[data-look=console]) .dc-switch input:checked+.dc-switch-t::after{background:HighlightText}
+ :where(.dc-root[data-look=console]) .dc-switch input:disabled+.dc-switch-t{border-color:GrayText}
+ :where(.dc-root[data-look=console]) .dc-switch input:disabled+.dc-switch-t::after{background:GrayText}
+ :where(.dc-root[data-look=console]) .dc-menu-i input[type=radio]{appearance:auto;-webkit-appearance:auto}
+ :where(.dc-root[data-look=console]) .dc-hud-sum>li{outline:1px solid CanvasText}
+}
+
+/* --- the picture of this look in About and settings: shown from any look, so not under the Console root --- */
+.dc-lk-thumb[data-look=console]{border-radius:0;background-color:#e2e7eb;
+ background-image:linear-gradient(rgb(20 50 75 / .08) 1px,transparent 1px),linear-gradient(90deg,rgb(20 50 75 / .08) 1px,transparent 1px);background-size:12px 12px}
+.dc-lk-thumb[data-look=console] i:nth-child(1){background:#f6f8fa;box-shadow:inset 0 -1px 0 #7d8b97}
+.dc-lk-thumb[data-look=console] i:nth-child(1)::after{content:"";position:absolute;left:30%;top:28%;width:12%;height:44%;background:#e3e8ec;border:1px solid #7d8b97;box-shadow:inset 0 2px 0 #006f7f}
+.dc-lk-thumb[data-look=console] i:nth-child(n+2){color:#2b3843;border:1px solid #c3cdd5;
+ background:linear-gradient(currentColor,currentColor) 0 0/6px 1.5px no-repeat,linear-gradient(currentColor,currentColor) 0 0/1.5px 6px no-repeat,
+  linear-gradient(currentColor,currentColor) 100% 100%/6px 1.5px no-repeat,linear-gradient(currentColor,currentColor) 100% 100%/1.5px 6px no-repeat,
+  linear-gradient(#f2f5f7,#f2f5f7) 0 0/100% 24% no-repeat,#ffffff}
+.dc-lk-thumb[data-look=console] i:nth-child(2)::after{content:"";position:absolute;left:8%;top:7%;width:5px;height:5px;border-radius:50%;background:#006f7f}
+.dc-dark .dc-lk-thumb[data-look=console]{background-color:#090d11;
+ background-image:linear-gradient(rgb(130 175 205 / .07) 1px,transparent 1px),linear-gradient(90deg,rgb(130 175 205 / .07) 1px,transparent 1px)}
+.dc-dark .dc-lk-thumb[data-look=console] i:nth-child(1){background:#0d1216;box-shadow:inset 0 -1px 0 #2c3843}
+.dc-dark .dc-lk-thumb[data-look=console] i:nth-child(1)::after{background:#141a20;border-color:#5b6b78;box-shadow:inset 0 2px 0 #38d6e6}
+.dc-dark .dc-lk-thumb[data-look=console] i:nth-child(n+2){color:#6f8291;border-color:#25303a;
+ background:linear-gradient(currentColor,currentColor) 0 0/6px 1.5px no-repeat,linear-gradient(currentColor,currentColor) 0 0/1.5px 6px no-repeat,
+  linear-gradient(currentColor,currentColor) 100% 100%/6px 1.5px no-repeat,linear-gradient(currentColor,currentColor) 100% 100%/1.5px 6px no-repeat,
+  linear-gradient(#0d1318,#0d1318) 0 0/100% 24% no-repeat,#11171d}
+.dc-dark .dc-lk-thumb[data-look=console] i:nth-child(2)::after{background:#38d6e6;box-shadow:0 0 4px #38d6e6}
+`;
+// src/look-paper.ts
+var css$3 = `
+/* --- Paper chart --- */
+.dc-root[data-look=paper]{
+ --pp-serif:"Iowan Old Style","Charter","Bitstream Charter","Sitka Text","Palatino","Palatino Linotype","Book Antiqua",Georgia,ui-serif,serif;
+ --pp-type:"American Typewriter","Courier Prime","Courier New",ui-monospace,monospace;
+ --pp-mono:"Atkinson Hyperlegible Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+ --pp-stamp:"Atkinson Hyperlegible Next","Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+ --dc-font:var(--pp-serif);--dc-num:var(--pp-type);
+ --dc-r-sm:2px;--dc-r-md:2px;--dc-r-lg:3px;
+ --dc-fs-xs:.78rem;--dc-fs-sm:.875rem;--dc-fs-md:1rem;--dc-fs-lg:1.125rem;--dc-fs-xl:1.375rem;--dc-fs-2xl:2.125rem;
+ --dc-pad:clamp(14px,2.4vw,34px);
+ --dc-rail-r:0;--dc-rail-bar:none;--dc-rail-me-r:2px;
+ --pp-holes:radial-gradient(circle at 17px 40px,var(--pp-hole) 0 5px,var(--pp-hole-rim) 5.5px 6.5px,transparent 7px),radial-gradient(circle at 17px calc(100% - 40px),var(--pp-hole) 0 5px,var(--pp-hole-rim) 5.5px 6.5px,transparent 7px);
+ --pp-margin-rule:linear-gradient(90deg,transparent 33px,var(--pp-margin) 33px 34px,transparent 34px 36px,var(--pp-margin) 36px 37px,transparent 37px);
+ --pp-grain:repeating-linear-gradient(97deg,var(--pp-fiber) 0 1px,transparent 1px 5px),repeating-linear-gradient(8deg,var(--pp-fiber-2) 0 1px,transparent 1px 7px);
+ line-height:1.6;background-color:var(--dc-bg);background-image:var(--pp-grain)}
+.dc-root[data-look=paper]:not(.dc-dark){
+ --pp-desk:#c5a272;--pp-tab:#e2cc98;--pp-tab-hover:#ead8ab;--pp-tab-line:#8c6f43;--pp-edge-ink:#4a3a26;--pp-ink-rule:#3a3026;
+ --pp-label:#fffdf8;--pp-label-line:#b39a6e;--pp-card:#fffefb;--pp-edge:#d5c39f;--pp-sheet2:#f5ecd8;
+ --pp-rule:#cbd8ee;--pp-rule-strong:#a7bce0;--pp-col-rule:#eee2c9;--pp-margin:#e6a29a;--pp-margin-ink:#cf4f45;
+ --pp-hl:#ffe45c;--pp-hl-ink:#1d1812;--pp-hl-soft:#fff5c2;--pp-note:#fff09a;--pp-note-top:#f7e27a;--pp-note-rule:#e7cf63;
+ --pp-field:#f9f2e2;--pp-hole:#d8c393;--pp-hole-rim:#bfa678;--pp-binding:#7d2b22;--pp-pad:#fdf7d2;--pp-mount:#d9d1c0;--pp-mount-line:#a59a84;
+ --pp-fiber:rgb(116 78 28 / .035);--pp-fiber-2:rgb(255 255 255 / .07);--pp-paper-on-ink:#fffaf0;
+ --pp-demo-bg:#f8eed6;--pp-demo-ink:#a1261c;--pp-demo-fg:#3a2c1c;
+ --pp-sheet:3px 3px 0 -1px var(--pp-sheet2),3px 3px 0 0 var(--pp-edge),0 1px 2px rgb(84 58 20 / .14),0 10px 22px -14px rgb(84 58 20 / .45);
+ --pp-card-shadow:0 1px 1px rgb(84 58 20 / .12),0 3px 6px -2px rgb(84 58 20 / .22);
+ --pp-note-shadow:0 1px 1px rgb(110 85 0 / .22),0 14px 18px -14px rgb(90 66 0 / .55),12px 18px 14px -16px rgb(90 66 0 / .5);
+ --dc-bg:#ecdbb1;--dc-surface:#fffcf3;--dc-raised:#fffdf7;--dc-sunk:#f5ecd9;--dc-hover:#f7edd2;
+ --dc-text:#1d1812;--dc-body:#2f281e;--dc-muted:#66563f;--dc-line:#e0d1b2;--dc-line-strong:#85704f;
+ --dc-shadow-sm:0 1px 2px rgb(84 58 20 / .16);--dc-shadow-md:0 2px 4px rgb(84 58 20 / .14),0 10px 22px -12px rgb(84 58 20 / .4);
+ --dc-shadow-lg:0 4px 8px rgb(60 40 10 / .14),0 24px 48px -16px rgb(60 40 10 / .5);
+ --dc-brand:#1f45a8;--dc-brand-strong:#163486;--dc-brand-fg:#fffaf0;--dc-brand-soft:#e6ecf8;--dc-brand-line:#9fb2de;
+ --dc-alert:#b3261e;--dc-alert-bg:#fbe4de;--dc-alert-line:#e2a097;
+ --dc-ai:#5b2e9a;--dc-ai-bg:#fff4b8;--dc-ai-line:#a68bd4;
+ --dc-ok:#1f6b38;--dc-ok-bg:#e3f0e1;--dc-ok-line:#94c3a0;
+ --dc-warn:#8d4b00;--dc-warn-bg:#fbeacd;--dc-warn-line:#deb06a;
+ --dc-treat:#b23b0d;--dc-treat-bg:#fbe3d4;--dc-treat-line:#e7a27e;
+ --dc-done:#22386f;--dc-done-bg:#e3e8f3;--dc-done-line:#a3b1d2;
+ --dc-info:#0e5f69;--dc-info-bg:#ddefee;--dc-info-line:#8cc2c3;
+ --dc-p-teal:#2a7a6c;--dc-p-violet:#8d3a99;--dc-p-amber:#b8680f;--dc-p-grey:#7d7262;
+ --dc-demo-bg:var(--pp-demo-bg);--dc-demo-fg:var(--pp-demo-fg);--dc-demo-line:#d9c39a;
+ --dc-viewer:#12100d;--dc-viewer-2:#1d1a15;--dc-viewer-line:#3b352b;--dc-viewer-text:#efe8da;
+ --dc-rail-bg:var(--pp-desk);--dc-rail-line:var(--pp-edge-ink);--dc-rail-pick:var(--dc-bg)}
+.dc-root.dc-dark[data-look=paper]{
+ --pp-desk:#1c1510;--pp-tab:#3a3022;--pp-tab-hover:#45392a;--pp-tab-line:#6f5c41;--pp-edge-ink:#a99673;--pp-ink-rule:#cbbca2;
+ --pp-label:#3a352d;--pp-label-line:#6e624f;--pp-card:#3b372f;--pp-edge:#504739;--pp-sheet2:#2f2a23;
+ --pp-rule:#414c61;--pp-rule-strong:#55647f;--pp-col-rule:#403a31;--pp-margin:#7d4540;--pp-margin-ink:#d0695f;
+ --pp-hl:#e3c63c;--pp-hl-ink:#1b150f;--pp-hl-soft:#3f3820;--pp-note:#544419;--pp-note-top:#5f4e1d;--pp-note-rule:#76642e;
+ --pp-field:#2e2a24;--pp-hole:#1f1912;--pp-hole-rim:#4a3f30;--pp-binding:#6e2820;--pp-pad:#36321f;--pp-mount:#4b4539;--pp-mount-line:#6b6252;
+ --pp-fiber:rgb(0 0 0 / .14);--pp-fiber-2:rgb(255 240 210 / .025);--pp-paper-on-ink:#1b150f;
+ --pp-demo-bg:#2c2519;--pp-demo-ink:#ff8f80;--pp-demo-fg:#f1e6d2;
+ --pp-sheet:3px 3px 0 -1px var(--pp-sheet2),3px 3px 0 0 var(--pp-edge),0 1px 2px rgb(0 0 0 / .4),0 12px 24px -14px rgb(0 0 0 / .7);
+ --pp-card-shadow:0 1px 1px rgb(0 0 0 / .35),0 3px 6px -2px rgb(0 0 0 / .5);
+ --pp-note-shadow:0 1px 1px rgb(0 0 0 / .4),0 14px 18px -14px rgb(0 0 0 / .7),12px 18px 14px -16px rgb(0 0 0 / .6);
+ --dc-bg:#2a2319;--dc-surface:#35312b;--dc-raised:#3d3831;--dc-sunk:#2d2924;--dc-hover:#433d34;
+ --dc-text:#f3ebdc;--dc-body:#e0d6c4;--dc-muted:#b6a993;--dc-line:#4b4439;--dc-line-strong:#8f826c;
+ --dc-shadow-sm:0 1px 2px rgb(0 0 0 / .4);--dc-shadow-md:0 2px 4px rgb(0 0 0 / .35),0 10px 22px -12px rgb(0 0 0 / .7);
+ --dc-shadow-lg:0 4px 8px rgb(0 0 0 / .35),0 24px 48px -16px rgb(0 0 0 / .8);
+ --dc-brand:#a3b8ff;--dc-brand-strong:#c0ceff;--dc-brand-fg:#141a2e;--dc-brand-soft:#2b3150;--dc-brand-line:#55649c;
+ --dc-alert:#ff8f80;--dc-alert-bg:#4a2420;--dc-alert-line:#8d4037;
+ --dc-ai:#cfb3ff;--dc-ai-bg:#403a1c;--dc-ai-line:#7d67b3;
+ --dc-ok:#8ad7a3;--dc-ok-bg:#1f3526;--dc-ok-line:#407752;
+ --dc-warn:#f0b55c;--dc-warn-bg:#3d2f15;--dc-warn-line:#7c5c27;
+ --dc-treat:#ffa06e;--dc-treat-bg:#43261a;--dc-treat-line:#8b4b2d;
+ --dc-done:#adc0f4;--dc-done-bg:#272f48;--dc-done-line:#4d5e8d;
+ --dc-info:#82d2d8;--dc-info-bg:#193435;--dc-info-line:#366d70;
+ --dc-p-teal:#5cc2b1;--dc-p-violet:#d78ae6;--dc-p-amber:#f0a54a;--dc-p-grey:#a89d8a;
+ --dc-demo-bg:var(--pp-demo-bg);--dc-demo-fg:var(--pp-demo-fg);--dc-demo-line:#4f4331;
+ --dc-viewer:#0c0b09;--dc-viewer-2:#171511;--dc-viewer-line:#36312a;--dc-viewer-text:#efe8da;
+ --dc-rail-bg:var(--pp-desk);--dc-rail-line:var(--pp-tab-line);--dc-rail-pick:var(--dc-bg)}
+
+/* type: printed serif, typed data, tracked capitals for printed labels */
+.dc-root[data-look=paper] :focus-visible{border-radius:2px}
+:where(.dc-root[data-look=paper]) ::selection{background:var(--pp-hl);color:var(--pp-hl-ink)}
+:where(.dc-root[data-look=paper]) .dc-icon{stroke-width:1.6}
+:where(.dc-root[data-look=paper]) :is(.dc-num,.dc-time,.dc-money,.dc-id,.dc-tooth){letter-spacing:0;word-spacing:normal}
+:where(.dc-root[data-look=paper]) .dc-tooth{font-weight:700}
+:where(.dc-root[data-look=paper]) .dc-h1{font-weight:400;letter-spacing:-.012em;line-height:1.12}
+:where(.dc-root[data-look=paper]) .dc-h2{letter-spacing:0;line-height:1.25}
+:where(.dc-root[data-look=paper]) :is(.dc-eyebrow,.dc-menu-h,.dc-sch-lh,.dc-msg-gh,.dc-ch-facts dt,.dc-perio-facts dt,.dc-plan-sums dt,.dc-sch-dl dt,.dc-msg-facts dt,.dc-debug-dl dt){font-family:var(--pp-serif);font-size:.7rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--dc-muted)}
+:where(.dc-root[data-look=paper]) .dc-field-l{font-size:.72rem;letter-spacing:.13em;text-transform:uppercase;color:var(--dc-text)}
+:where(.dc-root[data-look=paper]) :is(.dc-panel-sub,.dc-ptitle-sub){font-style:italic}
+:where(.dc-root[data-look=paper]) .dc-ptitle{padding-bottom:14px;border-bottom:3px double var(--pp-ink-rule)}
+:where(.dc-root[data-look=paper]) .dc-ptitle-main{gap:6px}
+:where(.dc-root[data-look=paper]) .dc-ptitle-sub{font-size:var(--dc-fs-md);color:var(--dc-body)}
+:where(.dc-root[data-look=paper]) .dc-meta{font-size:var(--dc-fs-sm)}
+
+/* --- the stamped banner --- */
+:where(.dc-root[data-look=paper]) .dc-demo{gap:4px 20px;padding:7px var(--dc-edge-x) 9px;border-bottom:0;font-family:var(--pp-type);font-size:.78rem;line-height:1.4;color:var(--pp-demo-fg);
+ background-color:var(--pp-demo-bg);background-image:radial-gradient(circle at 5px 100%,var(--pp-desk) 0 2px,transparent 2.5px),repeating-linear-gradient(-45deg,transparent 0 14px,color-mix(in oklab,var(--pp-demo-ink) 6%,transparent) 14px 16px);
+ background-size:10px 4px,auto;background-position:0 100%,0 0;background-repeat:repeat-x,repeat}
+:where(.dc-root[data-look=paper]) .dc-synth{gap:2px 10px}
+:where(.dc-root[data-look=paper]) .dc-demo .dc-icon{color:var(--pp-demo-ink)}
+:where(.dc-root[data-look=paper]) :is(.dc-synth strong,.dc-demo .dc-fact-k){display:inline-block;padding:0 7px;border:2px solid var(--pp-demo-ink);box-shadow:inset 0 0 0 1px var(--pp-demo-bg),inset 0 0 0 2px var(--pp-demo-ink);color:var(--pp-demo-ink);
+ font-family:var(--pp-stamp);font-size:.72rem;font-weight:800;letter-spacing:.16em;line-height:1.55;transform:rotate(-1.2deg)}
+:where(.dc-root[data-look=paper]) .dc-demo .dc-fact{color:var(--pp-demo-fg);font-weight:400;gap:4px 10px}
+
+/* --- the folder: kraft desk, folder label, tabs on the top edge --- */
+:where(.dc-root[data-look=paper]) .dc-head{border-bottom:0;-webkit-backdrop-filter:none;backdrop-filter:none;background-color:var(--pp-desk);
+ background-image:linear-gradient(var(--pp-edge-ink),var(--pp-edge-ink)),var(--pp-grain);background-size:100% 1px,auto;background-position:0 100%,0 0;background-repeat:no-repeat,repeat}
+:where(.dc-root[data-look=paper]) .dc-head-in{min-height:64px;gap:12px}
+:where(.dc-root[data-look=paper]) .dc-brand{align-self:center;gap:9px;padding:5px 12px 5px 5px;background:var(--pp-label);border:1px solid var(--pp-label-line);border-radius:2px;
+ box-shadow:inset 0 3px 0 var(--dc-brand),0 1px 2px rgb(60 40 10 / .22)}
+:where(.dc-root[data-look=paper]) .dc-brand-mark{width:32px;height:32px;border-radius:50%;background:transparent;color:var(--dc-brand);border:1.5px solid var(--dc-brand);box-shadow:inset 0 0 0 2px var(--pp-label),inset 0 0 0 3px var(--dc-brand)}
+:where(.dc-root[data-look=paper]) .dc-brand-t{gap:1px}
+:where(.dc-root[data-look=paper]) .dc-brand-t b{font-size:.8rem;letter-spacing:.13em;text-transform:uppercase}
+:where(.dc-root[data-look=paper]) .dc-brand-t span{font-size:.75rem;font-style:italic}
+:where(.dc-root[data-look=paper]) .dc-nav{align-items:flex-end;gap:2px;margin-left:4px;padding:0 4px}
+:where(.dc-root[data-look=paper]) .dc-nav a{isolation:isolate;gap:6px;height:42px;padding:0 16px;border-radius:0;background:none;color:var(--dc-text);font-size:.9375rem;font-weight:400}
+:where(.dc-root[data-look=paper]) .dc-nav a::before,:where(.dc-root[data-look=paper]) .dc-nav a::after{content:"";display:block;position:absolute;top:0;bottom:0;width:60%;z-index:-1;
+ background:var(--pp-tab);border:1px solid var(--pp-tab-line);border-bottom:0;border-radius:0;box-shadow:inset 0 -1px 0 var(--pp-edge-ink)}
+:where(.dc-root[data-look=paper]) .dc-nav a::before{left:0;right:auto;transform:skewX(calc(var(--pp-tab-skew,14deg) * -1));transform-origin:0 100%;border-right:0;border-top-left-radius:5px}
+:where(.dc-root[data-look=paper]) .dc-nav a::after{left:auto;right:0;transform:skewX(var(--pp-tab-skew,14deg));transform-origin:100% 100%;border-left:0;border-top-right-radius:5px}
+:where(.dc-root[data-look=paper]) .dc-nav a:hover{background:none;color:var(--dc-text)}
+:where(.dc-root[data-look=paper]) .dc-nav a:hover::before,:where(.dc-root[data-look=paper]) .dc-nav a:hover::after{background:var(--pp-tab-hover)}
+:where(.dc-root[data-look=paper]) .dc-nav a[aria-current=page]{z-index:1;height:47px;font-weight:700}
+:where(.dc-root[data-look=paper]) .dc-nav a[aria-current=page]::before,:where(.dc-root[data-look=paper]) .dc-nav a[aria-current=page]::after{inset-block:0;width:60%;background:var(--dc-bg);border:1.5px solid var(--pp-edge-ink);border-bottom:0;box-shadow:none}
+:where(.dc-root[data-look=paper]) .dc-nav a[aria-current=page]::before{left:0;right:auto;border-right:0;border-radius:6px 0 0 0}
+:where(.dc-root[data-look=paper]) .dc-nav a[aria-current=page]::after{left:auto;right:0;border-left:0;border-radius:0 6px 0 0}
+:where(.dc-root[data-look=paper]) .dc-nav a .dc-icon{color:currentColor}
+:where(.dc-root[data-look=paper]) .dc-nav a[aria-current=page] .dc-icon{color:var(--dc-brand)}
+@container dc-head (min-width:1px){:where(.dc-root[data-look=paper]) .dc-nav a{height:44px}:where(.dc-root[data-look=paper]) .dc-nav a[aria-current=page]{height:48px}}
+@container dc-head (max-width:1440px){:where(.dc-root[data-look=paper]) .dc-nav a{padding:0 12px;font-size:.875rem}}
+/* 1081 to 1360 wide, six labelled tabs, two-digit counts, the folder label and the tools share one row: trim spacing, never words */
+@container dc-head (min-width:1081px) and (max-width:1360px){
+ :where(.dc-root[data-look=paper]) .dc-head-in{gap:10px}
+ :where(.dc-root[data-look=paper]) .dc-brand{gap:7px;padding-right:10px}
+ :where(.dc-root[data-look=paper]) .dc-brand-mark{width:28px;height:28px}
+ :where(.dc-root[data-look=paper]) .dc-brand-t b{letter-spacing:.1em}
+ :where(.dc-root[data-look=paper]) .dc-nav{margin-left:0;--pp-tab-skew:12deg}
+ :where(.dc-root[data-look=paper]) .dc-nav a{gap:5px;padding:0 10px}
+ :where(.dc-root[data-look=paper]) .dc-nav .dc-count{min-width:19px;padding:0 3px}}
+@container dc-head (max-width:1279px){:where(.dc-root[data-look=paper]) .dc-nav a{gap:4px;padding:0 9px;font-size:.84rem}}
+@container dc-head (max-width:1080px){:where(.dc-root[data-look=paper]) .dc-nav a{padding:0 13px}}
+:where(.dc-root[data-look=paper]) .dc-head-tools{gap:10px}
+:where(.dc-root[data-look=paper]) .dc-me-b{gap:9px;border:1px solid var(--pp-label-line);background:var(--pp-label);border-radius:2px;padding:4px 12px 4px 4px;box-shadow:0 1px 2px rgb(60 40 10 / .22)}
+:where(.dc-root[data-look=paper]) .dc-me-b:hover{border-color:var(--dc-text)}
+:where(.dc-root[data-look=paper]) .dc-me-t span{font-style:italic}
+@container dc-head (max-width:1279px){:where(.dc-root[data-look=paper]) .dc-me-b{padding:4px}}
+@container dc-head (min-width:1081px) and (max-width:1360px){:where(.dc-root[data-look=paper]) .dc-head-tools{gap:8px}}
+@container dc-head (min-width:1280px) and (max-width:1360px){:where(.dc-root[data-look=paper]) .dc-me-b{gap:7px;padding-right:9px}}
+
+/* the user menu and the phone's More sheet: an index card */
+:where(.dc-root[data-look=paper]) .dc-menu{min-width:290px;padding:0 0 8px;background:var(--pp-card);border:1px solid var(--pp-edge);border-radius:2px;box-shadow:var(--dc-shadow-lg)}
+:where(.dc-root[data-look=paper]) .dc-menu-set>.dc-menu-h{display:block;width:100%;padding:12px 16px 6px;margin-bottom:2px;border-bottom:2px solid var(--pp-margin-ink);color:var(--dc-text)}
+:where(.dc-root[data-look=paper]) .dc-menu-i{border-radius:0;padding:8px 16px;border-bottom:1px solid var(--pp-rule)}
+:where(.dc-root[data-look=paper]) .dc-menu-i:hover,:where(.dc-root[data-look=paper]) .dc-menu-i:focus-visible{background:var(--pp-hl-soft)}
+:where(.dc-root[data-look=paper]) .dc-menu-i:has(input:checked){background:var(--dc-brand-soft);color:var(--dc-text);font-weight:700}
+:where(.dc-root[data-look=paper]) .dc-menu-i small{font-style:italic;font-weight:400}
+:where(.dc-root[data-look=paper]) .dc-menu-note{padding:8px 16px;font-style:italic}
+:where(.dc-root[data-look=paper]) .dc-menu-sep{height:0;background:none;border-top:3px double var(--pp-rule-strong);margin:4px 0}
+:where(.dc-root[data-look=paper]) .dc-menu-look{padding:0 16px 8px}
+:where(.dc-root[data-look=paper]) .dc-menu-look .dc-menu-h{padding:8px 0 0}
+
+/* footer, the folder's back edge */
+:where(.dc-root[data-look=paper]) .dc-foot{border-top:3px double var(--pp-ink-rule);font-family:var(--pp-type);font-size:.75rem;color:var(--dc-muted)}
+:where(.dc-root[data-look=paper]) .dc-foot-b b{font-family:var(--pp-serif);letter-spacing:.12em;text-transform:uppercase;font-size:.72rem}
+:where(.dc-root[data-look=paper]) .dc-mockchip{border-radius:2px;border:1.5px solid var(--dc-warn);background:transparent;font-family:var(--pp-stamp);font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;padding:1px 7px;transform:rotate(-2deg)}
+:where(.dc-root[data-look=paper]) .dc-degraded{font-family:var(--pp-type)}
+
+/* --- Ask Kiro: a legal pad --- */
+:where(.dc-root[data-look=paper]) .dc-asst{background-color:var(--pp-pad);background-image:linear-gradient(90deg,transparent 25px,var(--pp-margin) 25px 26px,transparent 26px 28px,var(--pp-margin) 28px 29px,transparent 29px);
+ border-left:1px solid var(--pp-edge);box-shadow:-4px 0 10px -6px rgb(60 40 10 / .35)}
+:where(.dc-root[data-look=paper]) .dc-asst-h{padding:20px 14px 12px 40px;background:var(--pp-pad);border-bottom:1px solid var(--pp-rule-strong);box-shadow:inset 0 9px 0 var(--pp-binding)}
+:where(.dc-root[data-look=paper]) .dc-asst-h .dc-h2{font-size:.9rem;letter-spacing:.16em;text-transform:uppercase}
+:where(.dc-root[data-look=paper]) .dc-asst-b{padding:16px 16px 24px 40px}
+:where(.dc-root[data-look=paper]) .dc-asst:popover-open{border-left:1px solid var(--pp-edge);box-shadow:var(--dc-shadow-lg)}
+:where(.dc-root[data-look=paper]) .dc-asst::backdrop{background:rgb(40 26 8 / .5)}
+
+/* --- kit: sheets with a printed header rule --- */
+:where(.dc-root[data-look=paper]) .dc-panel{padding:20px 24px 24px;gap:16px;background:var(--dc-surface);border:1px solid var(--pp-edge);border-radius:2px;box-shadow:var(--pp-sheet)}
+:where(.dc-root[data-look=paper]) .dc-panel.is-flush{padding:0;gap:0}
+:where(.dc-root[data-look=paper]) .dc-panel.is-flush>.dc-panel-h{padding:18px 22px 12px}
+:where(.dc-root[data-look=paper]) .dc-panel-h{position:relative;padding-bottom:10px;border-bottom:2px solid var(--pp-ink-rule);margin-bottom:3px}
+:where(.dc-root[data-look=paper]) .dc-panel-h::after{content:"";position:absolute;left:0;right:0;bottom:-5px;border-top:1px solid var(--pp-ink-rule)}
+:where(.dc-root[data-look=paper]) .dc-panel-t{gap:10px;align-items:center}
+:where(.dc-root[data-look=paper]) .dc-panel-h .dc-h2{font-size:.84rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--dc-text)}
+:where(.dc-root[data-look=paper]) .dc-panel-sub{margin-top:1px;text-transform:none}
+:where(.dc-root[data-look=paper]) .dc-panel-i{width:24px;height:24px;margin:0;border-radius:2px;background:transparent;color:var(--dc-text)}
+/* main sheets: punched holes and a red margin */
+:where(.dc-root[data-look=paper]) :is(.dc-hud-day,.dc-ch-banner,.dc-ch-odo-p,.dc-clm-detail,.dc-msg-detail){padding-left:56px;background-image:var(--pp-holes),var(--pp-margin-rule)}
+
+/* index cards and stamps */
+:where(.dc-root[data-look=paper]) .dc-chip{gap:5px;padding:1px 7px;border:1.5px solid currentColor;border-radius:2px;background:color-mix(in oklab,currentColor 6%,transparent);
+ font-family:var(--pp-stamp);font-size:.68rem;font-weight:800;letter-spacing:.08em;line-height:1.5;text-transform:uppercase}
+:where(.dc-root[data-look=paper]) .dc-chip.dc-tone-alert{text-transform:none;letter-spacing:.01em;font-size:.76rem;font-weight:700}
+:where(.dc-root[data-look=paper]) .dc-chip.is-solid.dc-tone-alert{background:var(--dc-alert);border-color:var(--dc-alert);color:var(--pp-paper-on-ink);box-shadow:0 1px 1px rgb(60 10 5 / .25)}
+.dc-root.dc-dark[data-look=paper] .dc-chip.is-solid.dc-tone-alert{color:#2a0905}
+:where(.dc-root[data-look=paper]) .dc-count{border-radius:2px;border:1px solid currentColor;font-family:var(--pp-type);font-size:.72rem;font-weight:700;min-width:21px;height:20px;padding:0 5px}
+:where(.dc-root[data-look=paper]) .dc-count.dc-tone-neutral{background:var(--dc-surface)}
+:where(.dc-root[data-look=paper]) .dc-count.dc-tone-ai{background:var(--pp-hl);color:var(--pp-hl-ink);border-color:color-mix(in oklab,var(--pp-hl-ink) 55%,var(--pp-hl))}
+:where(.dc-root[data-look=paper]) .dc-ai-tag{gap:5px;padding:1px 7px;border:1.5px dashed var(--dc-ai);border-radius:2px;background:var(--dc-ai-bg);font-family:var(--pp-stamp);font-size:.66rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+:where(.dc-root[data-look=paper]) .dc-kbd{border-radius:3px;font-family:var(--pp-type);background:var(--pp-card)}
+:where(.dc-root[data-look=paper]) .dc-avatar{background:var(--pp-card);border:1.5px solid var(--dc-text);color:var(--dc-text);font-family:var(--pp-type);font-weight:700;letter-spacing:0}
+:where(.dc-root[data-look=paper]) .dc-avatar.dc-prov-teal{background:color-mix(in oklab,var(--dc-p-teal) 12%,var(--pp-card));border-color:var(--dc-p-teal)}
+:where(.dc-root[data-look=paper]) .dc-avatar.dc-prov-violet{background:color-mix(in oklab,var(--dc-p-violet) 12%,var(--pp-card));border-color:var(--dc-p-violet)}
+:where(.dc-root[data-look=paper]) .dc-avatar.dc-prov-amber{background:color-mix(in oklab,var(--dc-p-amber) 12%,var(--pp-card));border-color:var(--dc-p-amber)}
+:where(.dc-root[data-look=paper]) .dc-pdot{box-shadow:0 0 0 1.5px var(--dc-surface),0 0 0 2.5px currentColor}
+:where(.dc-root[data-look=paper]) .dc-conf-bars i{border-radius:0}
+
+/* buttons: printed labels, ink outline, ink fill on hover */
+:where(.dc-root[data-look=paper]) .dc-btn{gap:7px;border:1.5px solid var(--dc-text);border-radius:2px;background:var(--dc-surface);color:var(--dc-text);box-shadow:none;transition:none;
+ font-family:var(--pp-serif);font-size:.75rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;padding:7px 15px;max-width:100%;white-space:normal;text-align:center}
+:where(.dc-root[data-look=paper]) .dc-btn:hover{background:var(--dc-text);border-color:var(--dc-text);color:var(--dc-surface)}
+:where(.dc-root[data-look=paper]) .dc-btn:active{transform:none}
+:where(.dc-root[data-look=paper]) .dc-btn-sm{font-size:.69rem;padding:4px 10px;border-radius:2px}
+:where(.dc-root[data-look=paper]) .dc-btn-lg{font-size:.82rem;padding:10px 22px;border-radius:2px}
+:where(.dc-root[data-look=paper]) .dc-btn-icon{padding:7px}
+:where(.dc-root[data-look=paper]) .dc-btn-icon.dc-btn-sm{padding:5px}
+:where(.dc-root[data-look=paper]) .dc-btn-primary{background:var(--dc-brand);border-color:var(--dc-brand);color:var(--dc-brand-fg)}
+:where(.dc-root[data-look=paper]) .dc-btn-primary:hover{background:var(--dc-brand-strong);border-color:var(--dc-brand-strong);color:var(--dc-brand-fg)}
+:where(.dc-root[data-look=paper]) .dc-btn-ai{background:var(--dc-ai);border-color:var(--dc-ai);color:var(--pp-paper-on-ink)}
+:where(.dc-root[data-look=paper]) .dc-btn-ai:hover{background:color-mix(in oklab,var(--dc-ai) 80%,black);border-color:color-mix(in oklab,var(--dc-ai) 80%,black);color:var(--pp-paper-on-ink)}
+.dc-root.dc-dark[data-look=paper] .dc-btn-ai:hover{background:color-mix(in oklab,var(--dc-ai) 84%,white);border-color:transparent;color:#160f33}
+:where(.dc-root[data-look=paper]) .dc-btn-danger{color:var(--dc-alert);border-color:var(--dc-alert);background:var(--dc-surface)}
+:where(.dc-root[data-look=paper]) .dc-btn-danger:hover{background:var(--dc-alert);border-color:var(--dc-alert);color:var(--dc-surface)}
+:where(.dc-root[data-look=paper]) .dc-btn-ghost{border-color:transparent;background:transparent;color:var(--dc-body)}
+:where(.dc-root[data-look=paper]) .dc-btn-ghost:hover{background:color-mix(in oklab,var(--dc-text) 9%,transparent);border-color:transparent;color:var(--dc-text)}
+:where(.dc-root[data-look=paper]) .dc-btn-quiet{background:var(--dc-sunk);border-color:var(--dc-line-strong);border-style:dashed;color:var(--dc-text)}
+:where(.dc-root[data-look=paper]) .dc-btn-quiet:hover{background:var(--dc-text);border-style:solid;color:var(--dc-surface)}
+:where(.dc-root[data-look=paper]) .dc-img-page a.dc-btn-secondary:hover{color:var(--dc-surface)}
+:where(.dc-root[data-look=paper]) .dc-btn.dc-ask-head{padding-inline:12px;letter-spacing:.07em;background:var(--pp-label);border:1.5px dashed var(--dc-ai);color:var(--dc-ai)}
+:where(.dc-root[data-look=paper]) .dc-btn.dc-ask-head:hover{background:var(--dc-ai);border-style:solid;border-color:var(--dc-ai);color:var(--pp-label)}
+:where(.dc-root[data-look=paper]) .dc-btn.dc-ask-head.is-on{background:var(--dc-ai-bg);border-style:solid;color:var(--dc-ai)}
+@container dc-head (min-width:1081px) and (max-width:1360px){:where(.dc-root[data-look=paper]) .dc-btn.dc-ask-head{padding-inline:10px;letter-spacing:.05em}}
+
+/* circle one: segmented choices are printed options, the chosen one circled in blue ink */
+:where(.dc-root[data-look=paper]) .dc-seg{gap:4px;padding:4px 6px;border:0;border-radius:0;background:none}
+:where(.dc-root[data-look=paper]) .dc-seg-b{position:relative;border:0;border-radius:0;padding:4px 11px;color:var(--dc-body);font-weight:400;font-size:var(--dc-fs-sm)}
+:where(.dc-root[data-look=paper]) .dc-seg-b:hover{color:var(--dc-text);text-decoration:underline;text-decoration-color:var(--dc-line-strong);text-underline-offset:4px}
+:where(.dc-root[data-look=paper]) .dc-seg-b[aria-checked=true]{background:none;border-color:transparent;box-shadow:none;color:var(--dc-text);font-weight:700;text-decoration:none}
+:where(.dc-root[data-look=paper]) .dc-seg-b[aria-checked=true]::before{content:"";position:absolute;inset:-1px -2px;border:2px solid var(--dc-brand);border-radius:50%;transform:rotate(-2.5deg);pointer-events:none}
+:where(.dc-root[data-look=paper]) .dc-seg-sm .dc-seg-b{font-size:var(--dc-fs-xs);padding:3px 10px}
+:where(.dc-root[data-look=paper]) .dc-seg-n{font-family:var(--pp-type);font-size:.72rem;color:var(--dc-muted)}
+
+/* section links inside a page: index dividers */
+:where(.dc-root[data-look=paper]) .dc-subnav{border-bottom:0}
+:where(.dc-root[data-look=paper]) .dc-subnav-row{gap:3px;align-items:flex-end;padding:6px 4px 0;background:linear-gradient(var(--pp-edge-ink),var(--pp-edge-ink)) 0 100%/100% 1px no-repeat}
+:where(.dc-root[data-look=paper]) .dc-subnav-a{padding:8px 15px 8px;border:1px solid var(--pp-tab-line);border-bottom:0;border-radius:5px 5px 0 0;background:var(--pp-tab);box-shadow:inset 0 -1px 0 var(--pp-edge-ink);color:var(--dc-body)}
+:where(.dc-root[data-look=paper]) .dc-subnav-a:hover{background:var(--pp-tab-hover);color:var(--dc-text)}
+:where(.dc-root[data-look=paper]) .dc-subnav-a[aria-current=page]{background:var(--dc-bg);border:1.5px solid var(--pp-edge-ink);border-bottom:0;box-shadow:none;color:var(--dc-text);font-weight:700}
+:where(.dc-root[data-look=paper]) .dc-subnav-a[aria-current=page]::after{display:none}
+:where(.dc-root[data-look=paper]) .dc-ch-nav .dc-subnav-a{color:var(--dc-body)}
+
+/* form fields: typed on a printed line */
+:where(.dc-root[data-look=paper]) :is(.dc-input,.dc-select select,.dc-search input){border:0;border-bottom:1.5px solid var(--dc-line-strong);border-radius:0;background-color:var(--pp-field);color:var(--dc-text);font-family:var(--pp-type)}
+:where(.dc-root[data-look=paper]) :is(.dc-input,.dc-search input)::placeholder{font-family:var(--pp-serif);font-style:italic;color:var(--dc-muted);opacity:1}
+:where(.dc-root[data-look=paper]) :is(.dc-input,.dc-search input):focus-visible{border-bottom-color:var(--dc-brand)}
+:where(.dc-root[data-look=paper]) .dc-textarea{border:1px solid var(--dc-line-strong);background-color:var(--dc-surface);line-height:1.6;padding:9px 12px;
+ background-image:repeating-linear-gradient(transparent 0 calc(1.6em - 1px),var(--pp-rule) calc(1.6em - 1px) 1.6em);background-position:0 9px;background-attachment:local}
+:where(.dc-root[data-look=paper]) .dc-switch-t{width:40px;height:22px;border-radius:2px;background:var(--dc-surface);border:1.5px solid var(--dc-text);transition:none}
+:where(.dc-root[data-look=paper]) .dc-switch-t::after{top:2px;left:2px;width:15px;height:15px;border-radius:1px;background:var(--dc-text);box-shadow:none;transition:none}
+:where(.dc-root[data-look=paper]) .dc-switch input:checked+.dc-switch-t{background:var(--dc-brand);border-color:var(--dc-brand)}
+:where(.dc-root[data-look=paper]) .dc-switch input:checked+.dc-switch-t::after{background:var(--dc-brand-fg);transform:translateX(18px)}
+
+/* ledgers */
+:where(.dc-root[data-look=paper]) .dc-table-wrap{border:1px solid var(--pp-edge);border-radius:2px;background:var(--dc-surface);box-shadow:var(--pp-sheet)}
+:where(.dc-root[data-look=paper]) .dc-table :is(th,td){border-bottom:1px solid var(--pp-rule)}
+:where(.dc-root[data-look=paper]) .dc-table :is(th,td)+:is(th,td){border-left:1px solid var(--pp-col-rule)}
+:where(.dc-root[data-look=paper]) .dc-table thead th{background:var(--dc-surface);color:var(--dc-text);font-family:var(--pp-serif);font-size:.7rem;letter-spacing:.14em;border-bottom:3px double var(--pp-ink-rule)}
+:where(.dc-root[data-look=paper]) .dc-table tbody tr.is-link:hover>*{background:var(--pp-hl-soft)}
+:where(.dc-root[data-look=paper]) .dc-linkbtn{font-family:var(--pp-type)}
+
+/* states */
+:where(.dc-root[data-look=paper]) .dc-sk{border-radius:0;animation:none;background:var(--dc-surface) repeating-linear-gradient(transparent 0 13px,var(--pp-rule) 13px 14px);border:1px dashed var(--pp-edge)}
+:where(.dc-root[data-look=paper]) .dc-empty-i{border-radius:50%;border:1.5px dashed var(--dc-line-strong);background:transparent;color:var(--dc-muted)}
+:where(.dc-root[data-look=paper]) .dc-empty-t{font-size:var(--dc-fs-lg);font-weight:400;font-style:italic}
+:where(.dc-root[data-look=paper]) .dc-errcard-i{border-radius:2px;background:var(--dc-alert);color:var(--pp-paper-on-ink);border-color:var(--dc-alert)}
+:where(.dc-root[data-look=paper]) .dc-code{font-family:var(--pp-mono)}
+:where(.dc-root[data-look=paper]) .dc-note{border:0;border-left:3px solid var(--dc-line-strong);border-radius:0;background:var(--dc-sunk);font-size:var(--dc-fs-sm)}
+:where(.dc-root[data-look=paper]) .dc-note-ai{background:var(--dc-ai-bg);border-left-color:var(--dc-ai)}
+:where(.dc-root[data-look=paper]) .dc-note-warn{background:var(--dc-warn-bg);border-left-color:var(--dc-warn)}
+:where(.dc-root[data-look=paper]) .dc-unset-note{border-radius:0;border:1.5px dashed var(--dc-warn)}
+:where(.dc-root[data-look=paper]) .dc-alerts{border-radius:2px;border:2px solid var(--dc-alert);background:var(--dc-surface);box-shadow:inset 0 0 0 2px var(--dc-surface),inset 0 0 0 3px var(--dc-alert)}
+:where(.dc-root[data-look=paper]) .dc-fact-line{border-top:1px dashed var(--dc-line-strong)}
+:where(.dc-root[data-look=paper]) .dc-decided{font-family:var(--pp-type);font-weight:400}
+:where(.dc-root[data-look=paper]) .dc-preset{border-radius:2px;font-family:var(--pp-serif);font-size:var(--dc-fs-xs)}
+:where(.dc-root[data-look=paper]) .dc-preset[aria-pressed=true]{background:var(--dc-surface);border:2px solid var(--dc-alert);font-weight:700}
+/* the AI run slip */
+:where(.dc-root[data-look=paper]) .dc-run{border:1.5px dashed var(--dc-ai);border-radius:2px;background:var(--dc-ai-bg)}
+:where(.dc-root[data-look=paper]) .dc-run[data-state=succeeded]{border-color:var(--dc-ok);border-style:solid;background:var(--dc-ok-bg)}
+:where(.dc-root[data-look=paper]) :is(.dc-run[data-state=failed],.dc-run[data-state=cancelled]){border-color:var(--dc-alert);border-style:solid;background:var(--dc-alert-bg)}
+:where(.dc-root[data-look=paper]) .dc-run-confirm{background:var(--dc-surface)}
+:where(.dc-root[data-look=paper]) .dc-run-s{font-size:.78rem;letter-spacing:.12em;text-transform:uppercase}
+:where(.dc-root[data-look=paper]) .dc-notice{border-radius:0;border:1px solid var(--pp-edge);background:var(--dc-surface)}
+:where(.dc-root[data-look=paper]) .dc-steps i{width:11px;height:11px;border-radius:1px;border:1.5px solid var(--dc-line-strong);position:relative}
+:where(.dc-root[data-look=paper]) .dc-steps .on i{background:transparent;border-color:var(--dc-ai)}
+:where(.dc-root[data-look=paper]) .dc-steps .on i::before{content:"✓";position:absolute;left:0;top:-6px;font:800 14px/1 var(--pp-stamp);color:var(--dc-ai)}
+:where(.dc-root[data-look=paper]) .dc-steps .now i{background:var(--pp-hl);box-shadow:none}
+:where(.dc-root[data-look=paper]) .dc-progress{height:7px;border-radius:0;background:var(--dc-surface);border:1px solid var(--dc-ai-line)}
+:where(.dc-root[data-look=paper]) .dc-progress span{width:100%;border-radius:0;animation:none;transform:none;background:repeating-linear-gradient(-45deg,var(--dc-ai) 0 1.5px,transparent 1.5px 5px)}
+:where(.dc-root[data-look=paper]) .dc-sends li::before{border-radius:0;width:6px;height:1.5px;margin-top:10px}
+
+/* --- Today: index cards, a sticky note, the alert form, visit cards --- */
+:where(.dc-root[data-look=paper]) .dc-hud-sum{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+:where(.dc-root[data-look=paper]) .dc-hud-sum>li{display:flex;min-width:0}
+:where(.dc-root[data-look=paper]) .dc-hud-stat{flex:1;min-width:0;position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:0 9px;padding:9px 13px 8px;
+ border:1px solid var(--pp-edge);border-radius:2px;background:var(--pp-card);box-shadow:var(--pp-card-shadow);font-size:var(--dc-fs-sm);font-weight:400;text-align:left}
+:where(.dc-root[data-look=paper]) .dc-hud-stat b{justify-self:start;font-family:var(--pp-type);font-size:1.75rem;line-height:1.15;color:var(--dc-text)}
+:where(.dc-root[data-look=paper]) .dc-hud-stat>span{grid-column:1/-1;margin-top:5px;padding:3px 0 2px;border-top:1.5px solid var(--pp-margin-ink);border-bottom:1px solid var(--pp-rule);line-height:1.35;color:var(--dc-body)}
+:where(.dc-root[data-look=paper]) .dc-hud-stat::before{content:"";position:absolute;top:-1px;right:14px;width:16px;height:10px;background:var(--dc-hud-c,var(--dc-muted));border-radius:0 0 2px 2px}
+:where(.dc-root[data-look=paper]) .dc-hud-stat:is(a,button):hover{background:var(--pp-hl-soft);border-color:var(--dc-line-strong);color:var(--dc-text)}
+:where(.dc-root[data-look=paper]) .dc-hud-stat:not(.is-zero):is([data-tone=alert],[data-tone=warn],[data-tone=ai]){border-color:var(--pp-edge);border-style:solid;background:var(--pp-card)}
+:where(.dc-root[data-look=paper]) .dc-hud-stat:not(.is-zero):is([data-tone=alert],[data-tone=warn],[data-tone=ai]):hover{background:var(--pp-hl-soft)}
+:where(.dc-root[data-look=paper]) .dc-hud-stat:not(.is-zero)[data-tone=alert] b{color:var(--dc-alert)}
+:where(.dc-root[data-look=paper]) .dc-hud-stat:not(.is-zero)[data-tone=ai] b{background:linear-gradient(transparent 20%,var(--pp-hl) 20% 88%,transparent 88%);padding:0 5px;margin-left:-4px;color:var(--pp-hl-ink)}
+:where(.dc-root[data-look=paper]) .dc-hud-stat.is-zero{background:transparent;border-style:dashed;border-color:var(--dc-line-strong);box-shadow:none}
+:where(.dc-root[data-look=paper]) .dc-hud-stat.is-zero::before{display:none}
+:where(.dc-root[data-look=paper]) .dc-hud-stat.is-zero>span{border-top-color:var(--dc-line-strong);border-bottom-color:transparent}
+:where(.dc-root[data-look=paper]) .dc-hud-sum .dc-hud-stat{border-radius:2px}
+:where(.dc-root[data-look=paper]) .dc-hud-alerts{border:2px solid var(--dc-alert);background:var(--dc-surface);box-shadow:inset 0 0 0 3px var(--dc-surface),inset 0 0 0 4px var(--dc-alert),var(--pp-sheet)}
+:where(.dc-root[data-look=paper]) .dc-hud-alerts .dc-panel-h{border-bottom-color:var(--dc-alert)}
+:where(.dc-root[data-look=paper]) .dc-hud-alerts .dc-panel-h::after{border-top-color:var(--dc-alert)}
+:where(.dc-root[data-look=paper]) .dc-hud-alerts .dc-panel-h .dc-h2{color:var(--dc-alert)}
+:where(.dc-root[data-look=paper]) .dc-hud-alerts .dc-panel-i{background:var(--dc-alert);color:var(--pp-paper-on-ink)}
+:where(.dc-root[data-look=paper]) .dc-hud-alist li{border-top:1px solid var(--dc-alert-line)}
+:where(.dc-root[data-look=paper]) .dc-hud-alist .dc-time{font-weight:400}
+:where(.dc-root[data-look=paper]) .dc-hud-alert{font-weight:700}
+:where(.dc-root[data-look=paper]) .dc-hud-chairs{gap:18px}
+:where(.dc-root[data-look=paper]) .dc-hud-chair-h{padding-bottom:5px;border-bottom:3px double var(--pp-ink-rule);font-size:.76rem;letter-spacing:.14em;text-transform:uppercase}
+:where(.dc-root[data-look=paper]) .dc-hud-chair-h .dc-meta{font-size:.76rem;font-style:italic;letter-spacing:0;text-transform:none}
+:where(.dc-root[data-look=paper]) .dc-hud-visits{gap:12px}
+:where(.dc-root[data-look=paper]) .dc-hud-visit{gap:4px;padding:0 13px 11px;border:1px solid var(--pp-edge);border-radius:2px;background:var(--pp-card);box-shadow:var(--pp-card-shadow)}
+:where(.dc-root[data-look=paper]) .dc-hud-vtop{padding:8px 0 6px;margin-bottom:3px;border-bottom:2px solid var(--dc-hud-p)}
+:where(.dc-root[data-look=paper]) .dc-hud-vtop .dc-time{font-weight:400;font-size:var(--dc-fs-md)}
+:where(.dc-root[data-look=paper]) .dc-hud-vname{font-size:1.0625rem}
+:where(.dc-root[data-look=paper]) .dc-hud-flags{gap:5px;margin-top:4px}
+:where(.dc-root[data-look=paper]) .dc-hud-needp{--dc-surface:var(--pp-note);background-color:var(--pp-note);background-image:linear-gradient(var(--pp-note-top),var(--pp-note));background-size:100% 14px;background-repeat:no-repeat;
+ border:0;border-radius:0 0 2px 2px;box-shadow:var(--pp-note-shadow)}
+.dc-root.dc-dark[data-look=paper] .dc-hud-needp{--dc-muted:#d1c4a3}
+:where(.dc-root[data-look=paper]) .dc-hud-needp .dc-panel-h{border-bottom:1.5px solid var(--pp-note-rule);margin-bottom:0}
+:where(.dc-root[data-look=paper]) .dc-hud-needp .dc-panel-h::after{display:none}
+:where(.dc-root[data-look=paper]) .dc-hud-need{border-top:1px solid var(--pp-note-rule)}
+:where(.dc-root[data-look=paper]) .dc-hud-need:first-child{border-top:0}
+:where(.dc-root[data-look=paper]) :is(.dc-hud-need-i,.dc-hud-need-i[data-tone]){width:26px;height:26px;border-radius:50%;background:transparent;border:1.5px solid currentColor}
+:where(.dc-root[data-look=paper]) .dc-hud-need-i[data-tone=ai]{border-style:dashed}
+:where(.dc-root[data-look=paper]) .dc-need-ids{font-size:.74rem}
+:where(.dc-root[data-look=paper]) .dc-hud-nlist b{font-family:var(--pp-type);font-weight:700;font-size:1.375rem}
+
+/* --- Schedule: the appointment book --- */
+:where(.dc-root[data-look=paper]) .dc-sch-board{border:1px solid var(--pp-edge);border-radius:2px;background:var(--dc-surface);box-shadow:var(--pp-sheet)}
+:where(.dc-root[data-look=paper]) :is(.dc-sch-corner,.dc-sch-ch){background:var(--dc-surface);border-bottom:3px double var(--pp-ink-rule)}
+:where(.dc-root[data-look=paper]) .dc-sch-ch{border-left:1px solid var(--pp-col-rule);padding:9px 12px}
+:where(.dc-root[data-look=paper]) .dc-sch-ch b{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase}
+:where(.dc-root[data-look=paper]) .dc-sch-ch span{font-style:italic}
+:where(.dc-root[data-look=paper]) .dc-sch-hour{border-top:1px solid var(--pp-rule-strong);background:linear-gradient(var(--pp-rule),var(--pp-rule)) no-repeat 3.75rem 50%/calc(100% - 3.75rem) 1px}
+:where(.dc-root[data-look=paper]) .dc-sch-hour .dc-time{font-size:.75rem;color:var(--dc-body)}
+:where(.dc-root[data-look=paper]) .dc-sch-col{border-left:1px solid var(--pp-col-rule)}
+:where(.dc-root[data-look=paper]) .dc-sch-hour+.dc-sch-col{border-left:3px double var(--pp-margin)}
+:where(.dc-root[data-look=paper]) :is(.dc-sch-block,.dc-sch-item){border:0;border-left:6px solid var(--dc-sch-p);border-radius:0;background:color-mix(in oklab,var(--dc-sch-p) 15%,var(--dc-surface));color:var(--dc-text);box-shadow:0 1px 1px rgb(60 40 10 / .18)}
+:where(.dc-root[data-look=paper]) :is(.dc-sch-block,.dc-sch-item):hover{background:color-mix(in oklab,var(--dc-sch-p) 24%,var(--dc-surface))}
+:where(.dc-root[data-look=paper]) .dc-sch-block.is-sel{box-shadow:0 0 0 2px var(--dc-text)}
+:where(.dc-root[data-look=paper]) :is(.dc-sch-block,.dc-sch-item):is(.is-cancelled,.is-no_show){border-left-style:double;background:repeating-linear-gradient(-45deg,var(--dc-surface) 0 5px,var(--dc-sunk) 5px 7px);color:var(--dc-muted)}
+:where(.dc-root[data-look=paper]) .dc-sch-b1 .dc-time{font-weight:700}
+:where(.dc-root[data-look=paper]) .dc-sch-b2{font-size:.84rem}
+:where(.dc-root[data-look=paper]) .dc-sch-st{font-style:italic;font-weight:400}
+:where(.dc-root[data-look=paper]) .dc-sch-now{background:var(--dc-alert);height:1.5px}
+:where(.dc-root[data-look=paper]) .dc-sch-now span{border-radius:0;width:9px;height:9px;transform:rotate(45deg)}
+:where(.dc-root[data-look=paper]) .dc-sch-dl dd{font-family:var(--pp-type);font-size:.875rem}
+:where(.dc-root[data-look=paper]) .dc-sch-alertlink{border-radius:2px;border:2px solid var(--dc-alert);background:var(--dc-surface)}
+:where(.dc-root[data-look=paper]) .dc-sch-dialog{border-radius:2px;border-color:var(--pp-edge);background:var(--pp-card)}
+:where(.dc-root[data-look=paper]) .dc-sch-legend{font-style:italic}
+
+/* --- Patients: a ledger, or index cards --- */
+:where(.dc-root[data-look=paper]) .dc-pts-name a{font-size:var(--dc-fs-md)}
+:where(.dc-root[data-look=paper]) .dc-pts-sub{font-family:var(--pp-type);font-size:.74rem}
+:where(.dc-root[data-look=paper]) .dc-pts-card{border:1px solid var(--pp-edge);border-radius:2px;background:var(--pp-card);box-shadow:var(--pp-card-shadow);
+ background-image:linear-gradient(transparent 33px,var(--pp-margin-ink) 33px 34.5px,transparent 34.5px)}
+:where(.dc-root[data-look=paper]) .dc-pts-card:hover{border-color:var(--dc-line-strong);background-color:var(--pp-hl-soft)}
+
+/* --- Chart: the face sheet, dividers, the printed tooth chart --- */
+:where(.dc-root[data-look=paper]) .dc-ch-banner{border:1px solid var(--pp-edge);border-radius:2px;box-shadow:var(--pp-sheet);padding-block:18px}
+:where(.dc-root[data-look=paper]) .dc-ch-who .dc-h1{font-family:var(--pp-type);font-size:1.9rem;letter-spacing:0}
+:where(.dc-root[data-look=paper]) .dc-ch-pref{font-family:var(--pp-serif);font-style:italic}
+:where(.dc-root[data-look=paper]) .dc-ch-facts{gap:10px 0}
+:where(.dc-root[data-look=paper]) .dc-ch-facts>div{padding:0 16px;border-left:1px solid var(--pp-col-rule)}
+:where(.dc-root[data-look=paper]) .dc-ch-facts dd{font-family:var(--pp-type);font-weight:400;font-size:.875rem}
+:where(.dc-root[data-look=paper]) .dc-ch-alerts{border-top:1px dashed var(--dc-line-strong)}
+:where(.dc-root[data-look=paper]) .dc-ch-kind{border-radius:2px;border:1.5px solid currentColor;font-family:var(--pp-stamp);font-weight:800;background:transparent}
+:where(.dc-root[data-look=paper]) .dc-ch-note.is-rejected{background:var(--dc-sunk)}
+:where(.dc-root[data-look=paper]) .dc-ch-nfoot{border-top:1px dashed var(--dc-line-strong)}
+:where(.dc-root[data-look=paper]) .dc-ch-dlist>li{border-radius:0;border:0;border-left:3px solid var(--dc-line-strong);background:var(--dc-sunk)}
+:where(.dc-root[data-look=paper]) .dc-ch-dlist>li.is-ai{border:0;border-left:3px dashed var(--dc-ai);background:var(--dc-ai-bg)}
+:where(.dc-root[data-look=paper]) .dc-ch-crow{border-radius:0;border:0;border-bottom:1px solid var(--pp-rule);background:transparent;padding:9px 4px}
+:where(.dc-root[data-look=paper]) .dc-ch-crow.is-ai{border:1.5px dashed var(--dc-ai-line);background:var(--dc-ai-bg);padding:9px 10px}
+:where(.dc-root[data-look=paper]) .dc-ch-crow.is-sel{border:2px solid var(--dc-brand);background:var(--dc-brand-soft);padding:9px 10px}
+:where(.dc-root[data-look=paper]) .dc-ch-ch{font-family:var(--pp-serif);letter-spacing:.14em}
+:where(.dc-root[data-look=paper]) .dc-odo-t{border-radius:0;color:var(--dc-body)}
+:where(.dc-root[data-look=paper]) .dc-odo-t:hover{background:var(--pp-hl-soft)}
+:where(.dc-root[data-look=paper]) .dc-odo-t.is-ai{border:1.5px dashed var(--dc-ai);background:var(--dc-ai-bg)}
+:where(.dc-root[data-look=paper]) .dc-odo-t.is-sel{border:2px solid var(--dc-brand);border-radius:50%/34%;background:transparent}
+:where(.dc-root[data-look=paper]) .dc-odo-n{font-family:var(--pp-type);font-weight:700;font-size:.8rem}
+:where(.dc-root[data-look=paper]) .dc-odo-crown{stroke:color-mix(in oklab,var(--dc-text) 78%,var(--dc-surface));stroke-width:1.3}
+:where(.dc-root[data-look=paper]) .dc-odo-root{fill:var(--dc-surface);stroke:color-mix(in oklab,var(--dc-text) 55%,var(--dc-surface));stroke-width:1.1}
+:where(.dc-root[data-look=paper]) .dc-odo:not(.is-quad) .dc-odo-grid::before{border-left:1px dashed var(--pp-ink-rule)}
+:where(.dc-root[data-look=paper]) .dc-odo:not(.is-quad) .dc-odo-grid::after{border-top:1px dashed var(--pp-ink-rule)}
+:where(.dc-root[data-look=paper]) .dc-odo-sides{font-style:italic;font-weight:400}
+:where(.dc-root[data-look=paper]) .dc-odo-legend{border-top:3px double var(--pp-rule-strong)}
+:where(.dc-root[data-look=paper]) :is(.dc-odo-sw,.dc-odo-ai){border-radius:0}
+/* perio: a printed grid, deep pockets circled in red */
+:where(.dc-root[data-look=paper]) .dc-perio-facts>div{border-left:1px solid var(--pp-col-rule)}
+:where(.dc-root[data-look=paper]) .dc-perio-facts>div.is-warn{border-left:3px solid var(--dc-warn)}
+:where(.dc-root[data-look=paper]) .dc-perio-facts>div.is-alert{border-left:3px solid var(--dc-alert)}
+:where(.dc-root[data-look=paper]) .dc-perio-facts dd b{font-family:var(--pp-type)}
+:where(.dc-root[data-look=paper]) .dc-perio-v{font-family:var(--pp-mono);border-radius:0}
+:where(.dc-root[data-look=paper]) :is(.dc-perio-d.is-5 .dc-perio-v,.dc-perio-kv.is-5){background:transparent;border:1.5px solid var(--dc-alert);border-radius:50%;padding:0 4px}
+:where(.dc-root[data-look=paper]) .dc-perio-bar{border-radius:0;width:5px}
+:where(.dc-root[data-look=paper]) .dc-perio-kv{border-radius:0;font-family:var(--pp-mono)}
+/* plan: a ledger with a double rule under the totals */
+:where(.dc-root[data-look=paper]) .dc-plan-phn{border-radius:50%;background:transparent;border:1.5px solid var(--dc-brand);font-family:var(--pp-type)}
+:where(.dc-root[data-look=paper]) .dc-plan-phh .dc-h3{font-size:.8rem;letter-spacing:.14em;text-transform:uppercase}
+:where(.dc-root[data-look=paper]) .dc-plan-sub{font-family:var(--pp-type)}
+:where(.dc-root[data-look=paper]) .dc-plan-it{border:0;border-bottom:1px solid var(--pp-rule);border-radius:0;background:transparent;padding:12px 6px}
+:where(.dc-root[data-look=paper]) .dc-plan-it.is-existing{background:repeating-linear-gradient(-45deg,transparent 0 6px,color-mix(in oklab,var(--dc-sunk) 80%,transparent) 6px 8px)}
+:where(.dc-root[data-look=paper]) .dc-plan-surf{border-radius:0;font-family:var(--pp-type)}
+:where(.dc-root[data-look=paper]) .dc-plan-tot{border-top:2px solid var(--pp-ink-rule)}
+:where(.dc-root[data-look=paper]) .dc-plan-sums dd{font-family:var(--pp-type);border-bottom:3px double currentColor;width:fit-content}
+:where(.dc-root[data-look=paper]) .dc-plan-split{border-radius:0;border:1px solid var(--dc-text)}
+:where(.dc-root[data-look=paper]) .dc-plan-legend i{border-radius:0}
+
+/* --- Imaging: films in cardboard mounts --- */
+:where(.dc-root[data-look=paper]) .dc-viewer{border:10px solid var(--pp-mount);border-radius:2px;box-shadow:inset 0 0 0 1px #000,0 0 0 1px var(--pp-mount-line),var(--dc-shadow-md)}
+:where(.dc-root[data-look=paper]) .dc-img-tools{border-radius:2px;border:1px solid var(--pp-edge);background:var(--dc-surface);box-shadow:var(--pp-card-shadow)}
+:where(.dc-root[data-look=paper]) .dc-img-tools .dc-btn[aria-pressed=true]{background:var(--dc-text);border-color:var(--dc-text);color:var(--dc-surface)}
+:where(.dc-root[data-look=paper]) .dc-img-zoomv{font-family:var(--pp-type)}
+:where(.dc-root[data-look=paper]) .dc-thumb{padding:8px 8px 10px;border:1px solid var(--pp-edge);border-radius:0;background:var(--pp-card);box-shadow:var(--pp-card-shadow)}
+:where(.dc-root[data-look=paper]) .dc-thumb.has-drafts{border-color:var(--pp-edge);box-shadow:inset 0 -3px 0 var(--pp-hl),var(--pp-card-shadow)}
+:where(.dc-root[data-look=paper]) :is(.dc-img-thumb-pic,.dc-img-film-pic){border-radius:0;border:4px solid var(--pp-mount)}
+:where(.dc-root[data-look=paper]) .dc-img-film .dc-img-film-a[aria-current=page] .dc-img-film-pic{border-color:var(--dc-brand)}
+:where(.dc-root[data-look=paper]) .dc-img-count{border-radius:2px;border:1.5px dashed var(--dc-ai);background:var(--dc-ai-bg);font-family:var(--pp-stamp);font-size:.68rem;letter-spacing:.08em;text-transform:uppercase}
+:where(.dc-root[data-look=paper]) .dc-img-count.is-done{border:1.5px solid var(--dc-ok);background:transparent}
+:where(.dc-root[data-look=paper]) .dc-img-bar{border-radius:0;border-color:var(--dc-line-strong)}
+:where(.dc-root[data-look=paper]) .dc-img-bar span{border-radius:0}
+:where(.dc-root[data-look=paper]) .dc-frow{border-radius:0;border:0;border-bottom:1px solid var(--pp-rule);background:transparent;padding:10px 2px}
+:where(.dc-root[data-look=paper]) .dc-frow.dc-frow-draft{border:1.5px dashed var(--dc-ai-line);background:var(--dc-ai-bg);padding:10px 12px}
+:where(.dc-root[data-look=paper]) .dc-frow.dc-frow-rejected{background:transparent}
+:where(.dc-root[data-look=paper]) .dc-frow-n{border-radius:50%;background:transparent;border:1.5px solid currentColor;font-family:var(--pp-type)}
+:where(.dc-root[data-look=paper]) .dc-frow-draft .dc-frow-n{background:transparent}
+:where(.dc-root[data-look=paper]) .dc-frow-t{font-size:var(--dc-fs-md)}
+:where(.dc-root[data-look=paper]) .dc-img-hbtn{border-radius:0}
+:where(.dc-root[data-look=paper]) :is(.dc-img-home .dc-img-qrow,.dc-img-home .dc-img-prow){border-radius:2px;border:1px solid var(--pp-edge);background:var(--pp-card);box-shadow:var(--pp-card-shadow)}
+:where(.dc-root[data-look=paper]) .dc-img-home .dc-img-qrow{border:1px solid var(--pp-edge);box-shadow:inset 4px 0 0 var(--pp-hl),var(--pp-card-shadow)}
+:where(.dc-root[data-look=paper]) .dc-viewer-unset{border-radius:2px}
+
+/* --- Claims: a stack of claim forms --- */
+:where(.dc-root[data-look=paper]) .dc-clm-item{border:1px solid var(--pp-edge);border-radius:2px;background:var(--pp-card);box-shadow:var(--pp-card-shadow)}
+:where(.dc-root[data-look=paper]) .dc-clm-item:hover{border-color:var(--dc-line-strong);background:var(--pp-hl-soft)}
+:where(.dc-root[data-look=paper]) .dc-clm-item[aria-current=page]{border:3px double var(--dc-brand);background:var(--pp-card);box-shadow:var(--pp-card-shadow);padding:10px 12px}
+:where(.dc-root[data-look=paper]) .dc-clm-item-m{font-family:var(--pp-type);font-size:.78rem}
+:where(.dc-root[data-look=paper]) .dc-clm-item-f .dc-money{font-size:var(--dc-fs-md)}
+:where(.dc-root[data-look=paper]) .dc-clm-head .dc-h2{font-weight:400}
+:where(.dc-root[data-look=paper]) .dc-clm-steps li::before{top:12px;height:0;border-radius:0;background:none;border-top:2px dotted var(--dc-line-strong)}
+:where(.dc-root[data-look=paper]) .dc-clm-steps li.is-done::before{background:none;border-top:2px solid var(--dc-ok)}
+:where(.dc-root[data-look=paper]) .dc-clm-step-i{border-radius:50%;background:var(--dc-surface);font-family:var(--pp-type)}
+:where(.dc-root[data-look=paper]) .dc-clm-steps li.is-done .dc-clm-step-i{background:var(--dc-surface);border-color:var(--dc-ok);color:var(--dc-ok);box-shadow:inset 0 0 0 2px var(--dc-surface),inset 0 0 0 3px var(--dc-ok)}
+:where(.dc-root[data-look=paper]) .dc-clm-steps li.is-now .dc-clm-step-i{box-shadow:none;background:var(--pp-hl);border-color:var(--pp-hl-ink);color:var(--pp-hl-ink)}
+:where(.dc-root[data-look=paper]) .dc-clm-steps li.is-warn .dc-clm-step-i{box-shadow:none}
+:where(.dc-root[data-look=paper]) .dc-clm-step-l{font-size:.76rem;letter-spacing:.06em;text-transform:uppercase}
+:where(.dc-root[data-look=paper]) .dc-clm-sec{border-top:2px solid var(--pp-ink-rule)}
+:where(.dc-root[data-look=paper]) .dc-clm-sec>.dc-h3{font-size:.8rem;letter-spacing:.14em;text-transform:uppercase}
+:where(.dc-root[data-look=paper]) .dc-clm-row{border-bottom:1px solid var(--pp-rule)}
+:where(.dc-root[data-look=paper]) .dc-clm-packet{border-radius:0;border:1px solid var(--pp-edge);background:var(--pp-card);box-shadow:var(--pp-card-shadow)}
+:where(.dc-root[data-look=paper]) .dc-clm-packet.dc-draft{background:var(--pp-card);box-shadow:inset 0 4px 0 var(--pp-hl),var(--pp-card-shadow)}
+:where(.dc-root[data-look=paper]) .dc-clm-wait{border-radius:0;border:1.5px dashed var(--dc-warn)}
+
+/* --- Messages: memo slips and a letter --- */
+:where(.dc-root[data-look=paper]) .dc-msg-gh{padding-bottom:4px;border-bottom:1px solid var(--pp-ink-rule)}
+:where(.dc-root[data-look=paper]) .dc-msg-row{border:1px solid var(--pp-edge);border-radius:2px;background:var(--pp-card);box-shadow:var(--pp-card-shadow)}
+:where(.dc-root[data-look=paper]) .dc-msg-row:hover{background:var(--pp-hl-soft);border-color:var(--dc-line-strong)}
+:where(.dc-root[data-look=paper]) .dc-msg-row.is-on{border:3px double var(--dc-brand);background:var(--pp-card);box-shadow:var(--pp-card-shadow);padding:9px 10px}
+:where(.dc-root[data-look=paper]) :is(.dc-msg-ri,.dc-msg-ri[data-kind]){border-radius:50%;background:transparent;border:1.5px solid currentColor;box-shadow:inset 0 0 0 2px var(--pp-card),inset 0 0 0 3px currentColor}
+:where(.dc-root[data-look=paper]) .dc-msg-due{font-family:var(--pp-type)}
+:where(.dc-root[data-look=paper]) .dc-msg-r3{font-style:italic}
+:where(.dc-root[data-look=paper]) .dc-msg-facts dd{font-family:var(--pp-type)}
+:where(.dc-root[data-look=paper]) .dc-msg-ai{border-radius:0;border:1.5px dashed var(--dc-ai)}
+:where(.dc-root[data-look=paper]) .dc-msg-pick{border:1.5px dashed var(--dc-line-strong);border-radius:2px;box-shadow:none;background:transparent}
+:where(.dc-root[data-look=paper]) .dc-msg-detail.is-ai{border-color:var(--pp-edge)}
+
+/* --- Ask Kiro contents --- */
+:where(.dc-root[data-look=paper]) .dc-ask-ctx{border-radius:0;border:1px solid var(--pp-edge);background:var(--pp-card);box-shadow:var(--pp-card-shadow)}
+:where(.dc-root[data-look=paper]) .dc-ask-cb b{font-family:var(--pp-type);font-weight:700}
+:where(.dc-root[data-look=paper]) .dc-ask-none{border-radius:0;border:1.5px dashed var(--dc-line-strong);background:var(--pp-card)}
+:where(.dc-root[data-look=paper]) .dc-ask-ni{border-radius:50%;background:transparent;border:1.5px dashed var(--dc-ai)}
+:where(.dc-root[data-look=paper]) .dc-ask-sugg{border-radius:0;border:1px solid var(--pp-edge);background:var(--pp-card);box-shadow:0 1px 1px rgb(60 40 10 / .15);font-style:italic}
+:where(.dc-root[data-look=paper]) .dc-ask-sugg:hover{background:var(--pp-hl-soft);border-color:var(--dc-ai)}
+:where(.dc-root[data-look=paper]) .dc-ask-ans{border-radius:0;border:1px solid var(--pp-edge);background:var(--pp-card);box-shadow:var(--pp-card-shadow)}
+:where(.dc-root[data-look=paper]) :is(.dc-ask-ans[data-state=failed],.dc-ask-ans[data-state=cancelled]){border:2px solid var(--dc-alert);background:var(--pp-card)}
+:where(.dc-root[data-look=paper]) .dc-ask-q{border-radius:0;border:0;border-left:3px solid var(--dc-ai);background:var(--dc-ai-bg)}
+:where(.dc-root[data-look=paper]) .dc-ask-q p{font-style:italic}
+:where(.dc-root[data-look=paper]) .dc-ask-prev{border-radius:0;border:1px solid var(--pp-edge);background:var(--pp-card)}
+
+/* --- About and debug --- */
+:where(.dc-root[data-look=paper]) .dc-about-is-i{border-radius:1px}
+:where(.dc-root[data-look=paper]) .dc-about-dl dt{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase}
+:where(.dc-root[data-look=paper]) .dc-about-dl dd{font-family:var(--pp-type)}
+:where(.dc-root[data-look=paper]) .dc-lk-opt{border-radius:2px;border-color:var(--pp-edge);background:var(--pp-card);box-shadow:var(--pp-card-shadow)}
+:where(.dc-root[data-look=paper]) .dc-lk-opt.is-on{border:3px double var(--dc-brand);box-shadow:var(--pp-card-shadow);padding:6px 6px 8px}
+:where(.dc-root[data-look=paper]) .dc-lk-on{border-radius:50%;background:var(--pp-card);color:var(--dc-brand);border:1.5px solid var(--dc-brand);box-shadow:none}
+:where(.dc-root[data-look=paper]) .dc-debug-pre{border-radius:0;border:1px solid var(--pp-edge);font-family:var(--pp-mono);line-height:1.6;
+ background:var(--pp-card) repeating-linear-gradient(transparent 0 3.2em,color-mix(in oklab,var(--dc-ok-bg) 80%,transparent) 3.2em 6.4em);background-position:0 12px;background-attachment:local}
+
+/* --- side rail: tabs on the folder's side edge --- */
+.dc-root[data-layout=rail][data-look=paper] .dc-head{background-color:var(--pp-desk);background-image:var(--pp-grain);background-size:auto;background-position:0 0;background-repeat:repeat;border-right:1px solid var(--pp-edge-ink)}
+.dc-root[data-layout=rail][data-look=paper] .dc-head-in{padding:16px 0 14px 14px;gap:14px}
+.dc-root[data-layout=rail][data-look=paper] .dc-brand{margin-right:14px;padding:8px 10px;border:1px solid var(--pp-label-line)}
+.dc-root[data-layout=rail][data-look=paper] .dc-nav{gap:5px;padding:4px 0}
+.dc-root[data-layout=rail][data-look=paper] .dc-nav a{margin-left:10px;margin-right:0;padding:0 14px 0 17px;min-height:46px;border:0;border-radius:0;background:none;box-shadow:none;color:var(--dc-text);font-size:var(--dc-fs-md);font-weight:600}
+.dc-root[data-layout=rail][data-look=paper] .dc-nav a::before,.dc-root[data-layout=rail][data-look=paper] .dc-nav a::after{content:"";display:block;position:absolute;inset:auto 0;width:auto;height:58%;z-index:-1;
+ background:var(--pp-tab);border:1px solid var(--pp-tab-line);border-right:0;box-shadow:inset -1px 0 0 var(--pp-edge-ink)}
+.dc-root[data-layout=rail][data-look=paper] .dc-nav a::before{top:0;border-bottom:0;border-radius:6px 0 0 0;transform:skewY(-2deg);transform-origin:100% 0}
+.dc-root[data-layout=rail][data-look=paper] .dc-nav a::after{bottom:0;border-top:0;border-radius:0 0 0 6px;transform:skewY(2deg);transform-origin:100% 100%}
+.dc-root[data-layout=rail][data-look=paper] .dc-nav a:hover{background:none;color:var(--dc-text)}
+.dc-root[data-layout=rail][data-look=paper] .dc-nav a:hover::before,.dc-root[data-layout=rail][data-look=paper] .dc-nav a:hover::after{background:var(--pp-tab-hover)}
+.dc-root[data-layout=rail][data-look=paper] .dc-nav a[aria-current=page]{margin-left:0;margin-right:-1px;background:none;box-shadow:none;font-weight:700}
+.dc-root[data-layout=rail][data-look=paper] .dc-nav a[aria-current=page]::before,.dc-root[data-layout=rail][data-look=paper] .dc-nav a[aria-current=page]::after{background:var(--dc-bg);border-color:var(--pp-edge-ink);border-width:1.5px;box-shadow:none}
+.dc-root[data-layout=rail][data-look=paper] .dc-head-tools{margin-right:14px;padding-top:14px;border-top:3px double var(--pp-edge-ink)}
+.dc-root[data-layout=rail][data-look=paper] .dc-ask-head{justify-content:flex-start;background:var(--pp-label);border:1.5px dashed var(--dc-ai);color:var(--dc-ai)}
+.dc-root[data-layout=rail][data-look=paper] .dc-ask-head:hover{background:var(--dc-ai);border-style:solid;color:var(--pp-label)}
+.dc-root[data-layout=rail][data-look=paper] .dc-ask-head.is-on{background:var(--dc-ai-bg);border-style:solid;color:var(--dc-ai)}
+.dc-root[data-layout=rail][data-look=paper] .dc-me-b{padding:4px 10px 4px 4px;border-radius:2px}
+
+/* --- phone: tabs hang from the bottom edge, the More sheet is an index card --- */
+@media (max-width:640px){
+ :where(.dc-root[data-look=paper]) .dc-demo{padding:7px var(--dc-edge-x) 9px;gap:3px 12px}
+ :where(.dc-root[data-look=paper]) .dc-head-in{min-height:56px}
+ :where(.dc-root[data-look=paper]) .dc-brand{padding:4px 10px 4px 5px}
+ :where(.dc-root[data-look=paper]) .dc-brand-mark{width:30px;height:30px}
+ :where(.dc-root[data-look=paper]) .dc-panel{padding:16px 16px 18px}
+ :where(.dc-root[data-look=paper]) .dc-panel.is-flush{padding:0}
+ :where(.dc-root[data-look=paper]) :is(.dc-hud-day,.dc-ch-banner,.dc-ch-odo-p,.dc-clm-detail,.dc-msg-detail){padding-left:34px;background-image:linear-gradient(90deg,transparent 19px,var(--pp-margin) 19px 20px,transparent 20px 22px,var(--pp-margin) 22px 23px,transparent 23px)}
+ :where(.dc-root[data-look=paper]) .dc-h1{font-size:1.625rem}
+ :where(.dc-root[data-look=paper]) .dc-hud-sum{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ :where(.dc-root[data-look=paper]) .dc-bottom{gap:3px;padding:0 6px calc(6px + env(safe-area-inset-bottom,0px));border-top:0;-webkit-backdrop-filter:none;backdrop-filter:none;
+  background-color:var(--pp-desk);background-image:linear-gradient(var(--pp-edge-ink),var(--pp-edge-ink)),var(--pp-grain);background-size:100% 1px,auto;background-position:0 0,0 0;background-repeat:no-repeat,repeat}
+ :where(.dc-root[data-look=paper]) .dc-bottom>*{border:1px solid var(--pp-tab-line);border-top:0;border-radius:0 0 5px 5px;background:var(--pp-tab);box-shadow:inset 0 1px 0 var(--pp-edge-ink);color:var(--dc-body);font-family:var(--pp-serif);font-size:.72rem;font-weight:700}
+ :where(.dc-root[data-look=paper]) .dc-bottom>:is([aria-current=page],[aria-expanded=true],.is-here){background:var(--dc-bg);border:1.5px solid var(--pp-edge-ink);border-top:0;box-shadow:none;color:var(--dc-text)}
+ :where(.dc-root[data-look=paper]) .dc-bottom>:is([aria-current=page],[aria-expanded=true],.is-here) .dc-icon{color:var(--dc-brand)}
+ :where(.dc-root[data-look=paper]) .dc-bottom .dc-bottom-ask{color:var(--dc-ai)}
+ :where(.dc-root[data-look=paper]) .dc-bottom-dot{border-radius:0;background:var(--pp-hl);box-shadow:0 0 0 1.5px var(--dc-text)}
+ :where(.dc-root[data-look=paper]) .dc-sheet:popover-open{gap:0;padding:0 0 12px;background:var(--pp-card);border:1px solid var(--pp-edge);border-radius:2px;box-shadow:var(--dc-shadow-lg);
+  background-image:linear-gradient(transparent 0 7px,var(--pp-margin-ink) 7px 9px,transparent 9px)}
+ :where(.dc-root[data-look=paper]) .dc-sheet::backdrop{background:rgb(40 26 8 / .5)}
+ :where(.dc-root[data-look=paper]) .dc-sheet .dc-menu-i:first-child{margin-top:12px;border-top:1px solid var(--pp-rule)}
+ :where(.dc-root[data-look=paper]) .dc-sheet .dc-menu-i[aria-current=page]{background:var(--dc-brand-soft);font-weight:700}
+ :where(.dc-root[data-look=paper]) .dc-you-sheet{padding:4px 16px}
+ :where(.dc-root[data-look=paper]) .dc-sheet .dc-demo-roles{padding:0 16px}
+}
+
+/* Halloween keeps its own night colors: the paper parts inside it follow them. */
+:where(.dc-root[data-look=paper]) .dc-booth{--pp-card:var(--dc-surface);--pp-edge:var(--dc-line);--pp-field:var(--dc-sunk);--pp-rule:var(--dc-line);--pp-hl-soft:var(--dc-hover);--pp-label:var(--dc-surface);--pp-paper-on-ink:#21121a}
+
+/* The reader's settings win. */
+@media (prefers-reduced-transparency:reduce){
+ :where(.dc-root[data-look=paper]) .dc-chip{background:var(--dc-surface)}
+ :where(.dc-root[data-look=paper]) .dc-chip.is-solid.dc-tone-alert{background:var(--dc-alert)}
+ .dc-root[data-look=paper]:not(.dc-dark) :is(.dc-asst,.dc-sheet)::backdrop{background:#c5a272}
+ .dc-root.dc-dark[data-look=paper] :is(.dc-asst,.dc-sheet)::backdrop{background:#120d09}
+}
+@media (forced-colors:active){
+ .dc-root[data-look=paper],.dc-root[data-look=paper] :is(.dc-head,.dc-demo,.dc-panel,.dc-asst,.dc-bottom,.dc-sch-grid){background-image:none}
+ .dc-root[data-look=paper] .dc-nav a[aria-current=page]{text-decoration:underline}
+}
+
+/* About > Look and layout: the paper picture, seen from any look. */
+.dc-lk-thumb[data-look=paper]{background:#ecdbb1;border-color:#b39a6e;border-radius:2px}
+.dc-lk-thumb[data-look=paper] i:nth-child(1){background:#c5a272;box-shadow:inset 0 -1px 0 #4a3a26}
+.dc-lk-thumb[data-look=paper] i:nth-child(1)::after{content:"";position:absolute;left:30%;bottom:0;width:16%;height:62%;background:#ecdbb1;border:1px solid #4a3a26;border-bottom:0;border-radius:3px 3px 0 0}
+.dc-lk-thumb[data-look=paper] i:nth-child(2),.dc-lk-thumb[data-look=paper] i:nth-child(4){background:#fffcf3 linear-gradient(90deg,transparent 11%,#e6a29a 11% 13%,transparent 13%);box-shadow:2px 2px 0 -1px #f5ecd8,2px 2px 0 0 #d5c39f,0 2px 3px #54381433}
+.dc-lk-thumb[data-look=paper] i:nth-child(3){background:#fff09a linear-gradient(#f7e27a 0 0) 0 0/100% 14% no-repeat;box-shadow:3px 4px 4px -3px #5a420066}
+.dc-dark .dc-lk-thumb[data-look=paper]{background:#2a2319;border-color:#6f5c41}
+.dc-dark .dc-lk-thumb[data-look=paper] i:nth-child(1){background:#1c1510;box-shadow:inset 0 -1px 0 #a99673}
+.dc-dark .dc-lk-thumb[data-look=paper] i:nth-child(1)::after{background:#2a2319;border-color:#a99673}
+.dc-dark .dc-lk-thumb[data-look=paper] i:nth-child(2),.dc-dark .dc-lk-thumb[data-look=paper] i:nth-child(4){background:#35312b linear-gradient(90deg,transparent 11%,#7d4540 11% 13%,transparent 13%);box-shadow:2px 2px 0 -1px #2f2a23,2px 2px 0 0 #504739,0 2px 3px #0008}
+.dc-dark .dc-lk-thumb[data-look=paper] i:nth-child(3){background:#4b4322 linear-gradient(#564c27 0 0) 0 0/100% 14% no-repeat}
+`;
 // src/looks.tsx
 var LOOKS = [
 	{
 		key: "soft",
 		label: "Soft",
-		hint: "Round corners and light shadows."
+		hint: "Calm and rounded: the everyday look."
 	},
 	{
-		key: "frosted",
-		label: "Frosted",
-		hint: "Glass panels on a soft color field."
+		key: "console",
+		label: "Console",
+		hint: "An instrument panel: read-outs, keys and signal lights."
 	},
 	{
-		key: "folder",
-		label: "Chart folder",
-		hint: "Square corners, folder tabs, color labels."
+		key: "paper",
+		label: "Paper chart",
+		hint: "The paper chart: folder tabs, ink, index cards, stamps."
 	}
 ];
 var LAYOUTS = [{
@@ -9896,114 +11017,9 @@ function Choice({ name, on, pick, label, hint, children }) {
 	});
 }
 var css$2 = `
-/* --- looks (0.6): shape and material. Soft is the 0.5 design and needs no rules here. Component rules sit under
-   :where() so they weigh the same as the rule they replace, and screen rules that are more exact still win. --- */
+/* --- looks (0.6). Soft is the 0.5 design and needs no rules here. Console and Paper chart come after this file's
+   CSS, from look-console.ts and look-paper.ts. --- */
 @media (min-width:1024px){.dc-asst{max-height:calc(var(--dc-view-h,100dvh) - var(--dc-top-h,86px))}}
-
-/* Frosted: glass chrome and panels on a soft color field. Blur only where glass sits over moving content. */
-.dc-root[data-look=frosted]{--dc-r-sm:10px;--dc-r-md:14px;--dc-r-lg:16px;
- --dc-shadow-sm:var(--fx-sheen),var(--fx-lift);--dc-shadow-md:var(--fx-sheen),0 10px 30px -12px var(--fx-shade);--dc-shadow-lg:0 26px 60px -22px var(--fx-shade);
- --dc-rail-bg:var(--fx-glass-hi);--dc-rail-line:var(--fx-edge);--dc-rail-r:12px;--dc-rail-pick:var(--fx-pick);--dc-rail-bar:none;--dc-rail-me-r:14px;
- background-color:var(--fx-c);background-image:var(--fx-img);background-attachment:fixed}
-.dc-root[data-look=frosted]:not(.dc-dark){--fx-c:#e9f0f3;
- --fx-img:radial-gradient(1100px 680px at 6% -10%,#a8e8da 0%,transparent 62%),radial-gradient(900px 680px at 104% 4%,#d3c8ff 0%,transparent 60%),radial-gradient(1200px 900px at 42% 120%,#bfdcff 0%,transparent 62%),radial-gradient(700px 520px at 70% 55%,#d8f1ff 0%,transparent 70%);
- --fx-glass:rgb(255 255 255 / .6);--fx-glass-hi:rgb(255 255 255 / .76);--fx-edge:rgb(255 255 255 / .85);--fx-well:rgb(255 255 255 / .42);--fx-pick:#fff;--fx-row:rgb(246 250 251 / .96);
- --fx-sheen:inset 0 1px 0 rgb(255 255 255 / .9);--fx-lift:0 14px 34px -18px rgb(16 48 66 / .28);--fx-shade:rgb(16 48 66 / .3);
- --dc-bg:#e9f0f3;--dc-surface:var(--fx-glass);--dc-raised:rgb(255 255 255 / .94);--dc-sunk:rgb(255 255 255 / .46);--dc-hover:rgb(255 255 255 / .72);
- --dc-line:rgb(16 48 66 / .1);--dc-line-strong:rgb(16 48 66 / .2)}
-.dc-root.dc-dark[data-look=frosted]{--fx-c:#0b1016;
- --fx-img:radial-gradient(1100px 680px at 6% -10%,#0e3a37 0%,transparent 62%),radial-gradient(900px 680px at 104% 4%,#272052 0%,transparent 60%),radial-gradient(1200px 900px at 42% 120%,#11284a 0%,transparent 62%);
- --fx-glass:rgb(30 38 50 / .56);--fx-glass-hi:rgb(24 31 42 / .76);--fx-edge:rgb(255 255 255 / .09);--fx-well:rgb(255 255 255 / .05);--fx-pick:rgb(255 255 255 / .13);--fx-row:rgb(22 28 38 / .96);
- --fx-sheen:inset 0 1px 0 rgb(255 255 255 / .06);--fx-lift:0 18px 40px -20px rgb(0 0 0 / .65);--fx-shade:rgb(0 0 0 / .55);
- --dc-bg:#0b1016;--dc-surface:var(--fx-glass);--dc-raised:rgb(26 33 44 / .97);--dc-sunk:rgb(255 255 255 / .04);--dc-hover:rgb(255 255 255 / .08);
- --dc-line:rgb(255 255 255 / .08);--dc-line-strong:rgb(255 255 255 / .17)}
-:where(.dc-root[data-look=frosted]) .dc-top{padding:10px var(--dc-pad) 0}
-:where(.dc-root[data-look=frosted]) .dc-demo{max-width:1600px;margin:0 auto 8px;padding:5px 14px;border:1px solid var(--dc-demo-line);border-radius:12px;
- background:color-mix(in oklab,var(--dc-demo-bg) 84%,transparent);-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%)}
-:where(.dc-root[data-look=frosted]) .dc-head{max-width:1600px;margin:0 auto;border:1px solid var(--fx-edge);border-radius:20px;background:var(--fx-glass-hi);
- -webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);box-shadow:var(--fx-sheen),var(--fx-lift)}
-:where(.dc-root[data-look=frosted]) .dc-head-in{padding:0 10px 0 12px;min-height:60px}
-:where(.dc-root[data-look=frosted]) :is(.dc-brand-mark,.dc-panel-i){border-radius:11px}
-:where(.dc-root[data-look=frosted]) .dc-nav{align-self:center;flex:0 1 auto;gap:2px;padding:4px;margin-left:16px;border:1px solid var(--fx-edge);border-radius:999px;background:var(--fx-well)}
-:where(.dc-root[data-look=frosted]) .dc-nav a{min-height:38px;padding:0 14px;border-radius:999px}
-:where(.dc-root[data-look=frosted]) .dc-nav a[aria-current=page]{background:var(--fx-pick);box-shadow:0 4px 14px -4px var(--fx-shade)}
-:where(.dc-root[data-look=frosted]) .dc-nav a[aria-current=page]::after{display:none}
-:where(.dc-root[data-look=frosted]) .dc-nav .dc-count{background:var(--fx-pick);border-color:transparent;box-shadow:0 1px 3px var(--fx-shade)}
-:where(.dc-root[data-look=frosted]) .dc-head-tools{margin-left:auto}
-:where(.dc-root[data-look=frosted]) .dc-me-b{background:var(--fx-well);border-color:var(--fx-edge)}
-:where(.dc-root[data-look=frosted]) .dc-menu{border-color:var(--fx-edge);background:var(--fx-glass-hi);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%)}
-:where(.dc-root[data-look=frosted]) .dc-menu-i{border-radius:10px}
-:where(.dc-root[data-look=frosted]) .dc-panel:where(:not(.dc-hud-alerts)),:where(.dc-root[data-look=frosted]) .dc-table-wrap{border-color:var(--fx-edge)}
-:where(.dc-root[data-look=frosted]) :is(.dc-btn,.dc-seg,.dc-seg-b,.dc-preset){border-radius:999px}
-:where(.dc-root[data-look=frosted]) .dc-btn:not(.dc-btn-primary,.dc-btn-ai,.dc-btn-ghost,.dc-btn-quiet,.dc-btn-danger){box-shadow:var(--fx-sheen),0 6px 14px -9px var(--fx-shade)}
-:where(.dc-root[data-look=frosted]) .dc-btn-primary{box-shadow:0 10px 22px -12px var(--dc-brand)}
-:where(.dc-root[data-look=frosted]) .dc-seg{background:var(--fx-well);border-color:var(--fx-edge)}
-:where(.dc-root[data-look=frosted]) .dc-seg-b[aria-checked=true]{background:var(--fx-pick);border-color:transparent;box-shadow:0 3px 10px -4px var(--fx-shade)}
-:where(.dc-root[data-look=frosted]) :is(.dc-input,.dc-select select,.dc-search input){border-radius:12px}
-:where(.dc-root[data-look=frosted]) .dc-table thead th{background:var(--fx-row)}
-:where(.dc-root[data-look=frosted]) :is(.dc-asst,.dc-asst-h){background:var(--dc-raised)}
-/* The More sheet and the Ask Kiro pop-up float over the page, so the page behind them is blurred, not seen. */
-:where(.dc-root[data-look=frosted]) :is(.dc-sheet,.dc-asst:popover-open){-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%)}
-.dc-root[data-look=frosted] :is(.dc-btn,.dc-seg-b,.dc-nav a,.dc-chip,.dc-hud-stat,.dc-preset,.dc-me-b):focus-visible{border-radius:999px}
-@media (max-width:640px){
- :where(.dc-root[data-look=frosted]) .dc-demo{margin:8px 8px 0}
- :where(.dc-root[data-look=frosted]) .dc-head{margin:8px 8px 0;top:8px;border-radius:16px}
- :where(.dc-root[data-look=frosted]) .dc-bottom{background:var(--fx-glass-hi);border-top-color:var(--fx-edge);-webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%)}
-}
-@media (prefers-reduced-transparency:reduce){
- .dc-root[data-look=frosted]:not(.dc-dark){--fx-glass:#f6f9fa;--fx-glass-hi:#fbfcfd;--fx-well:#edf2f4;--fx-row:#f6fafb;--dc-raised:#fff}
- .dc-root.dc-dark[data-look=frosted]{--fx-glass:#17202a;--fx-glass-hi:#1a232e;--fx-well:#202a36;--fx-row:#161c26;--dc-raised:#1a212c}
- :where(.dc-root[data-look=frosted]) .dc-demo{background:var(--dc-demo-bg)}
- /* Solid chrome needs no blur. Important: this is the reader's setting, so it beats the rail's more exact rules. */
- .dc-root[data-look=frosted] *{-webkit-backdrop-filter:none !important;backdrop-filter:none !important}
-}
-
-/* Chart folder: square corners, folder tabs, color labels and ruled tables. Flat: lines, no shadows. */
-.dc-root[data-look=folder]{--dc-r-sm:2px;--dc-r-md:2px;--dc-r-lg:2px;--dc-shadow-sm:none;--dc-shadow-md:0 0 0 1px var(--dc-line);
- --dc-rail-bg:var(--fo-head);--dc-rail-line:var(--fo-head-line);--dc-rail-r:2px;--dc-rail-pick:var(--dc-bg);--dc-rail-bar:none;--dc-rail-me-r:2px}
-.dc-root[data-look=folder]:not(.dc-dark){--dc-bg:#eef1f4;--dc-surface:#fff;--dc-raised:#fff;--dc-sunk:#f2f4f7;--dc-hover:#e7ebf0;
- --dc-line:#cbd2db;--dc-line-strong:#98a3b0;--dc-text:#0f172a;--dc-body:#1e293b;--dc-muted:#556070;--dc-shadow-lg:0 12px 28px rgb(15 23 42 / .16);
- --fo-head:#dfe5ec;--fo-head-line:#aeb8c4;--fo-tab:#cfd7e0;--fo-tab-line:#b9c3ce;--fo-band:#f2f4f7;--fo-zebra:#f7f9fb;--fo-th:#e6ebf0}
-.dc-root.dc-dark[data-look=folder]{--dc-bg:#11151b;--dc-surface:#181d24;--dc-raised:#1c222a;--dc-sunk:#1d232b;--dc-hover:#232a33;
- --dc-line:#2c343f;--dc-line-strong:#46515e;--dc-text:#eef2f6;--dc-body:#d2d9e1;--dc-muted:#98a3b1;--dc-shadow-lg:0 14px 34px rgb(0 0 0 / .5);
- --fo-head:#0c1015;--fo-head-line:#2c343f;--fo-tab:#1a2028;--fo-tab-line:#313b47;--fo-band:#1d232b;--fo-zebra:#1b2129;--fo-th:#202731}
-:where(.dc-root[data-look=folder]) .dc-head{background:var(--fo-head);border-bottom:0;box-shadow:inset 0 -1px 0 var(--fo-head-line);-webkit-backdrop-filter:none;backdrop-filter:none}
-:where(.dc-root[data-look=folder]) .dc-head-in{min-height:58px;align-items:stretch}
-:where(.dc-root[data-look=folder]) :is(.dc-brand,.dc-head-tools){align-self:center}
-:where(.dc-root[data-look=folder]) .dc-nav{align-items:flex-end;gap:3px;margin-left:16px}
-:where(.dc-root[data-look=folder]) .dc-nav a{height:42px;border:1px solid var(--fo-tab-line);border-bottom:0;border-radius:3px 3px 0 0;background:var(--fo-tab);color:var(--dc-body);box-shadow:inset 0 -1px 0 var(--fo-head-line)}
-:where(.dc-root[data-look=folder]) .dc-nav a:hover{background:var(--dc-hover);color:var(--dc-text)}
-:where(.dc-root[data-look=folder]) .dc-nav a[aria-current=page]{height:46px;background:var(--dc-bg);color:var(--dc-text);border-color:var(--fo-head-line);border-top:3px solid var(--dc-brand);box-shadow:none}
-:where(.dc-root[data-look=folder]) .dc-nav a[aria-current=page]::after{display:none}
-:where(.dc-root[data-look=folder]) .dc-me-b{border-color:var(--fo-tab-line)}
-:where(.dc-root[data-look=folder]) :is(.dc-btn,.dc-seg,.dc-chip,.dc-count,.dc-me-b,.dc-menu-i,.dc-sheet,.dc-brand-mark,.dc-panel-i,.dc-empty-i,.dc-errcard-i,.dc-preset,.dc-ai-tag,.dc-mockchip,.dc-sk,.dc-input,.dc-kbd,
- .dc-hud-visit,.dc-hud-need-i,.dc-sch-alertlink,.dc-sch-dialog,.dc-ch-kind,.dc-img-film-pic,.dc-img-count,.dc-img-hbtn,.dc-img-thumb-pic,.dc-img-stage-btn,.dc-img-zoomtag,.dc-msg-row,.dc-msg-ri,.dc-ask-ni,.dc-ask-sugg){border-radius:2px}
-:where(.dc-root[data-look=folder]) :is(.dc-hud-sum .dc-hud-stat,.dc-hud-stat,.dc-search input,.dc-select select,.dc-seg-b){border-radius:2px}
-:where(.dc-root[data-look=folder]) .dc-switch-t{border-radius:3px}
-:where(.dc-root[data-look=folder]) .dc-switch-t::after{border-radius:2px}
-.dc-root[data-look=folder] :focus-visible{border-radius:2px}
-:where(.dc-root[data-look=folder]) .dc-panel>.dc-panel-h{margin:-18px -18px 0;padding:10px 18px 10px 22px;background:var(--fo-band);border-bottom:1px solid var(--dc-line);box-shadow:inset 5px 0 0 var(--fo-strip,var(--dc-brand))}
-:where(.dc-root[data-look=folder]) .dc-panel.is-flush>.dc-panel-h{margin:0;padding:10px 18px 10px 22px}
-:where(.dc-root[data-look=folder]) :is(.dc-hud-alerts,.dc-error){--fo-strip:var(--dc-alert)}
-:where(.dc-root[data-look=folder]) .dc-draft{--fo-strip:var(--dc-ai)}
-:where(.dc-root[data-look=folder]) .dc-hud-alerts>.dc-panel-h{background:color-mix(in oklab,var(--dc-alert-bg) 80%,var(--dc-surface))}
-:where(.dc-root[data-look=folder] .dc-panel>.dc-panel-h) .dc-panel-i{background:var(--dc-surface);box-shadow:0 0 0 1px var(--dc-line)}
-:where(.dc-root[data-look=folder]) .dc-chip{padding-left:11px;background:var(--dc-surface);box-shadow:inset 4px 0 0 currentColor}
-:where(.dc-root[data-look=folder]) .dc-chip.is-solid{box-shadow:inset 4px 0 0 rgb(255 255 255 / .5)}
-:where(.dc-root[data-look=folder]) .dc-hud-stat{padding:6px 10px 6px 15px;background:var(--dc-surface);box-shadow:inset 5px 0 0 var(--dc-hud-c,var(--dc-line-strong))}
-:where(.dc-root[data-look=folder]) .dc-seg-b[aria-checked=true]{box-shadow:none}
-:where(.dc-root[data-look=folder]) .dc-table thead th{background:var(--fo-th);color:var(--dc-body)}
-:where(.dc-root[data-look=folder]) .dc-table tbody tr:nth-child(even)>*{background:var(--fo-zebra)}
-:where(.dc-root[data-look=folder]) .dc-foot{border-top-color:var(--fo-head-line)}
-@media (max-width:640px){
- :where(.dc-root[data-look=folder]) .dc-panel>.dc-panel-h{margin:-14px -14px 0;padding:9px 14px 9px 19px}
- :where(.dc-root[data-look=folder]) .dc-bottom{background:var(--fo-head);border-top-color:var(--fo-head-line);-webkit-backdrop-filter:none;backdrop-filter:none}
- :where(.dc-root[data-look=folder]) .dc-hud-stat{padding-left:14px;padding-right:8px}
- :where(.dc-root[data-look=folder]) .dc-bottom>*{border-radius:2px}
- /* The open sheet's own rule (:popover-open) is more exact than the list above, so it is named here too. */
- :where(.dc-root[data-look=folder]) .dc-sheet:popover-open{border-radius:2px}
- :where(.dc-root[data-look=folder]) .dc-bottom>[aria-current=page]{background:var(--dc-bg);box-shadow:inset 0 3px 0 var(--dc-brand)}
-}
 
 /* --- layouts: the side rail. index.tsx sets data-layout=rail only when the app itself is 1024 px or wider, so
    narrower apps keep the top bar and the phone bar. --dc-top-h is important here: the 0.5 code measures the top
@@ -10034,15 +11050,6 @@ var css$2 = `
 .dc-root[data-layout=rail] .dc-me-b>.dc-icon{margin-left:auto}
 .dc-root[data-layout=rail] .dc-me-t{display:flex}
 .dc-root[data-layout=rail] .dc-menu{top:auto;bottom:calc(100% + 6px);left:0;right:auto}
-/* Frosted: the rail floats as a glass column beside the page. */
-.dc-root[data-layout=rail][data-look=frosted]{--dc-top-h:calc(var(--dc-demo-px,28px) + 18px) !important}
-.dc-root[data-layout=rail][data-look=frosted] .dc-head{top:10px;height:calc(var(--dc-view-h,100dvh) - 20px);margin:10px 0 10px 10px;border:1px solid var(--fx-edge);border-radius:20px;
- box-shadow:var(--fx-sheen),var(--fx-lift);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%)}
-.dc-root[data-layout=rail][data-look=frosted] .dc-demo{top:10px;margin:10px 10px 0 12px}
-.dc-root[data-layout=rail][data-look=frosted] .dc-nav a[aria-current=page]{box-shadow:0 4px 14px -4px var(--fx-shade)}
-/* Chart folder: the open screen is a side tab that joins the page. */
-.dc-root[data-layout=rail][data-look=folder] .dc-nav a{color:var(--dc-body)}
-.dc-root[data-layout=rail][data-look=folder] .dc-nav a[aria-current=page]{margin-right:-13px;border-color:var(--fo-head-line);border-right-color:transparent;box-shadow:inset 4px 0 0 var(--dc-brand)}
 
 /* --- pickers --- */
 .dc-menu-look{display:flex;flex-direction:column;gap:6px;padding:0 10px 8px}
@@ -10080,20 +11087,6 @@ var css$2 = `
 .dc-dark .dc-lk-thumb[data-look=soft]{background:#101216}
 .dc-dark .dc-lk-thumb[data-look=soft] i:nth-child(1){background:#171a20;box-shadow:0 1px 0 #2a2f38}
 .dc-dark .dc-lk-thumb[data-look=soft] i:nth-child(n+2){background:#171a20;border-color:#2a2f38}
-.dc-lk-thumb[data-look=frosted]{background:radial-gradient(80% 90% at 0% 0%,#a8e8da,transparent 70%),radial-gradient(70% 90% at 100% 0%,#d3c8ff,transparent 70%),radial-gradient(90% 80% at 50% 110%,#bfdcff,transparent 70%),#e9f0f3}
-.dc-lk-thumb[data-look=frosted] i:nth-child(1){left:4%;right:4%;top:6%;height:13%;border-radius:99px;background:rgb(255 255 255 / .72);border:1px solid rgb(255 255 255 / .9)}
-.dc-lk-thumb[data-look=frosted] i:nth-child(n+2){border-radius:6px;background:rgb(255 255 255 / .58);border:1px solid rgb(255 255 255 / .9);box-shadow:0 5px 10px -6px rgb(16 48 66 / .4)}
-.dc-dark .dc-lk-thumb[data-look=frosted]{background:radial-gradient(80% 90% at 0% 0%,#0e3a37,transparent 70%),radial-gradient(70% 90% at 100% 0%,#272052,transparent 70%),radial-gradient(90% 80% at 50% 110%,#11284a,transparent 70%),#0b1016}
-.dc-dark .dc-lk-thumb[data-look=frosted] i:nth-child(1){background:rgb(255 255 255 / .1);border-color:rgb(255 255 255 / .14)}
-.dc-dark .dc-lk-thumb[data-look=frosted] i:nth-child(n+2){background:rgb(255 255 255 / .07);border-color:rgb(255 255 255 / .12)}
-.dc-lk-thumb[data-look=folder]{background:#eef1f4;border-radius:2px}
-.dc-lk-thumb[data-look=folder] i:nth-child(1){background:#dfe5ec;box-shadow:inset 0 -1px 0 #aeb8c4}
-.dc-lk-thumb[data-look=folder] i:nth-child(1)::after{content:"";position:absolute;left:28%;bottom:0;width:15%;height:70%;background:#eef1f4;border-top:2px solid var(--dc-brand)}
-.dc-lk-thumb[data-look=folder] i:nth-child(n+2){border:1px solid #cbd2db;background:linear-gradient(#f2f4f7 0 26%,#fff 26%);box-shadow:inset 3px 0 0 var(--dc-brand)}
-.dc-dark .dc-lk-thumb[data-look=folder]{background:#11151b}
-.dc-dark .dc-lk-thumb[data-look=folder] i:nth-child(1){background:#0c1015;box-shadow:inset 0 -1px 0 #2c343f}
-.dc-dark .dc-lk-thumb[data-look=folder] i:nth-child(1)::after{background:#11151b}
-.dc-dark .dc-lk-thumb[data-look=folder] i:nth-child(n+2){border-color:#2c343f;background:linear-gradient(#1d232b 0 26%,#181d24 26%)}
 /* Layout pictures use the look in use. */
 .dc-lk-thumb[data-layout] i{background:var(--dc-surface);border:1px solid var(--dc-line);border-radius:min(var(--dc-r-md),4px)}
 .dc-lk-thumb[data-layout] i:nth-child(1){border-width:0 0 1px;border-radius:0}
@@ -10104,7 +11097,7 @@ var css$2 = `
 .dc-lk-thumb[data-layout=rail] i:nth-child(2){left:28%;top:10%;width:40%;height:38%}
 .dc-lk-thumb[data-layout=rail] i:nth-child(3){left:72%;top:10%;width:22%;height:80%}
 .dc-lk-thumb[data-layout=rail] i:nth-child(4){left:28%;top:54%;width:40%;height:36%}
-`;
+` + css$4 + css$3;
 // src/about.tsx
 var credits = MANIFEST_default.slice(MANIFEST_default.indexOf("Attribution (CC-BY):"), MANIFEST_default.indexOf("## Not downloaded"));
 var IS = [
@@ -10928,7 +11921,7 @@ function RunDetail({ id, close }) {
 	});
 }
 // src/index.tsx
-var ALL_CSS = FONT_CSS + CORE_CSS + css$11 + css$10 + css$9 + css$8 + css$7 + css$6 + css$5 + css$4 + css$3 + css$1 + `
+var ALL_CSS = FONT_CSS + CORE_CSS + css$13 + css$12 + css$11 + css$10 + css$9 + css$8 + css$7 + css$6 + css$5 + css$1 + `
 .dc-debug-facts{display:flex;flex-direction:column;gap:6px;font-size:var(--dc-fs-sm);color:var(--dc-muted)}
 .dc-debug-facts li{display:flex;gap:8px;align-items:flex-start}
 .dc-debug-facts .dc-icon{margin-top:3px;flex:none}
