@@ -26,7 +26,10 @@ export const CORE_CSS = `
  --dc-edge-x:max(var(--dc-pad),calc((100% - 1600px) / 2 + var(--dc-pad)));
  font-family:var(--dc-font);font-size:var(--dc-fs-md);line-height:1.5;color:var(--dc-body);background:var(--dc-bg);
  -webkit-font-smoothing:antialiased;font-synthesis-weight:none;font-size-adjust:from-font;
- min-height:100vh;display:flex;flex-direction:column;position:relative;isolation:isolate;overflow-x:clip;color-scheme:light}
+ min-height:100%;flex:1 0 auto;display:flex;flex-direction:column;position:relative;isolation:isolate;overflow-x:clip;color-scheme:light}
+/* The dashboard mounts the page in main#main-content, a scrolling flex column. flex:1 0 auto fills that pane and
+   never shrinks: with min-height:100vh and the default flex-shrink the page box stopped one screen down, so the
+   footer sat mid-page, the content ran past it and the top bar scrolled away. */
 .dc-root.dc-dark{color-scheme:dark;
  --dc-bg:var(--bg,#101216);--dc-surface:var(--card,#171a20);--dc-sunk:var(--bg-accent,#13161b);--dc-raised:var(--bg-elevated,#1d2128);--dc-hover:var(--bg-hover,#242933);
  --dc-text:var(--text-strong,#f4f5f7);--dc-body:var(--text,#d9dce2);--dc-muted:var(--muted,#9aa1ad);--dc-line:var(--border,#2a2f38);--dc-line-strong:var(--border-strong,#3a404b);
@@ -105,7 +108,7 @@ export const CORE_CSS = `
 .dc-menu-note{padding:6px 10px 8px;font-size:var(--dc-fs-xs);color:var(--dc-muted)}
 .dc-degraded{display:flex;gap:10px;align-items:flex-start;padding:10px var(--dc-edge-x);background:var(--dc-alert-bg);color:var(--dc-text);border-bottom:1px solid var(--dc-alert-line);font-size:var(--dc-fs-sm)}
 .dc-degraded .dc-icon{color:var(--dc-alert);margin-top:2px}
-.dc-body{flex:1;display:flex;min-height:0;width:100%;max-width:1600px;margin:0 auto}
+.dc-body{flex:1 0 auto;display:flex;width:100%;max-width:1600px;margin:0 auto}
 .dc-main{flex:1;min-width:0;padding:var(--dc-pad);padding-bottom:40px;display:flex;flex-direction:column;gap:20px;container:dc-main/inline-size}
 .dc-foot{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;padding:14px var(--dc-edge-x) 22px;border-top:1px solid var(--dc-line);font-size:var(--dc-fs-xs);color:var(--dc-muted);width:100%}
 .dc-foot a{color:var(--dc-muted)}
