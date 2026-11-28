@@ -6,10 +6,11 @@ export async function checkPortrait(page, photoPath = fileURLToPath(new URL('../
   const booth = page.getByRole('region', { name: 'Portrait booth' })
   const start = booth.getByRole('button', { name: 'Make portrait with Kiro' })
   assert(await start.isDisabled())
-  await booth.getByLabel('Face photo', {exact: true}).setInputFiles(photoPath)
+  // 0.6.2: the file input's name starts with its visible words (Choose file), then the slot title.
+  await booth.getByLabel('Choose file, Face photo', {exact: true}).setInputFiles(photoPath)
   await booth.getByRole('img', {name: 'Face photo preview'}).waitFor()
   assert(await start.isDisabled())
-  await booth.getByLabel('X-ray (optional)', {exact: true}).setInputFiles(fileURLToPath(new URL('../../test-data/practice/mock-images/commons_basic_panoramic_radiograph.jpg', import.meta.url)))
+  await booth.getByLabel('Choose file, X-ray (optional)', {exact: true}).setInputFiles(fileURLToPath(new URL('../../test-data/practice/mock-images/commons_basic_panoramic_radiograph.jpg', import.meta.url)))
   await booth.getByRole('img', {name: 'X-ray (optional) preview'}).waitFor()
   await booth.getByRole('radio', {name:'Moonlit phantom'}).check()
   await booth.getByRole('checkbox').check()

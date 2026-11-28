@@ -8,6 +8,9 @@ export const CORE_CSS = `
  --dc-bg:var(--bg,#f6f7f9);--dc-surface:var(--card,#ffffff);--dc-sunk:var(--bg-accent,#f1f3f5);--dc-raised:var(--bg-elevated,#ffffff);
  --dc-hover:var(--bg-hover,#eef0f3);--dc-text:var(--text-strong,var(--text,#16181d));--dc-body:var(--text,#2d3139);--dc-muted:var(--muted,#5e6572);
  --dc-line:var(--border,#e2e5ea);--dc-line-strong:var(--border-strong,#cdd2d9);
+ /* Field edges need 3:1 against the page (WCAG 1.4.11). Line colors are decoration and sit near 1.5:1, so fields mix
+    their edge from the muted text color. It follows the theme and the host because both tokens do. */
+ --dc-field-line:color-mix(in oklab,var(--dc-muted) 75%,var(--dc-surface));
  --dc-shadow-sm:var(--shadow-sm,0 1px 2px #0000000f);--dc-shadow-md:var(--shadow-md,0 4px 14px #00000014,0 0 0 1px #0000000a);--dc-shadow-lg:var(--shadow-lg,0 14px 34px #00000024);
  --dc-brand:#0b6e66;--dc-brand-strong:#095a53;--dc-brand-fg:#ffffff;--dc-brand-soft:#e4f3f1;--dc-brand-line:#9fd3cc;
  --dc-alert:#b42318;--dc-alert-bg:#fef1f0;--dc-alert-line:#f3bdb7;
@@ -69,14 +72,15 @@ export const CORE_CSS = `
 .dc-pre{white-space:pre-wrap;overflow-wrap:anywhere}
 
 /* --- shell --- */
-.dc-top{position:sticky;top:0;z-index:30}
+/* One sticky row: the header sticks, the demo strip scrolls away (no stacked sticky bars). */
+.dc-top{display:contents}
 .dc-demo{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;justify-content:space-between;
  padding:5px var(--dc-edge-x);background:var(--dc-demo-bg);color:var(--dc-demo-fg);border-bottom:1px solid var(--dc-demo-line);font-size:var(--dc-fs-xs);line-height:1.35}
 .dc-synth{display:inline-flex;flex-wrap:wrap;gap:2px 6px;align-items:center;min-width:0}
 .dc-synth strong{letter-spacing:.06em;white-space:nowrap}
 .dc-fact-k{white-space:nowrap}
 .dc-demo .dc-fact{background:none;border:0;padding:0;color:inherit}
-.dc-head{background:color-mix(in oklab,var(--dc-surface) 94%,transparent);backdrop-filter:saturate(1.4) blur(8px);
+.dc-head{position:sticky;top:0;z-index:30;background:color-mix(in oklab,var(--dc-surface) 94%,transparent);backdrop-filter:saturate(1.4) blur(8px);
  border-bottom:1px solid var(--dc-line);container:dc-head/inline-size}
 .dc-head-in{display:flex;align-items:center;gap:12px;padding:0 var(--dc-pad);min-height:56px;max-width:1600px;margin:0 auto}
 .dc-brand{display:flex;align-items:center;gap:9px;color:var(--dc-text);text-decoration:none!important;flex:none;padding:6px 0}
@@ -110,6 +114,8 @@ export const CORE_CSS = `
 .dc-degraded .dc-icon{color:var(--dc-alert);margin-top:2px}
 .dc-body{flex:1 0 auto;display:flex;width:100%;max-width:1600px;margin:0 auto}
 .dc-main{flex:1;min-width:0;padding:var(--dc-pad);padding-bottom:40px;display:flex;flex-direction:column;gap:20px;container:dc-main/inline-size}
+/* main takes focus after a screen change (index.tsx); it is not a control, so it draws no ring. */
+.dc-main:focus{outline:none}
 .dc-foot{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;padding:14px var(--dc-edge-x) 22px;border-top:1px solid var(--dc-line);font-size:var(--dc-fs-xs);color:var(--dc-muted);width:100%}
 .dc-foot a{color:var(--dc-muted)}
 .dc-mockchip{background:var(--dc-warn-bg);color:var(--dc-warn);border:1px solid var(--dc-warn-line);border-radius:999px;padding:1px 9px;font-weight:700}
@@ -151,6 +157,8 @@ export const CORE_CSS = `
 .dc-btn-icon.dc-btn-sm{padding:5px;min-width:32px}
 .dc-btn-l{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .dc-spin{width:15px;height:15px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:dc-rot .8s linear infinite;flex:none}
+/* Reduced motion slows the spinner instead of stopping it, so it still says work is going on. */
+@media (prefers-reduced-motion:reduce){.dc-spin{animation-duration:3s}}
 @keyframes dc-rot{to{transform:rotate(360deg)}}
 .dc-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .dc-chip{display:inline-flex;align-items:center;gap:5px;max-width:100%;border:1px solid var(--dc-line);background:var(--dc-sunk);color:var(--dc-body);
@@ -211,21 +219,24 @@ export const CORE_CSS = `
 .dc-field-h{font-size:var(--dc-fs-xs);color:var(--dc-muted)}
 .dc-field-e{font-size:var(--dc-fs-xs);color:var(--dc-alert);font-weight:600}
 /* Text in form controls is never under 16px, or Safari on iPhone zooms the page when one is tapped. */
-.dc-input{width:100%;min-width:0;border:1px solid var(--dc-line-strong);background:var(--dc-surface);color:var(--dc-text);border-radius:9px;padding:8px 11px;min-height:40px;font-size:max(1rem,1em);line-height:1.4}
+.dc-input{width:100%;min-width:0;border:1px solid var(--dc-field-line);background:var(--dc-surface);color:var(--dc-text);border-radius:9px;padding:8px 11px;min-height:40px;font-size:max(1rem,1em);line-height:1.4}
 .dc-input::placeholder{color:var(--dc-muted);opacity:.85}
 .dc-input:focus-visible{outline:2px solid var(--dc-brand);outline-offset:0;border-color:var(--dc-brand)}
+/* aria-invalid is set when a check fails (useFieldCheck in ui.tsx), so the edge and the screen reader agree. */
+.dc-input[aria-invalid=true],.dc-select select[aria-invalid=true]{border-color:var(--dc-alert)}
 .dc-textarea{min-height:120px;resize:vertical}
 .dc-select{position:relative;display:inline-flex;align-items:center;min-width:0}
-.dc-select select{appearance:none;width:100%;border:1px solid var(--dc-line-strong);background:var(--dc-surface);color:var(--dc-text);border-radius:9px;padding:7px 34px 7px 11px;min-height:40px;font-size:max(1rem,1em);cursor:pointer}
+.dc-select select{appearance:none;width:100%;border:1px solid var(--dc-field-line);background:var(--dc-surface);color:var(--dc-text);border-radius:9px;padding:7px 34px 7px 11px;min-height:40px;font-size:max(1rem,1em);cursor:pointer}
 .dc-select .dc-icon{position:absolute;right:11px;pointer-events:none;color:var(--dc-muted)}
 .dc-search{position:relative;display:flex;align-items:center;min-width:0}
 .dc-search .dc-icon{position:absolute;left:12px;color:var(--dc-muted);pointer-events:none}
-.dc-search input{width:100%;border:1px solid var(--dc-line-strong);background:var(--dc-surface);color:var(--dc-text);border-radius:11px;padding:10px 12px 10px 40px;min-height:44px;font-size:max(1rem,1em)}
+.dc-search input{width:100%;border:1px solid var(--dc-field-line);background:var(--dc-surface);color:var(--dc-text);border-radius:11px;padding:10px 12px 10px 40px;min-height:44px;font-size:max(1rem,1em)}
 .dc-search input:focus-visible{outline:2px solid var(--dc-brand);outline-offset:0;border-color:var(--dc-brand)}
 .dc-switch{display:inline-flex;align-items:center;gap:9px;cursor:pointer;font-size:var(--dc-fs-sm);font-weight:600;color:var(--dc-text);min-height:36px;position:relative}
 .dc-switch input{position:absolute;opacity:0;width:1px;height:1px}
-.dc-switch-t{width:36px;height:22px;border-radius:999px;background:var(--dc-line-strong);position:relative;flex:none;transition:background-color .15s}
-.dc-switch-t::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #0004;transition:transform .15s}
+.dc-switch-t{width:36px;height:22px;border-radius:999px;background:var(--dc-field-line);position:relative;flex:none;transition:background-color .15s}
+.dc-switch-t::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #0004}
+@media (prefers-reduced-motion:no-preference){.dc-switch-t::after{transition:transform .15s}}
 .dc-switch input:checked+.dc-switch-t{background:var(--dc-brand)}
 .dc-switch input:checked+.dc-switch-t::after{transform:translateX(14px)}
 .dc-switch input:focus-visible+.dc-switch-t{outline:2px solid var(--dc-brand);outline-offset:2px}
@@ -243,7 +254,8 @@ export const CORE_CSS = `
 
 /* states */
 .dc-loading{display:flex;flex-direction:column;gap:10px}
-.dc-sk{border-radius:10px;background:linear-gradient(90deg,var(--dc-sunk) 0%,var(--dc-hover) 50%,var(--dc-sunk) 100%);background-size:200% 100%;animation:dc-sk 1.3s ease-in-out infinite}
+.dc-sk{border-radius:10px;background:linear-gradient(90deg,var(--dc-sunk) 0%,var(--dc-hover) 50%,var(--dc-sunk) 100%);background-size:200% 100%}
+@media (prefers-reduced-motion:no-preference){.dc-sk{animation:dc-sk 1.3s ease-in-out infinite}}
 .dc-sk-row{height:44px}.dc-sk-img{aspect-ratio:16/9;width:100%}
 @keyframes dc-sk{to{background-position:-200% 0}}
 .dc-empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:32px 16px;color:var(--dc-muted)}
@@ -293,7 +305,10 @@ export const CORE_CSS = `
 .dc-steps .now i{border-color:var(--dc-ai);background:transparent;box-shadow:0 0 0 3px color-mix(in oklab,var(--dc-ai) 25%,transparent)}
 .dc-steps .on,.dc-steps .now{color:var(--dc-text);font-weight:600}
 .dc-progress{height:4px;border-radius:2px;background:var(--dc-sunk);overflow:hidden}
-.dc-progress span{display:block;height:100%;width:38%;border-radius:2px;background:var(--dc-ai);animation:dc-slide 1.3s ease-in-out infinite}
+/* A run's length is unknown, so the bar is never part filled: that reads as a percentage. Without motion it is
+   full-width stripes; with motion a short bar slides. */
+.dc-progress span{display:block;height:100%;width:100%;border-radius:2px;background:repeating-linear-gradient(-45deg,var(--dc-ai) 0 6px,color-mix(in oklab,var(--dc-ai) 35%,transparent) 6px 12px)}
+@media (prefers-reduced-motion:no-preference){.dc-progress span{width:38%;background:var(--dc-ai);animation:dc-slide 1.3s ease-in-out infinite}}
 @keyframes dc-slide{0%{transform:translateX(-100%)}100%{transform:translateX(270%)}}
 .dc-sends{display:flex;flex-direction:column;gap:4px;font-size:var(--dc-fs-xs);color:var(--dc-body)}
 .dc-sends li{display:flex;gap:6px;align-items:flex-start;overflow-wrap:anywhere}
@@ -303,11 +318,15 @@ export const CORE_CSS = `
 .dc-runbtn{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 
 /* lists and tables */
-.dc-table-wrap{max-width:100%;overflow:auto;border:1px solid var(--dc-line);border-radius:var(--dc-r-lg);background:var(--dc-surface)}
+/* The wrap scrolls sideways, so it is the box the headers stick to. The height cap lets it scroll down as well;
+   without it the column headers never stuck. Row headers stick to the left edge. */
+.dc-table-wrap{max-width:100%;max-block-size:max(16rem,calc(var(--dc-view-h,100dvh) - var(--dc-top-h,0px) - 24px));overflow:auto;border:1px solid var(--dc-line);border-radius:var(--dc-r-lg);background:var(--dc-surface)}
 .dc-table{width:100%;border-collapse:separate;border-spacing:0;font-size:var(--dc-fs-sm)}
 .dc-table th,.dc-table td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--dc-line);vertical-align:middle}
 .dc-table thead th{position:sticky;top:0;z-index:1;background:var(--dc-sunk);font-size:var(--dc-fs-xs);font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--dc-muted);white-space:nowrap}
 .dc-table tbody tr:last-child>*{border-bottom:0}
+.dc-table tbody th[scope=row]{position:sticky;inset-inline-start:0;background:var(--dc-surface)}
+.dc-table:has(tbody th[scope=row]) thead th:first-child{inset-inline-start:0;z-index:3}
 .dc-table tbody tr.is-link{cursor:pointer}
 .dc-table tbody tr.is-link:hover>*{background:var(--dc-hover)}
 .dc-linkbtn{background:none;border:0;padding:0;color:var(--dc-brand);text-decoration:underline;cursor:pointer;font-family:var(--dc-num);font-size:inherit}
@@ -348,7 +367,6 @@ export const CORE_CSS = `
 .dc-bottom-dot{position:absolute;top:-2px;right:-4px;width:8px;height:8px;border-radius:50%;background:var(--dc-ai);box-shadow:0 0 0 2px var(--dc-surface)}
 .dc-you .dc-select,.dc-you select{width:100%}
 
-@media (prefers-reduced-motion:reduce){.dc-root *,.dc-root *::before,.dc-root *::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
 @media (forced-colors:active){.dc-chip,.dc-btn,.dc-panel,.dc-run{border:1px solid CanvasText}.dc-nav a[aria-current=page]::after,.dc-subnav-a[aria-current=page]::after{border-color:Highlight}
  /* The switch is drawn with backgrounds only, which forced colors remove: draw it in system colors instead. */
  .dc-switch-t{forced-color-adjust:none;background:Canvas;border:1px solid CanvasText}
@@ -370,9 +388,9 @@ export const CORE_CSS = `
 @container dc-main (max-width:978px){.dc-grid2{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:640px){
  .dc-nav{display:none}
- .dc-top{display:contents}
- .dc-head{position:sticky;top:0;z-index:30}
  .dc-demo{padding-block:6px;gap:2px 12px}
+ /* Phone tables stack into cards and scroll with the page: a box that scrolls inside the page traps a thumb. */
+ .dc-table-wrap{max-block-size:none}
  .dc-head-in{min-height:52px}
  .dc-head-tools .dc-ask-head{display:none}
  .dc-bottom{display:flex;position:sticky;bottom:0;z-index:28;background:color-mix(in oklab,var(--dc-surface) 96%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--dc-line);padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px))}
@@ -392,5 +410,7 @@ export const CORE_CSS = `
  .dc-btn,.dc-btn-sm,.dc-seg-b,.dc-seg-sm .dc-seg-b,.dc-preset,.dc-menu-i,.dc-switch,.dc-input,.dc-select select{min-height:44px}
  .dc-btn-icon,.dc-btn-icon.dc-btn-sm{min-width:44px}
  .dc-nav a{min-width:44px;justify-content:center}
+ /* Links that stand alone (a name in a list, Open chart) are targets too, not text in a sentence. */
+ .dc-hud-aname,.dc-rowlink,.dc-tap{display:inline-flex;align-items:center;min-block-size:44px}
 }
 `

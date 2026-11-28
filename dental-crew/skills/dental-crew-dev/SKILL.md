@@ -61,6 +61,8 @@ Tests and the UI harness live in `dental-dev/` beside `dental-crew/`, so install
 - `GET /health`: `ok`, `jobs_ok`, `test_data_root_ok` all true after install.
 - Debug view (`#/debug`, owner only): a cost strip (run count, average time, sent and reply chars, error classes), then each run's state, runner, agent, model, total time, job status, error, reply and prompt. Cost fields are blank on runs from before 0.4.5.
 - `data/backups/` holds a copy before each migration. Undo is in `docs/design/V0.4-SPEC.md` section 9.
+- **Browser Support:** Chrome 152 (Kiro desktop app, Electron 44) and current Safari and iOS Safari. Newly available features are OK behind feature detection; no polyfills.
+- Web guides: before building UI, `npx -y modern-web-guidance@latest search "<2-5 words>"`, then `retrieve "<id>"`. Before a commit that changes `ui/`, from `dental-crew/`: `npx -y modern-web-guidance@latest legacy-scan ui/src --json`, and check each hit against its keepWhen and dropWhen. Known keeps: Enter on the "You are" radios (not a text box), `[...a].sort()` (tsconfig `lib` is ES2022), `role="switch"` (Chrome ignores the `switch` attribute).
 - Never install, Sync, push or change approval settings from an agent chat: the owner does those.
 
 ## Release and Sync

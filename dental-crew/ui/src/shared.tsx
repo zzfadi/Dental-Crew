@@ -83,7 +83,7 @@ export const Tooth = ({ t }: { t: T.ToothRef }) => !t.tooth ? <span className="d
   : <span className="dc-tooth">FDI {t.tooth}</span>
 
 // Dates and times. Practice clock is America/Los_Angeles (the demo practice).
-const TZ = 'America/Los_Angeles'
+export const TZ = 'America/Los_Angeles'
 // A bare date (YYYY-MM-DD) is a calendar day, so it is read and shown in UTC and no zone can move it. A timestamp
 // shows in the practice's zone, as fmtTime does, so the day and the time beside it always agree.
 const asDate = (d: string) => new Date(d.length === 10 ? `${d}T12:00:00Z` : d)

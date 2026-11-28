@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useChatLauncher } from '@kirocrew/app-sdk'
 import { toApiError } from './api'
 import { Icon } from './icons'
-import { Empty, ErrorCard, Loaded, Loading, SUPPORTED_BACKENDS, Status, errText, fmtShort, healthNotes, useApp, useLoad } from './shared'
+import { Empty, ErrorCard, Loaded, Loading, SUPPORTED_BACKENDS, Status, TZ, errText, fmtShort, healthNotes, useApp, useLoad } from './shared'
 import { Button, IconButton, PageTitle } from './ui'
 import type * as T from './types'
 
@@ -14,7 +14,8 @@ const num = (v: unknown) => typeof v === 'number' && Number.isFinite(v) ? v : nu
 const ms = (v: unknown) => { const n = num(v); return n === null ? '—' : n < 1000 ? `${Math.round(n)} ms` : `${(n / 1000).toFixed(1)} s` }
 const chars = (v: unknown) => { const n = num(v); return n === null ? '—' : n.toLocaleString('en-US') }
 const size = (v: unknown) => num(v) === null ? '—' : `${chars(v)} chars`
-const t = (s: string | null | undefined) => (s ? new Date(s).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit' }) : '—')
+// The practice's clock, as the date beside it uses: the browser's own zone would put one cell in two time zones.
+const t = (s: string | null | undefined) => (s ? new Date(s).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit', timeZone: TZ }) : '—')
 
 // One line of totals over the listed runs (not tiles): count, timing and size.
 function CostLine({ runs }: { runs: T.DebugRun[] }) {

@@ -25,7 +25,8 @@ export const css = `
  background-image:linear-gradient(var(--cs-grid-major) 1px,transparent 1px),linear-gradient(90deg,var(--cs-grid-major) 1px,transparent 1px),
   linear-gradient(var(--cs-grid) 1px,transparent 1px),linear-gradient(90deg,var(--cs-grid) 1px,transparent 1px);
  background-size:120px 120px,120px 120px,24px 24px,24px 24px;
- scrollbar-color:var(--dc-line-strong) transparent}
+ /* The thumb is a control: muted text color gives it 3:1 or more on the page in both themes (line-strong was 2:1). */
+ scrollbar-color:var(--dc-muted) transparent}
 /* Light: clinical white equipment. */
 .dc-root[data-look=console]:not(.dc-dark){
  --dc-bg:#e2e7eb;--dc-surface:#ffffff;--dc-sunk:#eff2f5;--dc-raised:#ffffff;--dc-hover:#e9eef2;

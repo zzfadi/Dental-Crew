@@ -228,7 +228,7 @@ export const css = `
 .dc-clm-item-f .dc-money{margin-left:auto}
 .dc-clm-main{min-width:0}
 .dc-clm-pick{min-height:240px;justify-content:center}
-.dc-clm-back{display:none;align-items:center;gap:6px;font-weight:600;font-size:var(--dc-fs-sm);text-decoration:none;min-height:40px;align-self:flex-start}
+.dc-clm-back{display:none;align-items:center;gap:6px;font-weight:600;font-size:var(--dc-fs-sm);text-decoration:none;min-height:44px;align-self:flex-start}
 .dc-clm-detail{gap:18px}
 .dc-clm-head{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-start;justify-content:space-between}
 .dc-clm-head-t{display:flex;flex-direction:column;gap:3px;min-width:0}

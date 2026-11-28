@@ -101,7 +101,11 @@ function Huddle({ h, date, setDate, reload }: { h: T.Huddle; date: string; setDa
   const alerts = rows.filter(r => r.alerts.length > 0)
   const unconfirmed = rows.filter(r => ['unconfirmed', 'scheduled'].includes(r.appointment.status))
   const today = date === practice.today
-  const toAlerts = () => { const el = document.getElementById('dc-hud-alerts'); el?.scrollIntoView({ block: 'start', behavior: 'smooth' }); el?.focus({ preventScroll: true }) }
+  const toAlerts = () => {
+    const el = document.getElementById('dc-hud-alerts')
+    el?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+    el?.focus({ preventScroll: true })
+  }
 
   const confirm = async (a: T.Appointment, name: string) => {
     setBusy(a.id)
