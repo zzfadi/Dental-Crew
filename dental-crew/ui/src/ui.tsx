@@ -1,6 +1,6 @@
 // Dental Crew 0.5 visual primitives. Every screen builds from these, so spacing, type and states stay the same
 // everywhere. Styles live in styles.ts under the same dc- class names.
-import { forwardRef, useId, useRef, type ButtonHTMLAttributes, type InputHTMLAttributes, type KeyboardEvent, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react'
+import { forwardRef, useId, useRef, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type KeyboardEvent, type ReactNode, type RefObject, type SelectHTMLAttributes, type SyntheticEvent, type TextareaHTMLAttributes } from 'react'
 import { Icon, type IconName } from './icons'
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ')
@@ -36,9 +36,10 @@ export function Chip({ tone = 'neutral', icon, dashed, solid, className, childre
   </span>
 }
 
-// A count bubble for nav items and section headers.
+// A count bubble for nav items and section headers. A label is read instead of the bare number: aria-label does
+// not name a plain span.
 export const Count = ({ n, tone = 'neutral', label }: { n: number; tone?: Tone; label?: string }) =>
-  n > 0 ? <span className={cx('dc-count', `dc-tone-${tone}`)} aria-label={label}>{n}</span> : null
+  n > 0 ? <span className={cx('dc-count', `dc-tone-${tone}`)}>{label ? <><span aria-hidden="true">{n}</span><span className="dc-sr">{label}</span></> : n}</span> : null
 
 export function Panel({ title, subtitle, actions, icon, className, children, as = 'section', id, flush, labelledBy }: {
   title?: ReactNode; subtitle?: ReactNode; actions?: ReactNode; icon?: IconName; className?: string; children?: ReactNode
@@ -139,6 +140,23 @@ export const TextInput = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLIn
 export const TextArea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<HTMLTextAreaElement>>(function TextArea({ className, ...p }, ref) {
   return <textarea ref={ref} className={cx('dc-input dc-textarea', className)} {...p} />
 })
+// A required text field's check, shown the browser's way: submit stays enabled, and a failed submit shows the message
+// on the field and focuses it. `test` returns what is wrong, or ''; text that is only spaces can fail too. Put
+// `required`, `aria-invalid={f.bad}` and `onInvalid={f.onInvalid}` on the field, call f.changed in onChange and
+// f.ok() first in onSubmit. aria-invalid is false (not absent) until a check fails: Safari reads an empty required
+// field as invalid before anyone has typed.
+export function useFieldCheck<E extends HTMLInputElement | HTMLTextAreaElement>(ref: RefObject<E>, test: (v: string) => string) {
+  const [bad, setBad] = useState(false)
+  return {
+    bad,
+    onInvalid: (e: SyntheticEvent<E>) => { const el = e.currentTarget; if (el.validity.valueMissing) el.setCustomValidity(test(el.value)); setBad(true) },
+    ok: () => { const el = ref.current; if (!el) return true; const why = test(el.value); el.setCustomValidity(why); if (why) el.reportValidity(); return !why },
+    // The check runs quietly as the user types and shows only on submit, so the browser can stop at the first bad
+    // field in order; an empty field is left to `required`. `v` is for a value set from code (a picked suggestion).
+    changed: (el: E, v = el.value) => { el.setCustomValidity(v ? test(v) : ''); if (bad && !test(v)) setBad(false) },
+  }
+}
+
 export function SelectBox({ className, children, ...p }: SelectHTMLAttributes<HTMLSelectElement>) {
   return <span className={cx('dc-select', className)}><select {...p}>{children}</select><Icon name="down" size={15} /></span>
 }

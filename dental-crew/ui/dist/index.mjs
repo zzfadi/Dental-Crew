@@ -296,8 +296,13 @@ function Chip({ tone = "neutral", icon, dashed, solid, className, children, titl
 }
 var Count = ({ n, tone = "neutral", label }) => n > 0 ? /* @__PURE__ */ jsx("span", {
 	className: cx("dc-count", `dc-tone-${tone}`),
-	"aria-label": label,
-	children: n
+	children: label ? /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsx("span", {
+		"aria-hidden": "true",
+		children: n
+	}), /* @__PURE__ */ jsx("span", {
+		className: "dc-sr",
+		children: label
+	})] }) : n
 }) : null;
 function Panel({ title, subtitle, actions, icon, className, children, as = "section", id, flush, labelledBy }) {
 	const hid = useId();
@@ -459,6 +464,29 @@ var TextArea = forwardRef(function TextArea({ className, ...p }, ref) {
 		...p
 	});
 });
+function useFieldCheck(ref, test) {
+	const [bad, setBad] = useState(false);
+	return {
+		bad,
+		onInvalid: (e) => {
+			const el = e.currentTarget;
+			if (el.validity.valueMissing) el.setCustomValidity(test(el.value));
+			setBad(true);
+		},
+		ok: () => {
+			const el = ref.current;
+			if (!el) return true;
+			const why = test(el.value);
+			el.setCustomValidity(why);
+			if (why) el.reportValidity();
+			return !why;
+		},
+		changed: (el, v = el.value) => {
+			el.setCustomValidity(v ? test(v) : "");
+			if (bad && !test(v)) setBad(false);
+		}
+	};
+}
 function SelectBox({ className, children, ...p }) {
 	return /* @__PURE__ */ jsxs("span", {
 		className: cx("dc-select", className),
@@ -1501,6 +1529,9 @@ var CORE_CSS = `
  --dc-bg:var(--bg,#f6f7f9);--dc-surface:var(--card,#ffffff);--dc-sunk:var(--bg-accent,#f1f3f5);--dc-raised:var(--bg-elevated,#ffffff);
  --dc-hover:var(--bg-hover,#eef0f3);--dc-text:var(--text-strong,var(--text,#16181d));--dc-body:var(--text,#2d3139);--dc-muted:var(--muted,#5e6572);
  --dc-line:var(--border,#e2e5ea);--dc-line-strong:var(--border-strong,#cdd2d9);
+ /* Field edges need 3:1 against the page (WCAG 1.4.11). Line colors are decoration and sit near 1.5:1, so fields mix
+    their edge from the muted text color. It follows the theme and the host because both tokens do. */
+ --dc-field-line:color-mix(in oklab,var(--dc-muted) 75%,var(--dc-surface));
  --dc-shadow-sm:var(--shadow-sm,0 1px 2px #0000000f);--dc-shadow-md:var(--shadow-md,0 4px 14px #00000014,0 0 0 1px #0000000a);--dc-shadow-lg:var(--shadow-lg,0 14px 34px #00000024);
  --dc-brand:#0b6e66;--dc-brand-strong:#095a53;--dc-brand-fg:#ffffff;--dc-brand-soft:#e4f3f1;--dc-brand-line:#9fd3cc;
  --dc-alert:#b42318;--dc-alert-bg:#fef1f0;--dc-alert-line:#f3bdb7;
@@ -1562,14 +1593,15 @@ var CORE_CSS = `
 .dc-pre{white-space:pre-wrap;overflow-wrap:anywhere}
 
 /* --- shell --- */
-.dc-top{position:sticky;top:0;z-index:30}
+/* One sticky row: the header sticks, the demo strip scrolls away (no stacked sticky bars). */
+.dc-top{display:contents}
 .dc-demo{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;justify-content:space-between;
  padding:5px var(--dc-edge-x);background:var(--dc-demo-bg);color:var(--dc-demo-fg);border-bottom:1px solid var(--dc-demo-line);font-size:var(--dc-fs-xs);line-height:1.35}
 .dc-synth{display:inline-flex;flex-wrap:wrap;gap:2px 6px;align-items:center;min-width:0}
 .dc-synth strong{letter-spacing:.06em;white-space:nowrap}
 .dc-fact-k{white-space:nowrap}
 .dc-demo .dc-fact{background:none;border:0;padding:0;color:inherit}
-.dc-head{background:color-mix(in oklab,var(--dc-surface) 94%,transparent);backdrop-filter:saturate(1.4) blur(8px);
+.dc-head{position:sticky;top:0;z-index:30;background:color-mix(in oklab,var(--dc-surface) 94%,transparent);backdrop-filter:saturate(1.4) blur(8px);
  border-bottom:1px solid var(--dc-line);container:dc-head/inline-size}
 .dc-head-in{display:flex;align-items:center;gap:12px;padding:0 var(--dc-pad);min-height:56px;max-width:1600px;margin:0 auto}
 .dc-brand{display:flex;align-items:center;gap:9px;color:var(--dc-text);text-decoration:none!important;flex:none;padding:6px 0}
@@ -1603,6 +1635,8 @@ var CORE_CSS = `
 .dc-degraded .dc-icon{color:var(--dc-alert);margin-top:2px}
 .dc-body{flex:1 0 auto;display:flex;width:100%;max-width:1600px;margin:0 auto}
 .dc-main{flex:1;min-width:0;padding:var(--dc-pad);padding-bottom:40px;display:flex;flex-direction:column;gap:20px;container:dc-main/inline-size}
+/* main takes focus after a screen change (index.tsx); it is not a control, so it draws no ring. */
+.dc-main:focus{outline:none}
 .dc-foot{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;padding:14px var(--dc-edge-x) 22px;border-top:1px solid var(--dc-line);font-size:var(--dc-fs-xs);color:var(--dc-muted);width:100%}
 .dc-foot a{color:var(--dc-muted)}
 .dc-mockchip{background:var(--dc-warn-bg);color:var(--dc-warn);border:1px solid var(--dc-warn-line);border-radius:999px;padding:1px 9px;font-weight:700}
@@ -1644,6 +1678,8 @@ var CORE_CSS = `
 .dc-btn-icon.dc-btn-sm{padding:5px;min-width:32px}
 .dc-btn-l{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .dc-spin{width:15px;height:15px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:dc-rot .8s linear infinite;flex:none}
+/* Reduced motion slows the spinner instead of stopping it, so it still says work is going on. */
+@media (prefers-reduced-motion:reduce){.dc-spin{animation-duration:3s}}
 @keyframes dc-rot{to{transform:rotate(360deg)}}
 .dc-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .dc-chip{display:inline-flex;align-items:center;gap:5px;max-width:100%;border:1px solid var(--dc-line);background:var(--dc-sunk);color:var(--dc-body);
@@ -1704,21 +1740,24 @@ var CORE_CSS = `
 .dc-field-h{font-size:var(--dc-fs-xs);color:var(--dc-muted)}
 .dc-field-e{font-size:var(--dc-fs-xs);color:var(--dc-alert);font-weight:600}
 /* Text in form controls is never under 16px, or Safari on iPhone zooms the page when one is tapped. */
-.dc-input{width:100%;min-width:0;border:1px solid var(--dc-line-strong);background:var(--dc-surface);color:var(--dc-text);border-radius:9px;padding:8px 11px;min-height:40px;font-size:max(1rem,1em);line-height:1.4}
+.dc-input{width:100%;min-width:0;border:1px solid var(--dc-field-line);background:var(--dc-surface);color:var(--dc-text);border-radius:9px;padding:8px 11px;min-height:40px;font-size:max(1rem,1em);line-height:1.4}
 .dc-input::placeholder{color:var(--dc-muted);opacity:.85}
 .dc-input:focus-visible{outline:2px solid var(--dc-brand);outline-offset:0;border-color:var(--dc-brand)}
+/* aria-invalid is set when a check fails (useFieldCheck in ui.tsx), so the edge and the screen reader agree. */
+.dc-input[aria-invalid=true],.dc-select select[aria-invalid=true]{border-color:var(--dc-alert)}
 .dc-textarea{min-height:120px;resize:vertical}
 .dc-select{position:relative;display:inline-flex;align-items:center;min-width:0}
-.dc-select select{appearance:none;width:100%;border:1px solid var(--dc-line-strong);background:var(--dc-surface);color:var(--dc-text);border-radius:9px;padding:7px 34px 7px 11px;min-height:40px;font-size:max(1rem,1em);cursor:pointer}
+.dc-select select{appearance:none;width:100%;border:1px solid var(--dc-field-line);background:var(--dc-surface);color:var(--dc-text);border-radius:9px;padding:7px 34px 7px 11px;min-height:40px;font-size:max(1rem,1em);cursor:pointer}
 .dc-select .dc-icon{position:absolute;right:11px;pointer-events:none;color:var(--dc-muted)}
 .dc-search{position:relative;display:flex;align-items:center;min-width:0}
 .dc-search .dc-icon{position:absolute;left:12px;color:var(--dc-muted);pointer-events:none}
-.dc-search input{width:100%;border:1px solid var(--dc-line-strong);background:var(--dc-surface);color:var(--dc-text);border-radius:11px;padding:10px 12px 10px 40px;min-height:44px;font-size:max(1rem,1em)}
+.dc-search input{width:100%;border:1px solid var(--dc-field-line);background:var(--dc-surface);color:var(--dc-text);border-radius:11px;padding:10px 12px 10px 40px;min-height:44px;font-size:max(1rem,1em)}
 .dc-search input:focus-visible{outline:2px solid var(--dc-brand);outline-offset:0;border-color:var(--dc-brand)}
 .dc-switch{display:inline-flex;align-items:center;gap:9px;cursor:pointer;font-size:var(--dc-fs-sm);font-weight:600;color:var(--dc-text);min-height:36px;position:relative}
 .dc-switch input{position:absolute;opacity:0;width:1px;height:1px}
-.dc-switch-t{width:36px;height:22px;border-radius:999px;background:var(--dc-line-strong);position:relative;flex:none;transition:background-color .15s}
-.dc-switch-t::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #0004;transition:transform .15s}
+.dc-switch-t{width:36px;height:22px;border-radius:999px;background:var(--dc-field-line);position:relative;flex:none;transition:background-color .15s}
+.dc-switch-t::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #0004}
+@media (prefers-reduced-motion:no-preference){.dc-switch-t::after{transition:transform .15s}}
 .dc-switch input:checked+.dc-switch-t{background:var(--dc-brand)}
 .dc-switch input:checked+.dc-switch-t::after{transform:translateX(14px)}
 .dc-switch input:focus-visible+.dc-switch-t{outline:2px solid var(--dc-brand);outline-offset:2px}
@@ -1736,7 +1775,8 @@ var CORE_CSS = `
 
 /* states */
 .dc-loading{display:flex;flex-direction:column;gap:10px}
-.dc-sk{border-radius:10px;background:linear-gradient(90deg,var(--dc-sunk) 0%,var(--dc-hover) 50%,var(--dc-sunk) 100%);background-size:200% 100%;animation:dc-sk 1.3s ease-in-out infinite}
+.dc-sk{border-radius:10px;background:linear-gradient(90deg,var(--dc-sunk) 0%,var(--dc-hover) 50%,var(--dc-sunk) 100%);background-size:200% 100%}
+@media (prefers-reduced-motion:no-preference){.dc-sk{animation:dc-sk 1.3s ease-in-out infinite}}
 .dc-sk-row{height:44px}.dc-sk-img{aspect-ratio:16/9;width:100%}
 @keyframes dc-sk{to{background-position:-200% 0}}
 .dc-empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:32px 16px;color:var(--dc-muted)}
@@ -1786,7 +1826,10 @@ var CORE_CSS = `
 .dc-steps .now i{border-color:var(--dc-ai);background:transparent;box-shadow:0 0 0 3px color-mix(in oklab,var(--dc-ai) 25%,transparent)}
 .dc-steps .on,.dc-steps .now{color:var(--dc-text);font-weight:600}
 .dc-progress{height:4px;border-radius:2px;background:var(--dc-sunk);overflow:hidden}
-.dc-progress span{display:block;height:100%;width:38%;border-radius:2px;background:var(--dc-ai);animation:dc-slide 1.3s ease-in-out infinite}
+/* A run's length is unknown, so the bar is never part filled: that reads as a percentage. Without motion it is
+   full-width stripes; with motion a short bar slides. */
+.dc-progress span{display:block;height:100%;width:100%;border-radius:2px;background:repeating-linear-gradient(-45deg,var(--dc-ai) 0 6px,color-mix(in oklab,var(--dc-ai) 35%,transparent) 6px 12px)}
+@media (prefers-reduced-motion:no-preference){.dc-progress span{width:38%;background:var(--dc-ai);animation:dc-slide 1.3s ease-in-out infinite}}
 @keyframes dc-slide{0%{transform:translateX(-100%)}100%{transform:translateX(270%)}}
 .dc-sends{display:flex;flex-direction:column;gap:4px;font-size:var(--dc-fs-xs);color:var(--dc-body)}
 .dc-sends li{display:flex;gap:6px;align-items:flex-start;overflow-wrap:anywhere}
@@ -1796,11 +1839,15 @@ var CORE_CSS = `
 .dc-runbtn{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 
 /* lists and tables */
-.dc-table-wrap{max-width:100%;overflow:auto;border:1px solid var(--dc-line);border-radius:var(--dc-r-lg);background:var(--dc-surface)}
+/* The wrap scrolls sideways, so it is the box the headers stick to. The height cap lets it scroll down as well;
+   without it the column headers never stuck. Row headers stick to the left edge. */
+.dc-table-wrap{max-width:100%;max-block-size:max(16rem,calc(var(--dc-view-h,100dvh) - var(--dc-top-h,0px) - 24px));overflow:auto;border:1px solid var(--dc-line);border-radius:var(--dc-r-lg);background:var(--dc-surface)}
 .dc-table{width:100%;border-collapse:separate;border-spacing:0;font-size:var(--dc-fs-sm)}
 .dc-table th,.dc-table td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--dc-line);vertical-align:middle}
 .dc-table thead th{position:sticky;top:0;z-index:1;background:var(--dc-sunk);font-size:var(--dc-fs-xs);font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--dc-muted);white-space:nowrap}
 .dc-table tbody tr:last-child>*{border-bottom:0}
+.dc-table tbody th[scope=row]{position:sticky;inset-inline-start:0;background:var(--dc-surface)}
+.dc-table:has(tbody th[scope=row]) thead th:first-child{inset-inline-start:0;z-index:3}
 .dc-table tbody tr.is-link{cursor:pointer}
 .dc-table tbody tr.is-link:hover>*{background:var(--dc-hover)}
 .dc-linkbtn{background:none;border:0;padding:0;color:var(--dc-brand);text-decoration:underline;cursor:pointer;font-family:var(--dc-num);font-size:inherit}
@@ -1841,7 +1888,6 @@ var CORE_CSS = `
 .dc-bottom-dot{position:absolute;top:-2px;right:-4px;width:8px;height:8px;border-radius:50%;background:var(--dc-ai);box-shadow:0 0 0 2px var(--dc-surface)}
 .dc-you .dc-select,.dc-you select{width:100%}
 
-@media (prefers-reduced-motion:reduce){.dc-root *,.dc-root *::before,.dc-root *::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
 @media (forced-colors:active){.dc-chip,.dc-btn,.dc-panel,.dc-run{border:1px solid CanvasText}.dc-nav a[aria-current=page]::after,.dc-subnav-a[aria-current=page]::after{border-color:Highlight}
  /* The switch is drawn with backgrounds only, which forced colors remove: draw it in system colors instead. */
  .dc-switch-t{forced-color-adjust:none;background:Canvas;border:1px solid CanvasText}
@@ -1863,9 +1909,9 @@ var CORE_CSS = `
 @container dc-main (max-width:978px){.dc-grid2{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:640px){
  .dc-nav{display:none}
- .dc-top{display:contents}
- .dc-head{position:sticky;top:0;z-index:30}
  .dc-demo{padding-block:6px;gap:2px 12px}
+ /* Phone tables stack into cards and scroll with the page: a box that scrolls inside the page traps a thumb. */
+ .dc-table-wrap{max-block-size:none}
  .dc-head-in{min-height:52px}
  .dc-head-tools .dc-ask-head{display:none}
  .dc-bottom{display:flex;position:sticky;bottom:0;z-index:28;background:color-mix(in oklab,var(--dc-surface) 96%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--dc-line);padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px))}
@@ -1885,6 +1931,8 @@ var CORE_CSS = `
  .dc-btn,.dc-btn-sm,.dc-seg-b,.dc-seg-sm .dc-seg-b,.dc-preset,.dc-menu-i,.dc-switch,.dc-input,.dc-select select{min-height:44px}
  .dc-btn-icon,.dc-btn-icon.dc-btn-sm{min-width:44px}
  .dc-nav a{min-width:44px;justify-content:center}
+ /* Links that stand alone (a name in a list, Open chart) are targets too, not text in a sentence. */
+ .dc-hud-aname,.dc-rowlink,.dc-tap{display:inline-flex;align-items:center;min-block-size:44px}
 }
 `;
 // src/fonts.ts
@@ -1938,6 +1986,7 @@ function AskKiro({ screen }) {
 	const [err, setErr] = useState(null);
 	const [busy, setBusy] = useState(false);
 	const inRef = useRef(null);
+	const qCheck = useFieldCheck(inRef, (v) => v.trim() ? "" : "Type a question first.");
 	const ansRef = useRef(null);
 	const sent = useRef(null);
 	const qid = useId(), hid = useId(), nid = useId(), aid = useId();
@@ -2021,6 +2070,7 @@ function AskKiro({ screen }) {
 		}
 	};
 	const pick = (x) => {
+		if (inRef.current) qCheck.changed(inRef.current, x);
 		setQ(x);
 		inRef.current?.focus();
 	};
@@ -2054,7 +2104,7 @@ function AskKiro({ screen }) {
 				className: "dc-ask-form",
 				onSubmit: (e) => {
 					e.preventDefault();
-					send();
+					if (qCheck.ok()) send();
 				},
 				"aria-labelledby": hid,
 				children: [
@@ -2072,8 +2122,14 @@ function AskKiro({ screen }) {
 						autoComplete: "off",
 						enterKeyHint: "send",
 						placeholder: "Ask about this patient",
+						required: true,
+						"aria-invalid": qCheck.bad,
+						onInvalid: qCheck.onInvalid,
 						"aria-describedby": nid,
-						onChange: (e) => setQ(e.target.value)
+						onChange: (e) => {
+							qCheck.changed(e.target);
+							setQ(e.target.value);
+						}
 					}),
 					/* @__PURE__ */ jsxs("div", {
 						className: "dc-ask-try",
@@ -2101,7 +2157,7 @@ function AskKiro({ screen }) {
 							type: "submit",
 							variant: "ai",
 							icon: "send",
-							disabled: empty || !rootOk,
+							disabled: !rootOk,
 							busy: busy || live,
 							children: "Ask Kiro"
 						}), empty ? /* @__PURE__ */ jsx("span", {
@@ -2537,7 +2593,7 @@ function Huddle({ h, date, setDate, reload }) {
 		const el = document.getElementById("dc-hud-alerts");
 		el?.scrollIntoView({
 			block: "start",
-			behavior: "smooth"
+			behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"
 		});
 		el?.focus({ preventScroll: true });
 	};
@@ -4301,12 +4357,8 @@ var FIT = {
 	inv: false
 };
 var round = (n) => Math.round(n * 1e4) / 1e4;
-var zoomIn = (v) => ({
-	...v,
-	z: round(Math.min(8, v.z * 1.25))
-});
-var zoomOut = (v) => {
-	const z = round(Math.max(.5, v.z / 1.25));
+var zoomTo = (v, to) => {
+	const z = round(Math.min(8, Math.max(.5, to)));
 	return {
 		...v,
 		z,
@@ -4316,6 +4368,17 @@ var zoomOut = (v) => {
 		} : {}
 	};
 };
+var zoomIn = (v) => zoomTo(v, v.z * 1.25);
+var zoomOut = (v) => zoomTo(v, v.z / 1.25);
+function clampTo(v, w, h) {
+	const mx = Math.max(0, w * (v.z - 1) / 2), my = Math.max(0, h * (v.z - 1) / 2);
+	const x = Math.min(mx, Math.max(-mx, v.x)), y = Math.min(my, Math.max(-my, v.y));
+	return x === v.x && y === v.y ? v : {
+		...v,
+		x: x + 0,
+		y: y + 0
+	};
+}
 var PAN = 40;
 function viewKey(e, setView, toggleCompare) {
 	if (e.altKey || e.ctrlKey || e.metaKey) return;
@@ -4366,17 +4429,30 @@ function Viewer({ url, alt, view, setView, onKey, loading, failed, retry, unset,
 	const drag = useRef(null);
 	const setRef = useRef(setView);
 	setRef.current = setView;
+	const fit = (v) => {
+		const el = ref.current;
+		return el ? clampTo(v, el.clientWidth, el.clientHeight) : v;
+	};
 	useEffect(() => {
 		const el = ref.current;
 		if (!el) return;
 		const f = (e) => {
 			if (!e.ctrlKey && !e.metaKey) return;
 			e.preventDefault();
-			setRef.current((v) => e.deltaY < 0 ? zoomIn(v) : zoomOut(v));
+			const d = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1);
+			setRef.current((v) => fit(zoomTo(v, v.z * Math.exp(-d / 450))));
 		};
 		el.addEventListener("wheel", f, { passive: false });
-		return () => el.removeEventListener("wheel", f);
-	}, []);
+		const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => setRef.current(fit));
+		ro?.observe(el);
+		return () => {
+			el.removeEventListener("wheel", f);
+			ro?.disconnect();
+		};
+	}, [unset]);
+	useLayoutEffect(() => {
+		if (fit(view) !== view) setView(fit);
+	});
 	if (unset) return /* @__PURE__ */ jsx("div", {
 		className: "dc-viewer-unset",
 		children: /* @__PURE__ */ jsx(UnsetNote, {})
@@ -4393,7 +4469,7 @@ function Viewer({ url, alt, view, setView, onKey, loading, failed, retry, unset,
 			"aria-label": `${alt}. Keys: plus and minus zoom, arrows pan, 0 fits, i inverts, c compares.`,
 			onKeyDown: onKey,
 			onPointerDown: (e) => {
-				if (e.button !== 0 || !zoomed) return;
+				if (!e.isPrimary || e.button !== 0 || !zoomed) return;
 				drag.current = {
 					x: e.clientX - view.x,
 					y: e.clientY - view.y
@@ -4402,7 +4478,7 @@ function Viewer({ url, alt, view, setView, onKey, loading, failed, retry, unset,
 			},
 			onPointerMove: (e) => {
 				const d = drag.current;
-				if (d) setView((v) => ({
+				if (d && e.isPrimary) setView((v) => fit({
 					...v,
 					x: e.clientX - d.x,
 					y: e.clientY - d.y
@@ -4412,6 +4488,9 @@ function Viewer({ url, alt, view, setView, onKey, loading, failed, retry, unset,
 				drag.current = null;
 			},
 			onPointerCancel: () => {
+				drag.current = null;
+			},
+			onLostPointerCapture: () => {
 				drag.current = null;
 			},
 			onDoubleClick: () => setView((v) => v.z > 1 ? {
@@ -4486,8 +4565,9 @@ var partsCss = `
 .dc-thumb .dc-credit{padding:0 2px}
 .dc-img-view{display:flex;flex-direction:column;gap:6px;min-width:0}
 .dc-viewer{position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;background:var(--dc-viewer);border:1px solid var(--dc-viewer-line);
- border-radius:var(--dc-r-lg);height:clamp(260px,58vh,660px);touch-action:pan-y;cursor:default;user-select:none}
-.dc-viewer.is-zoomed{cursor:grab;touch-action:none}
+ border-radius:var(--dc-r-lg);height:clamp(260px,58vh,660px);touch-action:pan-y pinch-zoom;cursor:default;-webkit-user-select:none;user-select:none}
+/* Zoomed, one finger pans the picture (script) and two still zoom the page: pinch-zoom, never none. */
+.dc-viewer.is-zoomed{cursor:grab;touch-action:pinch-zoom}
 .dc-viewer.is-zoomed:active{cursor:grabbing}
 .dc-viewer:focus-visible{outline:3px solid var(--dc-brand);outline-offset:2px}
 .dc-viewer img{display:block;width:100%;height:100%;object-fit:contain;transform-origin:center;transition:filter .12s;will-change:transform}
@@ -6344,9 +6424,12 @@ function NewNote({ pid, onSaved }) {
 	const [text, setText] = useState("");
 	const [kind, setKind] = useState("clinical");
 	const [busy, setBusy] = useState(false);
+	const titleRef = useRef(null), textRef = useRef(null);
+	const titleCheck = useFieldCheck(titleRef, (v) => v.trim() ? "" : "Add a title.");
+	const textCheck = useFieldCheck(textRef, (v) => v.trim() ? "" : "Write the note.");
 	const save = async (e) => {
 		e.preventDefault();
-		if (!title.trim() || !text.trim()) return;
+		if (!titleCheck.ok() || !textCheck.ok()) return;
 		setBusy(true);
 		try {
 			await api.addNote(pid, {
@@ -6376,20 +6459,34 @@ function NewNote({ pid, onSaved }) {
 				/* @__PURE__ */ jsx(Field, {
 					label: "Title",
 					children: /* @__PURE__ */ jsx(TextInput, {
+						ref: titleRef,
 						id: NEW_NOTE,
 						value: title,
 						maxLength: 120,
-						onChange: (e) => setTitle(e.target.value),
+						required: true,
+						"aria-invalid": titleCheck.bad,
+						onInvalid: titleCheck.onInvalid,
+						onChange: (e) => {
+							titleCheck.changed(e.target);
+							setTitle(e.target.value);
+						},
 						placeholder: "For example: Called about Thursday"
 					})
 				}),
 				/* @__PURE__ */ jsx(Field, {
 					label: "Note",
 					children: /* @__PURE__ */ jsx(TextArea, {
+						ref: textRef,
 						rows: 4,
 						value: text,
 						maxLength: 4e3,
-						onChange: (e) => setText(e.target.value),
+						required: true,
+						"aria-invalid": textCheck.bad,
+						onInvalid: textCheck.onInvalid,
+						onChange: (e) => {
+							textCheck.changed(e.target);
+							setText(e.target.value);
+						},
 						placeholder: "What happened, in a few plain lines"
 					})
 				}),
@@ -6422,7 +6519,6 @@ function NewNote({ pid, onSaved }) {
 						variant: "primary",
 						icon: "check",
 						busy,
-						disabled: !title.trim() || !text.trim(),
 						children: "Save note"
 					})
 				})
@@ -6883,6 +6979,7 @@ function Imaging({ imageId }) {
 				return /* @__PURE__ */ jsxs(Fragment, { children: [
 					/* @__PURE__ */ jsx(PageTitle, {
 						eyebrow: d.patient_id ? /* @__PURE__ */ jsxs("a", {
+							className: "dc-tap",
 							href: `#/imaging/${d.patient_id}`,
 							children: [p ? `${p.first_name} ${p.last_name}` : d.patient_id, " · images"]
 						}) : "Not linked to a patient",
@@ -6895,6 +6992,7 @@ function Imaging({ imageId }) {
 								children: img.id
 							}),
 							p && /* @__PURE__ */ jsxs(Fragment, { children: [" · ", /* @__PURE__ */ jsx("a", {
+								className: "dc-tap",
 								href: `#/patients/${p.id}`,
 								children: "Open chart"
 							})] })
@@ -7566,7 +7664,7 @@ var css$8 = partsCss + `
 .dc-img-read{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
 .dc-img-back{font-family:inherit;font-size:var(--dc-fs-xs)}
 .dc-img-flist{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
-.dc-frow{display:flex;flex-direction:column;gap:6px;border:1px solid var(--dc-line);border-radius:var(--dc-r-md);padding:10px 12px;background:var(--dc-surface);scroll-margin-top:calc(var(--dc-top-h,86px) + 12px)}
+.dc-frow{display:flex;flex-direction:column;gap:6px;border:1px solid var(--dc-line);border-radius:var(--dc-r-md);padding:10px 12px;background:var(--dc-surface);scroll-margin-top:4px}
 .dc-frow:focus-visible{outline:2px solid var(--dc-brand);outline-offset:2px}
 .dc-frow.dc-frow-draft{border:1.5px dashed var(--dc-ai-line);background:color-mix(in oklab,var(--dc-ai-bg) 55%,var(--dc-surface))}
 .dc-frow.dc-frow-accepted{border-color:var(--dc-line)}
@@ -7612,7 +7710,7 @@ var css$8 = partsCss + `
  .dc-img-range input{width:100%;min-width:0}
  .dc-img-tools{gap:8px 10px;padding:6px}
  .dc-img-tbtn .dc-btn-l{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
- .dc-img-tbtn{min-width:40px;justify-content:center;padding-inline:9px}
+ .dc-img-tbtn{min-width:44px;justify-content:center;padding-inline:9px}
 }
 @container dc-main (max-width:860px){.dc-img-stage.is-compare{grid-template-columns:minmax(0,1fr)}}
 @media (pointer:coarse){.dc-img-range,.dc-img-rej summary,.dc-img-hist summary,.dc-img-hbtn{min-height:44px}}
@@ -8263,7 +8361,7 @@ var css$7 = `
 .dc-clm-item-f .dc-money{margin-left:auto}
 .dc-clm-main{min-width:0}
 .dc-clm-pick{min-height:240px;justify-content:center}
-.dc-clm-back{display:none;align-items:center;gap:6px;font-weight:600;font-size:var(--dc-fs-sm);text-decoration:none;min-height:40px;align-self:flex-start}
+.dc-clm-back{display:none;align-items:center;gap:6px;font-weight:600;font-size:var(--dc-fs-sm);text-decoration:none;min-height:44px;align-self:flex-start}
 .dc-clm-detail{gap:18px}
 .dc-clm-head{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-start;justify-content:space-between}
 .dc-clm-head-t{display:flex;flex-direction:column;gap:3px;min-width:0}
@@ -8669,6 +8767,7 @@ function Detail({ m, reload }) {
 						size: 14
 					}), ch.label] })] }),
 					/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("dt", { children: "Patient" }), /* @__PURE__ */ jsx("dd", { children: /* @__PURE__ */ jsx("a", {
+						className: "dc-tap",
 						href: `#/patients/${m.patient_id}`,
 						children: "Open chart"
 					}) })] })
@@ -8786,11 +8885,11 @@ var css$6 = `
 .dc-msg-r2 .dc-meta{display:inline-flex;align-items:center;gap:5px}
 .dc-msg-r3{font-size:var(--dc-fs-xs);color:var(--dc-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dc-msg-r3:empty{display:none}
-.dc-msg-detw{min-width:0;scroll-margin-top:calc(var(--dc-top-h,0px) + 12px)}
+.dc-msg-detw{min-width:0;scroll-margin-top:4px}
 .dc-msg-pick{border:1px dashed var(--dc-line-strong);border-radius:var(--dc-r-lg)}
 .dc-msg-detail{gap:16px}
 .dc-msg-detail.is-ai{border-color:var(--dc-ai-line)}
-.dc-msg-back{display:none;align-items:center;gap:6px;font-weight:600;font-size:var(--dc-fs-sm);text-decoration:none;min-height:40px;align-self:flex-start}
+.dc-msg-back{display:none;align-items:center;gap:6px;font-weight:600;font-size:var(--dc-fs-sm);text-decoration:none;min-height:44px;align-self:flex-start}
 .dc-msg-dh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:8px 12px}
 .dc-msg-dt{display:flex;gap:12px;align-items:flex-start;min-width:0}
 .dc-msg-dt .dc-h2{margin:0;overflow-wrap:anywhere}
@@ -8851,11 +8950,13 @@ async function cameraBlocked() {
 function BoothCamera({ take, close, refused }) {
 	const video = useRef(null);
 	const dialog = useRef(null);
+	const shot = useRef(null);
 	const [ready, setReady] = useState(false);
 	const [error, setError] = useState("");
-	useEffect(() => {
+	useLayoutEffect(() => {
 		const modal = dialog.current;
 		modal?.showModal();
+		shot.current?.focus();
 		let closed = false;
 		let stream;
 		async function open() {
@@ -8904,17 +9005,22 @@ function BoothCamera({ take, close, refused }) {
 			/* @__PURE__ */ jsxs("div", {
 				className: "dc-booth-actions",
 				children: [/* @__PURE__ */ jsx("button", {
-					disabled: !ready || !!error,
+					ref: shot,
+					type: "button",
+					"aria-disabled": !ready || void 0,
 					onClick: () => {
 						const v = video.current;
+						if (!ready || !v) return;
+						setError("");
 						try {
-							if (v) take(jpeg(v, v.videoWidth, v.videoHeight));
+							take(jpeg(v, v.videoWidth, v.videoHeight));
 						} catch {
 							setError("Try taking the photo again.");
 						}
 					},
 					children: "Take photo"
 				}), /* @__PURE__ */ jsx("button", {
+					type: "button",
 					onClick: close,
 					children: "Close camera"
 				})]
@@ -8940,7 +9046,7 @@ var LOOKS$1 = [
 	}
 ];
 var canDecide = (role, id) => !id || ["dentist", "hygienist"].includes(role);
-function PhotoSlot({ title, hint, src, change, disabled, camera, cameraNote, children }) {
+function PhotoSlot({ title, hint, src, change, disabled, camera, cameraNote, fileRef, children }) {
 	const id = useId();
 	const seq = useRef(0);
 	const [error, setError] = useState("");
@@ -8978,10 +9084,14 @@ function PhotoSlot({ title, hint, src, change, disabled, camera, cameraNote, chi
 								size: 15
 							}),
 							/* @__PURE__ */ jsx("span", { children: src ? "Replace file" : "Choose file" }),
+							/* @__PURE__ */ jsxs("span", {
+								className: "dc-sr",
+								children: [", ", title]
+							}),
 							/* @__PURE__ */ jsx("input", {
+								ref: fileRef,
 								type: "file",
 								id,
-								"aria-label": title,
 								accept: "image/jpeg,image/png,image/webp",
 								disabled,
 								onChange: async (e) => {
@@ -9120,6 +9230,13 @@ function Booth({ patients, done }) {
 	const [camOff, setCamOff] = useState("");
 	const [error, setError] = useState("");
 	const hintId = useId(), srcId = useId();
+	const faceFile = useRef(null), camBack = useRef(false);
+	useLayoutEffect(() => {
+		if (!camera && camBack.current) {
+			camBack.current = false;
+			faceFile.current?.focus();
+		}
+	}, [camera]);
 	useEffect(() => {
 		let off = false;
 		cameraBlocked().then((w) => {
@@ -9211,7 +9328,8 @@ function Booth({ patients, done }) {
 						disabled: busy,
 						change: (v) => reset(setFace, v),
 						camera: camOff ? void 0 : () => setCamera(true),
-						cameraNote: camOff
+						cameraNote: camOff,
+						fileRef: faceFile
 					}), pid ? /* @__PURE__ */ jsx(ChartSlot, {
 						pid,
 						value: film,
@@ -9340,8 +9458,9 @@ function Booth({ patients, done }) {
 							icon: "camera",
 							className: "dc-booth-shutter",
 							"aria-describedby": why ? `${hintId}-why` : void 0,
-							disabled: busy || !ok || !face || !allowed || !!pid && !film,
-							onClick: start,
+							busy,
+							"aria-disabled": busy || !!why || void 0,
+							onClick: why ? void 0 : start,
 							children: busy ? "Making portrait…" : "Make portrait with Kiro"
 						}), why && /* @__PURE__ */ jsx("span", {
 							id: `${hintId}-why`,
@@ -9354,6 +9473,7 @@ function Booth({ patients, done }) {
 			camera && /* @__PURE__ */ jsx(BoothCamera, {
 				close: () => setCamera(false),
 				refused: (w) => {
+					camBack.current = true;
 					setCamOff(w);
 					setCamera(false);
 				},
@@ -9629,12 +9749,14 @@ var css$5 = `
 .dc-booth-older[open] summary{margin-bottom:10px}
 .dc-booth-foot{color:var(--dc-muted);font-size:var(--dc-fs-xs);padding:0 clamp(14px,2.5vw,26px) 16px;background:#271c2c}
 .dc-booth-camera{color:var(--dc-text);background:#281e2e;border:1px solid #a47b89;border-radius:14px;max-width:min(92vw,520px);padding:16px}
-.dc-booth-camera::backdrop{background:#160e1dce}
+/* Scrolling over the camera or its backdrop must not move the page behind it. */
+.dc-booth-camera:modal{overscroll-behavior:contain}
+.dc-booth-camera::backdrop{background:#160e1dce;overflow:hidden;overscroll-behavior:contain}
 .dc-booth-camera h3{margin:0;font-size:var(--dc-fs-lg)}
 .dc-booth-camera video{display:block;width:100%;max-height:55vh;background:#141018;margin:10px 0;border-radius:8px}
 .dc-booth-camera button{border:1px solid var(--dc-line-strong);border-radius:9px;background:var(--dc-surface);color:var(--dc-text);font:inherit;font-size:var(--dc-fs-sm);font-weight:600;padding:8px 14px;min-height:40px;cursor:pointer}
 .dc-booth-camera button:first-child{background:var(--dc-brand);border-color:var(--dc-brand);color:var(--dc-brand-fg)}
-.dc-booth-camera button:disabled{opacity:.55;cursor:not-allowed}
+.dc-booth-camera button[aria-disabled=true]{opacity:.55;cursor:not-allowed}
 @media (min-width:1024px){
  .dc-booth-work{grid-template-columns:minmax(0,1.4fr) minmax(300px,1fr);align-items:start;column-gap:clamp(22px,3vw,40px)}
  .dc-booth-look{flex-basis:100%}
@@ -9671,7 +9793,8 @@ var css$4 = `
  background-image:linear-gradient(var(--cs-grid-major) 1px,transparent 1px),linear-gradient(90deg,var(--cs-grid-major) 1px,transparent 1px),
   linear-gradient(var(--cs-grid) 1px,transparent 1px),linear-gradient(90deg,var(--cs-grid) 1px,transparent 1px);
  background-size:120px 120px,120px 120px,24px 24px,24px 24px;
- scrollbar-color:var(--dc-line-strong) transparent}
+ /* The thumb is a control: muted text color gives it 3:1 or more on the page in both themes (line-strong was 2:1). */
+ scrollbar-color:var(--dc-muted) transparent}
 /* Light: clinical white equipment. */
 .dc-root[data-look=console]:not(.dc-dark){
  --dc-bg:#e2e7eb;--dc-surface:#ffffff;--dc-sunk:#eff2f5;--dc-raised:#ffffff;--dc-hover:#e9eef2;
@@ -10844,14 +10967,17 @@ function useLookPrefs() {
 	]);
 }
 var RAIL_MIN = 1024;
+function scrollPaneOf(root) {
+	let pane = root.parentElement;
+	while (pane && pane !== document.body && !/(auto|scroll|overlay)/.test(getComputedStyle(pane).overflowY)) pane = pane.parentElement;
+	return pane === document.body ? null : pane;
+}
 function useLookFrame(rootRef, ready) {
 	const [wide, setWide] = useState(() => typeof window !== "undefined" && window.innerWidth >= RAIL_MIN);
 	useLayoutEffect(() => {
 		const root = rootRef.current;
 		if (!root) return;
-		let pane = root.parentElement;
-		while (pane && pane !== document.body && !/(auto|scroll|overlay)/.test(getComputedStyle(pane).overflowY)) pane = pane.parentElement;
-		if (pane === document.body) pane = null;
+		const pane = scrollPaneOf(root);
 		const demo = root.querySelector(".dc-demo");
 		const last = {};
 		const put = (k, n) => {
@@ -10889,8 +11015,9 @@ function useLooks() {
 	if (!c) throw new Error("LookCtx is missing");
 	return c;
 }
+var RAIL_NOTE = "Side rail shows when the app is 1024 px wide or more. Until then the top bar stays.";
 function LookMenu() {
-	const { look, layout, setLook, setLayout } = useLooks();
+	const { look, layout, setLook, setLayout, wide } = useLooks();
 	return /* @__PURE__ */ jsxs("div", {
 		className: "dc-menu-look",
 		children: [
@@ -10923,12 +11050,16 @@ function LookMenu() {
 				})),
 				value: layout,
 				onChange: setLayout
+			}),
+			!wide && /* @__PURE__ */ jsx("p", {
+				className: "dc-menu-note",
+				children: RAIL_NOTE
 			})
 		]
 	});
 }
 function LookPanel() {
-	const { look, layout, setLook, setLayout } = useLooks();
+	const { look, layout, setLook, setLayout, wide } = useLooks();
 	const id = useId();
 	return /* @__PURE__ */ jsx(Panel, {
 		title: "Look and layout",
@@ -10965,30 +11096,37 @@ function LookPanel() {
 				})]
 			}), /* @__PURE__ */ jsxs("fieldset", {
 				className: "dc-lk-set",
-				children: [/* @__PURE__ */ jsx("legend", {
-					className: "dc-field-l",
-					children: "Layout"
-				}), /* @__PURE__ */ jsx("div", {
-					className: "dc-lk-opts is-2",
-					children: LAYOUTS.map((o) => /* @__PURE__ */ jsx(Choice, {
-						name: `${id}-layout`,
-						on: layout === o.key,
-						pick: () => setLayout(o.key),
-						label: o.label,
-						hint: o.hint,
-						children: /* @__PURE__ */ jsxs("span", {
-							className: "dc-lk-thumb",
-							"data-layout": o.key,
-							"aria-hidden": "true",
-							children: [
-								/* @__PURE__ */ jsx("i", {}),
-								/* @__PURE__ */ jsx("i", {}),
-								/* @__PURE__ */ jsx("i", {}),
-								/* @__PURE__ */ jsx("i", {})
-							]
-						})
-					}, o.key))
-				})]
+				children: [
+					/* @__PURE__ */ jsx("legend", {
+						className: "dc-field-l",
+						children: "Layout"
+					}),
+					/* @__PURE__ */ jsx("div", {
+						className: "dc-lk-opts is-2",
+						children: LAYOUTS.map((o) => /* @__PURE__ */ jsx(Choice, {
+							name: `${id}-layout`,
+							on: layout === o.key,
+							pick: () => setLayout(o.key),
+							label: o.label,
+							hint: o.hint,
+							children: /* @__PURE__ */ jsxs("span", {
+								className: "dc-lk-thumb",
+								"data-layout": o.key,
+								"aria-hidden": "true",
+								children: [
+									/* @__PURE__ */ jsx("i", {}),
+									/* @__PURE__ */ jsx("i", {}),
+									/* @__PURE__ */ jsx("i", {}),
+									/* @__PURE__ */ jsx("i", {})
+								]
+							})
+						}, o.key))
+					}),
+					!wide && /* @__PURE__ */ jsx("p", {
+						className: "dc-meta",
+						children: RAIL_NOTE
+					})
+				]
 			})]
 		})
 	});
@@ -11126,16 +11264,13 @@ function About() {
 	const [msg, setMsg] = useState(null);
 	const [saving, setSaving] = useState(false);
 	const rid = useId();
+	const rootRef = useRef(null);
+	const rootCheck = useFieldCheck(rootRef, (raw) => {
+		const v = raw.trim();
+		return !v ? "Paste the full path of the test-data folder first." : !v.startsWith("/") ? "Use a full path that starts with /." : "";
+	});
 	const save = async (value) => {
 		const v = value.trim();
-		if (!v) return setMsg({
-			ok: false,
-			t: "Paste the full path of the test-data folder first."
-		});
-		if (!v.startsWith("/")) return setMsg({
-			ok: false,
-			t: "Use a full path that starts with /."
-		});
 		setSaving(true);
 		try {
 			await api.putConfig({ test_data_root: v });
@@ -11147,6 +11282,7 @@ function About() {
 				t: "Saved. The folder passed the check."
 			} : {
 				ok: false,
+				field: true,
 				t: "Saved, but this folder did not pass the check. Pick the folder named test-data from this repo."
 			});
 		} catch (e) {
@@ -11216,7 +11352,7 @@ function About() {
 									className: "dc-field",
 									onSubmit: (e) => {
 										e.preventDefault();
-										save(root ?? saved);
+										if (rootCheck.ok()) save(root ?? saved);
 									},
 									children: [/* @__PURE__ */ jsx("label", {
 										className: "dc-field-l",
@@ -11225,14 +11361,22 @@ function About() {
 									}), /* @__PURE__ */ jsxs("div", {
 										className: "dc-about-rootrow",
 										children: [/* @__PURE__ */ jsx(TextInput, {
+											ref: rootRef,
 											id: rid,
 											className: "dc-root-input",
 											value: root ?? saved,
 											placeholder: "/Users/you/Developer/kiroween2026/test-data",
 											spellCheck: false,
 											autoComplete: "off",
-											"aria-describedby": `${rid}-rule`,
-											onChange: (e) => setRoot(e.target.value)
+											required: true,
+											"aria-invalid": rootCheck.bad || !!msg?.field,
+											onInvalid: rootCheck.onInvalid,
+											"aria-describedby": msg && !msg.ok ? `${rid}-msg ${rid}-rule` : `${rid}-rule`,
+											onChange: (e) => {
+												rootCheck.changed(e.target);
+												setRoot(e.target.value);
+												if (msg && !msg.ok) setMsg(null);
+											}
 										}), /* @__PURE__ */ jsx(Button, {
 											type: "submit",
 											variant: "primary",
@@ -11242,6 +11386,7 @@ function About() {
 									})]
 								}),
 								msg && /* @__PURE__ */ jsxs("div", {
+									id: `${rid}-msg`,
 									className: cx(msg.ok ? "dc-ok" : "dc-inline-err", "dc-about-msg"),
 									role: "status",
 									children: [msg.ok ? /* @__PURE__ */ jsx(Icon, {
@@ -11476,7 +11621,8 @@ var css$1 = `
 .dc-about-is .is-yes .dc-about-is-i{background:var(--dc-ok-bg);color:var(--dc-ok);border:1px solid var(--dc-ok-line)}
 .dc-about-is .is-no .dc-about-is-i{background:var(--dc-sunk);color:var(--dc-muted);border:1px solid var(--dc-line)}
 .dc-about-rootrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.dc-about-rootrow .dc-input{flex:1 1 260px;font-family:var(--dc-num);font-size:var(--dc-fs-sm)}
+/* No smaller font here: under 16px, Safari on iPhone zooms the page when the field is tapped. */
+.dc-about-rootrow .dc-input{flex:1 1 260px;font-family:var(--dc-num)}
 .dc-about-msg{display:flex;gap:6px;align-items:flex-start}
 .dc-about-msg .dc-icon{margin-top:2px;flex:none}
 .dc-about-good{display:flex;gap:6px;align-items:flex-start;color:var(--dc-ok);font-size:var(--dc-fs-sm);font-weight:600}
@@ -11512,7 +11658,8 @@ var size = (v) => num(v) === null ? "—" : `${chars(v)} chars`;
 var t = (s) => s ? new Date(s).toLocaleTimeString("en-US", {
 	hour: "numeric",
 	minute: "2-digit",
-	second: "2-digit"
+	second: "2-digit",
+	timeZone: TZ
 }) : "—";
 function CostLine({ runs }) {
 	const timed = runs.filter((r) => num(r.timing?.total_ms) !== null);
@@ -12294,23 +12441,49 @@ function DentalPage() {
 		].find((b) => b?.isConnected && b.getClientRects().length > 0)?.focus());
 	}, []);
 	const navKey = navKeyOf(route.screen);
-	const topRef = useRef(null);
+	const headRef = useRef(null);
 	const rootRef = useRef(null);
 	const [overlay, setOverlay] = useState(false);
 	useLayoutEffect(() => {
-		const el = topRef.current, root = rootRef.current;
-		if (!el || !root) return;
+		const head = headRef.current, root = rootRef.current;
+		if (!head || !root) return;
+		const bar = root.querySelector(".dc-bottom");
+		const pane = scrollPaneOf(root) ?? (document.scrollingElement instanceof HTMLElement ? document.scrollingElement : null);
+		const was = pane ? [pane.style.scrollPaddingTop, pane.style.scrollPaddingBottom] : ["", ""];
 		const read = () => {
-			root.style.setProperty("--dc-top-h", `${Math.round(el.getBoundingClientRect().height)}px`);
+			root.style.setProperty("--dc-top-h", `${Math.round(head.getBoundingClientRect().height)}px`);
 			setOverlay(root.getBoundingClientRect().width < 1024);
+			if (!pane) return;
+			const top = parseFloat(getComputedStyle(root).getPropertyValue("--dc-top-h")) || 0;
+			pane.style.scrollPaddingTop = `${Math.round(top + 8)}px`;
+			pane.style.scrollPaddingBottom = `${Math.round((bar?.getBoundingClientRect().height ?? 0) + 8)}px`;
 		};
 		read();
-		if (typeof ResizeObserver === "undefined") return;
-		const ro = new ResizeObserver(read);
-		ro.observe(el);
-		ro.observe(root);
-		return () => ro.disconnect();
+		const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(read);
+		if (ro) {
+			ro.observe(head);
+			ro.observe(root);
+			if (bar) ro.observe(bar);
+		}
+		return () => {
+			ro?.disconnect();
+			if (pane) {
+				pane.style.scrollPaddingTop = was[0];
+				pane.style.scrollPaddingBottom = was[1];
+			}
+		};
 	}, [!!ready]);
+	const mainRef = useRef(null);
+	const routeKey = `${route.screen}/${route.id ?? ""}/${route.sub ?? ""}`;
+	const lastRoute = useRef(routeKey);
+	useLayoutEffect(() => {
+		if (lastRoute.current === routeKey) return;
+		lastRoute.current = routeKey;
+		const m = mainRef.current, a = document.activeElement;
+		if (!m) return;
+		if (a instanceof HTMLElement && a !== document.body && a.isConnected && (m.contains(a) || asstRef.current?.contains(a))) return;
+		m.focus({ preventScroll: true });
+	}, [routeKey]);
 	const modal = asst && overlay;
 	useLayoutEffect(() => {
 		const root = rootRef.current, el = asstRef.current;
@@ -12325,7 +12498,7 @@ function DentalPage() {
 			x.inert = true;
 		});
 		const key = (e) => {
-			if (e.key === "Escape" && !e.defaultPrevented) {
+			if (e.key === "Escape" && !e.defaultPrevented && !e.isComposing && e.keyCode !== 229) {
 				e.preventDefault();
 				closeAsk();
 			}
@@ -12358,6 +12531,10 @@ function DentalPage() {
 		return () => el.removeEventListener("toggle", f);
 	}, [!!ready]);
 	const wide = useLookFrame(rootRef, !!ready);
+	const lookCtx = useMemo(() => ({
+		...looks,
+		wide
+	}), [looks, wide]);
 	const lookAttrs = {
 		"data-look": looks.look,
 		"data-layout": looks.layout === "rail" && wide ? "rail" : "top"
@@ -12370,9 +12547,9 @@ function DentalPage() {
 			/* @__PURE__ */ jsx("style", { children: ALL_CSS }),
 			/* @__PURE__ */ jsxs("div", {
 				className: "dc-top",
-				ref: topRef,
 				children: [/* @__PURE__ */ jsx(DemoStrip, {}), /* @__PURE__ */ jsx("header", {
 					className: "dc-head",
+					ref: headRef,
 					children: /* @__PURE__ */ jsx("div", {
 						className: "dc-head-in",
 						children: /* @__PURE__ */ jsx(Brand, {})
@@ -12421,15 +12598,34 @@ function DentalPage() {
 	};
 	const countOf = (k) => k && counts ? counts[k] : 0;
 	const asstKey = (e) => {
-		if (e.key === "Escape") {
+		if (e.key === "Escape" && !e.nativeEvent.isComposing && e.keyCode !== 229) {
 			e.stopPropagation();
 			closeAsk();
 		}
 	};
+	const badge = (k) => {
+		const c = countOf(k);
+		return c > 0 && k ? /* @__PURE__ */ jsxs("span", {
+			className: "dc-count dc-tone-ai",
+			children: [/* @__PURE__ */ jsx("span", {
+				"aria-hidden": "true",
+				children: c
+			}), /* @__PURE__ */ jsxs("span", {
+				className: "dc-sr",
+				children: [
+					", ",
+					c,
+					" ",
+					COUNT_LABEL[k]
+				]
+			})]
+		}) : null;
+	};
+	const moreN = MORE.reduce((s, x) => s + countOf(x.count), 0);
 	return /* @__PURE__ */ jsx(AppCtx.Provider, {
 		value: ctx,
 		children: /* @__PURE__ */ jsx(LookCtx.Provider, {
-			value: looks,
+			value: lookCtx,
 			children: /* @__PURE__ */ jsxs("div", {
 				ref: rootRef,
 				className: cx("dc-root", dark && "dc-dark"),
@@ -12438,9 +12634,9 @@ function DentalPage() {
 					/* @__PURE__ */ jsx("style", { children: ALL_CSS }),
 					/* @__PURE__ */ jsxs("div", {
 						className: "dc-top",
-						ref: topRef,
 						children: [/* @__PURE__ */ jsx(DemoStrip, { booth: route.screen === "halloween" }), /* @__PURE__ */ jsx("header", {
 							className: "dc-head",
+							ref: headRef,
 							children: /* @__PURE__ */ jsxs("div", {
 								className: "dc-head-in",
 								children: [
@@ -12448,29 +12644,22 @@ function DentalPage() {
 									/* @__PURE__ */ jsx("nav", {
 										className: "dc-nav",
 										"aria-label": "Dental screens",
-										children: NAV.map((x) => {
-											const c = countOf(x.count);
-											return /* @__PURE__ */ jsxs("a", {
-												href: `#/${x.key}`,
-												"aria-current": navKey === x.key ? "page" : void 0,
-												title: x.label,
-												children: [
-													/* @__PURE__ */ jsx(Icon, {
-														name: x.icon,
-														size: 18
-													}),
-													/* @__PURE__ */ jsx("span", {
-														className: "dc-nav-l",
-														children: x.label
-													}),
-													c > 0 && /* @__PURE__ */ jsx("span", {
-														className: "dc-count dc-tone-ai",
-														"aria-label": `${c} ${COUNT_LABEL[x.count]}`,
-														children: c
-													})
-												]
-											}, x.key);
-										})
+										children: NAV.map((x) => /* @__PURE__ */ jsxs("a", {
+											href: `#/${x.key}`,
+											"aria-current": navKey === x.key ? "page" : void 0,
+											title: x.label,
+											children: [
+												/* @__PURE__ */ jsx(Icon, {
+													name: x.icon,
+													size: 18
+												}),
+												/* @__PURE__ */ jsx("span", {
+													className: "dc-nav-l",
+													children: x.label
+												}),
+												badge(x.count)
+											]
+										}, x.key))
 									}),
 									/* @__PURE__ */ jsxs("div", {
 										className: "dc-head-tools",
@@ -12516,6 +12705,8 @@ function DentalPage() {
 						children: [/* @__PURE__ */ jsx("main", {
 							className: "dc-main",
 							id: "dc-main",
+							ref: mainRef,
+							tabIndex: -1,
 							children: /* @__PURE__ */ jsx(Screen, { r: route })
 						}), /* @__PURE__ */ jsxs("aside", {
 							ref: asstRef,
@@ -12596,16 +12787,27 @@ function DentalPage() {
 								"aria-controls": "dc-sheet",
 								...html({ popovertarget: "dc-sheet" }),
 								className: cx(MORE.some((x) => x.key === navKey) && "is-here"),
-								children: [/* @__PURE__ */ jsxs("span", {
-									className: "dc-bottom-i",
-									children: [/* @__PURE__ */ jsx(Icon, {
-										name: "menu",
-										size: 20
-									}), MORE.reduce((s, x) => s + countOf(x.count), 0) > 0 && /* @__PURE__ */ jsx("span", {
-										className: "dc-bottom-dot",
-										"aria-hidden": "true"
-									})]
-								}), /* @__PURE__ */ jsx("span", { children: "More" })]
+								children: [
+									/* @__PURE__ */ jsxs("span", {
+										className: "dc-bottom-i",
+										children: [/* @__PURE__ */ jsx(Icon, {
+											name: "menu",
+											size: 20
+										}), moreN > 0 && /* @__PURE__ */ jsx("span", {
+											className: "dc-bottom-dot",
+											"aria-hidden": "true"
+										})]
+									}),
+									/* @__PURE__ */ jsx("span", { children: "More" }),
+									moreN > 0 && /* @__PURE__ */ jsxs("span", {
+										className: "dc-sr",
+										children: [
+											", ",
+											moreN,
+											" drafts to review"
+										]
+									})
+								]
 							}),
 							/* @__PURE__ */ jsxs("button", {
 								ref: bottomAsk,
@@ -12627,26 +12829,20 @@ function DentalPage() {
 						"aria-label": "More screens",
 						...html({ popover: "auto" }),
 						children: [
-							MORE.map((x) => {
-								const c = countOf(x.count);
-								return /* @__PURE__ */ jsxs("a", {
-									href: `#/${x.key}`,
-									className: "dc-menu-i",
-									"aria-current": navKey === x.key ? "page" : void 0,
-									onClick: closeMore,
-									children: [
-										/* @__PURE__ */ jsx(Icon, {
-											name: x.icon,
-											size: 19
-										}),
-										/* @__PURE__ */ jsx("span", { children: x.label }),
-										c > 0 && /* @__PURE__ */ jsx("span", {
-											className: "dc-count dc-tone-ai",
-											children: c
-										})
-									]
-								}, x.key);
-							}),
+							MORE.map((x) => /* @__PURE__ */ jsxs("a", {
+								href: `#/${x.key}`,
+								className: "dc-menu-i",
+								"aria-current": navKey === x.key ? "page" : void 0,
+								onClick: closeMore,
+								children: [
+									/* @__PURE__ */ jsx(Icon, {
+										name: x.icon,
+										size: 19
+									}),
+									/* @__PURE__ */ jsx("span", { children: x.label }),
+									badge(x.count)
+								]
+							}, x.key)),
 							/* @__PURE__ */ jsx("hr", { className: "dc-menu-sep" }),
 							/* @__PURE__ */ jsxs("label", {
 								className: "dc-field dc-you dc-you-sheet",
@@ -12744,21 +12940,27 @@ function UserMenu({ user, people, pick }) {
 	const box = useRef(null);
 	useEffect(() => {
 		if (!open) return;
+		const el = box.current;
 		const down = (e) => {
-			if (!box.current?.contains(e.target)) setOpen(false);
+			if (!el?.contains(e.target)) setOpen(false);
 		};
 		const key = (e) => {
-			if (e.key === "Escape") {
+			if (e.key === "Escape" && !e.isComposing && el?.contains(document.activeElement)) {
 				setOpen(false);
 				btn.current?.focus();
 			}
 		};
+		const out = (e) => {
+			if (e.relatedTarget instanceof Node && !el?.contains(e.relatedTarget)) setOpen(false);
+		};
 		document.addEventListener("pointerdown", down);
 		document.addEventListener("keydown", key);
-		requestAnimationFrame(() => box.current?.querySelector("input:checked, input")?.focus());
+		el?.addEventListener("focusout", out);
+		requestAnimationFrame(() => el?.querySelector("input:checked, input")?.focus());
 		return () => {
 			document.removeEventListener("pointerdown", down);
 			document.removeEventListener("keydown", key);
+			el?.removeEventListener("focusout", out);
 		};
 	}, [open]);
 	const done = () => {

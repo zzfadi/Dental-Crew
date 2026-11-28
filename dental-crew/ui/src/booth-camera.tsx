@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 
 // Resize before sending through the SDK. Re-encoding also drops camera metadata.
 function jpeg(frame: CanvasImageSource, width: number, height: number) {
@@ -42,11 +42,16 @@ export async function cameraBlocked(): Promise<string | null> {
 export function BoothCamera({ take, close, refused }: { take: (src: string) => void; close: () => void; refused: (why: string) => void }) {
   const video = useRef<HTMLVideoElement>(null)
   const dialog = useRef<HTMLDialogElement>(null)
+  const shot = useRef<HTMLButtonElement>(null)
   const [ready, setReady] = useState(false)
   const [error, setError] = useState('')
-  useEffect(() => {
+  // A layout effect: its cleanup closes the dialog before React removes it, so the browser gives focus back to the
+  // button that opened it. A dialog removed while open drops focus to the page.
+  useLayoutEffect(() => {
     const modal = dialog.current
     modal?.showModal()
+    // Take photo is the main action. It takes focus now and stays focusable (aria-disabled) while the camera starts.
+    shot.current?.focus()
     let closed = false
     let stream: MediaStream | undefined
     async function open() {
@@ -63,9 +68,11 @@ export function BoothCamera({ take, close, refused }: { take: (src: string) => v
   return <dialog ref={dialog} className="dc-booth-camera" aria-label="Take a face photo" onCancel={close}>
     <h3>Face the camera</h3><video ref={video} playsInline muted onLoadedData={() => setReady(true)} />
     {error && <p role="alert">{error}</p>}
-    <div className="dc-booth-actions"><button disabled={!ready || !!error} onClick={() => {
+    <div className="dc-booth-actions"><button ref={shot} type="button" aria-disabled={!ready || undefined} onClick={() => {
       const v = video.current
-      try { if (v) take(jpeg(v, v.videoWidth, v.videoHeight)) } catch { setError('Try taking the photo again.') }
-    }}>Take photo</button><button onClick={close}>Close camera</button></div>
+      if (!ready || !v) return
+      setError('')
+      try { take(jpeg(v, v.videoWidth, v.videoHeight)) } catch { setError('Try taking the photo again.') }
+    }}>Take photo</button><button type="button" onClick={close}>Close camera</button></div>
   </dialog>
 }

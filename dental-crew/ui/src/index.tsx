@@ -20,7 +20,7 @@ import { Messages, css as messagesCss } from './messages'
 import { HalloweenCorner, css as halloweenCss } from './halloween'
 import { About, css as aboutCss } from './about'
 import { DebugView, css as debugCss } from './debug'
-import { LookCtx, LookMenu, useLookFrame, useLookPrefs, css as looksCss } from './looks'
+import { LookCtx, LookMenu, scrollPaneOf, useLookFrame, useLookPrefs, css as looksCss } from './looks'
 import type * as T from './types'
 
 // Looks go last: they restyle the screens above them.
@@ -206,23 +206,49 @@ export default function DentalPage() {
   }, [])
   const navKey = navKeyOf(route.screen)
 
-  // The demo strip and header stick together; the drawer sits below them, so it needs their height. The drawer docks
-  // beside the page only when the app itself (not the window: the host's sidebar takes part of it) is 1024px wide.
-  const topRef = useRef<HTMLDivElement>(null)
+  // Only the header row sticks (one sticky row: the demo strip scrolls away), so the drawer, the schedule's chair row
+  // and the scroll padding need the header's height. The rail layout sets its own --dc-top-h: its demo strip sticks.
+  // The drawer docks beside the page only when the app itself (not the window: the host's sidebar takes part of it)
+  // is 1024px wide.
+  const headRef = useRef<HTMLElement>(null)
   const rootRef = useRef<HTMLDivElement>(null)
   const [overlay, setOverlay] = useState(false)
   useLayoutEffect(() => {
-    const el = topRef.current, root = rootRef.current
-    if (!el || !root) return
+    const head = headRef.current, root = rootRef.current
+    if (!head || !root) return
+    const bar = root.querySelector<HTMLElement>('.dc-bottom')
+    // Scroll padding on the box that scrolls (the dashboard's pane, else the page) keeps focused and jumped-to items
+    // clear of the sticky bars. The pane's own values come back when the page leaves.
+    const pane = scrollPaneOf(root) ?? (document.scrollingElement instanceof HTMLElement ? document.scrollingElement : null)
+    const was = pane ? [pane.style.scrollPaddingTop, pane.style.scrollPaddingBottom] : ['', '']
     const read = () => {
-      root.style.setProperty('--dc-top-h', `${Math.round(el.getBoundingClientRect().height)}px`)
+      root.style.setProperty('--dc-top-h', `${Math.round(head.getBoundingClientRect().height)}px`)
       setOverlay(root.getBoundingClientRect().width < 1024)
+      if (!pane) return
+      const top = parseFloat(getComputedStyle(root).getPropertyValue('--dc-top-h')) || 0
+      pane.style.scrollPaddingTop = `${Math.round(top + 8)}px`
+      pane.style.scrollPaddingBottom = `${Math.round((bar?.getBoundingClientRect().height ?? 0) + 8)}px`
     }
     read()
-    if (typeof ResizeObserver === 'undefined') return
-    const ro = new ResizeObserver(read)
-    ro.observe(el); ro.observe(root); return () => ro.disconnect()
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(read)
+    if (ro) { ro.observe(head); ro.observe(root); if (bar) ro.observe(bar) }
+    return () => { ro?.disconnect(); if (pane) { pane.style.scrollPaddingTop = was[0]; pane.style.scrollPaddingBottom = was[1] } }
   }, [!!ready])
+
+  // A screen change swaps what <main> holds. When the link that was used goes with it, focus would fall to the page
+  // body, so it moves to <main>. Focus that is still inside main (section links, the filmstrip) or in the Ask Kiro
+  // drawer stays where it is.
+  const mainRef = useRef<HTMLElement>(null)
+  const routeKey = `${route.screen}/${route.id ?? ''}/${route.sub ?? ''}`
+  const lastRoute = useRef(routeKey)
+  useLayoutEffect(() => {
+    if (lastRoute.current === routeKey) return
+    lastRoute.current = routeKey
+    const m = mainRef.current, a = document.activeElement
+    if (!m) return
+    if (a instanceof HTMLElement && a !== document.body && a.isConnected && (m.contains(a) || asstRef.current?.contains(a))) return
+    m.focus({ preventScroll: true })
+  }, [routeKey])
 
   // Narrow app: the drawer is a modal pop-up. popover="manual" lifts it to the top layer; a popover is not modal, so
   // the rest of the app turns inert (all but the announcer, or its messages would go unheard) and Escape closes it.
@@ -234,7 +260,8 @@ export default function DentalPage() {
     if (!modal) { if (el.matches(':popover-open')) el.hidePopover(); return }
     const rest = [...root.querySelectorAll<HTMLElement>(':scope > :not(.dc-body, style, [aria-live]), :scope > .dc-body > :not(.dc-asst)')]
     rest.forEach(x => { x.inert = true })
-    const key = (e: KeyboardEvent) => { if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); closeAsk() } }
+    // Escape that only cancels an IME word (Chinese, Japanese) must not close the drawer.
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape' && !e.defaultPrevented && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); closeAsk() } }
     // A tap on the dimmed page closes it too. A popover's ::backdrop lets taps through and the page under it is
     // inert, so the tap lands outside the drawer: a press that starts and ends outside it.
     let out = false
@@ -254,9 +281,10 @@ export default function DentalPage() {
   }, [!!ready])
 
   const wide = useLookFrame(rootRef, !!ready)
+  const lookCtx = useMemo(() => ({ ...looks, wide }), [looks, wide])
   const lookAttrs = { 'data-look': looks.look, 'data-layout': looks.layout === 'rail' && wide ? 'rail' : 'top' }
   if (!ready) return <div ref={rootRef} className={cx('dc-root', dark && 'dc-dark')} {...lookAttrs}><style>{ALL_CSS}</style>
-    <div className="dc-top" ref={topRef}><DemoStrip /><header className="dc-head"><div className="dc-head-in"><Brand /></div></header></div>
+    <div className="dc-top"><DemoStrip /><header className="dc-head" ref={headRef}><div className="dc-head-in"><Brand /></div></header></div>
     <main className="dc-main dc-boot">{boot && 'error' in boot ? <><ErrorCard e={boot.error} retry={() => { setBoot(null); setN(n + 1) }} title={boot.error.code === 'backend_missing' ? 'Dental is not reachable' : undefined} />{boot.error.code === 'backend_missing' && <LibraryButton />}</> : <Loading rows={6} />}</main>
   </div>
 
@@ -265,22 +293,24 @@ export default function DentalPage() {
   const reboot = () => { setBoot(null); setN(x => x + 1) }
   const ctx: Ctx = { api: ready.api, mock: ready.mock, practice: ready.practice, user, people, go, notify, setFocus, refreshBadge, rootOk, recheckRoot, focus, runs, health: ready.health, reboot, counts, openAsk }
   const countOf = (k?: keyof Counts) => (k && counts ? counts[k] : 0)
-  const asstKey = (e: RKeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); closeAsk() } }
+  const asstKey = (e: RKeyboardEvent) => { if (e.key === 'Escape' && !e.nativeEvent.isComposing && e.keyCode !== 229) { e.stopPropagation(); closeAsk() } }
+  // Badges: the number is drawn; screen readers get "3 AI findings to review" as part of the link's own name.
+  const badge = (k?: keyof Counts) => { const c = countOf(k); return c > 0 && k ? <span className="dc-count dc-tone-ai"><span aria-hidden="true">{c}</span><span className="dc-sr">, {c} {COUNT_LABEL[k]}</span></span> : null }
+  const moreN = MORE.reduce((s, x) => s + countOf(x.count), 0)
   return (
-    <AppCtx.Provider value={ctx}><LookCtx.Provider value={looks}>
+    <AppCtx.Provider value={ctx}><LookCtx.Provider value={lookCtx}>
       <div ref={rootRef} className={cx('dc-root', dark && 'dc-dark')} {...lookAttrs}>
         <style>{ALL_CSS}</style>
-        <div className="dc-top" ref={topRef}>
+        <div className="dc-top">
           <DemoStrip booth={route.screen === 'halloween'} />
-          <header className="dc-head">
+          <header className="dc-head" ref={headRef}>
             <div className="dc-head-in">
               <Brand practice={ready.practice.practice.name} />
               <nav className="dc-nav" aria-label="Dental screens">
-                {NAV.map(x => { const c = countOf(x.count); return (
+                {NAV.map(x => (
                   <a key={x.key} href={`#/${x.key}`} aria-current={navKey === x.key ? 'page' : undefined} title={x.label}>
-                    <Icon name={x.icon} size={18} /><span className="dc-nav-l">{x.label}</span>
-                    {c > 0 && <span className="dc-count dc-tone-ai" aria-label={`${c} ${COUNT_LABEL[x.count!]}`}>{c}</span>}
-                  </a>) })}
+                    <Icon name={x.icon} size={18} /><span className="dc-nav-l">{x.label}</span>{badge(x.count)}
+                  </a>))}
               </nav>
               <div className="dc-head-tools">
                 <Button ref={askBtn} variant="ghost" className={cx('dc-ask-head', asst && 'is-on')} icon="sparkle" aria-expanded={asst} aria-controls="dc-asst" onClick={() => asst ? closeAsk() : openAsk()}>Ask Kiro</Button>
@@ -294,7 +324,7 @@ export default function DentalPage() {
           <div><strong>The Dental backend is not fully ready.</strong> {ready.health.degraded ?? 'The demo data is not loaded yet.'} AI runs may fail. <a href="#/about">See the reason in About</a>.</div>
         </div>}
         <div className="dc-body">
-          <main className="dc-main" id="dc-main"><Screen r={route} /></main>
+          <main className="dc-main" id="dc-main" ref={mainRef} tabIndex={-1}><Screen r={route} /></main>
           {/* A dialog only while it covers the page; docked, it is a plain sidebar (no role, no popover). */}
           <aside ref={asstRef} id="dc-asst" className={cx('dc-asst', asst && 'open')} aria-label="Ask Kiro" onKeyDown={asstKey}
             {...html(overlay ? { popover: 'manual', role: 'dialog', 'aria-modal': asst ? 'true' : undefined } : {})}>
@@ -315,15 +345,16 @@ export default function DentalPage() {
         <nav className="dc-bottom" aria-label="Dental screens">
           {BAR.map(x => <a key={x.key} href={`#/${x.key}`} aria-current={navKey === x.key ? 'page' : undefined} onClick={closeMore}><Icon name={x.icon} size={20} /><span>{x.label}</span></a>)}
           <button type="button" aria-expanded={more} aria-controls="dc-sheet" {...html({ popovertarget: 'dc-sheet' })} className={cx(MORE.some(x => x.key === navKey) && 'is-here')}>
-            <span className="dc-bottom-i"><Icon name="menu" size={20} />{MORE.reduce((s, x) => s + countOf(x.count), 0) > 0 && <span className="dc-bottom-dot" aria-hidden="true" />}</span><span>More</span>
+            <span className="dc-bottom-i"><Icon name="menu" size={20} />{moreN > 0 && <span className="dc-bottom-dot" aria-hidden="true" />}</span><span>More</span>
+            {moreN > 0 && <span className="dc-sr">, {moreN} drafts to review</span>}
           </button>
           <button ref={bottomAsk} type="button" className="dc-bottom-ask" onClick={openAsk}><Icon name="sparkle" size={20} /><span>Ask Kiro</span></button>
         </nav>
         <div ref={sheetRef} className="dc-sheet" id="dc-sheet" role="group" aria-label="More screens" {...html({ popover: 'auto' })}>
-          {MORE.map(x => { const c = countOf(x.count); return (
+          {MORE.map(x => (
             <a key={x.key} href={`#/${x.key}`} className="dc-menu-i" aria-current={navKey === x.key ? 'page' : undefined} onClick={closeMore}>
-              <Icon name={x.icon} size={19} /><span>{x.label}</span>{c > 0 && <span className="dc-count dc-tone-ai">{c}</span>}
-            </a>) })}
+              <Icon name={x.icon} size={19} /><span>{x.label}</span>{badge(x.count)}
+            </a>))}
           <hr className="dc-menu-sep" />
           <label className="dc-field dc-you dc-you-sheet"><span className="dc-field-l">You are</span>
             <span className="dc-select"><select value={user.id} onChange={e => pickUser(e.target.value)}>
@@ -366,11 +397,15 @@ function UserMenu({ user, people, pick }: { user: T.Person; people: T.Person[]; 
   const box = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!open) return
-    const down = (e: PointerEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false) }
-    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOpen(false); btn.current?.focus() } }
-    document.addEventListener('pointerdown', down); document.addEventListener('keydown', key)
-    requestAnimationFrame(() => box.current?.querySelector<HTMLInputElement>('input:checked, input')?.focus())
-    return () => { document.removeEventListener('pointerdown', down); document.removeEventListener('keydown', key) }
+    const el = box.current
+    const down = (e: PointerEvent) => { if (!el?.contains(e.target as Node)) setOpen(false) }
+    // Escape works only while focus is in the menu, and Tab out of it closes it, so the open panel never covers the
+    // control that has focus next.
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape' && !e.isComposing && el?.contains(document.activeElement)) { setOpen(false); btn.current?.focus() } }
+    const out = (e: FocusEvent) => { if (e.relatedTarget instanceof Node && !el?.contains(e.relatedTarget)) setOpen(false) }
+    document.addEventListener('pointerdown', down); document.addEventListener('keydown', key); el?.addEventListener('focusout', out)
+    requestAnimationFrame(() => el?.querySelector<HTMLInputElement>('input:checked, input')?.focus())
+    return () => { document.removeEventListener('pointerdown', down); document.removeEventListener('keydown', key); el?.removeEventListener('focusout', out) }
   }, [open])
   const done = () => { setOpen(false); btn.current?.focus() }
   return (

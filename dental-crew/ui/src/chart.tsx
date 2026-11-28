@@ -1,13 +1,13 @@
 // Patient chart (#/patients/{pid}[/{section}], and #/plans/{pid} for the plan): the patient banner with medical
 // alerts on every section, the section links, then the tooth chart, perio, notes, images or plan.
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { MarkdownRenderer } from '@kirocrew/app-sdk/ui'
 import { toApiError } from './api'
 import {
   AiTag, Decide, Decided, Empty, FactLine, Loaded, RunFlow, cleanName, fmtDate, fmtTime, nameOf, plainPaths, useApp, useLoad, viewLabel,
 } from './shared'
 import { Icon } from './icons'
-import { Avatar, Button, Chip, Field, Panel, Segmented, SelectBox, SubNav, Switch, TextArea, TextInput, cx } from './ui'
+import { Avatar, Button, Chip, Field, Panel, Segmented, SelectBox, SubNav, Switch, TextArea, TextInput, cx, useFieldCheck } from './ui'
 import { ImageGrid, byNewest } from './imaging-parts'
 import { TeethSection, teethCss, type PatientData } from './chart-teeth'
 import { PerioSection, perioCss } from './chart-perio'
@@ -171,9 +171,12 @@ function NewNote({ pid, onSaved }: { pid: string; onSaved: () => void }) {
   const [text, setText] = useState('')
   const [kind, setKind] = useState<'clinical' | 'admin'>('clinical')
   const [busy, setBusy] = useState(false)
+  const titleRef = useRef<HTMLInputElement>(null), textRef = useRef<HTMLTextAreaElement>(null)
+  const titleCheck = useFieldCheck(titleRef, v => (v.trim() ? '' : 'Add a title.'))
+  const textCheck = useFieldCheck(textRef, v => (v.trim() ? '' : 'Write the note.'))
   const save = async (e: FormEvent) => {
     e.preventDefault()
-    if (!title.trim() || !text.trim()) return
+    if (!titleCheck.ok() || !textCheck.ok()) return
     setBusy(true)
     try {
       await api.addNote(pid, { user_id: user.id, kind: front ? 'admin' : kind, title: title.trim(), text: text.trim() })
@@ -183,12 +186,14 @@ function NewNote({ pid, onSaved }: { pid: string; onSaved: () => void }) {
   return (
     <Panel title="New note" icon="edit" className="dc-ch-new">
       <form className="dc-stack dc-ch-form" onSubmit={save}>
-        <Field label="Title"><TextInput id={NEW_NOTE} value={title} maxLength={120} onChange={e => setTitle(e.target.value)} placeholder="For example: Called about Thursday" /></Field>
-        <Field label="Note"><TextArea rows={4} value={text} maxLength={4000} onChange={e => setText(e.target.value)} placeholder="What happened, in a few plain lines" /></Field>
+        <Field label="Title"><TextInput ref={titleRef} id={NEW_NOTE} value={title} maxLength={120} required aria-invalid={titleCheck.bad} onInvalid={titleCheck.onInvalid}
+          onChange={e => { titleCheck.changed(e.target); setTitle(e.target.value) }} placeholder="For example: Called about Thursday" /></Field>
+        <Field label="Note"><TextArea ref={textRef} rows={4} value={text} maxLength={4000} required aria-invalid={textCheck.bad} onInvalid={textCheck.onInvalid}
+          onChange={e => { textCheck.changed(e.target); setText(e.target.value) }} placeholder="What happened, in a few plain lines" /></Field>
         {front ? <p className="dc-meta">Front office notes are saved as admin notes.</p>
           : <div className="dc-field"><span className="dc-field-l">Type</span><Segmented<'clinical' | 'admin'> label="Note type" size="sm" value={kind} onChange={setKind}
             options={[{ key: 'clinical', label: 'Clinical' }, { key: 'admin', label: 'Admin' }]} /></div>}
-        <div className="dc-actions"><Button type="submit" variant="primary" icon="check" busy={busy} disabled={!title.trim() || !text.trim()}>Save note</Button></div>
+        <div className="dc-actions"><Button type="submit" variant="primary" icon="check" busy={busy}>Save note</Button></div>
       </form>
     </Panel>
   )

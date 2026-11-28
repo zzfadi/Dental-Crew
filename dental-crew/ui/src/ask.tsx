@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState, type RefObject } from 'react'
 import { MarkdownRenderer } from '@kirocrew/app-sdk/ui'
 import { toApiError, type ApiError } from './api'
 import { Icon } from './icons'
-import { Avatar, Button, TextInput } from './ui'
+import { Avatar, Button, TextInput, useFieldCheck } from './ui'
 import { AiTag, DISCLAIMER, ErrText, FactLine, NOTICE, STATE_TEXT, UnsetNote, cleanName, errText, fmtTime, isLive, matchRun, nameOf, plainPaths, runIcon, useApp, useLoad } from './shared'
 import type * as T from './types'
 
@@ -43,6 +43,7 @@ export function AskKiro({ screen }: { screen: string }) {
   const [err, setErr] = useState<ApiError | null>(null)
   const [busy, setBusy] = useState(false)
   const inRef = useRef<HTMLInputElement>(null)
+  const qCheck = useFieldCheck(inRef, v => (v.trim() ? '' : 'Type a question first.'))
   const ansRef = useRef<HTMLElement>(null)
   const sent = useRef<string | null>(null)
   const qid = useId(), hid = useId(), nid = useId(), aid = useId()
@@ -88,7 +89,7 @@ export function AskKiro({ screen }: { screen: string }) {
     finally { setBusy(false) }
   }
   const cancel = async (r: T.Run) => { try { runs.put((await api.cancelRun(r.id, user.id)).run) } catch (e) { setErr(toApiError(e)); runs.refresh() } }
-  const pick = (x: string) => { setQ(x); inRef.current?.focus() }
+  const pick = (x: string) => { if (inRef.current) qCheck.changed(inRef.current, x); setQ(x); inRef.current?.focus() }
 
   return (
     <div className="dc-ask">
@@ -101,17 +102,17 @@ export function AskKiro({ screen }: { screen: string }) {
         </div>
       </div>
       {!latest && <FactLine compact />}
-      <form className="dc-ask-form" onSubmit={e => { e.preventDefault(); send() }} aria-labelledby={hid}>
+      <form className="dc-ask-form" onSubmit={e => { e.preventDefault(); if (qCheck.ok()) send() }} aria-labelledby={hid}>
         <label id={hid} className="dc-field-l" htmlFor={qid}>Your question</label>
         <TextInput ref={inRef} id={qid} value={q} maxLength={MAX_Q} autoComplete="off" enterKeyHint="send" placeholder="Ask about this patient"
-          aria-describedby={nid} onChange={e => setQ(e.target.value)} />
+          required aria-invalid={qCheck.bad} onInvalid={qCheck.onInvalid} aria-describedby={nid} onChange={e => { qCheck.changed(e.target); setQ(e.target.value) }} />
         <div className="dc-ask-try">
           <span className="dc-eyebrow">Try asking</span>
           <ul>{(QUESTIONS[screen] ?? CHART_Q).map(x => <li key={x}><button type="button" className="dc-ask-sugg" onClick={() => pick(x)}>{x}</button></li>)}</ul>
         </div>
         <div id={nid} className="dc-notice dc-ask-notice"><Icon name="info" size={16} /><span>{NOTICE} Kiro gets your question and this chart's facts as text, no image files.</span></div>
         <div className="dc-ask-go">
-          <Button type="submit" variant="ai" icon="send" disabled={empty || !rootOk} busy={busy || live}>Ask Kiro</Button>
+          <Button type="submit" variant="ai" icon="send" disabled={!rootOk} busy={busy || live}>Ask Kiro</Button>
           {empty ? <span className="dc-meta">Type a question first.</span> : <span className="dc-meta dc-num">{q.length} / {MAX_Q}</span>}
         </div>
         {!rootOk && <UnsetNote small />}

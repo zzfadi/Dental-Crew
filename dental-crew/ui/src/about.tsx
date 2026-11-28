@@ -1,6 +1,6 @@
 // About and settings: what Dental Crew is and is not, the one setting it needs (the test-data folder), version and
 // health, the fact label, the data notice, demo roles and image credits. The owner's debug link is always last.
-import { useId, useState, type FormEvent } from 'react'
+import { useId, useRef, useState, type FormEvent } from 'react'
 import { useAppInfo } from '@kirocrew/app-sdk'
 import { MarkdownRenderer } from '@kirocrew/app-sdk/ui'
 import factLabelMd from '../../../docs/FACT-LABEL.md?raw'
@@ -8,7 +8,7 @@ import manifestMd from '../../../test-data/MANIFEST.md?raw'
 import { toApiError } from './api'
 import { Icon } from './icons'
 import { DEMO_ROLES, FactLine, LibraryButton, Loaded, NOTICE, SUPPORTED_BACKENDS, authorOf, errText, healthNotes, plainPaths, safeHref, useApp, useLoad } from './shared'
-import { Button, PageTitle, Panel, TextInput, cx } from './ui'
+import { Button, PageTitle, Panel, TextInput, cx, useFieldCheck } from './ui'
 import { LookPanel } from './looks'
 
 // Credits section only; the file table stays in test-data/MANIFEST.md.
@@ -36,19 +36,21 @@ export function About() {
   const s = useLoad(() => api.config(), [])
   const cr = useLoad(() => rootOk ? api.credits() : Promise.resolve(null), [rootOk])
   const [root, setRoot] = useState<string | null>(null)
-  const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null)
+  const [msg, setMsg] = useState<{ ok: boolean; t: string; field?: boolean } | null>(null)
   const [saving, setSaving] = useState(false)
   const rid = useId()
+  // The path's own checks show on the field when Save is pressed; what the server says after a save is tied to the
+  // field too (aria-describedby), so a screen reader hears it with the field.
+  const rootRef = useRef<HTMLInputElement>(null)
+  const rootCheck = useFieldCheck(rootRef, raw => { const v = raw.trim(); return !v ? 'Paste the full path of the test-data folder first.' : !v.startsWith('/') ? 'Use a full path that starts with /.' : '' })
   const save = async (value: string) => {
     const v = value.trim()
-    if (!v) return setMsg({ ok: false, t: 'Paste the full path of the test-data folder first.' })
-    if (!v.startsWith('/')) return setMsg({ ok: false, t: 'Use a full path that starts with /.' })
     setSaving(true)
     try {
       await api.putConfig({ test_data_root: v })
       s.reload(); setRoot(null)
       const h = await recheckRoot()
-      setMsg(h?.test_data_root_ok ? { ok: true, t: 'Saved. The folder passed the check.' } : { ok: false, t: 'Saved, but this folder did not pass the check. Pick the folder named test-data from this repo.' })
+      setMsg(h?.test_data_root_ok ? { ok: true, t: 'Saved. The folder passed the check.' } : { ok: false, field: true, t: 'Saved, but this folder did not pass the check. Pick the folder named test-data from this repo.' })
     } catch (e) { const x = toApiError(e); setMsg({ ok: false, t: x.code === 'owner_only' || x.status === 403 ? 'Only the Kiro Crew owner can change settings.' : `${errText(x.code, x.message)} (${x.code})` }) }
     finally { setSaving(false) }
   }
@@ -68,15 +70,16 @@ export function About() {
         <Panel title="Settings" icon="settings" className="dc-about-settings" subtitle="One setting: where the test data lives.">
           {mock && <p className="dc-meta">Mock data: changes stay in this browser tab.</p>}
           <Loaded s={s} rows={3}>{st => { const saved = typeof st.test_data_root === 'string' ? st.test_data_root : ''; return <>
-            <form className="dc-field" onSubmit={(e: FormEvent) => { e.preventDefault(); save(root ?? saved) }}>
+            <form className="dc-field" onSubmit={(e: FormEvent) => { e.preventDefault(); if (rootCheck.ok()) save(root ?? saved) }}>
               <label className="dc-field-l" htmlFor={rid}>Test-data folder (full path)</label>
               <div className="dc-about-rootrow">
-                <TextInput id={rid} className="dc-root-input" value={root ?? saved} placeholder="/Users/you/Developer/kiroween2026/test-data" spellCheck={false} autoComplete="off"
-                  aria-describedby={`${rid}-rule`} onChange={e => setRoot(e.target.value)} />
+                <TextInput ref={rootRef} id={rid} className="dc-root-input" value={root ?? saved} placeholder="/Users/you/Developer/kiroween2026/test-data" spellCheck={false} autoComplete="off"
+                  required aria-invalid={rootCheck.bad || !!msg?.field} onInvalid={rootCheck.onInvalid}
+                  aria-describedby={msg && !msg.ok ? `${rid}-msg ${rid}-rule` : `${rid}-rule`} onChange={e => { rootCheck.changed(e.target); setRoot(e.target.value); if (msg && !msg.ok) setMsg(null) }} />
                 <Button type="submit" variant="primary" busy={saving}>Save</Button>
               </div>
             </form>
-            {msg && <div className={cx(msg.ok ? 'dc-ok' : 'dc-inline-err', 'dc-about-msg')} role="status">{msg.ok ? <Icon name="check" size={15} /> : <Icon name="alert" size={15} />}<span>{msg.t}</span></div>}
+            {msg && <div id={`${rid}-msg`} className={cx(msg.ok ? 'dc-ok' : 'dc-inline-err', 'dc-about-msg')} role="status">{msg.ok ? <Icon name="check" size={15} /> : <Icon name="alert" size={15} />}<span>{msg.t}</span></div>}
             {!saved ? <div className="dc-unset-note dc-root-unset" role="note"><Icon name="info" size={16} /><span>Not set yet. Images and AI runs wait for this folder.</span></div>
               : !rootOk ? <div className="dc-unset-note dc-root-bad" role="note"><Icon name="alert" size={16} /><span>This folder did not pass the check. Images and AI runs wait for a good folder.</span></div>
               : <p className="dc-about-good"><Icon name="check" size={15} /><span>Folder OK. Images and AI runs can use it.</span></p>}
@@ -149,7 +152,8 @@ export const css = `
 .dc-about-is .is-yes .dc-about-is-i{background:var(--dc-ok-bg);color:var(--dc-ok);border:1px solid var(--dc-ok-line)}
 .dc-about-is .is-no .dc-about-is-i{background:var(--dc-sunk);color:var(--dc-muted);border:1px solid var(--dc-line)}
 .dc-about-rootrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.dc-about-rootrow .dc-input{flex:1 1 260px;font-family:var(--dc-num);font-size:var(--dc-fs-sm)}
+/* No smaller font here: under 16px, Safari on iPhone zooms the page when the field is tapped. */
+.dc-about-rootrow .dc-input{flex:1 1 260px;font-family:var(--dc-num)}
 .dc-about-msg{display:flex;gap:6px;align-items:flex-start}
 .dc-about-msg .dc-icon{margin-top:2px;flex:none}
 .dc-about-good{display:flex;gap:6px;align-items:flex-start;color:var(--dc-ok);font-size:var(--dc-fs-sm);font-weight:600}

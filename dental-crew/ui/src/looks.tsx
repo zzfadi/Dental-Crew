@@ -53,14 +53,18 @@ export function useLookPrefs(): LookPrefs {
 // It also needs the demo strip's height (the rail sticks beside it) and the height of the box that scrolls (the
 // dashboard may scroll a pane, not the window). Returns whether the app is wide enough for the rail.
 const RAIL_MIN = 1024
+// The nearest box above the page that scrolls (the dashboard's pane), or null when the window scrolls.
+export function scrollPaneOf(root: HTMLElement): HTMLElement | null {
+  let pane = root.parentElement
+  while (pane && pane !== document.body && !/(auto|scroll|overlay)/.test(getComputedStyle(pane).overflowY)) pane = pane.parentElement
+  return pane === document.body ? null : pane
+}
 export function useLookFrame(rootRef: RefObject<HTMLElement | null>, ready: boolean): boolean {
   const [wide, setWide] = useState(() => typeof window !== 'undefined' && window.innerWidth >= RAIL_MIN)
   useLayoutEffect(() => {
     const root = rootRef.current
     if (!root) return
-    let pane = root.parentElement
-    while (pane && pane !== document.body && !/(auto|scroll|overlay)/.test(getComputedStyle(pane).overflowY)) pane = pane.parentElement
-    if (pane === document.body) pane = null
+    const pane = scrollPaneOf(root)
     const demo = root.querySelector<HTMLElement>('.dc-demo')
     const last: Record<string, string> = {}
     const put = (k: string, n: number) => { const v = `${Math.round(n)}px`; if (last[k] !== v) { last[k] = v; root.style.setProperty(k, v) } }
@@ -80,29 +84,34 @@ export function useLookFrame(rootRef: RefObject<HTMLElement | null>, ready: bool
   return wide
 }
 
-export const LookCtx = createContext<LookPrefs | null>(null)
-export function useLooks(): LookPrefs {
+// wide: the app is wide enough for the side rail (useLookFrame).
+export type LookState = LookPrefs & { wide: boolean }
+export const LookCtx = createContext<LookState | null>(null)
+export function useLooks(): LookState {
   const c = useContext(LookCtx)
   if (!c) throw new Error('LookCtx is missing')
   return c
 }
+// Said on screen, not only in a hover title: in a narrow app Side rail is saved but the top bar stays.
+const RAIL_NOTE = 'Side rail shows when the app is 1024 px wide or more. Until then the top bar stays.'
 
 // The two pickers in the user menu.
 export function LookMenu() {
-  const { look, layout, setLook, setLayout } = useLooks()
+  const { look, layout, setLook, setLayout, wide } = useLooks()
   return (
     <div className="dc-menu-look">
       <span className="dc-menu-h">Look</span>
       <Segmented label="Look" size="sm" options={LOOKS.map(o => ({ key: o.key, label: o.label, title: o.hint }))} value={look} onChange={setLook} />
       <span className="dc-menu-h">Layout</span>
       <Segmented label="Layout" size="sm" options={LAYOUTS.map(o => ({ key: o.key, label: o.label, title: o.hint }))} value={layout} onChange={setLayout} />
+      {!wide && <p className="dc-menu-note">{RAIL_NOTE}</p>}
     </div>
   )
 }
 
 // About and settings: the same choices as cards with a small picture of each.
 export function LookPanel() {
-  const { look, layout, setLook, setLayout } = useLooks()
+  const { look, layout, setLook, setLayout, wide } = useLooks()
   const id = useId()
   return (
     <Panel title="Look and layout" icon="contrast" className="dc-about-look" subtitle="Saved on this device. Light or dark still follows the dashboard.">
@@ -122,6 +131,7 @@ export function LookPanel() {
               <span className="dc-lk-thumb" data-layout={o.key} aria-hidden="true"><i /><i /><i /><i /></span>
             </Choice>))}
           </div>
+          {!wide && <p className="dc-meta">{RAIL_NOTE}</p>}
         </fieldset>
       </div>
     </Panel>

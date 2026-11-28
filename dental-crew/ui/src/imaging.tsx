@@ -158,9 +158,9 @@ export function Imaging({ imageId }: { imageId: string }) {
         const newer = at > 0 ? series[at - 1] : null, older = at >= 0 && at < series.length - 1 ? series[at + 1] : null
         return <>
           <PageTitle
-            eyebrow={d.patient_id ? <a href={`#/imaging/${d.patient_id}`}>{p ? `${p.first_name} ${p.last_name}` : d.patient_id} · images</a> : 'Not linked to a patient'}
+            eyebrow={d.patient_id ? <a className="dc-tap" href={`#/imaging/${d.patient_id}`}>{p ? `${p.first_name} ${p.last_name}` : d.patient_id} · images</a> : 'Not linked to a patient'}
             title={viewLabel(img)}
-            sub={<>{fmtLong(img.taken_on)} · <span className="dc-num">{img.id}</span>{p && <> · <a href={`#/patients/${p.id}`}>Open chart</a></>}</>}
+            sub={<>{fmtLong(img.taken_on)} · <span className="dc-num">{img.id}</span>{p && <> · <a className="dc-tap" href={`#/patients/${p.id}`}>Open chart</a></>}</>}
             actions={series.length > 1 && <nav className="dc-img-step" aria-label="Other images of this patient">
               {older ? <a className="dc-btn dc-btn-secondary dc-btn-sm" href={`#/imaging/${older.image.id}`} title={`${viewLabel(older.image)}, ${fmtDate(older.image.taken_on)}`}><Icon name="left" size={15} /><span className="dc-btn-l">Older</span></a> : <span className="dc-btn dc-btn-secondary dc-btn-sm" aria-disabled="true"><Icon name="left" size={15} /><span className="dc-btn-l">Older</span></span>}
               {newer ? <a className="dc-btn dc-btn-secondary dc-btn-sm" href={`#/imaging/${newer.image.id}`} title={`${viewLabel(newer.image)}, ${fmtDate(newer.image.taken_on)}`}><span className="dc-btn-l">Newer</span><Icon name="right" size={15} /></a> : <span className="dc-btn dc-btn-secondary dc-btn-sm" aria-disabled="true"><span className="dc-btn-l">Newer</span><Icon name="right" size={15} /></span>}
@@ -384,7 +384,7 @@ export const css = partsCss + `
 .dc-img-read{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
 .dc-img-back{font-family:inherit;font-size:var(--dc-fs-xs)}
 .dc-img-flist{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
-.dc-frow{display:flex;flex-direction:column;gap:6px;border:1px solid var(--dc-line);border-radius:var(--dc-r-md);padding:10px 12px;background:var(--dc-surface);scroll-margin-top:calc(var(--dc-top-h,86px) + 12px)}
+.dc-frow{display:flex;flex-direction:column;gap:6px;border:1px solid var(--dc-line);border-radius:var(--dc-r-md);padding:10px 12px;background:var(--dc-surface);scroll-margin-top:4px}
 .dc-frow:focus-visible{outline:2px solid var(--dc-brand);outline-offset:2px}
 .dc-frow.dc-frow-draft{border:1.5px dashed var(--dc-ai-line);background:color-mix(in oklab,var(--dc-ai-bg) 55%,var(--dc-surface))}
 .dc-frow.dc-frow-accepted{border-color:var(--dc-line)}
@@ -430,7 +430,7 @@ export const css = partsCss + `
  .dc-img-range input{width:100%;min-width:0}
  .dc-img-tools{gap:8px 10px;padding:6px}
  .dc-img-tbtn .dc-btn-l{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
- .dc-img-tbtn{min-width:40px;justify-content:center;padding-inline:9px}
+ .dc-img-tbtn{min-width:44px;justify-content:center;padding-inline:9px}
 }
 @container dc-main (max-width:860px){.dc-img-stage.is-compare{grid-template-columns:minmax(0,1fr)}}
 @media (pointer:coarse){.dc-img-range,.dc-img-rej summary,.dc-img-hist summary,.dc-img-hbtn{min-height:44px}}

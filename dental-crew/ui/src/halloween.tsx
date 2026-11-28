@@ -1,7 +1,7 @@
 // Halloween corner: the Pumpkin Parlour portrait booth and its print tray. Just for fun: nothing clinical here.
 // The booth is a dark parlour in both themes; it re-points the dc tokens inside .dc-booth, so the shared buttons,
 // selects and focus rings take the parlour colors without their own styles.
-import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type Ref } from 'react'
 import { toApiError, runIdOf } from './api'
 import { BoothCamera, cameraBlocked, readPhoto } from './booth-camera'
 import { ErrorCard, Loaded, Loading, NOTICE, STATE_TEXT, errText, fmtDate, isLive, useApp, useLoad, useObjectUrl } from './shared'
@@ -18,8 +18,8 @@ const LOOKS = [
 ]
 const canDecide = (role: string, id: string) => !id || ['dentist', 'hygienist'].includes(role)
 
-function PhotoSlot({ title, hint, src, change, disabled, camera, cameraNote, children }: {
-  title: string; hint: string; src: string; change: (s: string) => void; disabled: boolean; camera?: () => void; cameraNote?: string; children?: ReactNode
+function PhotoSlot({ title, hint, src, change, disabled, camera, cameraNote, fileRef, children }: {
+  title: string; hint: string; src: string; change: (s: string) => void; disabled: boolean; camera?: () => void; cameraNote?: string; fileRef?: Ref<HTMLInputElement>; children?: ReactNode
 }) {
   const id = useId()
   const seq = useRef(0)
@@ -35,8 +35,8 @@ function PhotoSlot({ title, hint, src, change, disabled, camera, cameraNote, chi
       </div>
       <div className="dc-booth-actions">
         <label className={cx('dc-btn dc-btn-secondary dc-btn-sm dc-booth-file', disabled && 'is-off')} htmlFor={id}>
-          <Icon name="image" size={15} /><span>{src ? 'Replace file' : 'Choose file'}</span>
-          <input type="file" id={id} aria-label={title} accept="image/jpeg,image/png,image/webp" disabled={disabled} onChange={async e => {
+          <Icon name="image" size={15} /><span>{src ? 'Replace file' : 'Choose file'}</span><span className="dc-sr">, {title}</span>
+          <input ref={fileRef} type="file" id={id} accept="image/jpeg,image/png,image/webp" disabled={disabled} onChange={async e => {
             const file = e.currentTarget.files?.[0]
             if (!file) return
             e.currentTarget.value = ''
@@ -106,6 +106,10 @@ function Booth({ patients, done }: { patients: PatientRow[]; done: () => void })
   const [camOff, setCamOff] = useState('')
   const [error, setError] = useState('')
   const hintId = useId(), srcId = useId()
+  // A refused camera takes its Use camera button away, so focus would fall to the page: it goes to the face photo's
+  // file chooser instead, the way that still works.
+  const faceFile = useRef<HTMLInputElement>(null), camBack = useRef(false)
+  useLayoutEffect(() => { if (!camera && camBack.current) { camBack.current = false; faceFile.current?.focus() } }, [camera])
   useEffect(() => { let off = false; cameraBlocked().then(w => { if (!off && w) setCamOff(w) }); return () => { off = true } }, [])
   const latest = runs.list.find(r => r.portrait && r.created_by === (user.id || 'booth-owner'))
   const run = latest && !runs.dismissed.has(latest.id) ? latest : undefined
@@ -141,7 +145,7 @@ function Booth({ patients, done }: { patients: PatientRow[]; done: () => void })
       <fieldset disabled={busy} className="dc-booth-step">
         <Step n={1}>Photos</Step>
         <div className="dc-booth-pair">
-          <PhotoSlot title="Face photo" hint="Needed" src={face} disabled={busy} change={v => reset(setFace, v)} camera={camOff ? undefined : () => setCamera(true)} cameraNote={camOff} />
+          <PhotoSlot title="Face photo" hint="Needed" src={face} disabled={busy} change={v => reset(setFace, v)} camera={camOff ? undefined : () => setCamera(true)} cameraNote={camOff} fileRef={faceFile} />
           {pid ? <ChartSlot key={pid} pid={pid} value={film} select={v => reset(setFilm, v)}>{source}</ChartSlot>
             : <PhotoSlot title="X-ray (optional)" hint="Adds a skeleton glow" src={xray} disabled={busy} change={v => reset(setXray, v)}>{source}</PhotoSlot>}
         </div>
@@ -174,11 +178,11 @@ function Booth({ patients, done }: { patients: PatientRow[]; done: () => void })
         {error && <p role="alert" className="dc-booth-err"><Icon name="alert" size={16} /><span>{error}</span></p>}
         <div className="dc-booth-go">
           <Button variant="primary" size="lg" icon="camera" className="dc-booth-shutter" aria-describedby={why ? `${hintId}-why` : undefined}
-            disabled={busy || !ok || !face || !allowed || (!!pid && !film)} onClick={start}>{busy ? 'Making portrait…' : 'Make portrait with Kiro'}</Button>
+            busy={busy} aria-disabled={busy || !!why || undefined} onClick={why ? undefined : start}>{busy ? 'Making portrait…' : 'Make portrait with Kiro'}</Button>
           {why && <span id={`${hintId}-why`} className="dc-booth-small">{why}</span>}
         </div>
       </div>
-      {camera && <BoothCamera close={() => setCamera(false)} refused={w => { setCamOff(w); setCamera(false) }} take={data => { reset(setFace, data); setCamera(false) }} />}
+      {camera && <BoothCamera close={() => setCamera(false)} refused={w => { camBack.current = true; setCamOff(w); setCamera(false) }} take={data => { reset(setFace, data); setCamera(false) }} />}
     </section>
   )
 }
@@ -340,12 +344,14 @@ export const css = `
 .dc-booth-older[open] summary{margin-bottom:10px}
 .dc-booth-foot{color:var(--dc-muted);font-size:var(--dc-fs-xs);padding:0 clamp(14px,2.5vw,26px) 16px;background:#271c2c}
 .dc-booth-camera{color:var(--dc-text);background:#281e2e;border:1px solid #a47b89;border-radius:14px;max-width:min(92vw,520px);padding:16px}
-.dc-booth-camera::backdrop{background:#160e1dce}
+/* Scrolling over the camera or its backdrop must not move the page behind it. */
+.dc-booth-camera:modal{overscroll-behavior:contain}
+.dc-booth-camera::backdrop{background:#160e1dce;overflow:hidden;overscroll-behavior:contain}
 .dc-booth-camera h3{margin:0;font-size:var(--dc-fs-lg)}
 .dc-booth-camera video{display:block;width:100%;max-height:55vh;background:#141018;margin:10px 0;border-radius:8px}
 .dc-booth-camera button{border:1px solid var(--dc-line-strong);border-radius:9px;background:var(--dc-surface);color:var(--dc-text);font:inherit;font-size:var(--dc-fs-sm);font-weight:600;padding:8px 14px;min-height:40px;cursor:pointer}
 .dc-booth-camera button:first-child{background:var(--dc-brand);border-color:var(--dc-brand);color:var(--dc-brand-fg)}
-.dc-booth-camera button:disabled{opacity:.55;cursor:not-allowed}
+.dc-booth-camera button[aria-disabled=true]{opacity:.55;cursor:not-allowed}
 @media (min-width:1024px){
  .dc-booth-work{grid-template-columns:minmax(0,1.4fr) minmax(300px,1fr);align-items:start;column-gap:clamp(22px,3vw,40px)}
  .dc-booth-look{flex-basis:100%}

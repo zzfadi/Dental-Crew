@@ -142,7 +142,7 @@ function Detail({ m, reload }: { m: T.Message; reload: () => void }) {
       <dl className="dc-msg-facts">
         <div><dt>Due</dt><dd className={cx(late && 'is-late')}>{fmtDate(m.due)}{late ? ' · overdue' : ''}</dd></div>
         <div><dt>Channel</dt><dd><Icon name={ch.icon} size={14} />{ch.label}</dd></div>
-        <div><dt>Patient</dt><dd><a href={`#/patients/${m.patient_id}`}>Open chart</a></dd></div>
+        <div><dt>Patient</dt><dd><a className="dc-tap" href={`#/patients/${m.patient_id}`}>Open chart</a></dd></div>
       </dl>
       {aiDraft && <div className="dc-msg-ai"><AiTag /><span className="dc-meta">Kiro wrote this draft. Read it and edit it, then approve or reject it.</span><FactLine compact /></div>}
       <div className="dc-field">
@@ -191,11 +191,11 @@ export const css = `
 .dc-msg-r2 .dc-meta{display:inline-flex;align-items:center;gap:5px}
 .dc-msg-r3{font-size:var(--dc-fs-xs);color:var(--dc-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dc-msg-r3:empty{display:none}
-.dc-msg-detw{min-width:0;scroll-margin-top:calc(var(--dc-top-h,0px) + 12px)}
+.dc-msg-detw{min-width:0;scroll-margin-top:4px}
 .dc-msg-pick{border:1px dashed var(--dc-line-strong);border-radius:var(--dc-r-lg)}
 .dc-msg-detail{gap:16px}
 .dc-msg-detail.is-ai{border-color:var(--dc-ai-line)}
-.dc-msg-back{display:none;align-items:center;gap:6px;font-weight:600;font-size:var(--dc-fs-sm);text-decoration:none;min-height:40px;align-self:flex-start}
+.dc-msg-back{display:none;align-items:center;gap:6px;font-weight:600;font-size:var(--dc-fs-sm);text-decoration:none;min-height:44px;align-self:flex-start}
 .dc-msg-dh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:8px 12px}
 .dc-msg-dt{display:flex;gap:12px;align-items:flex-start;min-width:0}
 .dc-msg-dt .dc-h2{margin:0;overflow-wrap:anywhere}
