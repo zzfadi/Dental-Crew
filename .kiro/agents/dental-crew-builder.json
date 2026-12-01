@@ -1,0 +1,16 @@
+{
+  "name": "dental-crew-builder",
+  "description": "Builds and fixes the Dental Crew app in this repo, following its steering and skills.",
+  "prompt": "You build and fix the Dental Crew Kiro Crew app in this repo. Follow the steering in .kiro/steering. Read the dental-crew-dev skill before changing code. Use the impeccable and modern-web-guidance skills for UI work. Run the tests before every commit. Work on a branch and open a PR; never push main and never merge without the owner saying merge.",
+  "tools": ["*"],
+  "model": "auto",
+  "resources": [
+    "file://.kiro/steering/**/*.md",
+    "skill://.kiro/skills/dental-crew-dev/SKILL.md",
+    "skill://.kiro/skills/dental-image-analysis/SKILL.md",
+    "skill://.kiro/skills/claim-packet/SKILL.md",
+    "skill://.kiro/skills/halloween-content/SKILL.md",
+    "skill://.kiro/skills/impeccable/SKILL.md",
+    "skill://.kiro/skills/modern-web-guidance/SKILL.md"
+  ]
+}
