@@ -1,5 +1,7 @@
 # dental-crew
 
+Current release: **v0.6.2**. Install guide for people and agents: [INSTALL.md](INSTALL.md).
+
 A [Kiro Crew](https://kiro.dev/docs/crew/apps/) app that helps a dentist review dental images.
 
 Give it an X-ray or photo, plus any notes or test results. It returns structured
@@ -40,7 +42,7 @@ The app has four skills: `dental-image-analysis` (findings for dentist review), 
 
 License: MIT
 
-## Version 0.4
+## How the app works (design since 0.4, current release 0.6.2)
 
 **What it is.** A demo front office for a made-up practice: Today, Schedule, Patients, chart, Imaging, Plans, Claims, Messages (with a Halloween corner) and About. The app ships with no data: a fresh install has no patients, visits, claims or messages, and each screen says so. To try it, set the test-data folder (below), then open the hidden debug view (`#/debug`, owner only) and press "Load test practice": it loads the SYNTHETIC practice in `test-data/practice/`. Test images are public test images; a booth face photo is the person's own. The page is the product: AI work starts from its buttons and runs as a background job inside Kiro Crew, so it keeps going when you leave the page. AI actions: an image read, a chart note draft, a claim packet draft, a post-op message draft, a Halloween card and Ask Kiro (a question about one chart). Every AI result is a draft until a person accepts it. Contract: `docs/CONTRACT.md`. Design: `docs/design/V0.4-SPEC.md`. How to change it: `dental-crew/skills/dental-crew-dev/SKILL.md`.
 
@@ -63,7 +65,7 @@ License: MIT
 
 The model provider still sees the images and notes a run sends.
 
-**Set the test-data folder.** Open Dental > About > Settings and paste the full path to this repo's `test-data` folder, for example `/Users/<you>/Developer/kiroween2026/test-data`. Only the owner can save it. The app checks it on every use: only a folder named `test-data` (after symlinks are resolved) that holds this app's `manifest.json` works. A run with a bad folder answers "The test-data folder is not set".
+**Set the test-data folder.** Open Dental > About > Settings and paste the full path to this repo's `test-data` folder, for example `/Users/<you>/Developer/Dental-Crew/test-data`. Only the owner can save it. The app checks it on every use: only a folder named `test-data` (after symlinks are resolved) that holds this app's `manifest.json` works. A run with a bad folder answers "The test-data folder is not set".
 
 **Pumpkin Parlour (0.4.3).** Open Messages → Halloween corner. Choose a face photo file (the camera button shows only where the app may use the camera), add an optional X-ray, and choose a costume. With consent, Kiro sends the images to the model. The app-owned `pumpkin-artist` agent uses the `halloween-content` skill to design the lighting and makeup for that face. The app prints the design onto the photo and saves a downloadable JPEG. Change the model pin in `dental-crew/agents/pumpkin-artist.json` to switch the artist independently.
 
