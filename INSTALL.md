@@ -5,7 +5,7 @@ Dental Crew is a demo, not a medical device. No real patient data.
 
 ```
 App:      dental-crew   (needs Kiro Crew 0.13.0+)
-Repo:     git@github.com:zzfadi/kiroween2026.git   (PRIVATE)
+Repo:     https://github.com/zzfadi/Dental-Crew.git
 Folder:   dental-crew
 Release:  v0.6.2
 ```
@@ -28,17 +28,17 @@ kirocrew setup
 ## 2. Repo access
 
 ```bash
-git ls-remote git@github.com:zzfadi/kiroween2026.git v0.6.2
+git ls-remote https://github.com/zzfadi/Dental-Crew.git v0.6.2
 ```
 
-- If this fails, their GitHub account needs an invite to the private repo
-  and an SSH key on this machine. Only the person can do that.
+- If this fails, check the network and that git is installed. The repo is
+  public, so no invite or SSH key is needed.
 - **No token or password in the git URL.** Kiro Crew refuses it.
 
 ## 3. Install
 
 ```bash
-kirocrew app install git@github.com:zzfadi/kiroween2026.git --ref v0.6.2 --subdirectory dental-crew
+kirocrew app install https://github.com/zzfadi/Dental-Crew.git --ref v0.6.2 --subdirectory dental-crew
 ```
 
 - Already installed? Run `kirocrew app uninstall dental-crew` first (keeps
